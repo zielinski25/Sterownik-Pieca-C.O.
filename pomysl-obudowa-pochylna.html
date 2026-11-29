@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amberis R2 — pomysł na obudowę z regulowanym pochyleniem</title>
+<style>
+  :root { --bg:#0b1420; --card:#142335; --line:#2a4259; --ink:#eaf3f8; --muted:#9db4c4; --cyan:#65d4d4; --amber:#ffbf69; --green:#7fe0ae; --danger:#ff8b8b; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-width:320px; color:var(--ink); background:radial-gradient(900px 600px at 12% -10%,#1d4551 0%,transparent 60%),linear-gradient(135deg,#09111b,#0d1927 55%,#08131d); font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { width:min(1220px,calc(100% - 28px)); margin:auto; padding:30px 0 46px; }
+  .eyebrow { margin:0 0 7px; color:var(--cyan); font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+  h1 { max-width:850px; margin:0; font-size:clamp(27px,4vw,46px); line-height:1.06; letter-spacing:-.035em; }
+  .lead { max-width:830px; margin:15px 0 26px; color:var(--muted); font-size:17px; }
+  .layout { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(290px,.85fr); gap:16px; align-items:start; }
+  .card { border:1px solid var(--line); border-radius:18px; background:linear-gradient(145deg,rgba(25,45,65,.96),rgba(14,29,43,.97)); box-shadow:0 16px 44px rgba(0,0,0,.2); overflow:hidden; }
+  .viewer { padding:18px; }
+  .viewer-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 2px 10px; }
+  h2 { margin:0; font-size:19px; letter-spacing:-.02em; } .small { color:var(--muted); font-size:13px; }
+  #diagram { display:block; width:100%; height:auto; min-height:390px; border-radius:13px; background:linear-gradient(180deg,#102032,#0d1a28); border:1px solid #294258; }
+  .side { display:grid; gap:16px; }
+  .control { padding:19px; }
+  .control label { display:flex; justify-content:space-between; align-items:baseline; gap:9px; font-weight:700; }
+  .reading { color:var(--amber); font-size:26px; line-height:1; }
+  input[type=range] { width:100%; margin:14px 0 4px; accent-color:var(--amber); cursor:pointer; }
+  .ticks { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; }
+  .segmented { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:13px; }
+  button { min-height:42px; padding:8px 10px; border:1px solid #3a5970; border-radius:10px; cursor:pointer; color:var(--ink); background:#172b3d; font:600 13px/1.2 inherit; transition:.16s ease; }
+  button:hover { border-color:#6b9ab0; transform:translateY(-1px); } button.active { color:#071a22; border-color:var(--cyan); background:var(--cyan); }
+  .metric-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .metric { min-height:70px; padding:11px; border:1px solid #29445a; border-radius:12px; background:rgba(5,15,25,.25); }
+  .metric b { display:block; margin-top:2px; font-size:20px; color:var(--cyan); } .metric span { color:var(--muted); font-size:12px; }
+  .idea { margin-top:16px; padding:22px; }
+  .idea > p { margin:8px 0 0; color:var(--muted); }
+  .steps { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:17px; }
+  .step { padding:13px; border-radius:13px; border:1px solid #2b475d; background:rgba(7,19,30,.35); }
+  .number { display:grid; place-items:center; width:27px; height:27px; margin-bottom:9px; border-radius:50%; color:#081821; background:var(--amber); font-weight:900; font-size:13px; }
+  .step b { display:block; font-size:14px; } .step p { margin:5px 0 0; color:var(--muted); font-size:13px; }
+  .note { margin-top:14px; padding:13px 14px; border-left:3px solid var(--green); border-radius:0 10px 10px 0; background:rgba(79,183,138,.11); color:#c9f3dc; }
+  .alternatives { margin-top:16px; padding:22px; }
+  .alt-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:14px; }
+  .alt { border:1px solid #29455b; border-radius:13px; padding:14px; background:rgba(4,15,25,.27); }
+  .alt h3 { margin:0; font-size:15px; } .alt p { margin:6px 0 0; color:var(--muted); font-size:13px; }
+  .tag { display:inline-block; margin-top:10px; padding:3px 7px; border:1px solid #42657c; border-radius:999px; color:#b9d9e8; font-size:11px; font-weight:700; }
+  .recommended { border-color:#59b8b8; box-shadow:inset 0 0 0 1px rgba(101,212,212,.15); }
+  footer { margin-top:16px; color:var(--muted); font-size:13px; }
+  svg text { font-family:Inter,ui-sans-serif,system-ui,sans-serif; }
+  @media (max-width:850px) { .layout { grid-template-columns:1fr; } .steps,.alt-grid { grid-template-columns:1fr; } #diagram { min-height:330px; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Koncepcja mechaniczna · bez zmiany głównej bryły</p>
+  <h1>Obudowa zostaje taka jak jest.<br>Dodajemy zdejmowaną podstawę do pochylenia.</h1>
+  <p class="lead">Najbezpieczniej nie przerabiać sprawdzonej części z LCD. Do obecnej obudowy dochodzi osobny <b>stelaż/kołyska</b>: dwie boczne płytki, oś z M3 i podstawa z zapadką co 5°. Po zdjęciu kołyski obudowa nadal stoi normalnie.</p>
+
+  <section class="layout" aria-label="Interaktywny podgląd pochylenia">
+    <article class="card viewer">
+      <div class="viewer-head"><h2>Widok z boku</h2><span class="small">bryła obudowy jest tylko schematem wymiarowym</span></div>
+      <svg id="diagram" viewBox="0 0 800 520" role="img" aria-label="Schemat obudowy Amberis na regulowanej podstawie">
+        <defs>
+          <linearGradient id="caseFill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#77d5d3"/><stop offset="1" stop-color="#318895"/></linearGradient>
+          <linearGradient id="baseFill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#526c84"/><stop offset="1" stop-color="#273d54"/></linearGradient>
+          <pattern id="grid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#3a576b" stroke-opacity=".27"/></pattern>
+          <filter id="shadow" x="-25%" y="-25%" width="150%" height="170%"><feDropShadow dx="0" dy="9" stdDeviation="7" flood-opacity=".28"/></filter>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#ffbf69"/></marker>
+        </defs>
+        <rect width="800" height="520" fill="url(#grid)"/>
+        <line x1="42" y1="454" x2="758" y2="454" stroke="#8ba5b7" stroke-width="2"/>
+        <text x="46" y="478" fill="#9db4c4" font-size="13">blat / ściana montażowa</text>
+
+        <g id="base">
+          <path d="M122 454 L676 454 L648 419 L151 419 Z" fill="url(#baseFill)" stroke="#7d9bb0" stroke-width="2" filter="url(#shadow)"/>
+          <path d="M189 419 L218 330 L252 330 L252 419 M558 419 L558 330 L592 330 L622 419" fill="#243b51" stroke="#7d9bb0" stroke-width="2"/>
+          <path id="ratchet" d="M210 371 A64 64 0 0 1 276 330" fill="none" stroke="#ffbf69" stroke-width="7" stroke-linecap="round" stroke-dasharray="3 8"/>
+          <path d="M525 330 A64 64 0 0 1 590 371" fill="none" stroke="#ffbf69" stroke-width="7" stroke-linecap="round" stroke-dasharray="3 8"/>
+          <text x="380" y="443" text-anchor="middle" fill="#c8d8e4" font-size="13" font-weight="700">osobna podstawa z dwiema bocznymi kołyskami</text>
+        </g>
+
+        <g id="caseGroup" transform="rotate(0 590 330)">
+          <path d="M144 342
+                   Q132 338 127 326 L127 278 Q128 262 143 249
+                   L190 203 L420 112 Q452 98 483 109
+                   L590 140 Q613 148 617 170
+                   L617 300 Q614 320 590 330
+                   L270 330 Z" fill="url(#caseFill)" stroke="#c4ffff" stroke-width="2.2" filter="url(#shadow)"/>
+          <path d="M183 244 L430 145 Q449 138 467 145 L560 172" fill="none" stroke="#dfffff" stroke-width="4" opacity=".92"/>
+          <path d="M193 250 L432 154 Q448 148 463 154 L549 180" fill="none" stroke="#173c4b" stroke-width="2" opacity=".7"/>
+          <path d="M476 279 L555 279" stroke="#245a67" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="590" cy="330" r="15" fill="#152939" stroke="#ffbf69" stroke-width="5"/>
+          <circle cx="590" cy="330" r="4" fill="#ffbf69"/>
+          <text x="362" y="220" text-anchor="middle" fill="#073340" font-size="17" font-weight="900">obecna obudowa</text>
+          <text x="362" y="243" text-anchor="middle" fill="#0b4551" font-size="12" font-weight="700">LCD i sprawdzone okno bez zmian</text>
+        </g>
+
+        <g id="dimensionLayer">
+          <path id="tiltArc" d="M522 330 A68 68 0 0 0 590 262" fill="none" stroke="#ffbf69" stroke-width="2" marker-end="url(#arrow)"/>
+          <text id="angleText" x="514" y="276" fill="#ffcf85" font-size="16" font-weight="900">+0°</text>
+          <line x1="122" y1="390" x2="617" y2="390" stroke="#b4c8d4" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <text x="370" y="383" text-anchor="middle" fill="#b4c8d4" font-size="12">aktualna głębokość korpusu: 86,11 mm</text>
+        </g>
+      </svg>
+    </article>
+
+    <aside class="side">
+      <section class="card control">
+        <label for="angle">Dodatkowe pochylenie <output id="reading" class="reading">+15°</output></label>
+        <input id="angle" type="range" min="0" max="30" value="15" step="1">
+        <div class="ticks"><span>0°</span><span>15°</span><span>30°</span></div>
+        <div class="segmented" aria-label="Sposób nastawy">
+          <button class="active" data-mode="ratchet">Zapadka co 5°</button>
+          <button data-mode="wedge">Wymienne kliny</button>
+        </div>
+      </section>
+      <section class="card control">
+        <h2>Co daje wybrany kąt</h2>
+        <div class="metric-grid" style="margin-top:12px">
+          <div class="metric"><span>Dodatkowa wysokość przodu</span><b id="frontLift">22 mm</b></div>
+          <div class="metric"><span>Rzut głębokości na blat</span><b id="footprint">65 mm</b></div>
+          <div class="metric"><span>Pozycje do druku</span><b id="positions">7</b></div>
+          <div class="metric"><span>Elementy dodatkowe</span><b id="parts">3</b></div>
+        </div>
+      </section>
+    </aside>
+  </section>
+
+  <section class="card idea">
+    <h2>Rekomendowany pomysł: zdejmowana kołyska z osią M3</h2>
+    <p>Główna obudowa pozostaje jedną, sprawdzoną częścią. Do jej boków dokłada się dwa wąskie uchwyty-kołyski; uchwyty opierają się pod spodem, a nie na LCD. Jedna śruba M3 z każdej strony robi za oś, a łuk z otworami lub ząbkami blokuje wybrany kąt.</p>
+    <div class="steps">
+      <div class="step"><div class="number">1</div><b>Ta sama obudowa</b><p>Nie zmieniamy okna LCD, miejsca ESP ani wymiarów sprawdzonego korpusu.</p></div>
+      <div class="step"><div class="number">2</div><b>Dwa boczne uchwyty</b><p>Drukowane osobno, z szerokim podparciem pod dnem. Można je zdjąć, gdy obudowa ma stać płasko.</p></div>
+      <div class="step"><div class="number">3</div><b>Podstawa i blokada</b><p>Stała podstawa leży na blacie, a otwory co 5° ustawiają pochylenie od 0° do 30°.</p></div>
+    </div>
+    <div class="note"><b>Dlaczego to jest najlepsze:</b> w razie pomyłki drukujesz tylko podstawę lub uchwyt, a nie całą obudowę. Położenie LCD i minimalny luz 2 mm za ESP zostają nietknięte.</div>
+  </section>
+
+  <section class="card alternatives">
+    <h2>Dwie prostsze wersje</h2>
+    <div class="alt-grid">
+      <article class="alt recommended"><h3>A. Kołyska + zapadka</h3><p>Regulacja bez ponownego drukowania. Najbardziej uniwersalna, wymaga 2 śrub M3 i nakrętek/insertów.</p><span class="tag">REKOMENDOWANE</span></article>
+      <article class="alt"><h3>B. Wymienne kliny</h3><p>Pod obudowę wsuwasz klin 10°, 15° albo 20°. Najprostsze i bardzo sztywne, ale kąt zmieniasz przez przełożenie klina.</p><span class="tag">BEZ ŚRUB</span></article>
+      <article class="alt"><h3>C. Otwory VESA / ściana</h3><p>Oddzielna tylna płytka z otworami do uchwytu. Dobre, jeśli panel ma wisieć lub stać pionowo przy kotle.</p><span class="tag">MONTAŻ STAŁY</span></article>
+    </div>
+  </section>
+
+  <footer>To jest wizualny pomysł mechanizmu, a nie jeszcze STL do druku. Jeśli wybierzesz wariant A, kolejnym krokiem będzie dopasowanie prawdziwych miejsc zaczepu do siatki obecnej obudowy i przygotowanie: 1) podstawy, 2) lewego uchwytu, 3) prawego uchwytu.</footer>
+</main>
+<script>
+(() => {
+  const input = document.querySelector('#angle');
+  const reading = document.querySelector('#reading');
+  const group = document.querySelector('#caseGroup');
+  const angleText = document.querySelector('#angleText');
+  const frontLift = document.querySelector('#frontLift');
+  const footprint = document.querySelector('#footprint');
+  const positions = document.querySelector('#positions');
+  const parts = document.querySelector('#parts');
+  const ratchet = document.querySelector('#ratchet');
+  const buttons = [...document.querySelectorAll('[data-mode]')];
+  let mode = 'ratchet';
+
+  // Wymiary pochodzą z binarnej geometrii obecnej pełnej obudowy.
+  const bodyDepth = 86.1079;
+  const bodyHeight = 72.0370;
+  const pivotX = 590, pivotY = 330;
+  function update() {
+    const angle = Number(input.value);
+    const r = angle * Math.PI / 180;
+    const lift = bodyDepth * Math.sin(r);
+    const planDepth = bodyDepth * Math.cos(r) - bodyHeight * Math.sin(r);
+    group.setAttribute('transform', `rotate(${angle} ${pivotX} ${pivotY})`);
+    reading.textContent = `+${angle}°`;
+    angleText.textContent = `+${angle}°`;
+    frontLift.textContent = `${Math.round(lift)} mm`;
+    footprint.textContent = `${Math.max(0, Math.round(planDepth))} mm`;
+    positions.textContent = mode === 'ratchet' ? `${Math.floor(angle / 5) + 1} / 7` : '3 kliny';
+    parts.textContent = mode === 'ratchet' ? '3 + 2× M3' : '3';
+    ratchet.style.opacity = mode === 'ratchet' ? '1' : '.22';
+  }
+  input.addEventListener('input', update);
+  buttons.forEach(button => button.addEventListener('click', () => {
+    mode = button.dataset.mode;
+    buttons.forEach(item => item.classList.toggle('active', item === button));
+    update();
+  }));
+  update();
+})();
+</script>
+</body>
+</html>
