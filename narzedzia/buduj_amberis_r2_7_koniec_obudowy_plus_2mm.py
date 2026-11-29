@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Dodaje 2 mm pod ESP — w stronę dna obudowy Amberis R2.7.
+"""Wydłuża KONIEC obudowy Amberis R2.7 o 2 mm.
 
 Ten skrypt jest przeznaczony WYŁĄCZNIE dla modelu:
     Amberis_R2_7_obudowa_wydluzone_scianki_okna_1.5mm.stl
 
-Pomiar binarnej geometrii wskazanego pliku:
-* zewnętrzne dno: Z = 0,000 mm,
-* duża wewnętrzna płaszczyzna pod elektroniką: Z = 3,175 mm
-  (51 trójkątów, 2437,52 mm²).
+Uzgodniony kierunek zmiany:
+* aktualny koniec obudowy: Z = 104,780 mm,
+* nowy koniec obudowy:    Z = 106,780 mm.
 
-Dno i wewnętrzna płaszczyzna pod ESP są przesuwane o 2,00 mm w ujemnym
-kierunku osi Z. W efekcie za ESP, OD STRONY DNA, powstaje 2 mm więcej
-miejsca. Przód, okno LCD i boczne ścianki okna pozostają niezmienione.
+Dno, przód, LCD oraz boczne ścianki okna pozostają na swoim miejscu.
+Wydłużana jest wyłącznie końcowa część obudowy od strony dodatniego Z,
+czyli za końcem ESP. Ostatnie 2 mm istniejącej geometrii są płynnie
+rozciągnięte, aby siatka pozostała ciągła.
 
 Użycie:
-    python3 narzedzia/buduj_amberis_r2_7_esp_dno_plus_2mm.py wejscie.stl wyjscie.stl
+    python3 narzedzia/buduj_amberis_r2_7_koniec_obudowy_plus_2mm.py wejscie.stl wyjscie.stl
 
 Obsługiwany jest binarny STL. Skrypt nie wymaga zewnętrznych bibliotek.
 """
@@ -26,21 +26,21 @@ import struct
 import sys
 from pathlib import Path
 
-INNER_FLOOR_Z_MM = 3.175
-EXTRA_CLEARANCE_MM = 2.00
-TRANSITION_HEIGHT_MM = 2.00
+CASE_END_Z_MM = 104.780
+EXTRA_LENGTH_MM = 2.00
+TRANSITION_LENGTH_MM = 2.00
 Z_AXIS = 2
 
 
 def extended_z(z: float) -> float:
-    """Przesuwa dno na zewnątrz i nie zmienia cech położonych wyżej."""
-    if z <= INNER_FLOOR_Z_MM:
-        return z - EXTRA_CLEARANCE_MM
-    transition_end = INNER_FLOOR_Z_MM + TRANSITION_HEIGHT_MM
-    if z < transition_end:
-        factor = (transition_end - z) / TRANSITION_HEIGHT_MM
-        return z - EXTRA_CLEARANCE_MM * factor
-    return z
+    """Dodaje długość wyłącznie od końca obudowy w dodatnim kierunku Z."""
+    transition_start = CASE_END_Z_MM - TRANSITION_LENGTH_MM
+    if z <= transition_start:
+        return z
+    if z < CASE_END_Z_MM:
+        factor = (z - transition_start) / TRANSITION_LENGTH_MM
+        return z + EXTRA_LENGTH_MM * factor
+    return z + EXTRA_LENGTH_MM
 
 
 def normal_of(
@@ -57,7 +57,7 @@ def normal_of(
         ab[0] * ac[1] - ab[1] * ac[0],
     )
     length = math.sqrt(sum(component * component for component in normal))
-    # Źródło ma 48 zerowych trójkątów z powtórzonym wierzchołkiem.
+    # Plik źródłowy zawiera 48 trójkątów zerowej powierzchni.
     if length < 2e-9:
         return None
     return tuple(component / length for component in normal)
@@ -83,8 +83,7 @@ def build(source: Path, destination: Path) -> tuple[int, int]:
         )
 
     records = bytearray()
-    written = 0
-    skipped = 0
+    written = skipped = 0
     for triangle_index in range(source_triangles):
         offset = 84 + triangle_index * 50
         coordinates = struct.unpack_from("<9f", data, offset + 12)
@@ -100,7 +99,7 @@ def build(source: Path, destination: Path) -> tuple[int, int]:
         records.extend(data[offset + 48 : offset + 50])
         written += 1
 
-    header = b"Amberis R2.7; bottom under ESP extended 2.00 mm"
+    header = b"Amberis R2.7; case end extended +2.00 mm beyond ESP"
     output = bytearray(header.ljust(80, b" ")[:80])
     output.extend(struct.pack("<I", written))
     output.extend(records)
