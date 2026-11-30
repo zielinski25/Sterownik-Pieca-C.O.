@@ -38,6 +38,8 @@ wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych �
 - `03-Android/SterownikCO-Android-0.31.112-PELNY-PROJEKT.zip` — (link w rozmowie / folder 03-Android)
 - `03-Android/SterownikCO-Android-0.31.102-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1toCtj8TsqSIhhdWGdGDoX10EPc6WA0jx/view
 - `03-Android/SterownikCO-Android-0.31.101-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1FJFGy05z8NHuWZuLoMSlTaio84GXphAa/view
-- centrala 3.58.23 — https://drive.google.com/file/d/17O3jMP5VaUH4AiLQzUrD38VnGd9MsJjK/view
+- centrala 3.58.24 (mieszadło w telemetrii) — https://drive.google.com/file/d/1mY3Wx1Kj3ELiL27IaFB5Pq7zSGFiZ4YI/view
+- `03-Android/SterownikCO-Android-0.31.112-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1BEsg1qo1IH_8uidyiiEhPv2T8fzU-S5X/view
+- centrala 3.58.23 (wgrana) — https://drive.google.com/file/d/17O3jMP5VaUH4AiLQzUrD38VnGd9MsJjK/view
 - centrala 3.58.22 (wgrana) — https://drive.google.com/file/d/1WRhl6mJILSxPY1HII7Qv5omfDtFuhjLE/view
 - panel LCD 1.5.20 — https://drive.google.com/file/d/1oZ20ikweYvjiMFakWOawafZ7OQq9V16V/view
