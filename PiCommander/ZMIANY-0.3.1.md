@@ -1,5 +1,12 @@
 # ZMIANY — PiCommander
 
+## 0.3.1 — naprawa kompilacji 0.3.0 (2026-11-30)
+
+0.3.0 nie przeszła kompilacji („Syntax error" w AddDeviceScreen.kt): w przycisku
+zapisu było `if (...) "ZAPISZ" : "ZAPISZ ZMIANY"` — dwukropek zamiast `else`
+(nawyk z Javy). Poprawione na `else`. Cały kod dodatkowo sprawdzony prawdziwym
+kompilatorem Kotlin (składnia wszystkich plików czysta). Bez innych zmian.
+
 ## 0.3.0 — przebudowa „jak RaspController" (2026-11-30)
 
 Według zrzutów ekranu RaspController (aplikacja referencyjna użytkownika):

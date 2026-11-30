@@ -1,6 +1,6 @@
 # PiCommander — KOMPLET (stan prac)
 
-**Stan:** 0.3.0 (2026-11-30) — przebudowa UI na wzór RaspController: jasny motyw,
+**Stan:** 0.3.1 (2026-11-30) — przebudowa UI na wzór RaspController: jasny motyw,
 kropki statusu, menu funkcji urządzenia, informacje/monitor/procesy, formularz
 z czasem oczekiwania, pasek klawiszy w terminalu, ścieżka okruszkowa w plikach.
 
@@ -23,6 +23,8 @@ z czasem oczekiwania, pasek klawiszy w terminalu, ścieżka okruszkowa w plikach
   Monitor (RAM/CPU/dysk/temp), Lista procesów, formularz jak w RaspController
   (Czas oczekiwania, Hasło/Klucze, oko, TEST POŁĄCZENIA), pasek klawiszy
   terminala (↑↓ ~ / | - > & ;), ścieżka okruszkowa w plikach. **25 testów.**
+- **0.3.1** — naprawa kompilacji (dwukropek zamiast `else` w AddDeviceScreen);
+  cały kod zweryfikowany kompilatorem Kotlin w piaskownicy.
 
 ## Testy
 25 testów jednostkowych (DeviceTest, NetToolsTest, FormatTest, CmdParseTest) —
@@ -42,6 +44,13 @@ centrala: esp32s3-1DAF40, 192.168.100.108. Rob: 10.207.180.234. 192.168.100.45.
 5. Blokada aplikacji (odcisk palca/PIN).
 
 ## Lekcje (żeby nie powtarzać błędów)
+- **Kotlin: `if (a) x else y` — NIGDY dwukropek** (`: y` to nawyk z Javy = błąd
+  składni, jak w 0.3.0). Przed wysyłką przepuścić kod przez kompilator.
+- **Składnię można sprawdzić w piaskownicy**: `npm install kotlin-compiler`
+  + `pip install jdk4py --break-system-packages`, potem
+  `.cache/kt/node_modules/kotlin-compiler/bin/kotlinc-jvm <pliki.kt> -d /tmp/out`
+  — błędy składni („Syntax error") są miarodajne; „unresolved reference"
+  dla androidx/jsch to oczekiwany hałas.
 - **Duplikaty deklaracji** = krytyczny błąd kompilacji („Redeclaration").
   Po przenoszeniu kodu: usunąć stare miejsce, a przed wysyłką
   `grep -rn "^fun \|^object " --include=*.kt | sort` sprawdzić unikalność.

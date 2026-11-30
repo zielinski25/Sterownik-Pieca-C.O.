@@ -267,7 +267,7 @@ fun AddDeviceScreen(model: AppModel) {
                     fontSize = 12
                 )
                 GradientButton(
-                    text = if (e == null) "ZAPISZ" : "ZAPISZ ZMIANY",
+                    text = if (e == null) "ZAPISZ" else "ZAPISZ ZMIANY",
                     onClick = {
                         val d = buildDevice() ?: return@GradientButton
                         model.upsertDevice(d)
