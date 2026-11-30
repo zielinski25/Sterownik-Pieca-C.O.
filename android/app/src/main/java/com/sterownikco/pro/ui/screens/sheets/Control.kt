@@ -95,7 +95,7 @@ fun PompaSheet(m: AppModel) {
     val modePresentation = m.pumpModePresentation()
     val wybor = modePresentation.mode ?: -1
     val modeKnown = modePresentation.mode != null
-    Note("Wybierz strategię pracy pompy. TROCINIAK: cykl Czas ON / Czas OFF, gdy piec ma co najmniej \"Temp MIN cyklu\" (centrala 3.58.27, domyślnie 30 °C). KOPCIUCH: załącza przy Temp START, wyłącza przy Temp STOP. AUTO: osobny tryb — pompa pracuje przy piecu powyżej 55 °C aż do ustabilizowania powrotu, potem przerwa Czas OFF; poniżej 55 °C stoi.")
+    Note("Wybierz strategię pracy pompy. TROCINIAK: cykl Czas ON / Czas OFF, gdy piec ma co najmniej \"Temp MIN cyklu\" (centrala 3.58.28, domyślnie 40 °C). KOPCIUCH: załącza przy Temp START, wyłącza przy Temp STOP. AUTO: osobny tryb — pompa pracuje przy piecu powyżej 55 °C aż do ustabilizowania powrotu, potem przerwa Czas OFF; poniżej 55 °C stoi.")
     if (!modeKnown) Note("Aktualny tryb: oczekiwanie na odczyt z centrali.")
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         StratOpt("⏱️", "TROCINIAK", "Tryb Czasowy", wybor == 1) {

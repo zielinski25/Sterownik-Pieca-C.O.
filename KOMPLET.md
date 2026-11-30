@@ -7,8 +7,8 @@ Jedno miejsce z wszystkim, co potrzebne do odtworzenia każdego elementu systemu
 
 | element | wersja | gdzie w repo | gdzie w ZIP-ie KOMPLET | stan na sprzęcie |
 |---|---|---|---|---|
-| Aplikacja Android | **0.31.116** (`com.sterownikco.pro`) | `android/` | `android-0.31.116/` | 0.31.102 zbudowana 28.11 na PC; zbuduj i zainstaluj 0.31.116 („Temp MIN cyklu” pompy, prawdziwy opis trybów, ikona trociniaka, mieszadło na wykresie, warunki pracy) |
-| Centrala ESP32-S3 | **v3.58.27** (`main_centrala.cpp`) | `firmware-patch/v3.58.27-trociniak-prog-pompy/` | `centrala-3.58.27/` | dostarczona 30.11 (Trociniak cyka od ustawialnego progu, dom. 30 °C + zatrzask pompy w telemetrii; zawiera 3.58.24/25/26), **nie wgrana** — wgrać tę, 3.58.24/25/26 pominąć |
+| Aplikacja Android | **0.31.117** (`com.sterownikco.pro`) | `android/` | `android-0.31.117/` | 0.31.102 zbudowana 28.11 na PC; zbuduj i zainstaluj 0.31.117 („Temp MIN cyklu” pompy, prawdziwy opis trybów, ikona trociniaka, mieszadło na wykresie, warunki pracy) |
+| Centrala ESP32-S3 | **v3.58.28** (`main_centrala.cpp`) | `firmware-patch/v3.58.28-trociniak-prog-40/` | `centrala-3.58.28/` | dostarczona 30.11 (Trociniak cyka od ustawialnego progu, dom. **40 °C** + zatrzask pompy w telemetrii; zawiera 3.58.24–27), **nie wgrana** — wgrać tę, 3.58.24–27 pominąć |
 | Centrala — poprzednia | v3.58.23 | `firmware-patch/v3.58.23-dht22-u2/` | `centrala-3.58.23-WGRANA/` | **wgrana** (potwierdzona telemetrią 28.11) |
 | Panel LCD (ESP32 + ILI9341) | **v1.5.20** | `LCD-Centrali/` (pełny projekt PlatformIO) | `panel-lcd-1.5.20/` | wgrana v1.5.20 (test dźwięku — czeka na raport) |
 | Strona WWW centrali | wbudowana w firmware; kopia robocza | `Piec.html` | `www/Piec.html` | — |
@@ -35,10 +35,11 @@ wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych �
 
 ## Linki Google Drive (folder projektu `12mi44TeZFlcVOc8qw1NPBOH5nSP0mHgz`)
 - `01-Aktualne/SterownikCO-KOMPLET-2026-11-30.zip` — ten komplet
-- `03-Android/SterownikCO-Android-0.31.116-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1Nyge72I4bm7WSXe9aJtAToVLtXXIKxbN/view
+- `03-Android/SterownikCO-Android-0.31.117-PELNY-PROJEKT.zip` — (link po wysłaniu)
 - `03-Android/SterownikCO-Android-0.31.102-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1toCtj8TsqSIhhdWGdGDoX10EPc6WA0jx/view
 - `03-Android/SterownikCO-Android-0.31.101-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1FJFGy05z8NHuWZuLoMSlTaio84GXphAa/view
-- centrala 3.58.27 (próg cyklu Trociniaka + telemetria pompy + 3.58.26/25/24) — https://drive.google.com/file/d/12HzNTum8uAxi7CPbpv0Rf_5I4EOpPDbI/view
+- centrala 3.58.28 (próg cyklu Trociniaka dom. 40 °C + telemetria pompy + 3.58.24–27) — (link po wysłaniu)
+- centrala 3.58.27 (jak 3.58.28, ale domyślnie 30 °C; zastąpiona) — https://drive.google.com/file/d/12HzNTum8uAxi7CPbpv0Rf_5I4EOpPDbI/view
 - centrala 3.58.26 (ikona trociniaka WWW; zastąpiona przez 3.58.27) — https://drive.google.com/file/d/1WnSbIigLRFvp7g0U4geu05kpdfD9rVCP/view
 - centrala 3.58.25 (mieszadło: trociny > 35 °C + telemetria; zastąpiona przez 3.58.26) — https://drive.google.com/file/d/16POK-l9J2NV2JJkTr7XJpFdWlV0wuMun/view
 - centrala 3.58.24 (tylko telemetria; zastąpiona przez 3.58.25) — https://drive.google.com/file/d/1mY3Wx1Kj3ELiL27IaFB5Pq7zSGFiZ4YI/view

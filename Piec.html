@@ -5136,7 +5136,7 @@ body.mode-phone-frame #phone {
       pompa_override_min: 0, mieszadlo_override_min: 0, serwo_override_min: 0,
       rtc_ok: true, dzien: new Date().getDate(), miesiac: new Date().getMonth() + 1, rok: new Date().getFullYear(),
       ip: '', firmware: '', uptime: 0, wifi_rssi: NaN, wifi_quality: NaN, ping_ms: NaN, wifi_ssid: '',
-      czasOn: 10, czasOff: 30, tempOn: 60, tempOff: 50, tempMinTrociniak: 30, antystopWlaczony: true, antystopDni: 10,
+      czasOn: 10, czasOff: 30, tempOn: 60, tempOff: 50, tempMinTrociniak: 40, antystopWlaczony: true, antystopDni: 10,
       mieszadloWlaczony: true, mieszadloCzasOn: 30, mieszadloCzasOff: 5,
       tempZadServo: 60, histerServo: 2, skokKlapy: 10, skokSyberka: 10, odchylTemp: 5, mnoznik: 2,
       progAlarmTemp: 80, progAlarmDym: 1000, dymCzasOn: 30, dymCzasOff: 120,
@@ -5999,7 +5999,7 @@ body.mode-phone-frame #phone {
     // ─── PANELE POMPY: Interaktywna prezentacja Trociniak (czasowy) vs Kopciuch (temperaturowy) ───
     pompa: () => showSheet('Pompa C.O. — Strategia i sterowanie', 'pump', () => {
       const b = h('div');
-      b.appendChild(note('Wybierz strategię pracy pompy. TROCINIAK: cykl Czas ON / Czas OFF, gdy piec ma co najmniej „Temp MIN cyklu” (domyślnie 30 °C). KOPCIUCH: start przy Temp ON, stop przy Temp OFF. AUTO: osobny tryb — pompa przy piecu > 55 °C aż do ustabilizowania powrotu, potem przerwa Czas OFF; poniżej 55 °C stoi.'));
+      b.appendChild(note('Wybierz strategię pracy pompy. TROCINIAK: cykl Czas ON / Czas OFF, gdy piec ma co najmniej „Temp MIN cyklu” (domyślnie 40 °C). KOPCIUCH: start przy Temp ON, stop przy Temp OFF. AUTO: osobny tryb — pompa przy piecu > 55 °C aż do ustabilizowania powrotu, potem przerwa Czas OFF; poniżej 55 °C stoi.'));
 
       // Karty wyboru strategii z bogatą grafiką
       const selector = h('div', 'pump-strat-selector');

@@ -1,6 +1,6 @@
-# SterownikCO Android 0.31.116 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
+# SterownikCO Android 0.31.117 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
 
-Baza: 0.31.102. `versionCode = 31116`, `versionName = "0.31.116"`
+Baza: 0.31.102. `versionCode = 31117`, `versionName = "0.31.117"`
 
 0.31.108 = 0.31.107 + poprawiony test (`internetValueShowsFeelsLikeInDescription` sprawdzał `contains("odcz")`,
 a opis „odczyt stabilny" też to zawiera). Kod aplikacji bez zmian.. Zmiana tylko w aplikacji.
@@ -58,6 +58,10 @@ ilustrację-globus `Ilu.pogoda()`; `artKey` kafelka zawsze `zewn`.
   prognozy; przy wartości z czujnika linijka ukryta (`w_f_N`, `android:visibility="gone"`).
 - Aplikacja zapisuje odczuwalną do `piec_pogoda_feels_v1` przy każdym pobraniu prognozy.
 - Test: `WidgetOutdoorSourceTest.labelAndFeelsLikeFollowTheSource`.
+
+## 0.31.117 — domyślny próg Trociniaka 40 °C (centrala 3.58.28)
+* Tylko tekst: notka w arkuszu Pompa C.O. mówi „centrala 3.58.28, domyślnie 40 °C" (decyzja 30.11: Trociniak min
+  40 °C, Kopciuch Temp START 50 / STOP 48 — to nastawy, ustawiane w arkuszu jak dotąd). Kod bez zmian.
 
 ## 0.31.116 — „Temp MIN cyklu" Trociniaka (centrala 3.58.27) + prawdziwy opis trybów pompy
 * Centrala 3.58.27 ma nowy parametr `tempMinTrociniak` (20–60 °C, domyślnie 30): próg temperatury pieca, od
