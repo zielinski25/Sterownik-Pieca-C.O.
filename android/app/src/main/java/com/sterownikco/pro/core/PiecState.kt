@@ -186,6 +186,7 @@ class PiecState {
             tZewn = artValue(valOf("zewn", "t_zewn")),
             tOgrz = artValue(valOf("ogrz", "t_ogrz")),
             tBojler = artValue(valOf("bojler", "t_bojler")),
+            tTrociny = artValue(valOf("ogrz_trociny", "t_trociny")),
             tPanel = artValue(valOf("panel", "t_panel")),
             tPokoj = artValue(valOf("pokoj", "t_pokoj")),
             alarmOgrz = alarm_ogrzewanie,

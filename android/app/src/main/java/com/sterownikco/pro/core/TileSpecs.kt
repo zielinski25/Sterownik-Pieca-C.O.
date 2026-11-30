@@ -382,7 +382,7 @@ fun buildTiles(m: AppModel, weatherCode: Int, isDay: Boolean): List<TileSpec> {
             cls = if (trociny.isFinite()) "c-ember" else "c-none", frac = norm(trociny, 0.0, 90.0),
             desc = symDesc("ogrz_trociny", if (trociny.isFinite()) "czujnik zasobnika" else "oczekiwanie na odczyt"),
             badge = badge("ogrz_trociny")?.first ?: "LIVE", badgeCls = badge("ogrz_trociny")?.second ?: "live",
-            sim = S.symAktywna("ogrz_trociny"), stale = stale, artKey = "bojler"
+            sim = S.symAktywna("ogrz_trociny"), stale = stale, artKey = "trociny" // [0.31.115] kocioł z lejem
         )
     )
     val ogrzAvg = S.valOf("ogrz_sr", "t_ogrz_sr")

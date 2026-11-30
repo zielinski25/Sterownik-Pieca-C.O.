@@ -1,6 +1,6 @@
-# SterownikCO Android 0.31.114 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
+# SterownikCO Android 0.31.115 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
 
-Baza: 0.31.102. `versionCode = 31114`, `versionName = "0.31.114"`
+Baza: 0.31.102. `versionCode = 31115`, `versionName = "0.31.115"`
 
 0.31.108 = 0.31.107 + poprawiony test (`internetValueShowsFeelsLikeInDescription` sprawdzał `contains("odcz")`,
 a opis „odczyt stabilny" też to zawiera). Kod aplikacji bez zmian.. Zmiana tylko w aplikacji.
@@ -58,6 +58,13 @@ ilustrację-globus `Ilu.pogoda()`; `artKey` kafelka zawsze `zewn`.
   prognozy; przy wartości z czujnika linijka ukryta (`w_f_N`, `android:visibility="gone"`).
 - Aplikacja zapisuje odczuwalną do `piec_pogoda_feels_v1` przy każdym pobraniu prognozy.
 - Test: `WidgetOutdoorSourceTest.labelAndFeelsLikeFollowTheSource`.
+
+## 0.31.115 — ikona kafelka „Temperatura trocin" = kocioł z lejem na trociny
+* Kafelek trocin używał dotąd rysunku bojlera (`artKey = "bojler"`). Nowa ilustracja `Ilu.trociny()`: korpus i
+  drzwiczki jak „Piec C.O.", nad nim trapezowy lej (zasobnik) wypełniony trocinami. Płomień i poświata wg
+  temperatury trocin (brak odczytu = zgaszony, ≤ 30 °C słaby, 30–35 °C średni, > 35 °C pełny z iskrami = próg
+  pracy mieszadła, > 50 °C ciemniejszy). `ArtState.tTrociny`, klucz `troc_cold/warm/work/hot`. Ten sam rysunek
+  jest w centrali 3.58.26 (`ILU.trociny`, Ustawienia WWW).
 
 ## 0.31.114 — mieszadło na wykresie jako pionowe kreski
 * Mieszadło pracuje krótko (30 s co 10 min), więc schodkowa linia z poziomą kreską STOI była zbędna. Teraz
