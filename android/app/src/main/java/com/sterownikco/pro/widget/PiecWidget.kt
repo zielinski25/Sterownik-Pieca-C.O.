@@ -411,7 +411,8 @@ internal object WidgetNetFallback {
 
 /** [0.31.102] Temperatura z prognozy dla widżetu: tylko świeża (≤ 2 h) i w sensownym zakresie. */
 internal object WidgetForecast {
-    private const val FRESH_MS = 2L * 60L * 60_000L
+    /** [0.31.110] 3 h: usługa odświeża prognozę co 30 min, więc 3 h = kilka nieudanych prób z rzędu (brak sieci). */
+    private const val FRESH_MS = 3L * 60L * 60_000L
     fun read(rawTemp: String?, savedAtMs: Long, nowMs: Long = System.currentTimeMillis()): Double? {
         if (savedAtMs <= 0L || nowMs - savedAtMs !in 0L..FRESH_MS) return null
         val t = rawTemp?.trim()?.replace(',', '.')?.toDoubleOrNull() ?: return null

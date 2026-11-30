@@ -1,7 +1,9 @@
 package com.sterownikco.pro.widget
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WidgetOutdoorSourceTest {
@@ -21,7 +23,8 @@ class WidgetOutdoorSourceTest {
         assertEquals(-2.5, WidgetForecast.read("-2.5", now - 5 * 60_000L, now)!!, 1e-9)
         assertEquals(7.0, WidgetForecast.read("7,0", now - 5 * 60_000L, now)!!, 1e-9)
         assertEquals(0.0, WidgetForecast.read("0.0", now, now)!!, 1e-9)
-        assertNull(WidgetForecast.read("5.0", now - 3 * 60 * 60_000L, now))   // za stara
+        assertNull(WidgetForecast.read("5.0", now - 4 * 60 * 60_000L, now))   // za stara (>3 h)
+        assertEquals(5.0, WidgetForecast.read("5.0", now - 2 * 60 * 60_000L - 1L, now)!!, 1e-9) // 2 h+ nadal OK (0.31.110)
         assertNull(WidgetForecast.read("5.0", 0L, now))                        // brak czasu
         assertNull(WidgetForecast.read("5.0", now + 60_000L, now))             // zegar cofnięty
         assertNull(WidgetForecast.read(null, now, now))
@@ -58,5 +61,17 @@ class WidgetOutdoorSourceTest {
         assertEquals("odcz. -8,2°", WidgetNetFallback.feelsText(true, -8.2))
         assertNull(WidgetNetFallback.feelsText(false, -8.2))
         assertNull(WidgetNetFallback.feelsText(true, null))
+    }
+
+    /** [0.31.110] Odświeżanie prognozy dla widżetu w tle: co 30 min, po błędzie najwcześniej za 5 min. */
+    @Test fun backgroundForecastRefreshIsDueEvery30MinutesOnly() {
+        val e = 1_000_000L
+        assertTrue(WidgetForecastRefresher.isDue(true, 0L, now, 0L, e))                               // nic nie zapisano
+        assertTrue(WidgetForecastRefresher.isDue(true, now - 31 * 60_000L, now, 0L, e))               // 31 min
+        assertFalse(WidgetForecastRefresher.isDue(true, now - 10 * 60_000L, now, 0L, e))              // 10 min — świeża
+        assertTrue(WidgetForecastRefresher.isDue(true, now + 60_000L, now, 0L, e))                    // zegar cofnięty
+        assertFalse(WidgetForecastRefresher.isDue(true, 0L, now, e - 60_000L, e))                     // próba minutę temu
+        assertTrue(WidgetForecastRefresher.isDue(true, 0L, now, e - 6 * 60_000L, e))                  // próba 6 min temu
+        assertFalse(WidgetForecastRefresher.isDue(false, 0L, now, 0L, e))                             // wyłączone
     }
 }

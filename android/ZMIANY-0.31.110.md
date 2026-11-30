@@ -1,6 +1,6 @@
-# SterownikCO Android 0.31.109 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
+# SterownikCO Android 0.31.110 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
 
-Baza: 0.31.102. `versionCode = 31109`, `versionName = "0.31.109"`
+Baza: 0.31.102. `versionCode = 31110`, `versionName = "0.31.110"`
 
 0.31.108 = 0.31.107 + poprawiony test (`internetValueShowsFeelsLikeInDescription` sprawdzał `contains("odcz")`,
 a opis „odczyt stabilny" też to zawiera). Kod aplikacji bez zmian.. Zmiana tylko w aplikacji.
@@ -58,6 +58,18 @@ ilustrację-globus `Ilu.pogoda()`; `artKey` kafelka zawsze `zewn`.
   prognozy; przy wartości z czujnika linijka ukryta (`w_f_N`, `android:visibility="gone"`).
 - Aplikacja zapisuje odczuwalną do `piec_pogoda_feels_v1` przy każdym pobraniu prognozy.
 - Test: `WidgetOutdoorSourceTest.labelAndFeelsLikeFollowTheSource`.
+
+## 0.31.110 — widżet pokazywał „—" zamiast temperatury z internetu
+Przyczyna: prognozę dla widżetu (`piec_pogoda_temp_v1` + czas) zapisywała **tylko aplikacja na pierwszym
+planie**, a widżet uznawał ją za świeżą przez 2 h. Telefon leżał dłużej bez otwierania aplikacji → prognoza
+wygasała → czujnik nie daje odczytu, prognoza nieaktualna → „—".
+Naprawa: nowy `widget/WidgetForecastRefresher` wywoływany z pętli minutowej `AlarmMonitorService` (ta sama
+usługa, która wpycha do widżetu dane z centrali): gdy auto-zastępowanie jest włączone (lub źródłem kafelka
+jest Pogoda) i zapisana prognoza ma ≥ 30 min, pobiera bieżące Open-Meteo (1 dzień), zapisuje temp/RH/
+odczuwalną + czas i przerysowuje widżety. Po nieudanej próbie następna najwcześniej za 5 min. Nie dotyka
+cache zakładki Pogoda. Okno świeżości widżetu 2 h → 3 h (kilka nieudanych prób z rzędu = brak sieci).
+Testy: `WidgetOutdoorSourceTest.backgroundForecastRefreshIsDueEvery30MinutesOnly` + zaktualizowany
+`forecastIsUsedOnlyWhenFreshAndSane`.
 
 ## Przełącznik
 Arkusz **Temperatura zewnętrzna** oraz **Wilgotność** → sekcja **GDY CZUJNIK NIE DAJE ODCZYTU**:

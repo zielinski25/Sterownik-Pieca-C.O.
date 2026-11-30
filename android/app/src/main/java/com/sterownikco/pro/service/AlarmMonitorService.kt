@@ -320,6 +320,16 @@ class AlarmMonitorService : Service() {
                 Log.w(TAG, "Historia w tle: blad pobierania", e)
             }
 
+            // [0.31.110] Prognoza dla widżetu także gdy aplikacja jest zamknięta — inaczej po 2 h
+            // bez otwierania aplikacji pole ZEWN. (z internetu) pokazywało „—".
+            try {
+                com.sterownikco.pro.widget.WidgetForecastRefresher.refreshIfDue(applicationContext)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Prognoza dla widżetu w tle: blad", e)
+            }
+
             val elapsedMs = SystemClock.elapsedRealtime() - cycleStartedAt
             val waitMs = (BACKGROUND_STATUS_POLL_MS - elapsedMs).coerceAtLeast(1_000L)
             delay(waitMs)
