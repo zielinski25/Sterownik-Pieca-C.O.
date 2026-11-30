@@ -1,6 +1,6 @@
-# SterownikCO Android 0.31.115 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
+# SterownikCO Android 0.31.116 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
 
-Baza: 0.31.102. `versionCode = 31115`, `versionName = "0.31.115"`
+Baza: 0.31.102. `versionCode = 31116`, `versionName = "0.31.116"`
 
 0.31.108 = 0.31.107 + poprawiony test (`internetValueShowsFeelsLikeInDescription` sprawdzał `contains("odcz")`,
 a opis „odczyt stabilny" też to zawiera). Kod aplikacji bez zmian.. Zmiana tylko w aplikacji.
@@ -58,6 +58,18 @@ ilustrację-globus `Ilu.pogoda()`; `artKey` kafelka zawsze `zewn`.
   prognozy; przy wartości z czujnika linijka ukryta (`w_f_N`, `android:visibility="gone"`).
 - Aplikacja zapisuje odczuwalną do `piec_pogoda_feels_v1` przy każdym pobraniu prognozy.
 - Test: `WidgetOutdoorSourceTest.labelAndFeelsLikeFollowTheSource`.
+
+## 0.31.116 — „Temp MIN cyklu" Trociniaka (centrala 3.58.27) + prawdziwy opis trybów pompy
+* Centrala 3.58.27 ma nowy parametr `tempMinTrociniak` (20–60 °C, domyślnie 30): próg temperatury pieca, od
+  którego tryb czasowy pompy (Trociniak, Czas ON / Czas OFF) w ogóle cyka; poniżej pompa stoi, powrót przy
+  progu + 2 °C. Dotąd próg był sztywny: 55 °C (powrót 60 °C) — przy piecu 43–56 °C pompa stała cały dzień.
+* Arkusz **Pompa C.O.** → „Parametry trybu Czasowego (Trociniak)": nowy wiersz **Temp MIN cyklu** (`ustaw
+  tempMinTrociniak N`), pod diagramem cyklu linijka „cykl działa od N °C pieca…"; gdy centrala jest starsza
+  niż 3.58.27 (pole nie przychodzi) — pole bez wartości i podpis „cykl działa dopiero od 55 °C".
+* Poprawiona notka u góry arkusza: AUTO **nie** wybiera między Trociniakiem a Kopciuchem — to osobny tryb
+  (pompa przy piecu > 55 °C do ustabilizowania powrotu, potem przerwa Czas OFF; poniżej 55 °C stoi).
+* `PiecState.tempMinTrociniak` (`intField`, 20–60). Wykres pompy: centrala 3.58.27 zapamiętuje każde załączenie
+  pompy między próbkami (zatrzask jak dla mieszadła), więc 1-minutowe cykle są widoczne — bez zmian w aplikacji.
 
 ## 0.31.115 — ikona kafelka „Temperatura trocin" = kocioł z lejem na trociny
 * Kafelek trocin używał dotąd rysunku bojlera (`artKey = "bojler"`). Nowa ilustracja `Ilu.trociny()`: korpus i

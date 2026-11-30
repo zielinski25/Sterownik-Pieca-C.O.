@@ -4204,6 +4204,7 @@ body.mode-phone-frame #phone {
     ip: '', firmware: '', uptime: NaN, appVersion: 'v0.30.5',
     wifi_rssi: NaN, wifi_quality: NaN, ping_ms: NaN, wifi_ssid: '', weatherCode: NaN,
     czasOn: NaN, czasOff: NaN, tempOn: NaN, tempOff: NaN, antystopWlaczony: false, antystopDni: NaN,
+    tempMinTrociniak: NaN, // [v3.58.27] próg °C pieca dla cyklu Trociniaka
     mieszadloWlaczony: false, mieszadloCzasOn: NaN, mieszadloCzasOff: NaN,
     tempZadServo: NaN, histerServo: NaN, skokKlapy: NaN, skokSyberka: NaN, odchylTemp: NaN, mnoznik: NaN,
     progAlarmTemp: NaN, progAlarmDym: NaN, dymCzasOn: NaN, dymCzasOff: NaN,
@@ -4826,7 +4827,7 @@ body.mode-phone-frame #phone {
       t_panel: [0, 140], t_pokoj: [8, 45], t_powrot: [10, 95], t_trociny: [0, 90],
       cisnienie: [900, 1100], wilgotnosc: [10, 100], dym: [0, 4095],
       tryb_serwa: [1, 3], klapa: [0, 180], syberka: [0, 90], wybor: [1, 3], czasOn: [1, 255], czasOff: [1, 255],
-      tempOn: [0, 100], tempOff: [0, 100], antystopDni: [1, 45], mieszadloCzasOn: [1, 255],
+      tempOn: [0, 100], tempOff: [0, 100], tempMinTrociniak: [20, 60], antystopDni: [1, 45], mieszadloCzasOn: [1, 255],
       mieszadloCzasOff: [1, 180], tempZadServo: [0, 100], histerServo: [0, 50],
       skokKlapy: [1, 100], skokSyberka: [1, 100], odchylTemp: [1, 50], mnoznik: [1, 10],
       progAlarmTemp: [0, 100], progAlarmDym: [0, 4095], dymCzasOn: [20, 600],
@@ -4839,6 +4840,7 @@ body.mode-phone-frame #phone {
     const integerKeys = new Set([
       'tryb_serwa', 'trybSerwa', 'klapa', 'syberka', 'wybor', 'czasOn', 'czasOff',
       'antystopDni', 'mieszadloCzasOn', 'mieszadloCzasOff', 'skokKlapy', 'skokSyberka',
+      'tempMinTrociniak', // [v3.58.27]
       'odchylTemp', 'mnoznik', 'progAlarmDym', 'dymCzasOn', 'dymCzasOff',
       'dymCzasStabilizacji', 'dymTrybPracy', 'pompa_override_min', 'mieszadlo_override_min',
       'serwo_override_min', 'dzien', 'miesiac', 'rok', 'wifi_quality', 'ping_ms', 'rozpalanie_pozostalo_s',
@@ -5134,7 +5136,7 @@ body.mode-phone-frame #phone {
       pompa_override_min: 0, mieszadlo_override_min: 0, serwo_override_min: 0,
       rtc_ok: true, dzien: new Date().getDate(), miesiac: new Date().getMonth() + 1, rok: new Date().getFullYear(),
       ip: '', firmware: '', uptime: 0, wifi_rssi: NaN, wifi_quality: NaN, ping_ms: NaN, wifi_ssid: '',
-      czasOn: 10, czasOff: 30, tempOn: 60, tempOff: 50, antystopWlaczony: true, antystopDni: 10,
+      czasOn: 10, czasOff: 30, tempOn: 60, tempOff: 50, tempMinTrociniak: 30, antystopWlaczony: true, antystopDni: 10,
       mieszadloWlaczony: true, mieszadloCzasOn: 30, mieszadloCzasOff: 5,
       tempZadServo: 60, histerServo: 2, skokKlapy: 10, skokSyberka: 10, odchylTemp: 5, mnoznik: 2,
       progAlarmTemp: 80, progAlarmDym: 1000, dymCzasOn: 30, dymCzasOff: 120,
@@ -5997,7 +5999,7 @@ body.mode-phone-frame #phone {
     // ─── PANELE POMPY: Interaktywna prezentacja Trociniak (czasowy) vs Kopciuch (temperaturowy) ───
     pompa: () => showSheet('Pompa C.O. — Strategia i sterowanie', 'pump', () => {
       const b = h('div');
-      b.appendChild(note('Wybierz strategię pracy pompy. Trociniak steruje cyklem czasowym, a Kopciuch załącza pompę na podstawie temperatury pieca.'));
+      b.appendChild(note('Wybierz strategię pracy pompy. TROCINIAK: cykl Czas ON / Czas OFF, gdy piec ma co najmniej „Temp MIN cyklu” (domyślnie 30 °C). KOPCIUCH: start przy Temp ON, stop przy Temp OFF. AUTO: osobny tryb — pompa przy piecu > 55 °C aż do ustabilizowania powrotu, potem przerwa Czas OFF; poniżej 55 °C stoi.'));
 
       // Karty wyboru strategii z bogatą grafiką
       const selector = h('div', 'pump-strat-selector');
@@ -6102,6 +6104,7 @@ body.mode-phone-frame #phone {
       b.appendChild(sectionHeader('Parametry trybu Czasowego (Trociniak)'));
       b.appendChild(numInput('Czas ON (Praca)', 'Minuty załączenia pompy w cyklu', 'czasOn', 1, 180, updateDiagrams));
       b.appendChild(numInput('Czas OFF (Postój)', 'Minuty wyłączenia pompy w cyklu', 'czasOff', 1, 180, updateDiagrams));
+      b.appendChild(numInput('Temp MIN cyklu', '°C pieca — poniżej pompa stoi, cykl wraca przy +2 °C', 'tempMinTrociniak', 20, 60, updateDiagrams));
 
       b.appendChild(sectionHeader('Parametry trybu Temperaturowego (Kopciuch)'));
       b.appendChild(numInput('Temp START (ON)', '°C pieca — uruchomienie pompy', 'tempOn', 0, 100, updateDiagrams));

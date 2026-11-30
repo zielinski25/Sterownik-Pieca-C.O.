@@ -103,6 +103,7 @@ class PiecState {
     var czasOff = 0
     var tempOn = 0
     var tempOff = 0
+    var tempMinTrociniak = 0   // [0.31.116] prog °C pieca dla cyklu Trociniaka (centrala 3.58.27)
     var antystopWlaczony = false
     var antystopDni = 0
     var mieszadloWlaczony = false
@@ -230,7 +231,7 @@ class PiecState {
         antystopWlaczony = false; mieszadloWlaczony = false; rtc_ok = false
         tryb_serwa = 0; trybSerwa = 0; klapa = 0; syberka = 0; wybor = 0
         pompa_override_min = 0; mieszadlo_override_min = 0; serwo_override_min = 0
-        czasOn = 0; czasOff = 0; tempOn = 0; tempOff = 0; antystopDni = 0
+        czasOn = 0; czasOff = 0; tempOn = 0; tempOff = 0; antystopDni = 0; tempMinTrociniak = 0
         mieszadloCzasOn = 0; mieszadloCzasOff = 0; tempZadServo = 0; histerServo = 0
         skokKlapy = 0; skokSyberka = 0; odchylTemp = 0; mnoznik = 0
         progAlarmTemp = 0; progAlarmDym = 0; dymCzasOn = 0; dymCzasOff = 0
@@ -375,6 +376,7 @@ class PiecState {
         intField("czasOff", 1, 255) { czasOff = it }
         intField("tempOn", 0, 100) { tempOn = it }
         intField("tempOff", 0, 100) { tempOff = it }
+        intField("tempMinTrociniak", 20, 60) { tempMinTrociniak = it }
         intField("antystopDni", 1, 45) { antystopDni = it }
         intField("mieszadloCzasOn", 1, 255) { mieszadloCzasOn = it }
         intField("mieszadloCzasOff", 1, 180) { mieszadloCzasOff = it }

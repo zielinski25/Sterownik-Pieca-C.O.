@@ -95,7 +95,7 @@ fun PompaSheet(m: AppModel) {
     val modePresentation = m.pumpModePresentation()
     val wybor = modePresentation.mode ?: -1
     val modeKnown = modePresentation.mode != null
-    Note("Wybierz strategię pracy pompy. Trociniak steruje cyklem czasowym, a Kopciuch załącza pompę na podstawie temperatury pieca.")
+    Note("Wybierz strategię pracy pompy. TROCINIAK: cykl Czas ON / Czas OFF, gdy piec ma co najmniej \"Temp MIN cyklu\" (centrala 3.58.27, domyślnie 30 °C). KOPCIUCH: załącza przy Temp START, wyłącza przy Temp STOP. AUTO: osobny tryb — pompa pracuje przy piecu powyżej 55 °C aż do ustabilizowania powrotu, potem przerwa Czas OFF; poniżej 55 °C stoi.")
     if (!modeKnown) Note("Aktualny tryb: oczekiwanie na odczyt z centrali.")
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         StratOpt("⏱️", "TROCINIAK", "Tryb Czasowy", wybor == 1) {
@@ -141,6 +141,10 @@ fun PompaSheet(m: AppModel) {
                     Text("🟢 Załączenie pompy przez ${S.czasOn} min", fontSize = 7.5.sp, color = Pal.TextDim, modifier = Modifier.weight(1f))
                     Text("⚪ Przerwa/odpoczynek kotła ${S.czasOff} min", fontSize = 7.5.sp, color = Pal.TextDim)
                 }
+                // [0.31.116] prog cyklu z centrali 3.58.27; starsza centrala nie wysyla pola -> stary sztywny prog 55 °C
+                val progTxt = if (S.hasData("tempMinTrociniak")) "cykl działa od ${S.tempMinTrociniak} °C pieca (poniżej pompa stoi, powrót przy ${S.tempMinTrociniak + 2} °C)"
+                              else "centrala starsza niż 3.58.27: cykl działa dopiero od 55 °C pieca (powrót przy 60 °C)"
+                Text("🌡️ $progTxt", fontSize = 7.5.sp, color = Pal.TextDim, modifier = Modifier.padding(top = 2.dp))
             } else {
                 DiagHead("⏱️ TROCINIAK — CYKL CZASOWY POMPY", "—")
                 Text("Oczekiwanie na prawidłowe nastawy cyklu z centrali.", fontSize = 8.sp, color = Pal.TextDim)
@@ -231,6 +235,9 @@ fun PompaSheet(m: AppModel) {
     }
     NumRow("Czas OFF (Postój)", "Minuty wyłączenia pompy w cyklu", S.czasOff, 1, 180, known = S.hasData("czasOff")) { v ->
         m.commitNum("Czas OFF (Postój)", "czasOff", 1, 180, v)
+    }
+    NumRow("Temp MIN cyklu", "°C pieca — poniżej pompa stoi, cykl wraca przy +2 °C (centrala 3.58.27+)", S.tempMinTrociniak, 20, 60, known = S.hasData("tempMinTrociniak")) { v ->
+        m.commitNum("Temp MIN cyklu", "tempMinTrociniak", 20, 60, v)
     }
     SectionHeader("Parametry trybu Temperaturowego (Kopciuch)")
     NumRow("Temp START (ON)", "°C pieca — uruchomienie pompy", S.tempOn, 0, 100, known = S.hasData("tempOn")) { v ->
