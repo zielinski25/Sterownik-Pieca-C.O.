@@ -15,6 +15,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,6 +28,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -41,6 +44,7 @@ import com.picommander.app.ui.Screen
 @Composable
 fun TerminalScreen(model: AppModel) {
     val d = model.current
+    val clipboard = LocalClipboardManager.current
     var cmd by remember { mutableStateOf("") }
     var histIdx by remember { mutableStateOf(-1) }
 
@@ -55,6 +59,23 @@ fun TerminalScreen(model: AppModel) {
                     TextButton(onClick = { model.screen = Screen.MENU }) {
                         Text("←", fontSize = 18.sp, color = Pal.accent)
                     }
+                },
+                actions = {
+                    // 📋 — kopiuje SAMĄ odpowiedź (bez komendy)
+                    IconButton(onClick = {
+                        if (model.lastAnswer.isBlank()) {
+                            model.toast = "Brak odpowiedzi do skopiowania"
+                        } else {
+                            clipboard.setText(AnnotatedString(model.lastAnswer))
+                            model.toast = "Skopiowano samą odpowiedź"
+                        }
+                    }) { Text("📋", fontSize = 18.sp) }
+                    // 🧹 — czyści ekran terminala
+                    IconButton(onClick = {
+                        model.termOut = ""
+                        model.lastAnswer = ""
+                        model.toast = "Wyczyszczono terminal"
+                    }) { Text("🧹", fontSize = 18.sp) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Pal.bg,
@@ -85,10 +106,13 @@ fun TerminalScreen(model: AppModel) {
                 ) {
                     d.quickCmds.forEach { q ->
                         TextButton(
-                            onClick = { cmd = q },
+                            onClick = {
+                                cmd = q
+                                model.runCommand(q)
+                            },
                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
                         ) {
-                            Text(q, fontSize = 11.sp, color = Pal.accent, maxLines = 1)
+                            Text("▶ $q", fontSize = 11.sp, color = Pal.accent, maxLines = 1)
                         }
                     }
                 }

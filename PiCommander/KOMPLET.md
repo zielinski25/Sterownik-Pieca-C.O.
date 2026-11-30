@@ -1,6 +1,6 @@
 # PiCommander — KOMPLET (stan prac)
 
-**Stan:** 0.3.1 (2026-11-30) — przebudowa UI na wzór RaspController: jasny motyw,
+**Stan:** 0.3.2 (2026-11-30) — przebudowa UI na wzór RaspController: jasny motyw,
 kropki statusu, menu funkcji urządzenia, informacje/monitor/procesy, formularz
 z czasem oczekiwania, pasek klawiszy w terminalu, ścieżka okruszkowa w plikach.
 
@@ -25,6 +25,8 @@ z czasem oczekiwania, pasek klawiszy w terminalu, ścieżka okruszkowa w plikach
   terminala (↑↓ ~ / | - > & ;), ścieżka okruszkowa w plikach. **25 testów.**
 - **0.3.1** — naprawa kompilacji (dwukropek zamiast `else` w AddDeviceScreen);
   cały kod zweryfikowany kompilatorem Kotlin w piaskownicy.
+- **0.3.2** — powłoka SSH: ▶ przy komendach = wykonanie jednym dotknięciem
+  (bez okienek), 📋 kopiuje samą odpowiedź, 🧹 czyści ekran terminala.
 
 ## Testy
 25 testów jednostkowych (DeviceTest, NetToolsTest, FormatTest, CmdParseTest) —

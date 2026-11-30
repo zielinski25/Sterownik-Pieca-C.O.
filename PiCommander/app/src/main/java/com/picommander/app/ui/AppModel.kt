@@ -55,6 +55,7 @@ class AppModel(private val ctx: Context) {
     // --- terminal ---
     var termBusy by mutableStateOf(false)
     var termOut by mutableStateOf("Wpisz komendę i naciśnij WYKONAJ.")
+    var lastAnswer by mutableStateOf("")
     val termHistory = mutableStateListOf<String>()
 
     // --- pliki ---
@@ -171,10 +172,12 @@ class AppModel(private val ctx: Context) {
         termOut = "Łączę z ${d.host}…"
         scope.launch {
             val r = withContext(Dispatchers.IO) { SshClient(d).exec(cmd) }
-            termOut = when (r) {
+            val out = when (r) {
                 is Res.Ok -> r.value.ifBlank { "(brak wyniku)" }
                 is Res.Err -> "BŁĄD: ${r.msg}"
             }
+            termOut = out
+            lastAnswer = out
             termBusy = false
         }
     }

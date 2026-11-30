@@ -1,5 +1,13 @@
 # ZMIANY — PiCommander
 
+## 0.3.2 — szybkie komendy jednym przyciskiem (2026-11-30)
+
+### Powłoka SSH
+- **▶ przy zapisanych komendach** — jedno dotknięcie od razu WYKONAJE komendę
+  (wkleja i odpala automatycznie, bez żadnych okienek i bez przycisku WYKONAJ).
+- **📋 kopiuje samą odpowiedź** (bez komendy i bez historii) do schowka.
+- **🧹 czyści ekran terminala** (pole komendy zostaje).
+
 ## 0.3.1 — naprawa kompilacji 0.3.0 (2026-11-30)
 
 0.3.0 nie przeszła kompilacji („Syntax error" w AddDeviceScreen.kt): w przycisku
