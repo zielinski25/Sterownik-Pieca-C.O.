@@ -81,33 +81,49 @@ fun DeviceMenuScreen(model: AppModel) {
                     }
                 }
 
-                MenuItem("\uD83D\uDDA5\uFE0F", "Powłoka SSH", "Wykonuj komendy na urządzeniu") {
-                    model.screen = Screen.TERMINAL
+                val isEsp = d != null && d.isEsp()
+                val hasHttp = d != null && d.effHttpPort() > 0
+
+                if (hasHttp) {
+                    MenuItem("\uD83C\uDF10", "Panel WWW", "Interfejs WWW urządzenia (ESP, kamery, serwery)") {
+                        model.screen = Screen.WEB
+                    }
                 }
-                MenuItem("\uD83D\uDCC1", "Menedżer plików", "Przeglądaj, edytuj, wgrywaj i pobieraj pliki") {
-                    model.filesPath = ""
-                    model.files.clear()
-                    model.screen = Screen.FILES
-                    model.refreshFiles()
+                if (!isEsp) {
+                    MenuItem("\uD83D\uDDA5\uFE0F", "Powłoka SSH", "Wykonuj komendy na urządzeniu") {
+                        model.screen = Screen.TERMINAL
+                    }
+                    MenuItem("\uD83D\uDCC1", "Menedżer plików", "Przeglądaj, edytuj, wgrywaj i pobieraj pliki") {
+                        model.filesPath = ""
+                        model.files.clear()
+                        model.screen = Screen.FILES
+                        model.refreshFiles()
+                    }
                 }
-                MenuItem("\u26A1", "Polecenia niestandardowe", "Szybkie komendy jednym dotknięciem") {
+                MenuItem("\u26A1", "Polecenia niestandardowe",
+                    if (isEsp) "Szybkie żądania HTTP jednym dotknięciem"
+                    else "Szybkie komendy jednym dotknięciem") {
                     model.screen = Screen.QUICK
                 }
-                MenuItem("\u2139\uFE0F", "Informacje o urządzeniu", "System, uptime, architektura") {
-                    model.screen = Screen.INFO
-                }
-                MenuItem("\uD83D\uDCCA", "Monitorowanie", "Obciążenie, RAM, dysk") {
-                    model.screen = Screen.MONITOR
-                }
-                MenuItem("\uD83D\uDCCB", "Lista procesów", "Co działa na urządzeniu") {
-                    model.screen = Screen.PROCS
+                if (!isEsp) {
+                    MenuItem("\u2139\uFE0F", "Informacje o urządzeniu", "System, uptime, architektura") {
+                        model.screen = Screen.INFO
+                    }
+                    MenuItem("\uD83D\uDCCA", "Monitorowanie", "Obciążenie, RAM, dysk") {
+                        model.screen = Screen.MONITOR
+                    }
+                    MenuItem("\uD83D\uDCCB", "Lista procesów", "Co działa na urządzeniu") {
+                        model.screen = Screen.PROCS
+                    }
                 }
                 MenuItem("✏️", "Edytuj urządzenie", "Dane połączenia, hasło, notatki") {
                     model.editing = d
                     model.screen = Screen.ADD
                 }
-                MenuItem("⚡", "Wake-on-LAN", "Wybudź urządzenie magicznym pakietem") {
-                    if (d != null) model.sendWol(d)
+                if (!isEsp) {
+                    MenuItem("⚡", "Wake-on-LAN", "Wybudź urządzenie magicznym pakietem") {
+                        if (d != null) model.sendWol(d)
+                    }
                 }
                 MenuItem("\uD83D\uDD0D", "Test połączenia", "Sprawdź, czy urządzenie odpowiada") {
                     if (d != null) model.testDevice(d)

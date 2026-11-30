@@ -51,6 +51,7 @@ fun AddDeviceScreen(model: AppModel) {
     var name by remember { mutableStateOf(e?.name ?: "") }
     var host by remember { mutableStateOf(e?.host ?: "") }
     var port by remember { mutableStateOf((e?.port ?: 22).toString()) }
+    var httpPort by remember { mutableStateOf((e?.httpPort ?: 0).toString()) }
     var timeout by remember { mutableStateOf((e?.timeoutSec ?: 15).toString()) }
     var user by remember { mutableStateOf(e?.user ?: "") }
     var password by remember { mutableStateOf(e?.password ?: "") }
@@ -66,11 +67,13 @@ fun AddDeviceScreen(model: AppModel) {
 
     fun buildDevice(): Device? {
         val p = port.trim().toIntOrNull()
+        val hp = httpPort.trim().toIntOrNull()
         val t = timeout.trim().toIntOrNull()
         return when {
             name.isBlank() -> { error = "Podaj nazwę urządzenia"; null }
             host.isBlank() -> { error = "Podaj nazwę hosta / adres IP"; null }
             p == null || p !in 1..65535 -> { error = "Port SSH musi być liczbą 1–65535"; null }
+            hp == null || hp !in 0..65535 -> { error = "Port HTTP: 0 (brak) albo 1–65535"; null }
             t == null || t !in 2..120 -> { error = "Czas oczekiwania: 2–120 sekund"; null }
             else -> {
                 error = null
@@ -86,7 +89,8 @@ fun AddDeviceScreen(model: AppModel) {
                     note = note.trim(),
                     timeoutSec = t,
                     authMode = authMode,
-                    quickCmds = quick.split("\n").map { it.trim() }.filter { it.isNotBlank() }
+                    quickCmds = quick.split("\n").map { it.trim() }.filter { it.isNotBlank() },
+                    httpPort = hp
                 )
             }
         }
@@ -156,6 +160,15 @@ fun AddDeviceScreen(model: AppModel) {
                 modifier = Modifier.fillMaxWidth()
             )
 
+            Label("Port HTTP (panel WWW, 0 = brak):")
+            OutlinedTextField(
+                value = httpPort,
+                onValueChange = { httpPort = it },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth()
+            )
+
             Label("Czas oczekiwania (sek):")
             OutlinedTextField(
                 value = timeout,
@@ -217,6 +230,9 @@ fun AddDeviceScreen(model: AppModel) {
                             text = { Text(t) },
                             onClick = {
                                 type = t
+                                if (t == "ESP" && (httpPort.isBlank() || httpPort == "0")) {
+                                    httpPort = "80"
+                                }
                                 typeMenu = false
                             }
                         )

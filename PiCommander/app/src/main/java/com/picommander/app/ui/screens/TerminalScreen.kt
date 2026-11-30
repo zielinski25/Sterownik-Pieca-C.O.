@@ -53,7 +53,11 @@ fun TerminalScreen(model: AppModel) {
         topBar = {
             TopAppBar(
                 title = {
-                    Text("Powłoka SSH — ${d?.name ?: "?"}", fontWeight = FontWeight.Bold)
+                    Text(
+                        (if (d != null && d.isEsp()) "Polecenia HTTP — " else "Powłoka SSH — ") +
+                                (d?.name ?: "?"),
+                        fontWeight = FontWeight.Bold
+                    )
                 },
                 navigationIcon = {
                     TextButton(onClick = { model.screen = Screen.MENU }) {
@@ -74,7 +78,11 @@ fun TerminalScreen(model: AppModel) {
                 .padding(horizontal = 12.dp)
         ) {
             Text(
-                "${d?.user ?: ""}@${d?.host ?: ""}:${d?.port ?: 0}",
+                if (d != null && d.isEsp()) {
+                    "HTTP → ${d.host}:${d.effHttpPort().coerceAtLeast(80)}"
+                } else {
+                    "${d?.user ?: ""}@${d?.host ?: ""}:${d?.port ?: 0}"
+                },
                 color = Pal.textDim,
                 fontSize = 12.sp
             )

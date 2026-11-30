@@ -20,8 +20,18 @@ data class Device(
     val timeoutSec: Int = 15,
     val authMode: String = "HASLO",
     val quickCmds: List<String> = emptyList(),
-    val favDirs: List<String> = emptyList()
+    val favDirs: List<String> = emptyList(),
+    val httpPort: Int = 0
 ) {
+    /** Czy urządzenie jest typu ESP (sterowanie przez HTTP, bez SSH). */
+    fun isEsp(): Boolean = type == "ESP"
+
+    /** Efektywny port panelu WWW: 0 = brak; ESP bez ustawień ma domyślnie 80. */
+    fun effHttpPort(): Int = when {
+        httpPort > 0 -> httpPort
+        isEsp() -> 80
+        else -> 0
+    }
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
         put("name", name)
@@ -36,6 +46,7 @@ data class Device(
         put("authMode", authMode)
         put("quick", JSONArray(quickCmds))
         put("favs", JSONArray(favDirs))
+        put("httpPort", httpPort)
     }
 
     companion object {
@@ -65,7 +76,8 @@ data class Device(
             timeoutSec = o.optInt("timeoutSec", 15),
             authMode = o.optString("authMode", "HASLO"),
             quickCmds = jsonToList(o.optJSONArray("quick")),
-            favDirs = jsonToList(o.optJSONArray("favs"))
+            favDirs = jsonToList(o.optJSONArray("favs")),
+            httpPort = o.optInt("httpPort", 0)
         )
 
         private fun jsonToList(arr: JSONArray?): List<String> {

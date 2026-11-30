@@ -22,7 +22,8 @@ class DeviceTest {
             timeoutSec = 25,
             authMode = "KLUCZE",
             quickCmds = listOf("systemctl status ryby", "tail -n 20 /var/log/ryby.log"),
-            favDirs = listOf("/home/root", "/etc")
+            favDirs = listOf("/home/root", "/etc"),
+            httpPort = 8080
         )
         val d2 = Device.fromJson(JSONObject(d.toJson().toString()))
         assertEquals(d, d2)
@@ -40,6 +41,14 @@ class DeviceTest {
         assertEquals("HASLO", d.authMode)
         assertTrue(d.quickCmds.isEmpty())
         assertTrue(d.favDirs.isEmpty())
+        assertEquals(0, d.httpPort)
+    }
+
+    @Test
+    fun efektywny_port_http_dla_esp_i_zwyklych() {
+        assertEquals(80, Device(id = "a", name = "e", host = "h", type = "ESP").effHttpPort())
+        assertEquals(0, Device(id = "a", name = "p", host = "h", type = "RPI").effHttpPort())
+        assertEquals(8080, Device(id = "a", name = "p", host = "h", type = "RPI", httpPort = 8080).effHttpPort())
     }
 
     @Test

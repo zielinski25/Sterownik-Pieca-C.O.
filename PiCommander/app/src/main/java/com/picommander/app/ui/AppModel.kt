@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.picommander.app.core.Device
+import com.picommander.app.core.HttpClient
 import com.picommander.app.core.NetTools
 import com.picommander.app.core.Prefs
 import com.picommander.app.core.RemoteFile
@@ -32,7 +33,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.UUID
 
-enum class Screen { LIST, MENU, ADD, SCANNER, TERMINAL, FILES, INFO, MONITOR, PROCS, QUICK }
+enum class Screen { LIST, MENU, ADD, SCANNER, TERMINAL, FILES, INFO, MONITOR, PROCS, QUICK, WEB }
 
 data class ScanHit(val ip: String, val ports: List<Int>)
 
@@ -159,7 +160,10 @@ class AppModel(private val ctx: Context) {
         scope.launch {
             snapshot.forEach { d ->
                 launch {
-                    val up = withContext(Dispatchers.IO) { probe(d.host, d.port, 600) }
+                    val up = withContext(Dispatchers.IO) {
+                        probe(d.host, d.port, 600) ||
+                                (d.effHttpPort() > 0 && probe(d.host, d.effHttpPort(), 600))
+                    }
                     onlineMap[d.id] = up
                 }
             }
@@ -181,6 +185,18 @@ class AppModel(private val ctx: Context) {
 
     fun testDevice(d: Device) {
         toast = "Testuję ${d.host}…"
+        if (d.isEsp()) {
+            scope.launch {
+                val u = HttpClient.url(d.host, d.effHttpPort().coerceAtLeast(80), "/")
+                val r = withContext(Dispatchers.IO) { HttpClient.get(u) }
+                toast = when {
+                    r.code in 200..299 -> "✓ ${d.name} — HTTP ${r.code} OK"
+                    r.code == -1 -> "✗ ${d.name}: ${r.body}"
+                    else -> "✗ ${d.name}: HTTP ${r.code}"
+                }
+            }
+            return
+        }
         scope.launch {
             val r = withContext(Dispatchers.IO) { SshClient(d).test() }
             toast = when (r) {
@@ -226,6 +242,10 @@ class AppModel(private val ctx: Context) {
     fun runCommand(cmd: String) {
         val d = current ?: return
         if (cmd.isBlank()) return
+        if (d.isEsp() || cmd.startsWith("http://") || cmd.startsWith("https://")) {
+            runHttp(d, cmd)
+            return
+        }
         if (!termHistory.contains(cmd)) termHistory.add(0, cmd)
         termBusy = true
         termOut = "Łączę z ${d.host}…"
@@ -238,6 +258,39 @@ class AppModel(private val ctx: Context) {
             termOut = out
             lastAnswer = out
             termBusy = false
+        }
+    }
+
+    /** Polecenie dla urządzeń bez SSH (ESP): ścieżka albo pełny adres → HTTP GET. */
+    private fun runHttp(d: Device, cmd: String) {
+        val u = if (cmd.startsWith("http://") || cmd.startsWith("https://")) {
+            cmd
+        } else {
+            HttpClient.url(d.host, d.effHttpPort().coerceAtLeast(80), cmd)
+        }
+        if (!termHistory.contains(cmd)) termHistory.add(0, cmd)
+        termBusy = true
+        termOut = "Łączę HTTP $u…"
+        scope.launch {
+            val r = withContext(Dispatchers.IO) { HttpClient.get(u) }
+            val out = r.asText()
+            termOut = out
+            lastAnswer = out
+            termBusy = false
+        }
+    }
+
+    /** Otwiera adres w zewnętrznej przeglądarce telefonu. */
+    fun openInBrowser(url: String) {
+        try {
+            val i = android.content.Intent(
+                android.content.Intent.ACTION_VIEW,
+                Uri.parse(url)
+            )
+            i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            ctx.startActivity(i)
+        } catch (e: Exception) {
+            toast = "BŁĄD: ${e.message}"
         }
     }
 
@@ -463,7 +516,13 @@ class AppModel(private val ctx: Context) {
         val type = when {
             hit.ports.contains(9100) -> "DRUKARKA"
             hit.ports.contains(22) -> "RPI"
+            hit.ports.contains(80) || hit.ports.contains(8080) -> "ESP"
             else -> "INNE"
+        }
+        val httpPort = when {
+            hit.ports.contains(80) -> 80
+            hit.ports.contains(8080) -> 8080
+            else -> 0
         }
         upsertDevice(
             Device(
@@ -472,7 +531,8 @@ class AppModel(private val ctx: Context) {
                 host = hit.ip,
                 port = if (hit.ports.contains(22)) 22 else hit.ports.first(),
                 user = "pi",
-                type = type
+                type = type,
+                httpPort = httpPort
             )
         )
         toast = "Dodano ${hit.ip}"

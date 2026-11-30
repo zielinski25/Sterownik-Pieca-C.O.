@@ -1,5 +1,35 @@
 # ZMIANY — PiCommander
 
+## 0.3.4 — obsługa ESP przez HTTP (2026-11-30)
+
+Urządzenia ESP (ESP32/ESP8266) nie mają SSH — teraz PiCommander obsługuje je
+przez HTTP: dekoder, kilka ESP i inne sprzęty w jednej aplikacji.
+
+### Panel WWW 🌐
+- Nowe menu **„Panel WWW"** — wbudowana przeglądarka otwiera interfejs WWW
+  urządzenia (ESP, kamery, serwery). Przycisk „↗ w przeglądarce" otwiera
+  w zwykłej przeglądarce telefonu.
+
+### Polecenia HTTP dla ESP
+- Na urządzeniu typu **ESP** szybkie komendy i powłoka działają jako **HTTP GET**:
+  wpisujesz ścieżkę (np. `/api/relay/on`) albo pełny adres — aplikacja sama
+  wysyła żądanie i pokazuje odpowiedź (kod HTTP + treść).
+- Ekran poleceń dla ESP nazywa się „Polecenia HTTP".
+
+### Inteligentniejszy formularz i skaner
+- Nowe pole **„Port HTTP (panel WWW, 0 = brak)"** — przy typie ESP ustawia się
+  samo na 80.
+- Skaner: urządzenie z otwartym portem 80/8080 (a bez 22) = typ **ESP** z gotowym
+  portem HTTP.
+- **Kropka statusu** sprawdza teraz też port HTTP — ESP świecą na zielono,
+  gdy ich panel WWW odpowiada.
+- Menu urządzenia dla ESP pokazuje tylko to, co działa (Panel WWW, Polecenia,
+  Test, Edytuj, Usuń) — bez SSH, plików i procesów.
+
+### Testy
+- Nowe `HttpTest` (5) + DeviceTest o porty HTTP. Razem **32 testy**.
+- Klient HTTP przetestowany NA ŻYWO (200, 404, brak połączenia).
+
 ## 0.3.3 — ulubione foldery, kopiuj/przenieś, przyciski schowka (2026-11-30)
 
 ### Menedżer plików

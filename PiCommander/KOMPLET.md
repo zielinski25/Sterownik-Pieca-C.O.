@@ -1,6 +1,6 @@
 # PiCommander — KOMPLET (stan prac)
 
-**Stan:** 0.3.3 (2026-11-30) — przebudowa UI na wzór RaspController: jasny motyw,
+**Stan:** 0.3.4 (2026-11-30) — przebudowa UI na wzór RaspController: jasny motyw,
 kropki statusu, menu funkcji urządzenia, informacje/monitor/procesy, formularz
 z czasem oczekiwania, pasek klawiszy w terminalu, ścieżka okruszkowa w plikach.
 
@@ -30,12 +30,16 @@ z czasem oczekiwania, pasek klawiszy w terminalu, ścieżka okruszkowa w plikach
 - **0.3.3** — ulubione foldery (★ + pasek ⭐), kopiuj/przenieś/wklej w menedżerze
   plików (także katalogi), ⯀ menu przy każdym wierszu; SSH: WKLEJ (schowek →
   auto-wykonanie), KOPIUJ (odpowiedź + auto-czyszczenie), WYCZYŚĆ.
+- **0.3.4** — obsługa ESP przez HTTP: Panel WWW (przeglądarka w aplikacji),
+  polecenia ESP jako HTTP GET, pole Port HTTP w formularzu (ESP → 80), skaner
+  wykrywa ESP po portach, kropka statusu sprawdza też HTTP.
 
 ## Testy
-29 testów jednostkowych (DeviceTest, NetToolsTest, FormatTest, CmdParseTest,
-ShellTest) — sprawdzają JSON urządzeń (także stare zapisy), parsery, maski IP,
-porty, cytowanie ścieżek, składnię poleceń. Uruchomienie na PC:
-`.\gradlew.bat test` (albo wchodzisz w Android Studio → klawisz ▶ przy teście).
+32 testy jednostkowe (DeviceTest, NetToolsTest, FormatTest, CmdParseTest,
+ShellTest, HttpTest) — sprawdzają JSON urządzeń (także stare zapisy), parsery,
+maski IP, porty, cytowanie ścieżek, adresy HTTP, składnię poleceń.
+Uruchomienie na PC: `.\gradlew.bat test` (albo wchodzisz w Android Studio →
+klawisz ▶ przy teście).
 
 ## Urządzenia użytkownika (LAN)
 TV (dekoder): zgemmah82h, 192.168.100.103, root:root, busybox (bez /etc/os-release).
@@ -44,7 +48,7 @@ centrala: esp32s3-1DAF40, 192.168.100.108. Rob: 10.207.180.234. 192.168.100.45.
 ## Następne kroki
 1. Klucze SSH ED25519 (hasło/Klucze w formularzu — na razie tylko hasło).
 2. Okno terminala interaktywne (PTY) — teraz tryb polecenie→wynik.
-3. Telnet (port 23, dekodery), HTTP-dash (ESP32/serwery), OctoPrint (OctoEverywhere).
+3. Telnet (port 23, dekodery), OctoPrint (OctoEverywhere). HTTP dla ESP — zrobione (0.3.4).
 4. Eksport/Import urządzeń (przycisky w Edytuj — plik JSON).
 5. Blokada aplikacji (odcisk palca/PIN).
 

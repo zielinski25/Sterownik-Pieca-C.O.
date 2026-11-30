@@ -20,6 +20,7 @@ import com.picommander.app.ui.screens.ProcsScreen
 import com.picommander.app.ui.screens.QuickCommandsScreen
 import com.picommander.app.ui.screens.ScannerScreen
 import com.picommander.app.ui.screens.TerminalScreen
+import com.picommander.app.ui.screens.WebPanelScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -58,5 +59,6 @@ fun App(model: AppModel) {
         Screen.MONITOR -> MonitorScreen(model)
         Screen.PROCS -> ProcsScreen(model)
         Screen.QUICK -> QuickCommandsScreen(model)
+        Screen.WEB -> WebPanelScreen(model)
     }
 }
