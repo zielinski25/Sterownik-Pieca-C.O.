@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,9 +26,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -56,7 +57,9 @@ fun TerminalScreen(model: AppModel) {
                     Text(
                         (if (d != null && d.isEsp()) "Polecenia HTTP — " else "Powłoka SSH — ") +
                                 (d?.name ?: "?"),
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 18.sp,
+                        maxLines = 1
                     )
                 },
                 navigationIcon = {
@@ -154,25 +157,27 @@ fun TerminalScreen(model: AppModel) {
                 ) { Text("🧹 WYCZYŚĆ", fontSize = 12.sp) }
             }
 
+            // Linia polecenia — bez okienka wpisywania (WKLEJ wykonuje od razu)
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                OutlinedTextField(
-                    value = cmd,
-                    onValueChange = {
-                        cmd = it
-                        histIdx = -1
-                    },
-                    label = { Text("Komenda") },
-                    singleLine = true,
+                Text(
+                    "▸ " + cmd.ifBlank { "(WKLEJ wykonuje komendę od razu)" },
+                    color = if (cmd.isBlank()) Pal.textDim else Pal.text,
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.Monospace,
+                    maxLines = 2,
                     modifier = Modifier.weight(1f)
                 )
-                GradientButton(
-                    text = if (model.termBusy) "…" else "WYKONAJ",
-                    onClick = { model.runCommand(cmd) },
-                    fontSize = 11
-                )
+                if (cmd.isNotBlank() && !model.termBusy) {
+                    GradientButton(
+                        text = "▶",
+                        onClick = { model.runCommand(cmd) },
+                        fontSize = 14
+                    )
+                }
             }
 
             HorizontalDivider(color = Pal.surface2)

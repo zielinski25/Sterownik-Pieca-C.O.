@@ -1,5 +1,15 @@
 # ZMIANY — PiCommander
 
+## 0.3.6 — bez okienka wpisywania w terminalu (2026-11-30)
+
+Zgoda użytkownika: **okienko do wpisywania usunięte** z powłoki SSH.
+- **📋 WKLEJ** bierze komendę ze schowka i **natychmiast ją wykonuje** — bez
+  pola tekstowego, bez klawiatury, bez enter.
+- Zamiast pola: **linia polecenia** (pasywna, bez klawiatury) pokazująca, co
+  właśnie się wykonuje; przy niej **▶** uruchamia komendę złożoną paskiem
+  klawiszy (↑↓ historia, ~ / | - > & ; ⌫ CZYŚĆ — działają jak wcześniej).
+- Tytuł ekranu w jednej linii (nie zawija się).
+
 ## 0.3.5 — naprawa testu 0.3.4 (2026-11-30)
 
 0.3.4 nie przeszła testów (1 z 32): w `HttpTest` oczekiwanie było bez `:80`,

@@ -1,8 +1,9 @@
 # PiCommander — KOMPLET (stan prac)
 
-**Stan:** 0.3.5 (2026-11-30) — przebudowa UI na wzór RaspController: jasny motyw,
+**Stan:** 0.3.6 (2026-11-30) — przebudowa UI na wzór RaspController: jasny motyw,
 kropki statusu, menu funkcji urządzenia, informacje/monitor/procesy, formularz
-z czasem oczekiwania, pasek klawiszy w terminalu, ścieżka okruszkowa w plikach.
+z czasem oczekiwania, terminal bez okienka wpisywania (WKLEJ = auto-wykonanie),
+ścieżka okruszkowa w plikach, obsługa ESP przez HTTP.
 
 **Cel:** aplikacja Android w stylu RaspController, ale pod TWOJE urządzenia w LAN
 (dekoder TV „TV" (zgemmah82h), centrala ESP32, „ryby", drukarka, pozostałe).
@@ -28,13 +29,17 @@ z czasem oczekiwania, pasek klawiszy w terminalu, ścieżka okruszkowa w plikach
 - **0.3.2** — powłoka SSH: ▶ przy komendach = wykonanie jednym dotknięciem
   (bez okienek), 📋 kopiuje samą odpowiedź, 🧹 czyści ekran terminala.
 - **0.3.3** — ulubione foldery (★ + pasek ⭐), kopiuj/przenieś/wklej w menedżerze
-  plików (także katalogi), ⯀ menu przy każdym wierszu; SSH: WKLEJ (schowek →
+  plików (także katalogi), ⋯ menu przy każdym wierszu; SSH: WKLEJ (schowek →
   auto-wykonanie), KOPIUJ (odpowiedź + auto-czyszczenie), WYCZYŚĆ.
 - **0.3.4** — obsługa ESP przez HTTP: Panel WWW (przeglądarka w aplikacji),
   polecenia ESP jako HTTP GET, pole Port HTTP w formularzu (ESP → 80), skaner
   wykrywa ESP po portach, kropka statusu sprawdza też HTTP.
 - **0.3.5** — naprawa jednego testu (oczekiwany adres bez `:80`); asercje
   wykonane na żywo przed wydaniem. Kod aplikacji bez zmian.
+- **0.3.6** — terminal BEZ okienka wpisywania (zgoda użytkownika): WKLEJ
+  wykonuje komendę ze schowka natychmiast, bez klawiatury i bez enter.
+  Zamiast pola: pasywna linia polecenia + ▶ dla komend złożonych paskiem
+  klawiszy. Tytuł ekranu w jednej linii.
 
 ## Testy
 32 testy jednostkowe (DeviceTest, NetToolsTest, FormatTest, CmdParseTest,
@@ -51,10 +56,13 @@ centrala: esp32s3-1DAF40, 192.168.100.108. Rob: 10.207.180.234. 192.168.100.45.
 1. Klucze SSH ED25519 (hasło/Klucze w formularzu — na razie tylko hasło).
 2. Okno terminala interaktywne (PTY) — teraz tryb polecenie→wynik.
 3. Telnet (port 23, dekodery), OctoPrint (OctoEverywhere). HTTP dla ESP — zrobione (0.3.4).
-4. Eksport/Import urządzeń (przycisky w Edytuj — plik JSON).
+4. Eksport/Import urządzeń (przyciski w Edytuj — plik JSON).
 5. Blokada aplikacji (odcisk palca/PIN).
 
 ## Lekcje (żeby nie powtarzać błędów)
+- **NIGDY równolegle kilka `edit_file` do TEGO SAMEGO pliku** — edycje się
+  nadpisują (lost update, 0.3.6). Albo jedna edycja na plik naraz, albo
+  `write_file` z pełną treścią. Zawsze sprawdzić plik po edycji.
 - **Kotlin: `if (a) x else y` — NIGDY dwukropek** (`: y` to nawyk z Javy = błąd
   składni, jak w 0.3.0). Przed wysyłką przepuścić kod przez kompilator.
 - **Przed wydaniem URUCHOMIĆ asercje testów na żywo** (piaskownica ma JVM —
