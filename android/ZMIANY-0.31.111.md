@@ -1,6 +1,6 @@
-# SterownikCO Android 0.31.110 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
+# SterownikCO Android 0.31.111 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
 
-Baza: 0.31.102. `versionCode = 31110`, `versionName = "0.31.110"`
+Baza: 0.31.102. `versionCode = 31111`, `versionName = "0.31.111"`
 
 0.31.108 = 0.31.107 + poprawiony test (`internetValueShowsFeelsLikeInDescription` sprawdzał `contains("odcz")`,
 a opis „odczyt stabilny" też to zawiera). Kod aplikacji bez zmian.. Zmiana tylko w aplikacji.
@@ -58,6 +58,13 @@ ilustrację-globus `Ilu.pogoda()`; `artKey` kafelka zawsze `zewn`.
   prognozy; przy wartości z czujnika linijka ukryta (`w_f_N`, `android:visibility="gone"`).
 - Aplikacja zapisuje odczuwalną do `piec_pogoda_feels_v1` przy każdym pobraniu prognozy.
 - Test: `WidgetOutdoorSourceTest.labelAndFeelsLikeFollowTheSource`.
+
+## 0.31.111 — zadana temperatura pieca także w arkuszu „Piec C.O. (kocioł)"
+Arkusz po stuknięciu w kafelek / obrazek pieca pokazywał tylko odczyt i symulację — ustawienie zadanej było
+jedynie w arkuszu Serwo (sekcja „Automatyka") i w okienku po stuknięciu w obrazek pieca na Pulpicie. Teraz
+w arkuszu Piec C.O. jest sekcja **„Temperatura zadana pieca"**: zadana (0–100 °C), histereza (0–50 °C),
+informacja o bieżącym trybie serw (AUTO/RĘCZNY/BEZPIECZNY — w Ręcznym serwa nie regulują do zadanej)
+i przycisk otwierający arkusz Serwo. Wysyła te same polecenia `tempZadServo` / `histerServo`.
 
 ## 0.31.110 — widżet pokazywał „—" zamiast temperatury z internetu
 Przyczyna: prognozę dla widżetu (`piec_pogoda_temp_v1` + czas) zapisywała **tylko aplikacja na pierwszym

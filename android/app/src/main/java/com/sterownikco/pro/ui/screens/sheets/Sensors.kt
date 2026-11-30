@@ -274,8 +274,37 @@ fun SensorModal(m: AppModel, sen: SensorDef) {
     } else {
         SensorFullCard(m, sen, listStyle = false)
     }
+    if (sen.id == "ogrz") BoilerSetpointSection(m)
     if (sen.id == "panel") SolarMetricsCard(m)
     SymUnit(m, sen.id, sen.name, sen.unit, sen.min, sen.max, sen.step, sen.key)
+}
+
+/**
+ * [0.31.111] Zadana temperatura pieca w arkuszu „Piec C.O. (kocioł)" — to samo ustawienie co w arkuszu Serwo
+ * (sekcja „Automatyka") i w okienku po stuknięciu w obrazek pieca na Pulpicie. Wysyła `tempZadServo`
+ * / `histerServo` do centrali; serwa dociągają do zadanej tylko w trybie AUTO.
+ */
+@Composable
+fun BoilerSetpointSection(m: AppModel) {
+    val S = m.S
+    SectionHeader("Temperatura zadana pieca")
+    NumRow("Temperatura zadana pieca", "°C — do tej temperatury serwa regulują klapę i syberek", S.tempZadServo, 0, 100, known = S.hasData("tempZadServo")) { v ->
+        m.commitNum("Temperatura zadana pieca", "tempZadServo", 0, 100, v)
+    }
+    NumRow("Histereza", "°C — pasmo bez reakcji wokół zadanej", S.histerServo, 0, 50, known = S.hasData("histerServo")) { v ->
+        m.commitNum("Histereza", "histerServo", 0, 50, v)
+    }
+    val mode = m.servoModePresentation().mode
+    val modeName = mode?.let { PiecState.TRYB_NAZWA[it] } ?: "—"
+    Note(
+        when (mode) {
+            1 -> "Tryb serw: AUTO — serwa pracują do zadanej temperatury."
+            2 -> "Tryb serw: RĘCZNY — serwa stoją w pozycji ręcznej i NIE regulują do zadanej. Przełącz na Auto w arkuszu Serwo."
+            3 -> "Tryb serw: BEZPIECZNY — serwa w pozycji bezpiecznej; regulacja do zadanej wyłączona."
+            else -> "Tryb serw: $modeName — oczekiwanie na stan z centrali."
+        }
+    )
+    UstBtn("Otwórz arkusz Serwo (tryb Auto / Ręczny)", onClick = { m.openSheet("serwo") })
 }
 
 /** [0.31.103] Wspólny przełącznik: brak odczytu czujnika → automatycznie wartość z internetu (z globusem). */
