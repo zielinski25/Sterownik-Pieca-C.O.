@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,6 +43,9 @@ import androidx.compose.ui.unit.sp
 import com.picommander.app.core.Format
 import com.picommander.app.core.RemoteFile
 import com.picommander.app.ui.AppModel
+import com.picommander.app.ui.EmptyState
+import com.picommander.app.ui.GradientButton
+import com.picommander.app.ui.IconCircle
 import com.picommander.app.ui.MonoText
 import com.picommander.app.ui.Note
 import com.picommander.app.ui.Pal
@@ -159,7 +164,11 @@ fun FilesScreen(model: AppModel) {
                 Text("BŁĄD: $it", color = Pal.err, fontSize = 12.sp)
             }
             if (!model.filesBusy && model.files.isEmpty() && model.filesError == null) {
-                Note("Ten katalog jest pusty.")
+                EmptyState(
+                    emoji = "\uD83D\uDCC2", // 📂
+                    title = "Pusty katalog",
+                    subtitle = "Możesz wgrać plik z telefonu albo utworzyć nowy katalog."
+                )
             }
 
             LazyColumn(
@@ -178,11 +187,12 @@ fun FilesScreen(model: AppModel) {
                             Modifier.fillMaxWidth().padding(10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                if (f.isDir) "📁" else "📄",
-                                fontSize = 18.sp,
-                                modifier = Modifier.padding(end = 10.dp)
+                            IconCircle(
+                                if (f.isDir) "\uD83D\uDCC1" else "\uD83D\uDCC4",
+                                if (f.isDir) Pal.accent else Pal.textDim,
+                                size = 34
                             )
+                            Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(
                                     f.name,

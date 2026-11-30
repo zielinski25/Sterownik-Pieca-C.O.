@@ -338,16 +338,23 @@ class AppModel(private val ctx: Context) {
         scanning = true
         scanJob = scope.launch {
             try {
-                coroutineScope {
-                    for (ip in ips) {
-                        launch {
-                            val open = mutableListOf<Int>()
-                            for (p in SCAN_PORTS) {
-                                if (!isActive) break
-                                if (withContext(Dispatchers.IO) { probe(ip, p) }) open.add(p)
+                // Grupy po SCAN_PARALLEL hostów — bez limitu 254 równoległych socketów
+                // przytłaczało radio WiFi telefonu i skan nic nie znajdował (0.1.x).
+                for (chunk in ips.chunked(SCAN_PARALLEL)) {
+                    coroutineScope {
+                        for (ip in chunk) {
+                            launch {
+                                val open = mutableListOf<Int>()
+                                for (p in SCAN_PORTS) {
+                                    if (!isActive) break
+                                    if (withContext(Dispatchers.IO) { probe(ip, p) }) open.add(p)
+                                }
+                                if (open.isNotEmpty()) {
+                                    scanFound.add(ScanHit(ip, open))
+                                    scanFound.sortBy { it.ip.substringAfterLast('.').toIntOrNull() ?: 0 }
+                                }
+                                scanProgress++
                             }
-                            if (open.isNotEmpty()) scanFound.add(ScanHit(ip, open))
-                            scanProgress++
                         }
                     }
                 }
@@ -381,7 +388,7 @@ class AppModel(private val ctx: Context) {
         toast = "Dodano ${hit.ip}"
     }
 
-    private fun probe(ip: String, port: Int, timeoutMs: Int = 400): Boolean = try {
+    private fun probe(ip: String, port: Int, timeoutMs: Int = 800): Boolean = try {
         Socket().use { s ->
             s.connect(InetSocketAddress(ip, port), timeoutMs)
             true
@@ -394,6 +401,10 @@ class AppModel(private val ctx: Context) {
         if (dir.endsWith("/")) dir + name else "$dir/$name"
 
     companion object {
-        val SCAN_PORTS = listOf(22, 80, 8080, 443, 23, 9100)
+        /** Kolejność od najczęstszych: SSH, HTTP, OctoPrint (5000), HTTPS, Telnet, drukarka. */
+        val SCAN_PORTS = listOf(22, 80, 8080, 5000, 443, 23, 9100, 8000)
+
+        /** Ile hostów skanujemy jednocześnie (reszta w kolejnych grupach). */
+        const val SCAN_PARALLEL = 32
     }
 }

@@ -23,7 +23,9 @@ class MainActivity : ComponentActivity() {
             val model = remember { AppModel(applicationContext) }
             PiTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = Pal.bg) {
-                    App(model)
+                    PiBackground {
+                        App(model)
+                    }
                 }
             }
         }

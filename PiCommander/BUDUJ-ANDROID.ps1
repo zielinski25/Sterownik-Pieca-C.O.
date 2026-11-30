@@ -1,4 +1,4 @@
-# BUDUJ-ANDROID.ps1 - PiCommander 0.1.1
+# BUDUJ-ANDROID.ps1 - PiCommander (wersja czytana z app/build.gradle.kts)
 # Uruchom z katalogu projektu (PowerShell):
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\BUDUJ-ANDROID.ps1
 # UWAGA: ten plik musi byc czystym ASCII - PowerShell 5.1 czyta UTF-8 bez BOM zle
@@ -40,7 +40,8 @@ if ($LASTEXITCODE -ne 0) { throw "Build nie przeszedl (kod $LASTEXITCODE)" }
 # --- 4. APK do Downloads + SHA256 ---
 $apk = "app\build\outputs\apk\debug\app-debug.apk"
 if (-not (Test-Path $apk)) { throw "Nie znaleziono APK: $apk" }
-$docel = "$env:USERPROFILE\Downloads\PiCommander-0.1.1-debug.apk"
+$ver = (Select-String -Path "app\build.gradle.kts" -Pattern 'versionName = "(.+)"').Matches[0].Groups[1].Value
+$docel = "$env:USERPROFILE\Downloads\PiCommander-$ver-debug.apk"
 Copy-Item $apk $docel -Force
 Write-Host ""
 Write-Host "== GOTOWE ==" -ForegroundColor Green

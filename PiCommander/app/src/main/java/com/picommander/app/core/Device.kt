@@ -36,6 +36,16 @@ data class Device(
         /** Typy urządzeń — dobierz profil w UI. */
         val TYPES = listOf("RPI", "SERWER", "ESP", "DEKODER", "DRUKARKA", "INNE")
 
+        /** Emoji typu urządzenia (wygląd kart i list). */
+        fun emoji(type: String): String = when (type) {
+            "RPI" -> "\uD83D\uDDA5\uFE0F"      // 🖥️
+            "SERWER" -> "\uD83D\uDDC4\uFE0F"   // 🗄️
+            "ESP" -> "\u26A1"                  // ⚡
+            "DEKODER" -> "\uD83D\uDCFA"        // 📺
+            "DRUKARKA" -> "\uD83D\uDDB6\uFE0F" // 🖨️
+            else -> "\uD83D\uDCE6"             // 📦
+        }
+
         fun fromJson(o: JSONObject): Device = Device(
             id = o.getString("id"),
             name = o.optString("name", ""),

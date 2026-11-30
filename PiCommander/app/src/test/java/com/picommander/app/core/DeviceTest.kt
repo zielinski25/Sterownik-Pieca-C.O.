@@ -53,4 +53,12 @@ class DeviceTest {
         assertTrue(Device.TYPES.contains("DRUKARKA"))
         assertTrue(Device.TYPES.contains("DEKODER"))
     }
+
+    @Test
+    fun emoji_dla_typow() {
+        assertEquals("\uD83D\uDDA5\uFE0F", Device.emoji("RPI"))
+        assertEquals("\uD83D\uDCFA", Device.emoji("DEKODER"))
+        assertEquals("\uD83D\uDCE6", Device.emoji("INNE"))
+        assertEquals("\uD83D\uDCE6", Device.emoji("cos"))
+    }
 }
