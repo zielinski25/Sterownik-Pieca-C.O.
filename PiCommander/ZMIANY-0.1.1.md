@@ -1,5 +1,17 @@
 # ZMIANY — PiCommander
 
+## 0.1.1 — co i dlaczego (2026-11-30)
+
+Naprawa `BUDUJ-ANDROID.ps1`: plik zapisany w UTF-8 bez BOM zawierał znak pauzy (—),
+który PowerShell 5.1 na Windows (CP1250) czytał jako cudzysłów i przerywał parsowanie
+skryptu błędkiem „The string is missing the terminator". Skrypt jest teraz **czystym
+ASCII** (zweryfikowane), nazwa APK: `PiCommander-0.1.1-debug.apk`. Kod aplikacji bez
+zmian względem 0.1.0 (versionCode 100 → 101, versionName 0.1.0 → 0.1.1).
+
+**Lekcja na przyszłość (do sekcji „pułapki"):** wszystkie pliki `.ps1` dla Windows
+zapisujemy jako czysty ASCII albo UTF-8 **z BOM**; polskie znaki i pauzy w skryptach
+PowerShell 5.1 łamią parsowanie.
+
 ## 0.1.0 — co i dlaczego (2026-11-30)
 
 Pierwsza wersja aplikacji **PiCommander** — menedżera urządzeń w sieci domowej

@@ -1,10 +1,12 @@
-# BUDUJ-ANDROID.ps1 — PiCommander 0.1.0
+# BUDUJ-ANDROID.ps1 - PiCommander 0.1.1
 # Uruchom z katalogu projektu (PowerShell):
 #   powershell -NoProfile -ExecutionPolicy Bypass -File .\BUDUJ-ANDROID.ps1
+# UWAGA: ten plik musi byc czystym ASCII - PowerShell 5.1 czyta UTF-8 bez BOM zle
+# (pauza "-" zamienia sie w cudzyslow i lamie parsowanie).
 $ErrorActionPreference = "Stop"
 Set-Location -Path $PSScriptRoot
 
-Write-Host "== PiCommander — budowanie ==" -ForegroundColor Cyan
+Write-Host "== PiCommander - budowanie ==" -ForegroundColor Cyan
 
 # --- 1. Android SDK ---
 $sdk = $env:ANDROID_HOME
@@ -38,7 +40,7 @@ if ($LASTEXITCODE -ne 0) { throw "Build nie przeszedl (kod $LASTEXITCODE)" }
 # --- 4. APK do Downloads + SHA256 ---
 $apk = "app\build\outputs\apk\debug\app-debug.apk"
 if (-not (Test-Path $apk)) { throw "Nie znaleziono APK: $apk" }
-$docel = "$env:USERPROFILE\Downloads\PiCommander-0.1.0-debug.apk"
+$docel = "$env:USERPROFILE\Downloads\PiCommander-0.1.1-debug.apk"
 Copy-Item $apk $docel -Force
 Write-Host ""
 Write-Host "== GOTOWE ==" -ForegroundColor Green
