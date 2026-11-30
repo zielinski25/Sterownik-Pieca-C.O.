@@ -4,19 +4,22 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -27,14 +30,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.picommander.app.core.Device
 import com.picommander.app.ui.AppModel
+import com.picommander.app.ui.GradientButton
 import com.picommander.app.ui.Pal
 import com.picommander.app.ui.Screen
 
@@ -45,14 +51,46 @@ fun AddDeviceScreen(model: AppModel) {
     var name by remember { mutableStateOf(e?.name ?: "") }
     var host by remember { mutableStateOf(e?.host ?: "") }
     var port by remember { mutableStateOf((e?.port ?: 22).toString()) }
-    var user by remember { mutableStateOf(e?.user ?: "pi") }
+    var timeout by remember { mutableStateOf((e?.timeoutSec ?: 15).toString()) }
+    var user by remember { mutableStateOf(e?.user ?: "") }
     var password by remember { mutableStateOf(e?.password ?: "") }
-    var type by remember { mutableStateOf(e?.type ?: "RPI") }
+    var showPassword by remember { mutableStateOf(false) }
+    var authMode by remember { mutableStateOf(e?.authMode ?: "HASLO") }
+    var type by remember { mutableStateOf(e?.type ?: "INNE") }
     var mac by remember { mutableStateOf(e?.mac ?: "") }
     var note by remember { mutableStateOf(e?.note ?: "") }
     var quick by remember { mutableStateOf(e?.quickCmds?.joinToString("\n") ?: "") }
     var error by remember { mutableStateOf<String?>(null) }
+    var testResult by remember { mutableStateOf<String?>(null) }
     var typeMenu by remember { mutableStateOf(false) }
+
+    fun buildDevice(): Device? {
+        val p = port.trim().toIntOrNull()
+        val t = timeout.trim().toIntOrNull()
+        return when {
+            name.isBlank() -> { error = "Podaj nazwę urządzenia"; null }
+            host.isBlank() -> { error = "Podaj nazwę hosta / adres IP"; null }
+            p == null || p !in 1..65535 -> { error = "Port SSH musi być liczbą 1–65535"; null }
+            t == null || t !in 2..120 -> { error = "Czas oczekiwania: 2–120 sekund"; null }
+            else -> {
+                error = null
+                Device(
+                    id = e?.id ?: model.newId(),
+                    name = name.trim(),
+                    host = host.trim(),
+                    port = p,
+                    user = user.trim(),
+                    password = password,
+                    type = type,
+                    mac = mac.trim(),
+                    note = note.trim(),
+                    timeoutSec = t,
+                    authMode = authMode,
+                    quickCmds = quick.split("\n").map { it.trim() }.filter { it.isNotBlank() }
+                )
+            }
+        }
+    }
 
     Scaffold(
         containerColor = Pal.bg,
@@ -60,7 +98,7 @@ fun AddDeviceScreen(model: AppModel) {
             TopAppBar(
                 title = {
                     Text(
-                        if (e == null) "Nowe urządzenie" else "Edycja: ${e.name}",
+                        if (e == null) "Dodaj urządzenie" else "Edytuj urządzenie",
                         fontWeight = FontWeight.Bold
                     )
                 },
@@ -82,54 +120,97 @@ fun AddDeviceScreen(model: AppModel) {
                 .padding(pad)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+                .padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            Label("Nazwa urządzenia:")
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Nazwa (np. Ryby, Dekoder, Pi-garaż)") },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-            OutlinedTextField(
-                value = host,
-                onValueChange = { host = it },
-                label = { Text("Adres IP lub nazwa w sieci") },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = port,
-                    onValueChange = { port = it },
-                    label = { Text("Port") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.weight(1f)
-                )
-                OutlinedTextField(
-                    value = user,
-                    onValueChange = { user = it },
-                    label = { Text("Użytkownik") },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-            OutlinedTextField(
-                value = password,
-                onValueChange = { password = it },
-                label = { Text("Hasło SSH") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 modifier = Modifier.fillMaxWidth()
             )
 
-            Box {
-                OutlinedButton(onClick = { typeMenu = true }) {
-                    Text("Typ: $type")
+            Label("Nazwa hosta / Adres IP:")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = host,
+                    onValueChange = { host = it },
+                    singleLine = true,
+                    modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(8.dp))
+                GradientButton(
+                    text = "\uD83D\uDD0D",
+                    onClick = { model.screen = Screen.SCANNER },
+                    fontSize = 16
+                )
+            }
+
+            Label("Port SSH:")
+            OutlinedTextField(
+                value = port,
+                onValueChange = { port = it },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Label("Czas oczekiwania (sek):")
+            OutlinedTextField(
+                value = timeout,
+                onValueChange = { timeout = it },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Label("Nazwa użytkownika:")
+            OutlinedTextField(
+                value = user,
+                onValueChange = { user = it },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Label("Uwierzytelnianie:")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RadioButton(selected = authMode == "HASLO", onClick = { authMode = "HASLO" })
+                Text("Hasło", color = Pal.text, fontSize = 14.sp)
+                Spacer(Modifier.width(16.dp))
+                RadioButton(selected = authMode == "KLUCZE", onClick = { authMode = "KLUCZE" })
+                Text("Klucze", color = Pal.text, fontSize = 14.sp)
+            }
+            if (authMode == "KLUCZE") {
+                Text(
+                    "Klucze SSH (ED25519/RSA) — w kolejnej wersji. Na razie użyj hasła.",
+                    color = Pal.warn,
+                    fontSize = 11.sp
+                )
+            }
+
+            Label("Hasło:")
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it },
+                    singleLine = true,
+                    visualTransformation =
+                        if (showPassword) VisualTransformation.None
+                        else PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    modifier = Modifier.weight(1f)
+                )
+                TextButton(onClick = { showPassword = !showPassword }) {
+                    Text(if (showPassword) "\uD83D\uDE48" else "\uD83D\uDC41\uFE0F", fontSize = 18.sp)
                 }
+            }
+
+            HorizontalDivider(color = Pal.surface2, modifier = Modifier.padding(vertical = 6.dp))
+
+            Label("Typ (wygląd na liście):")
+            Box {
+                OutlinedButton(onClick = { typeMenu = true }) { Text("Typ: $type") }
                 DropdownMenu(expanded = typeMenu, onDismissRequest = { typeMenu = false }) {
                     Device.TYPES.forEach { t ->
                         DropdownMenuItem(
@@ -143,74 +224,89 @@ fun AddDeviceScreen(model: AppModel) {
                 }
             }
 
+            Label("MAC (opcjonalnie, do Wake-on-LAN):")
             OutlinedTextField(
                 value = mac,
                 onValueChange = { mac = it },
-                label = { Text("MAC (opcjonalnie, do Wake-on-LAN)") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
+
+            Label("Notatka:")
             OutlinedTextField(
                 value = note,
                 onValueChange = { note = it },
-                label = { Text("Notatka") },
                 modifier = Modifier.fillMaxWidth()
             )
+
+            Label("Szybkie komendy (po jednej w linii):")
             OutlinedTextField(
                 value = quick,
                 onValueChange = { quick = it },
-                label = { Text("Szybkie komendy (po jednej w linii)") },
-                modifier = Modifier.fillMaxWidth().height(120.dp)
+                modifier = Modifier.fillMaxWidth().height(110.dp)
             )
 
-            error?.let {
-                Text(it, color = Pal.err, fontSize = 13.sp)
-            }
+            error?.let { Text(it, color = Pal.err, fontSize = 13.sp) }
 
             Row(
-                Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Button(
+                GradientButton(
+                    text = "TEST POŁĄCZENIA",
                     onClick = {
-                        val p = port.trim().toIntOrNull()
-                        when {
-                            name.isBlank() -> error = "Podaj nazwę urządzenia"
-                            host.isBlank() -> error = "Podaj adres IP lub nazwę hosta"
-                            p == null || p !in 1..65535 -> error = "Port musi być liczbą 1–65535"
-                            else -> {
-                                model.upsertDevice(
-                                    Device(
-                                        id = e?.id ?: model.newId(),
-                                        name = name.trim(),
-                                        host = host.trim(),
-                                        port = p,
-                                        user = user.trim(),
-                                        password = password,
-                                        type = type,
-                                        mac = mac.trim(),
-                                        note = note.trim(),
-                                        quickCmds = quick.split("\n")
-                                            .map { it.trim() }
-                                            .filter { it.isNotBlank() }
-                                    )
-                                )
-                                model.editing = null
-                                model.screen = Screen.LIST
-                            }
+                        val d = buildDevice() ?: return@GradientButton
+                        testResult = "Łączę z ${d.host}…"
+                        model.execOn(d, "echo PiCommander-OK") { out ->
+                            testResult =
+                                if (out.contains("PiCommander-OK")) "✓ Połączenie OK"
+                                else out.take(200)
                         }
                     },
-                    modifier = Modifier.weight(1f)
-                ) { Text("ZAPISZ") }
-
-                OutlinedButton(
+                    modifier = Modifier.weight(1f),
+                    fontSize = 12
+                )
+                GradientButton(
+                    text = if (e == null) "ZAPISZ" : "ZAPISZ ZMIANY",
                     onClick = {
+                        val d = buildDevice() ?: return@GradientButton
+                        model.upsertDevice(d)
                         model.editing = null
                         model.screen = Screen.LIST
                     },
-                    modifier = Modifier.weight(1f)
-                ) { Text("ANULUJ") }
+                    modifier = Modifier.weight(1f),
+                    fontSize = 12
+                )
             }
+
+            testResult?.let {
+                Text(
+                    it,
+                    color = if (it.contains("OK")) Pal.ok else Pal.textDim,
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(vertical = 6.dp)
+                )
+            }
+
+            OutlinedButton(
+                onClick = {
+                    model.editing = null
+                    model.screen = Screen.LIST
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 10.dp)
+            ) { Text("ANULUJ") }
         }
     }
+}
+
+@Composable
+private fun Label(text: String) {
+    Text(
+        text,
+        color = Pal.textDim,
+        fontSize = 13.sp,
+        modifier = Modifier.padding(top = 8.dp)
+    )
 }

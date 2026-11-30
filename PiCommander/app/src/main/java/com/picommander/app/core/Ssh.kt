@@ -32,7 +32,7 @@ data class RemoteFile(
  */
 class SshClient(private val d: Device) {
 
-    private fun connect(timeoutMs: Int = 8000): Session {
+    private fun connect(timeoutMs: Int = (d.timeoutSec.coerceIn(2, 120)) * 1000): Session {
         val jsch = JSch()
         val s = jsch.getSession(d.user, d.host, d.port)
         if (d.password.isNotEmpty()) s.setPassword(d.password)

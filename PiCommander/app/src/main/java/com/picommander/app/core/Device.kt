@@ -17,6 +17,8 @@ data class Device(
     val type: String = "INNE",
     val mac: String = "",
     val note: String = "",
+    val timeoutSec: Int = 15,
+    val authMode: String = "HASLO",
     val quickCmds: List<String> = emptyList()
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
@@ -29,6 +31,8 @@ data class Device(
         put("type", type)
         put("mac", mac)
         put("note", note)
+        put("timeoutSec", timeoutSec)
+        put("authMode", authMode)
         put("quick", JSONArray(quickCmds))
     }
 
@@ -56,6 +60,8 @@ data class Device(
             type = o.optString("type", "INNE"),
             mac = o.optString("mac", ""),
             note = o.optString("note", ""),
+            timeoutSec = o.optInt("timeoutSec", 15),
+            authMode = o.optString("authMode", "HASLO"),
             quickCmds = jsonToList(o.optJSONArray("quick"))
         )
 

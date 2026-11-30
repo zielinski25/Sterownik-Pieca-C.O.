@@ -12,7 +12,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.picommander.app.ui.screens.AddDeviceScreen
 import com.picommander.app.ui.screens.DeviceListScreen
+import com.picommander.app.ui.screens.DeviceMenuScreen
 import com.picommander.app.ui.screens.FilesScreen
+import com.picommander.app.ui.screens.InfoScreen
+import com.picommander.app.ui.screens.MonitorScreen
+import com.picommander.app.ui.screens.ProcsScreen
+import com.picommander.app.ui.screens.QuickCommandsScreen
 import com.picommander.app.ui.screens.ScannerScreen
 import com.picommander.app.ui.screens.TerminalScreen
 
@@ -44,9 +49,14 @@ fun App(model: AppModel) {
     }
     when (model.screen) {
         Screen.LIST -> DeviceListScreen(model)
+        Screen.MENU -> DeviceMenuScreen(model)
         Screen.ADD -> AddDeviceScreen(model)
         Screen.SCANNER -> ScannerScreen(model)
         Screen.TERMINAL -> TerminalScreen(model)
         Screen.FILES -> FilesScreen(model)
+        Screen.INFO -> InfoScreen(model)
+        Screen.MONITOR -> MonitorScreen(model)
+        Screen.PROCS -> ProcsScreen(model)
+        Screen.QUICK -> QuickCommandsScreen(model)
     }
 }

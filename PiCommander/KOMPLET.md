@@ -1,39 +1,57 @@
-# KOMPLET — PiCommander
+# PiCommander — KOMPLET (stan prac)
 
-Stan na **2026-11-30**. Ten plik jest kopiowany do ZIP-a jako `CZYTAJ-MNIE.md`.
+**Stan:** 0.3.0 (2026-11-30) — przebudowa UI na wzór RaspController: jasny motyw,
+kropki statusu, menu funkcji urządzenia, informacje/monitor/procesy, formularz
+z czasem oczekiwania, pasek klawiszy w terminalu, ścieżka okruszkowa w plikach.
 
-| co | wersja | gdzie | stan na sprzęcie |
-|---|---|---|---|
-| Aplikacja Android PiCommander (`com.picommander.app`, Compose, 1 Activity) | **0.2.1** (versionCode 103) | repo `PiCommander/`, Drive `03-Android` | 0.1.1 działała; 0.2.0 nie skompilowała się (duplikat Pal/PiTheme) — 0.2.1 naprawia |
-| Skrypt budujący `BUDUJ-ANDROID.ps1` | 0.2.1 (czysty ASCII, wersja czytana z build.gradle.kts) | katalog projektu | sprawdzony na PC Rafała |
-| Testy JVM (Device/NetTools/Format) | 0.2.1 (18 testów) | `app/src/test/` | uruchamiane w buildzie (`:app:testDebugUnitTest`) |
+**Cel:** aplikacja Android w stylu RaspController, ale pod TWOJE urządzenia w LAN
+(dekoder TV „TV" (zgemmah82h), centrala ESP32, „ryby", drukarka, pozostałe).
 
-**Co robi aplikacja (zakres 0.2.x):** lista urządzeń w sieci domowej + dodawanie ręczne,
-skaner sieci (CIDR /24 grupami po 32 hosty, porty 22/80/8080/5000/443/23/9100/8000),
-terminal SSH (komendy exec), explorer plików SFTP (przegląd, wgrywanie, pobieranie,
-edycja tekstu, rename, delete, mkdir), Wake-on-LAN. Grafika: gradienty, karty z ikonami
-wg typu, puste stany, postęp w procentach. Bez Firebase, bez usługi w tle, bez widżetu.
+## Wykonane
+- **0.1.0** — szkielet: SSH (jsch), terminal, pliki (SFTP, pobierz/utwórz/mkdir/
+  usuwaj/kopiuj), lista urządzeń z szybkimi komendami, skaner LAN z listą
+  znalezionych urządzeń (dodaj jednym kliknięciem), Wake-on-LAN, formularz
+  dodawania (walidacja portu), import/eksport JSON.
+- **0.1.1** — ekran listy: skan LAN, PORTAL ✓, liczniki, animowane kafle.
+- **0.2.0** — skaner przebudowany: na żywo (32 równolegle), zapamiętuje
+  WSZYSTKIE znalezione urządzenia (także bez SSH), zakładki Kandydaci/Wszystkie,
+  liczniki, auto-wykrywanie typu po portach.
+- **0.2.1** — szybkie komendy per urządzenie (Edytuj → Szybkie komendy) +
+  przycisk w kafelku i terminalu; testy DeviceTest.
+- **0.3.0** — UI jak RaspController: jasny motyw, kropki statusu (online/offline),
+  menu Funkcje urządzenia (10 pozycji), Informacje o urządzeniu (busybox-safe),
+  Monitor (RAM/CPU/dysk/temp), Lista procesów, formularz jak w RaspController
+  (Czas oczekiwania, Hasło/Klucze, oko, TEST POŁĄCZENIA), pasek klawiszy
+  terminala (↑↓ ~ / | - > & ;), ścieżka okruszkowa w plikach. **25 testów.**
 
-**Urządzenia docelowe u użytkownika:** Raspberry Pi/serwery, ryby (ryby-led),
-dekoder telewizyjny, drukarka Ender 3 (OctoPrint port 5000), inne urządzenia w LAN
-(192.168.100.x).
+## Testy
+25 testów jednostkowych (DeviceTest, NetToolsTest, FormatTest, CmdParseTest) —
+sprawdzają JSON urządzeń (także stare zapisy), parsery, maski IP, porty,
+składnię poleceń. Uruchomienie na PC: `.\gradlew.bat test` (albo wchodzisz
+w Android Studio → klawisz ▶ przy teście).
 
-**Historia:** 0.1.0 — start (błąd kodowania skryptu); 0.1.1 — skrypt ASCII, build OK;
-0.2.0 — skaner + grafika (nie skompilowała się: duplikat deklaracji UI);
-0.2.1 — usunięty stary `Theme.kt`, brak duplikatów.
+## Urządzenia użytkownika (LAN)
+TV (dekoder): zgemmah82h, 192.168.100.103, root:root, busybox (bez /etc/os-release).
+centrala: esp32s3-1DAF40, 192.168.100.108. Rob: 10.207.180.234. 192.168.100.45.
 
-**Jak zbudować (PC, PowerShell):**
-```powershell
-$z="$env:USERPROFILE\Downloads\PiCommander-Android-0.2.1-PELNY-PROJEKT.zip"
-$d="$env:USERPROFILE\Documents\PiCommander-0.2.1"
-Remove-Item $d -Recurse -Force -ErrorAction SilentlyContinue
-Expand-Archive -LiteralPath $z -DestinationPath $d -Force
-powershell -NoProfile -ExecutionPolicy Bypass -File "$d\BUDUJ-ANDROID.ps1"
-```
-APK wyląduje w `C:\Users\Rafcio\Downloads\PiCommander-0.2.1-debug.apk` z sumą SHA256.
+## Następne kroki
+1. Klucze SSH ED25519 (hasło/Klucze w formularzu — na razie tylko hasło).
+2. Okno terminala interaktywne (PTY) — teraz tryb polecenie→wynik.
+3. Telnet (port 23, dekodery), HTTP-dash (ESP32/serwery), OctoPrint (OctoEverywhere).
+4. Eksport/Import urządzeń (przycisky w Edytuj — plik JSON).
+5. Blokada aplikacji (odcisk palca/PIN).
 
-**Ważne zasady (z PRZEKAZANIE-NOWY-WATEK.md):** kompletne paczki (nigdy łatki), jeden
-KOMPLET w `01-Aktualne` (stare do kosza), pliki publiczne + SHA256, komendy z pełnymi
-ścieżkami, po polsku. Nigdy dwa różne buildy pod jednym numerem wersji.
-**Pliki `.ps1` zawsze czysty ASCII lub UTF-8 z BOM** (PowerShell 5.1 + CP1250).
-**Po przenoszeniu deklaracji Kotlin między plikami — kasuj stary plik i grepuj duplikaty.**
+## Lekcje (żeby nie powtarzać błędów)
+- **Duplikaty deklaracji** = krytyczny błąd kompilacji („Redeclaration").
+  Po przenoszeniu kodu: usunąć stare miejsce, a przed wysyłką
+  `grep -rn "^fun \|^object " --include=*.kt | sort` sprawdzić unikalność.
+- **Skróty .ps1 MUSZĄ być czysto ASCII** (bez polskich znaków) — inaczej
+  błąd parsowania PS. Polskie opisy w plikach .txt, nie w kodzie PowerShell.
+- **Sumy SHA256 zawsze generować programowo** (Python/sha256sum), nigdy
+  przepisywać z czatu — literówka = „Zła suma" na PC. Zawsze plik
+  `PiCommander-<wersja>-SHA256.txt` na Dysku i komenda PC czyta z pliku.
+- Pobieranie z Dysku: `https://drive.usercontent.google.com/download?id=<id>&export=download&confirm=t`.
+- Po każdej zmiany: wersja w build.gradle.kts + plik zmian + komplet + commit/push
+  + ZIP na Dysk. Jedna wersja = jeden komplet.
+- Aplikacja musi działać na KAŻDym Linuksie (busybox) — bez ostrzeżeń
+  „nieobsługiwany system" (takie wady miało RaspController).

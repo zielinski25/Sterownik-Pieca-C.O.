@@ -19,10 +19,25 @@ class DeviceTest {
             type = "ESP",
             mac = "AA:BB:CC:DD:EE:FF",
             note = "akwarium",
+            timeoutSec = 25,
+            authMode = "KLUCZE",
             quickCmds = listOf("systemctl status ryby", "tail -n 20 /var/log/ryby.log")
         )
         val d2 = Device.fromJson(JSONObject(d.toJson().toString()))
         assertEquals(d, d2)
+    }
+
+    @Test
+    fun pola_z_domyslnymi_wartosciami_wstecznie_zgodne() {
+        val old = JSONObject()
+            .put("id", "x")
+            .put("name", "Stary")
+            .put("host", "10.0.0.9")
+        val d = Device.fromJson(old)
+        assertEquals(22, d.port)
+        assertEquals(15, d.timeoutSec)
+        assertEquals("HASLO", d.authMode)
+        assertTrue(d.quickCmds.isEmpty())
     }
 
     @Test

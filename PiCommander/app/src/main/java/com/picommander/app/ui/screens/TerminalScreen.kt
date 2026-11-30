@@ -5,14 +5,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -29,28 +31,28 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.picommander.app.ui.AppModel
+import com.picommander.app.ui.GradientButton
 import com.picommander.app.ui.MonoText
 import com.picommander.app.ui.Pal
 import com.picommander.app.ui.Screen
 
+/** Powłoka SSH (exec) — z paskiem klawiszy u dołu jak w RaspController. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TerminalScreen(model: AppModel) {
     val d = model.current
     var cmd by remember { mutableStateOf("") }
+    var histIdx by remember { mutableStateOf(-1) }
 
     Scaffold(
         containerColor = Pal.bg,
         topBar = {
             TopAppBar(
                 title = {
-                    Text(
-                        "Terminal — ${d?.name ?: "?"}",
-                        fontWeight = FontWeight.Bold
-                    )
+                    Text("Powłoka SSH — ${d?.name ?: "?"}", fontWeight = FontWeight.Bold)
                 },
                 navigationIcon = {
-                    TextButton(onClick = { model.screen = Screen.LIST }) {
+                    TextButton(onClick = { model.screen = Screen.MENU }) {
                         Text("←", fontSize = 18.sp, color = Pal.accent)
                     }
                 },
@@ -92,53 +94,88 @@ fun TerminalScreen(model: AppModel) {
                 }
             }
 
-            // Historia
-            if (model.termHistory.isNotEmpty()) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    model.termHistory.take(5).forEach { h ->
-                        TextButton(
-                            onClick = { cmd = h },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                        ) {
-                            Text("↺ ${h.take(18)}", fontSize = 10.sp, color = Pal.textDim, maxLines = 1)
-                        }
-                    }
-                }
-            }
-
             Row(
                 Modifier.fillMaxWidth().padding(vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedTextField(
                     value = cmd,
-                    onValueChange = { cmd = it },
+                    onValueChange = {
+                        cmd = it
+                        histIdx = -1
+                    },
                     label = { Text("Komenda") },
                     singleLine = true,
                     modifier = Modifier.weight(1f)
                 )
-                Button(
+                GradientButton(
+                    text = if (model.termBusy) "…" else "WYKONAJ",
                     onClick = { model.runCommand(cmd) },
-                    enabled = !model.termBusy && cmd.isNotBlank()
-                ) {
-                    Text(if (model.termBusy) "…" else "WYKONAJ", fontSize = 12.sp)
-                }
+                    fontSize = 11
+                )
             }
+
+            HorizontalDivider(color = Pal.surface2)
 
             SelectionContainer {
                 Column(
                     Modifier
-                        .fillMaxSize()
+                        .weight(1f)
+                        .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
+                        .padding(top = 6.dp)
                 ) {
                     MonoText(model.termOut)
                 }
             }
+
+            // Pasek klawiszy
+            HorizontalDivider(color = Pal.surface2)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                KeyBtn("↑") {
+                    if (model.termHistory.isNotEmpty()) {
+                        histIdx = (histIdx + 1).coerceAtMost(model.termHistory.size - 1)
+                        cmd = model.termHistory[histIdx]
+                    }
+                }
+                KeyBtn("↓") {
+                    if (histIdx > 0) {
+                        histIdx--
+                        cmd = model.termHistory[histIdx]
+                    } else {
+                        histIdx = -1
+                        cmd = ""
+                    }
+                }
+                KeyBtn("~") { cmd += "~" }
+                KeyBtn("/") { cmd += "/" }
+                KeyBtn("|") { cmd += "|" }
+                KeyBtn("-") { cmd += "-" }
+                KeyBtn(">") { cmd += ">" }
+                KeyBtn("&") { cmd += "&" }
+                KeyBtn(";") { cmd += ";" }
+                KeyBtn("\"") { cmd += "\"" }
+                KeyBtn("TAB") { cmd += "  " }
+                KeyBtn("⌫") { if (cmd.isNotEmpty()) cmd = cmd.dropLast(1) }
+                KeyBtn("CZYŚĆ") { cmd = "" }
+            }
+            Spacer(Modifier.width(4.dp))
         }
+    }
+}
+
+@Composable
+private fun KeyBtn(label: String, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp)
+    ) {
+        Text(label, fontSize = 12.sp, color = Pal.accent, fontWeight = FontWeight.Bold)
     }
 }

@@ -5,6 +5,7 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.picommander.app.core.Device
@@ -30,7 +31,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.UUID
 
-enum class Screen { LIST, ADD, SCANNER, TERMINAL, FILES }
+enum class Screen { LIST, MENU, ADD, SCANNER, TERMINAL, FILES, INFO, MONITOR, PROCS, QUICK }
 
 data class ScanHit(val ip: String, val ports: List<Int>)
 
@@ -45,6 +46,7 @@ class AppModel(private val ctx: Context) {
 
     // --- urządzenia ---
     val devices = mutableStateListOf<Device>()
+    val onlineMap = mutableStateMapOf<String, Boolean>()
     var current by mutableStateOf<Device?>(null)
     var editing by mutableStateOf<Device?>(null)
     var screen by mutableStateOf(Screen.LIST)
@@ -90,6 +92,32 @@ class AppModel(private val ctx: Context) {
     }
 
     fun newId(): String = UUID.randomUUID().toString()
+
+    /** Szybki test „czy urządzenie odpowiada na porcie" — kropki online/offline na liście. */
+    fun refreshOnline() {
+        val snapshot = devices.toList()
+        scope.launch {
+            snapshot.forEach { d ->
+                launch {
+                    val up = withContext(Dispatchers.IO) { probe(d.host, d.port, 600) }
+                    onlineMap[d.id] = up
+                }
+            }
+        }
+    }
+
+    /** Jednorazowe wykonanie komendy na bieżącym urządzeniu (Informacje, Monitor, Procesy). */
+    fun execOn(device: Device, cmd: String, onDone: (String) -> Unit) {
+        scope.launch {
+            val r = withContext(Dispatchers.IO) { SshClient(device).exec(cmd) }
+            onDone(
+                when (r) {
+                    is Res.Ok -> r.value.ifBlank { "(brak wyniku)" }
+                    is Res.Err -> "BŁĄD: ${r.msg}"
+                }
+            )
+        }
+    }
 
     fun testDevice(d: Device) {
         toast = "Testuję ${d.host}…"

@@ -1,5 +1,49 @@
 # ZMIANY — PiCommander
 
+## 0.3.0 — przebudowa „jak RaspController" (2026-11-30)
+
+Według zrzutów ekranu RaspController (aplikacja referencyjna użytkownika):
+jasny motyw, kropki statusu, pełny formularz, menu funkcji urządzenia.
+
+### Wygląd (naprawa zgłoszenia „Kiepsko działa słaba grafika")
+- **Jasny motyw** (białe karty, tło niebieskawe, akcent turkusowy) jak w RaspController.
+- **Kropka statusu** przy urządzeniu (zielona = online / czerwona = offline),
+  sprawdzana portem 22 po starcie i po ODŚWIEŻ (równolegle).
+- Pigułki, zaokrąglone karty, kolorowe kółka ikon, tło z delikatnymi okręgami.
+
+### Nowe ekrany (menu urządzenia jak w RaspController)
+- **Funkcje urządzenia** (10 pozycji): Powłoka SSH, Menedżer plików, Polecenia
+  niestandardowe, Informacje, Monitor, Lista procesów, Edytuj, Wake-on-LAN,
+  Test połączenia, Usuń.
+- **Informacje o urządzeniu**: nazwa hosta, system, jądro, architektura, procesor,
+  RAM, dysk, czas pracy, użytkownicy — bezpiecznie dla busybox (działa na dekoderze
+  TV bez /etc/os-release — ŻADNYCH ostrzeżeń „nieobsługiwany system").
+- **Monitor**: RAM, obciążenie CPU, dysk, temperatura — odświeżanie ręczne.
+- **Lista procesów**: `ps` bez dodatków (busybox-safe).
+
+### Formularz dodawania/edycji (jak na zrzutach)
+- Nazwa urządzenia, Nazwa hosta/Adres IP + szukaj, Port SSH, **Czas oczekiwania (sek)**,
+  Nazwa użytkownika, Uwierzytelnianie (Hasło/Klucze), Hasło z okiem,
+  **TEST POŁĄCZENIA**, zapis ✓.
+- **Czas oczekiwania** działa na połączenia SSH per urządzenie.
+- Klucze SSH — pozycja widoczna, jeszcze nieaktywna (komunikat w formularzu);
+  realizacja w kolejnej wersji.
+
+### Powłoka SSH
+- **Pasek klawiszy** pod terminalem: ↑ ↓ (historia), ~ / | - > & ; " TAB ⌫ CZYŚĆ.
+- Szybkie komendy urządzenia jako klikalne podpowiedzi nad polem.
+
+### Menedżer plików
+- **Ścieżka okruszkowa** (/ › home › root) — klikalna, wraca do nadrzędnego.
+
+### Bezpieczeństwo i kompatybilność
+- Komendy systemowe bez dodatków busybox (dekoder TV, Raspberry, drukarki…).
+- Parser wyników `PC_KLUCZ: wartość` (niezawodny przy polskich znakach i dwukropkach).
+
+### Testy
+- Nowe `CmdParseTest` (4 testy), DeviceTest: timeoutSec/authMode + zgodność
+  wsteczna starych zapisów. Razem **25 testów**.
+
 ## 0.2.1 — co i dlaczego (2026-11-30)
 
 Naprawa kompilacji 0.2.0 („Redeclaration: object Pal / Conflicting overloads: PiTheme"):

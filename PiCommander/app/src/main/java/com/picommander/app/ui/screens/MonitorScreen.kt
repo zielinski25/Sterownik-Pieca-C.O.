@@ -1,0 +1,112 @@
+package com.picommander.app.ui.screens
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.picommander.app.core.CmdParse
+import com.picommander.app.core.Shell
+import com.picommander.app.ui.AppModel
+import com.picommander.app.ui.Pal
+import com.picommander.app.ui.PiBackground
+import com.picommander.app.ui.Screen
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun MonitorScreen(model: AppModel) {
+    val d = model.current
+    var out by remember { mutableStateOf("") }
+
+    fun refresh() {
+        out = "Pobieram dane…"
+        if (d != null) model.execOn(d, Shell.MONITOR) { out = it }
+    }
+
+    // pierwsze pobranie
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (out.isEmpty()) refresh() }
+
+    Scaffold(
+        containerColor = Pal.bg,
+        topBar = {
+            TopAppBar(
+                title = { Text("Monitorowanie", fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    TextButton(onClick = { model.screen = Screen.MENU }) {
+                        Text("←", fontSize = 18.sp, color = Pal.accent)
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Pal.bg,
+                    titleContentColor = Pal.text
+                )
+            )
+        }
+    ) { pad ->
+        PiBackground {
+            Column(
+                Modifier
+                    .padding(pad)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+            ) {
+                Text(
+                    d?.name ?: "?",
+                    color = Pal.accent,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(vertical = 8.dp)
+                )
+                HorizontalDivider(color = Pal.surface2)
+
+                MonRow("Obciążenie (loadavg):", CmdParse.pick(out, "LOAD"))
+                MonRow("Pamięć RAM:", CmdParse.pick(out, "MEM"))
+                MonRow("Dysk (/):", CmdParse.pick(out, "DISK"))
+                MonRow("Czas pracy:", CmdParse.pick(out, "UPTIME"))
+
+                if (out.startsWith("BŁĄD")) {
+                    Text(out, color = Pal.err, fontSize = 12.sp)
+                }
+
+                Spacer(Modifier.height(12.dp))
+                TextButton(onClick = { refresh() }) { Text("ODŚWIEŻ", color = Pal.accent) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MonRow(label: String, value: String) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Text(label, color = Pal.textDim, fontSize = 12.sp)
+        Text(
+            value,
+            color = Pal.text,
+            fontSize = 13.sp,
+            fontFamily = FontFamily.Monospace
+        )
+    }
+}
