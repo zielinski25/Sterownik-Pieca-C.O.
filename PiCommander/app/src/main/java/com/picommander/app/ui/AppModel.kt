@@ -1,0 +1,399 @@
+package com.picommander.app.ui
+
+import android.content.Context
+import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.picommander.app.core.Device
+import com.picommander.app.core.NetTools
+import com.picommander.app.core.Prefs
+import com.picommander.app.core.RemoteFile
+import com.picommander.app.core.Res
+import com.picommander.app.core.SshClient
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.InputStream
+import java.io.OutputStream
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.util.UUID
+
+enum class Screen { LIST, ADD, SCANNER, TERMINAL, FILES }
+
+data class ScanHit(val ip: String, val ports: List<Int>)
+
+/**
+ * Jeden model stanu aplikacji (Compose state) — wzór z projektu pieca.
+ * Blokujące operacje SSH idą na Dispatchers.IO.
+ */
+class AppModel(private val ctx: Context) {
+
+    val prefs = Prefs(ctx)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    // --- urządzenia ---
+    val devices = mutableStateListOf<Device>()
+    var current by mutableStateOf<Device?>(null)
+    var editing by mutableStateOf<Device?>(null)
+    var screen by mutableStateOf(Screen.LIST)
+    var toast by mutableStateOf<String?>(null)
+
+    // --- terminal ---
+    var termBusy by mutableStateOf(false)
+    var termOut by mutableStateOf("Wpisz komendę i naciśnij WYKONAJ.")
+    val termHistory = mutableStateListOf<String>()
+
+    // --- pliki ---
+    var filesBusy by mutableStateOf(false)
+    var filesPath by mutableStateOf("")
+    val files = mutableStateListOf<RemoteFile>()
+    var filesError by mutableStateOf<String?>(null)
+
+    // --- skaner ---
+    var scanning by mutableStateOf(false)
+    var scanProgress by mutableStateOf(0)
+    var scanTotal by mutableStateOf(0)
+    val scanFound = mutableStateListOf<ScanHit>()
+    var scanCidr by mutableStateOf(prefs.getString(Prefs.K_SCAN_CIDR, "192.168.100.0/24"))
+    private var scanJob: Job? = null
+
+    init {
+        devices.addAll(prefs.loadDevices())
+    }
+
+    // ---------- urządzenia ----------
+
+    fun saveDevices() = prefs.saveDevices(devices.toList())
+
+    fun upsertDevice(d: Device) {
+        val i = devices.indexOfFirst { it.id == d.id }
+        if (i >= 0) devices[i] = d else devices.add(d)
+        saveDevices()
+    }
+
+    fun removeDevice(d: Device) {
+        devices.removeAll { it.id == d.id }
+        if (current?.id == d.id) current = null
+        saveDevices()
+    }
+
+    fun newId(): String = UUID.randomUUID().toString()
+
+    fun testDevice(d: Device) {
+        toast = "Testuję ${d.host}…"
+        scope.launch {
+            val r = withContext(Dispatchers.IO) { SshClient(d).test() }
+            toast = when (r) {
+                is Res.Ok ->
+                    if (r.value.contains("PiCommander-OK")) "✓ ${d.name} — połączenie OK"
+                    else "Odpowiedź: ${r.value.take(100)}"
+                is Res.Err -> "✗ ${d.name}: ${r.msg}"
+            }
+        }
+    }
+
+    fun sendWol(d: Device) {
+        val mac = NetTools.normalizeMac(d.mac)
+        if (mac == null) {
+            toast = "Brak poprawnego adresu MAC (wpisz go w edycji urządzenia)"
+            return
+        }
+        toast = "Wysyłam WoL do ${d.name}…"
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                try {
+                    val pkt = NetTools.magicPacket(mac)
+                    DatagramSocket().use { s ->
+                        s.broadcast = true
+                        s.send(
+                            DatagramPacket(
+                                pkt, pkt.size,
+                                InetAddress.getByName("255.255.255.255"), 9
+                            )
+                        )
+                    }
+                    true
+                } catch (_: Exception) {
+                    false
+                }
+            }
+            toast = if (ok) "Wysłano WoL (${d.mac})" else "Nie udało się wysłać WoL"
+        }
+    }
+
+    // ---------- terminal ----------
+
+    fun runCommand(cmd: String) {
+        val d = current ?: return
+        if (cmd.isBlank()) return
+        if (!termHistory.contains(cmd)) termHistory.add(0, cmd)
+        termBusy = true
+        termOut = "Łączę z ${d.host}…"
+        scope.launch {
+            val r = withContext(Dispatchers.IO) { SshClient(d).exec(cmd) }
+            termOut = when (r) {
+                is Res.Ok -> r.value.ifBlank { "(brak wyniku)" }
+                is Res.Err -> "BŁĄD: ${r.msg}"
+            }
+            termBusy = false
+        }
+    }
+
+    // ---------- pliki ----------
+
+    fun refreshFiles() {
+        val d = current ?: return
+        filesBusy = true
+        filesError = null
+        scope.launch {
+            val c = SshClient(d)
+            if (filesPath.isBlank()) {
+                when (val p = withContext(Dispatchers.IO) { c.pwd() }) {
+                    is Res.Ok -> filesPath = p.value
+                    is Res.Err -> {
+                        filesError = p.msg
+                        filesBusy = false
+                        return@launch
+                    }
+                }
+            }
+            when (val r = withContext(Dispatchers.IO) { c.list(filesPath) }) {
+                is Res.Ok -> {
+                    files.clear()
+                    files.addAll(r.value)
+                }
+                is Res.Err -> filesError = r.msg
+            }
+            filesBusy = false
+        }
+    }
+
+    fun enterDir(f: RemoteFile) {
+        filesPath = f.path
+        refreshFiles()
+    }
+
+    fun goUp() {
+        val i = filesPath.lastIndexOf('/')
+        filesPath = if (i <= 0) "/" else filesPath.substring(0, i)
+        refreshFiles()
+    }
+
+    fun deleteFile(f: RemoteFile) {
+        val d = current ?: return
+        filesBusy = true
+        scope.launch {
+            val r = withContext(Dispatchers.IO) { SshClient(d).delete(f.path, f.isDir) }
+            toast = when (r) {
+                is Res.Ok -> "Usunięto ${f.name}"
+                is Res.Err -> "BŁĄD usuwania: ${r.msg}"
+            }
+            filesBusy = false
+            refreshFiles()
+        }
+    }
+
+    fun renameFile(f: RemoteFile, newName: String) {
+        val d = current ?: return
+        if (newName.isBlank()) return
+        val target = joinPath(filesPath, newName)
+        filesBusy = true
+        scope.launch {
+            val r = withContext(Dispatchers.IO) { SshClient(d).rename(f.path, target) }
+            toast = when (r) {
+                is Res.Ok -> "Zmieniono nazwę na $newName"
+                is Res.Err -> "BŁĄD zmiany nazwy: ${r.msg}"
+            }
+            filesBusy = false
+            refreshFiles()
+        }
+    }
+
+    fun makeDir(name: String) {
+        val d = current ?: return
+        if (name.isBlank()) return
+        filesBusy = true
+        scope.launch {
+            val r = withContext(Dispatchers.IO) { SshClient(d).mkdir(joinPath(filesPath, name)) }
+            toast = when (r) {
+                is Res.Ok -> "Utworzono katalog $name"
+                is Res.Err -> "BŁĄD tworzenia katalogu: ${r.msg}"
+            }
+            filesBusy = false
+            refreshFiles()
+        }
+    }
+
+    fun loadText(f: RemoteFile, onDone: (String?) -> Unit) {
+        val d = current ?: return
+        filesBusy = true
+        scope.launch {
+            val r = withContext(Dispatchers.IO) { SshClient(d).readText(f.path) }
+            filesBusy = false
+            when (r) {
+                is Res.Ok -> onDone(r.value)
+                is Res.Err -> {
+                    toast = "BŁĄD odczytu: ${r.msg}"
+                    onDone(null)
+                }
+            }
+        }
+    }
+
+    fun saveText(f: RemoteFile, text: String, onDone: () -> Unit) {
+        val d = current ?: return
+        filesBusy = true
+        scope.launch {
+            val r = withContext(Dispatchers.IO) { SshClient(d).writeText(f.path, text) }
+            toast = when (r) {
+                is Res.Ok -> "Zapisano ${f.name}"
+                is Res.Err -> "BŁĄD zapisu: ${r.msg}"
+            }
+            filesBusy = false
+            onDone()
+        }
+    }
+
+    fun uploadTo(input: InputStream, name: String) {
+        val d = current ?: return
+        val target = joinPath(filesPath, name)
+        filesBusy = true
+        scope.launch {
+            val r = withContext(Dispatchers.IO) {
+                try {
+                    SshClient(d).upload(input, target)
+                } finally {
+                    try { input.close() } catch (_: Exception) {}
+                }
+            }
+            toast = when (r) {
+                is Res.Ok -> "Wgrano $name"
+                is Res.Err -> "BŁĄD wgrywania: ${r.msg}"
+            }
+            filesBusy = false
+            refreshFiles()
+        }
+    }
+
+    fun downloadTo(f: RemoteFile, out: OutputStream, onDone: () -> Unit) {
+        val d = current ?: return
+        filesBusy = true
+        scope.launch {
+            val r = withContext(Dispatchers.IO) {
+                try {
+                    SshClient(d).download(f.path, out)
+                } finally {
+                    try { out.close() } catch (_: Exception) {}
+                }
+            }
+            toast = when (r) {
+                is Res.Ok -> "Pobrano ${f.name} na telefon"
+                is Res.Err -> "BŁĄD pobierania: ${r.msg}"
+            }
+            filesBusy = false
+            onDone()
+        }
+    }
+
+    fun displayNameOf(uri: Uri): String {
+        try {
+            ctx.contentResolver.query(uri, null, null, null, null)?.use { c ->
+                val idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (c.moveToFirst() && idx >= 0) {
+                    val n = c.getString(idx)
+                    if (!n.isNullOrBlank()) return n
+                }
+            }
+        } catch (_: Exception) {
+        }
+        return uri.lastPathSegment ?: "plik.bin"
+    }
+
+    // ---------- skaner ----------
+
+    fun startScan() {
+        if (scanning) return
+        val ips = try {
+            NetTools.ipsForCidr(scanCidr)
+        } catch (e: IllegalArgumentException) {
+            toast = e.message ?: "Zły adres CIDR"
+            return
+        }
+        prefs.putString(Prefs.K_SCAN_CIDR, scanCidr)
+        scanFound.clear()
+        scanProgress = 0
+        scanTotal = ips.size
+        scanning = true
+        scanJob = scope.launch {
+            try {
+                coroutineScope {
+                    for (ip in ips) {
+                        launch {
+                            val open = mutableListOf<Int>()
+                            for (p in SCAN_PORTS) {
+                                if (!isActive) break
+                                if (withContext(Dispatchers.IO) { probe(ip, p) }) open.add(p)
+                            }
+                            if (open.isNotEmpty()) scanFound.add(ScanHit(ip, open))
+                            scanProgress++
+                        }
+                    }
+                }
+            } finally {
+                scanning = false
+            }
+        }
+    }
+
+    fun stopScan() {
+        scanJob?.cancel()
+        scanning = false
+    }
+
+    fun addFromScan(hit: ScanHit) {
+        val type = when {
+            hit.ports.contains(9100) -> "DRUKARKA"
+            hit.ports.contains(22) -> "RPI"
+            else -> "INNE"
+        }
+        upsertDevice(
+            Device(
+                id = newId(),
+                name = hit.ip,
+                host = hit.ip,
+                port = if (hit.ports.contains(22)) 22 else hit.ports.first(),
+                user = "pi",
+                type = type
+            )
+        )
+        toast = "Dodano ${hit.ip}"
+    }
+
+    private fun probe(ip: String, port: Int, timeoutMs: Int = 400): Boolean = try {
+        Socket().use { s ->
+            s.connect(InetSocketAddress(ip, port), timeoutMs)
+            true
+        }
+    } catch (_: Exception) {
+        false
+    }
+
+    private fun joinPath(dir: String, name: String): String =
+        if (dir.endsWith("/")) dir + name else "$dir/$name"
+
+    companion object {
+        val SCAN_PORTS = listOf(22, 80, 8080, 443, 23, 9100)
+    }
+}

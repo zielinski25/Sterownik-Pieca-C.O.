@@ -1,0 +1,36 @@
+# ZMIANY — PiCommander
+
+## 0.1.0 — co i dlaczego (2026-11-30)
+
+Pierwsza wersja aplikacji **PiCommander** — menedżera urządzeń w sieci domowej
+(Raspberry Pi, serwery, ESP/ryby, dekoder TV, drukarka 3D...). Połączenia wprost
+przez SSH/SFTP w LAN — bez Firebase, bez usługi w tle, bez widżetu (decyzja z 30.11.2026).
+
+**Moduły w 0.1.0:**
+1. **Lista urządzeń** — dodawanie ręczne, typy (RPI, SERWER, ESP, DEKODER, DRUKARKA, INNE),
+   hasło SSH, notatka, adres MAC, szybkie komendy. Edycja, usuwanie, test połączenia.
+2. **Skaner sieci** — skan CIDR /24, porty 22/80/8080/443/23/9100, dodawanie znalezionych
+   urządzeń jednym dotknięciem.
+3. **Terminal SSH** — wykonuj komendy (exec), wynik monospace, historia, szybkie komendy
+   urządzenia (chipy).
+4. **Explorer plików (SFTP)** — przegląd katalogów, wgrywanie z telefonu, pobieranie na
+   telefon, edycja tekstu, zmiana nazwy, usuwanie, nowy katalog.
+5. **Wake-on-LAN** — magiczny pakiet na adres MAC urządzenia (broadcast port 9).
+
+**Budowa:** Gradle 8.9 / AGP 8.7.3 / Kotlin 2.0.21 + Compose (sprawdzony zestaw z pieca),
+minSdk 26, compileSdk 35, JDK 17. SSH: JSch (fork mwiede 0.2.21). Testy JVM (`:app:testDebugUnitTest`).
+
+**Znane ograniczenia 0.1.0 (plan na dalsze wersje):**
+- Logowanie hasłem; klucze SSH (ED25519/RSA) — 0.2.x.
+- Skan tylko /24; mDNS/NsdManager i rozpoznawanie typu urządzenia — później.
+- Terminal bez interaktywnego PTY (tych komend exec) — pełny terminal w planie.
+- Hasła w prefs w plain text (lokalnie, jak w piecu) — szyfrowanie Android Keystore w planie.
+
+**Plan „ciekawe pomysły" (z researchu 30.11.2026 — Termius/JuiceSSH/RaspController):**
+- Szybkie komendy globalne (snippets) + makra wielokomendowe („restart + tail logów").
+- Pasek klawiszy terminala (Ctrl, Strzałki, Tab, |, /) — mobile UX.
+- Generowanie kluczy SSH w apce + import.
+- Udostępnianie z innych apek („Wyślij do PiCommander" → wgrywa na urządzenie).
+- Monitoring CPU/RAM/dysk/temp na żądanie, lista procesów.
+- Karty urządzeń specjalnych: OctoPrint (Ender 3), HTTP-panel (ryby), pilot dekodera.
+- Telnet (dekoder), port forwarding, eksport/import listy urządzeń (JSON).
