@@ -1612,7 +1612,8 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
             syberka = servoValue("syberka", "syberka", 12, S.syberka, 90),
             sim = simMask,
             isLive = true,
-            pumpOn = S.pompa.takeIf { S.hasData("pompa") }
+            pumpOn = S.pompa.takeIf { S.hasData("pompa") },
+            mixerOn = S.mieszadlo.takeIf { S.hasData("mieszadlo") }
         )
         if (p.hasValues()) chartLive = (chartLive + p).takeLast(240)
     }
@@ -1765,7 +1766,7 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
         val groups = mutableListOf<String>()
         if (chartGroupSelected("temp")) groups += "TEMPERATURY"
         if (chartGroupSelected("servo")) groups += "SERWA"
-        if (chartGroupSelected("pump")) groups += "POMPA C.O."
+        if (chartGroupSelected("pump")) groups += "POMPA / MIESZADŁO"
         return groups.joinToString(" + ").ifBlank { "WYKRES" }
     }
 
@@ -1789,10 +1790,18 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
 
     /** Bieżący odczyt odpowiada grupie pompy, jeśli jest włączona; brak danych to stan nieznany. */
     fun chartNowStat(): String = when {
-        chartGroupSelected("pump") -> when {
-            !isFbFresh || !S.hasData("pompa") -> "pompa —"
-            S.pompa -> "POMPA: PRACUJE"
-            else -> "POMPA: STOI"
+        chartGroupSelected("pump") -> {
+            val pompa = when {
+                !isFbFresh || !S.hasData("pompa") -> "pompa —"
+                S.pompa -> "POMPA: PRACUJE"
+                else -> "POMPA: STOI"
+            }
+            val miesz = when {
+                !isFbFresh || !S.hasData("mieszadlo") -> "mieszadło —"
+                S.mieszadlo -> "MIESZADŁO: PRACUJE"
+                else -> "MIESZADŁO: STOI"
+            }
+            if (seriesOn["mieszadlo"] ?: true) "$pompa · $miesz" else pompa
         }
         chartGroupSelected("temp") -> if (S.symAktywna("ogrz")) "piec ~${fmt1(S.t_ogrz)}°C · SYM"
             else if (S.hasData("t_ogrz")) "piec " + fmt1(S.t_ogrz) + "°C" else "piec —"

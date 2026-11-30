@@ -37,11 +37,13 @@ data class TelemPoint(
     val isLive: Boolean = false,
     /** Stan pompy z bitu 0 `state`; null oznacza brak wiarygodnego pola stanu. */
     val pumpOn: Boolean? = null,
+    /** [0.31.112] Stan mieszadła z bitu 3 `state` (centrala ≥ 3.58.24: pracowało w chwili próbki lub od poprzedniej). */
+    val mixerOn: Boolean? = null,
     /** Id rekordu RTDB, używane do deduplikacji nakładających się odczytów archiwum. */
     val sourceId: String = "",
     val t_zewn_2: Double? = null
 ) {
-    fun hasValues(): Boolean = pumpOn != null || listOf(
+    fun hasValues(): Boolean = pumpOn != null || mixerOn != null || listOf(
         t_zewn, t_bojler, t_ogrz, t_ogrz_sr, t_powrot, t_panel, t_pokoj, t_trociny,
         wilgotnosc, cisnienie, dym, klapa, syberka, t_zewn_2
     ).any { it != null && it.isFinite() }
@@ -208,6 +210,7 @@ fun TelemRow.toPoint(): TelemPoint {
         syberka = getServoVal(s, 90.0, 12),
         sim = sim, simulated = simulated,
         pumpOn = if (stateKnown) (state and PUMP_ON_STATE_BIT) != 0L else null,
+        mixerOn = if (stateKnown) (state and MIXER_ON_STATE_BIT) != 0L else null,
         sourceId = id,
         // Diagnostyka ma osobne opcjonalne pola, nie przepisuje kanałów V1.
         t_zewn_2 = t_zewn_2?.takeIf { !simulated && it.isFinite() && it in -40.0..80.0 }
@@ -216,6 +219,12 @@ fun TelemRow.toPoint(): TelemPoint {
 
 /** Bit 0 pola `state` oznacza, że pompa C.O. pracuje. */
 const val PUMP_ON_STATE_BIT = 1L
+
+/** [0.31.112] Bit 3 pola `state`: mieszadło pracowało (centrala ≥ 3.58.24; starsze firmware ma tu zawsze 0). */
+const val MIXER_ON_STATE_BIT = 8L
+
+/** Poziom „PRACA" mieszadła na wykresie — niżej niż pompa (100), żeby obie linie były widoczne, gdy pracują razem. */
+const val MIXER_ON_LEVEL = 85.0
 
 /** Parsuje liczbowy bitmask `state`; null pozostaje stanem nieznanym, a nie OFF. */
 fun parseTelemetryState(rawState: Any?): Long? {
@@ -253,7 +262,9 @@ object ChartSeries {
         SeriesDef("servo_damper", "Syberek", "syberka", -1, -1, "%", "position", "#45d98b", "69,217,139", true, servo = true)
     )
     val PUMP = listOf(
-        SeriesDef("pompa", "Pompa CO", "pompa", -1, -1, "STAN", "pump", "#4ade80", "74,222,128", true)
+        SeriesDef("pompa", "Pompa CO", "pompa", -1, -1, "STAN", "pump", "#4ade80", "74,222,128", true),
+        // [0.31.112] mieszadło obok pompy — ten sam schodkowy rysunek, poziom PRACA = 85 (patrz MIXER_ON_LEVEL)
+        SeriesDef("mieszadlo", "Mieszadło", "mieszadlo", -1, -1, "STAN", "pump", "#fbbf24", "251,191,36", true)
     )
     val ALL: Map<String, SeriesDef> = (TEMP + SERVO + PUMP).associateBy { it.ch }
 
@@ -262,7 +273,7 @@ object ChartSeries {
         "t_powrot" to (0.0 to 95.0), "t_panel" to (-10.0 to 140.0), "t_trociny" to (0.0 to 90.0),
         "t_pokoj" to (8.0 to 45.0), "t_zewn" to (-25.0 to 45.0), "t_zewn_2" to (-40.0 to 80.0), "wilgotnosc" to (10.0 to 100.0),
         "cisnienie" to (900.0 to 1100.0), "dym" to (0.0 to 4095.0), "klapa" to (0.0 to 100.0),
-        "syberka" to (0.0 to 100.0), "pompa" to (0.0 to 100.0)
+        "syberka" to (0.0 to 100.0), "pompa" to (0.0 to 100.0), "mieszadlo" to (0.0 to 100.0)
     )
 
     fun value(p: TelemPoint, key: String): Double? = when (key) {
@@ -271,6 +282,7 @@ object ChartSeries {
         "wilgotnosc" -> p.wilgotnosc; "cisnienie" -> p.cisnienie; "dym" -> p.dym
         "klapa" -> p.klapa; "syberka" -> p.syberka
         "pompa" -> p.pumpOn?.let { if (it) 100.0 else 0.0 }
+        "mieszadlo" -> p.mixerOn?.let { if (it) MIXER_ON_LEVEL else 0.0 }
         else -> null
     }
 

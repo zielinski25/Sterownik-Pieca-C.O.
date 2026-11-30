@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sterownikco.pro.core.AppModel
+import com.sterownikco.pro.core.MixerRules
 import com.sterownikco.pro.core.ServoPositionAxis
 import com.sterownikco.pro.core.ServoPositionPreview
 import com.sterownikco.pro.ui.components.CheckRowEcho
@@ -518,12 +519,56 @@ fun MieszadloSheet(m: AppModel) {
             style = Txt.note.copy(fontSize = 9.5.sp), color = Pal.Warn, modifier = Modifier.padding(top = 6.dp)
         )
     }
+    MixerConditionsCard(m)
     SectionHeader("Cykl pracy")
     NumRow("Czas ON", "s — jak długo przekaźnik załączony", S.mieszadloCzasOn, 1, 255, known = S.hasData("mieszadloCzasOn")) { v ->
         m.commitNum("Czas ON", "mieszadloCzasOn", 1, 255, v)
     }
     NumRow("Czas OFF", "min — przerwa między cyklami", S.mieszadloCzasOff, 1, 180, known = S.hasData("mieszadloCzasOff")) { v ->
         m.commitNum("Czas OFF", "mieszadloCzasOff", 1, 180, v)
+    }
+}
+
+/**
+ * [0.31.112] „Dlaczego mieszadło stoi?" — lista warunków automatyki centrali (mieszadlo() w firmware):
+ * automatyka WŁ (sama włącza się przy trocinach > 30 °C) ∧ brak override ∧ (piec ≥ 55 °C ∨ Rozpalanie)
+ * → odliczanie „Czas OFF" od chwili spełnienia warunków → ON na „Czas ON".
+ */
+@Composable
+private fun MixerConditionsCard(m: AppModel) {
+    val S = m.S
+    val mode = m.mixerModePresentation().mode
+    data class W(val ok: Boolean?, val text: String)
+    val autoOk = if (S.hasData("mieszadloWlaczony")) S.mieszadloWlaczony else null
+    val ovr = if (mode == null) null else mode == 0
+    val ogrzKnown = S.hasData("t_ogrz") && S.t_ogrz.isFinite()
+    val rozp = S.hasData("rozpalanie") && S.rozpalanie
+    val tempOk: Boolean? = if (!ogrzKnown && !rozp) null else (rozp || S.t_ogrz >= MixerRules.MIN_BOILER_C)
+    val rows = listOf(
+        W(autoOk, "Automatyka włączona" + if (autoOk == false) " — włączy się sama, gdy trociny > 30 °C" else ""),
+        W(ovr, when (mode) { 1 -> "Ręczne WYMUSZONE WŁ. — automatyka pominięta"; 2 -> "Ręczne WYMUSZONE WYŁ. — automatyka pominięta"; 0 -> "Brak ręcznego wymuszenia"; else -> "Tryb sterowania nieznany" }),
+        W(tempOk, if (rozp) "Tryb Rozpalanie aktywny (zastępuje próg pieca)"
+            else "Piec ≥ ${MixerRules.MIN_BOILER_C.toInt()} °C" + (if (ogrzKnown) " — teraz ${S.fmt1(S.t_ogrz)} °C" else " — brak odczytu"))
+    )
+    val all = rows.all { it.ok == true }
+    SectionHeader("Warunki pracy (automatyka)")
+    Column(
+        Modifier.fillMaxWidth().background(Pal.Surface2, RoundedCornerShape(12.dp)).padding(10.dp, 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        rows.forEach { w ->
+            Text(
+                (when (w.ok) { true -> "✓ "; false -> "✗ "; null -> "? " }) + w.text,
+                style = Txt.note.copy(fontSize = 10.sp),
+                color = when (w.ok) { true -> Pal.Live; false -> Pal.Warn; null -> Pal.TextDim }
+            )
+        }
+        Text(
+            if (all) "Warunki spełnione: po „Czas OFF" (${if (S.hasData("mieszadloCzasOff")) S.mieszadloCzasOff else "?"} min, liczony od chwili spełnienia warunków) przekaźnik załączy się na „Czas ON" (${if (S.hasData("mieszadloCzasOn")) S.mieszadloCzasOn else "?"} s)."
+            else if (rows.any { it.ok == false }) "Mieszadło NIE ruszy, dopóki wszystkie trzy warunki nie są spełnione. Odliczanie „Czas OFF" zaczyna się od nowa, gdy warunki znów będą spełnione."
+            else "Czekam na pełny status centrali.",
+            style = Txt.note.copy(fontSize = 9.5.sp), color = if (all) Pal.Live else Pal.TextDim
+        )
     }
 }
 

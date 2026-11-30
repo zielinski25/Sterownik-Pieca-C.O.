@@ -1,6 +1,6 @@
-# SterownikCO Android 0.31.111 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
+# SterownikCO Android 0.31.112 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
 
-Baza: 0.31.102. `versionCode = 31111`, `versionName = "0.31.111"`
+Baza: 0.31.102. `versionCode = 31112`, `versionName = "0.31.112"`
 
 0.31.108 = 0.31.107 + poprawiony test (`internetValueShowsFeelsLikeInDescription` sprawdzał `contains("odcz")`,
 a opis „odczyt stabilny" też to zawiera). Kod aplikacji bez zmian.. Zmiana tylko w aplikacji.
@@ -58,6 +58,18 @@ ilustrację-globus `Ilu.pogoda()`; `artKey` kafelka zawsze `zewn`.
   prognozy; przy wartości z czujnika linijka ukryta (`w_f_N`, `android:visibility="gone"`).
 - Aplikacja zapisuje odczuwalną do `piec_pogoda_feels_v1` przy każdym pobraniu prognozy.
 - Test: `WidgetOutdoorSourceTest.labelAndFeelsLikeFollowTheSource`.
+
+## 0.31.112 — mieszadło na wykresie (jak pompa) + „Warunki pracy" w arkuszu Mieszadło
+* **Wykresy → POMPA**: nowa seria **Mieszadło** (żółta, schodkowa, poziom PRACA = 85, żeby nie zasłaniała pompy
+  = 100). Źródło: bit 3 pola `state` próbki minutowej — wymaga **centrali 3.58.24** (`firmware-patch/
+  v3.58.24-mieszadlo-telemetria/`); starsze firmware ma tam zawsze 0 → historia pokaże STOI. „Na żywo" (gdy
+  aplikacja działa) mieszadło bierze się ze statusu `/piec/status` już teraz. Pamięć telefonu (plik historii)
+  dostała kolumnę 18; stare wiersze czytane bez zmian (mieszadło = nieznane). Analiza: karta „MIESZADŁO"
+  z liczbą minut pracy i załączeń; tooltip PRACUJE/STOI; pasek „teraz" pokazuje pompę i mieszadło.
+* **Arkusz Mieszadło → „Warunki pracy (automatyka)"**: trzy warunki z firmware z ✓/✗ i bieżącymi wartościami:
+  automatyka WŁ (sama włącza się przy trocinach > 30 °C), brak ręcznego wymuszenia, piec ≥ 55 °C lub Rozpalanie
+  (pokazuje aktualną temperaturę pieca). Pod spodem, co dalej: odliczanie „Czas OFF" liczone od spełnienia
+  warunków → ON na „Czas ON". `core/MixerRules.kt` + testy (`TelemetryChartTest.mixerSeries…`, `mixerRulesMirrorFirmware`).
 
 ## 0.31.111 — zadana temperatura pieca także w arkuszu „Piec C.O. (kocioł)"
 Arkusz po stuknięciu w kafelek / obrazek pieca pokazywał tylko odczyt i symulację — ustawienie zadanej było

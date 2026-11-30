@@ -1,0 +1,99 @@
+--- a/src/main_centrala.cpp
++++ b/src/main_centrala.cpp
+@@ -1,4 +1,17 @@
+-// FIRMWARE_VERSION v3.58.22 -> v3.58.23 (2026-11-27) — DHT22: KODOWANIE U2 POTWIERDZONE, DEKODER DOCELOWY, PORZĄDKI.
++// FIRMWARE_VERSION v3.58.23 -> v3.58.24 (2026-11-30) — MIESZADŁO W TELEMETRII MINUTOWEJ (bit 3 pola state).
++//
++// [v3.58.24 MIESZADLO-TELEMETRIA] — 2026-11-30
++// Aplikacja ma pokazywać na wykresie, kiedy pracuje mieszadło — tak jak pompę
++// (bit 0 `state`). Próbka minutowa dostaje bit 3 `state` = MIESZADLO:
++//   - ustawiony, gdy przekaźnik jest załączony W CHWILI próbki ALBO był
++//     załączony od poprzedniej próbki (zatrzask g_mieszadloByloOdProbki
++//     ustawiany w każdym miejscu, które włącza przekaźnik: automatyka,
++//     rozpalanie, /api/mieszadlo-manual, komenda Firebase mieszadlo_wl).
++//     Bez zatrzasku 30-sekundowy cykl ON przy próbce co 60 s byłby łapany
++//     losowo (ok. co drugi).
++//   - zatrzask kasowany po zbudowaniu próbki. ABI próbki (80 B) i pozostałe
++//     bity (0 POMPA, 1 ALARM DYMU, 2 CZUJNIK DYMU) bez zmian.
++// Bez zmian: automatyka mieszadła, pompa, serwa, DHT22, WWW, LCD.
+ //
+ // [v3.58.23 DHT22-U2] — 2026-11-27
+ // Eksport Firebase z 3.58.22 (27.11 07:43–08:00 UTC, 18 rekordów): przy Zew 1 =
+@@ -2116,6 +2129,12 @@
+ // ============================================================================
+ // HISTORIA WERSJI (CHANGELOG) — main.cpp / Piec (sterownik CO, ESP32-S3)
+ // ============================================================================
++// [v3.58.24] — 2026-11-30 — MIESZADLO W TELEMETRII MINUTOWEJ (BIT 3 POLA state)
++// Co: telemetryBuildSnapshot() ustawia bit 3 stateBits, gdy mieszadlo jest
++//     zalaczone w chwili probki lub bylo zalaczone od poprzedniej probki
++//     (zatrzask g_mieszadloByloOdProbki). Aplikacja rysuje mieszadlo na
++//     wykresie obok pompy. ABI 80 B i bity 0..2 bez zmian.
++//
+ // [v3.58.23] — 2026-11-27 — DHT22: KODOWANIE U2 16-BIT POTWIERDZONE (TELEMETRIA 3.58.22), DEKODER DOCELOWY
+ // Co: zew2DekodujU2() odtwarza slowo 16-bit i czyta je jako int16 (dokladnie,
+ //     bez float); tylko obraz -0,1..-40,0 C. Usuniety zgadywany wariant 12-bit
+@@ -7002,7 +7021,7 @@
+ // falszywie; tutaj celowo stala kompilacyjna, zeby tego uniknac).
+ // v1.1.0: system logow FS (log_krytyczny.txt, logCircularTrimA, priorytet
+ // log_a/log_b) + interlock AUTO — pelny opis w CHANGELOG na samej gorze pliku.
+-static const char* FIRMWARE_VERSION = "v3.58.23";
++static const char* FIRMWARE_VERSION = "v3.58.24";
+ 
+ // ════════════════════════════════════════════════════════
+ // [PUNKT 6 — Telegram] Bot statusu/sterowania, wzorowany na architekturze
+@@ -24567,6 +24586,22 @@
+ byte mieszadloCzasOn = 30;                  // sekundy, jak dlugo przekaznik jest ZALACZONY (1-255)
+ byte mieszadloCzasOff = 10;                 // minuty, jak dlugo przekaznik jest WYLACZONY miedzy cyklami (1-180)
+ bool mieszadloAktywnyStan = false;          // czy przekaznik jest AKTUALNIE zalaczony (faza ON, w odroznieniu od fazy OFF)
++// [v3.58.24 MIESZADLO-TELEMETRIA] Zatrzask "przekaznik byl zalaczony od ostatniej
++// probki minutowej". Ustawiany wszedzie tam, gdzie mieszadlo_przekaznik idzie
++// na HIGH; kasowany przez telemetryMieszadloBit() przy budowie probki.
++static volatile bool g_mieszadloByloOdProbki = false;
++// --- MIESZADLO-TELEMETRIA-POCZATEK ---
++static inline void mieszadloZanotujZalaczenie() { g_mieszadloByloOdProbki = true; }
++// [v3.58.24 MIESZADLO-TELEMETRIA] Bit 3 pola state probki: 1 gdy mieszadlo
++// pracuje teraz LUB pracowalo od poprzedniej probki. Zatrzask kasowany tutaj,
++// wiec kazdy cykl ON (nawet 1 s) trafia do dokladnie jednej probki.
++static constexpr uint16_t TELEMETRY_STATE_MIESZADLO_ON = (1U << 3);
++static inline uint16_t telemetryMieszadloBit(bool aktywnyTeraz, volatile bool &byloOdProbki) {
++  const bool bylo = byloOdProbki;
++  byloOdProbki = false;
++  return (aktywnyTeraz || bylo) ? TELEMETRY_STATE_MIESZADLO_ON : (uint16_t)0;
++}
++// --- MIESZADLO-TELEMETRIA-KONIEC ---
+ unsigned long mieszadloCzasZmianyFazyMs = 0; // millis() ostatniej zmiany fazy ON<->OFF
+ 
+ // [ROZPALANIE-WSPOLNE] Jeden tryb operatora steruje jednoczesnie sekwencja
+@@ -25745,6 +25780,8 @@
+   if (pompaJestWlaczona())      out.stateBits |= TELEMETRY_STATE_PUMP_ON;
+   if (czyAlarmAktywny != 0)     out.stateBits |= TELEMETRY_STATE_SMOKE_ALARM;
+   if (czyCzujnikDymuAktywny)    out.stateBits |= TELEMETRY_STATE_SMOKE_SENSOR_ENABLED;
++  // [v3.58.24 MIESZADLO-TELEMETRIA] bit 3 = mieszadlo (teraz lub od poprzedniej probki)
++  out.stateBits |= telemetryMieszadloBit(mieszadloAktywnyStan, g_mieszadloByloOdProbki);
+ 
+   for (uint8_t i = 0; i < TELEMETRY_CH_COUNT; ++i) {
+     const TelemetryChannel ch = (TelemetryChannel)i;
+@@ -33368,6 +33405,7 @@
+     if (stan == "wl") {
+       digitalWrite(mieszadlo_przekaznik, HIGH);
+       mieszadloAktywnyStan = true;
++      mieszadloZanotujZalaczenie(); // [v3.58.24 MIESZADLO-TELEMETRIA]
+       mieszadloCzasZmianyFazyMs = millis(); // faza w automatyce liczy sie od nowa po powrocie z override'u
+       mieszadloManualOverrideUntil = millis() + SYMULACJA_DOMYSLNY_CZAS_MS;
+       zapiszLog(F("tag=MIESZADLO_MANUAL zdarzenie=wymuszono stan=ON zrodlo=www override_min=60"));
+@@ -34942,6 +34980,7 @@
+     if (teraz - mieszadloCzasZmianyFazyMs >= (unsigned long)mieszadloCzasOff * 60000UL) {
+       digitalWrite(mieszadlo_przekaznik, HIGH);
+       mieszadloAktywnyStan = true;
++      mieszadloZanotujZalaczenie(); // [v3.58.24 MIESZADLO-TELEMETRIA]
+       mieszadloCzasZmianyFazyMs = teraz;
+     }
+   }
+@@ -46987,6 +47026,7 @@
+     // identycznie jak ten endpoint WWW.
+     digitalWrite(mieszadlo_przekaznik, HIGH);
+     mieszadloAktywnyStan = true;
++    mieszadloZanotujZalaczenie(); // [v3.58.24 MIESZADLO-TELEMETRIA]
+     mieszadloCzasZmianyFazyMs = millis(); // faza w automatyce liczy sie od nowa po powrocie z override'u
+     mieszadloManualOverrideUntil = millis() + SYMULACJA_DOMYSLNY_CZAS_MS;
+     zapiszLog(F("tag=FB lvl=INFO akcja=mieszadlo stan=ON tryb=reczny override_min=60"));

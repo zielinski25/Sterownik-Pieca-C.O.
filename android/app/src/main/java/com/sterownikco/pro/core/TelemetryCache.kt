@@ -358,6 +358,13 @@ class TelemetryCache(ctx: Context) {
             sb.append(';')
             if (v != null && v.isFinite()) sb.append(v)
         }
+        // [0.31.112] kolumna 18: mieszadło (1/0/puste) — stare pliki jej nie mają → null
+        sb.append(';')
+        when (p.mixerOn) {
+            true -> sb.append('1')
+            false -> sb.append('0')
+            null -> Unit
+        }
         return sb.toString()
     }
 
@@ -392,6 +399,11 @@ class TelemetryCache(ctx: Context) {
             simulated = false,
             isLive = false,
             pumpOn = pump,
+            mixerOn = when (c.getOrNull(18)?.trim()) {
+                "1" -> true
+                "0" -> false
+                else -> null
+            },
             t_zewn_2 = num(17)?.takeIf { it in -40.0..80.0 }
         )
     }

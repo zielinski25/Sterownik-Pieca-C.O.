@@ -1,15 +1,15 @@
-# SterownikCO — KOMPLET (stan na 28.11.2026)
+# SterownikCO — KOMPLET (stan na 30.11.2026)
 
 Jedno miejsce z wszystkim, co potrzebne do odtworzenia każdego elementu systemu.
 Źródłem prawdy jest **to repozytorium** (`zielinski25/Sterownik-Pieca-C.O.`, gałąź
 `arena/f170eab1-sterownik-pieca-c-o`, PR #22). Kopia offline:
-`SterownikCO-KOMPLET-2026-11-28.zip` na Google Drive → `01-Aktualne`.
+`SterownikCO-KOMPLET-2026-11-30.zip` na Google Drive → `01-Aktualne`.
 
 | element | wersja | gdzie w repo | gdzie w ZIP-ie KOMPLET | stan na sprzęcie |
 |---|---|---|---|---|
-| Aplikacja Android | **0.31.111** (`com.sterownikco.pro`) | `android/` | `android-0.31.111/` | 0.31.102 zbudowana 28.11 na PC; zbuduj i zainstaluj 0.31.111 (auto-🌐 przy braku odczytu) |
-| Centrala ESP32-S3 | **v3.58.23** (`main_centrala.cpp`) | `firmware-patch/v3.58.23-dht22-u2/` | `centrala-3.58.23/` | wgrana **3.58.22**; 3.58.23 dostarczona, nie wgrana |
-| Centrala — poprzednia | v3.58.22 | `firmware-patch/v3.58.22-dht22-log/` | `centrala-3.58.22-WGRANA/` | **wgrana** |
+| Aplikacja Android | **0.31.112** (`com.sterownikco.pro`) | `android/` | `android-0.31.112/` | 0.31.102 zbudowana 28.11 na PC; zbuduj i zainstaluj 0.31.112 (mieszadło na wykresie, warunki pracy, zadana w arkuszu Piec, prognoza w tle dla widżetu) |
+| Centrala ESP32-S3 | **v3.58.24** (`main_centrala.cpp`) | `firmware-patch/v3.58.24-mieszadlo-telemetria/` | `centrala-3.58.24/` | dostarczona 30.11 (mieszadło w telemetrii), **nie wgrana** |
+| Centrala — poprzednia | v3.58.23 | `firmware-patch/v3.58.23-dht22-u2/` | `centrala-3.58.23-WGRANA/` | **wgrana** (potwierdzona telemetrią 28.11) |
 | Panel LCD (ESP32 + ILI9341) | **v1.5.20** | `LCD-Centrali/` (pełny projekt PlatformIO) | `panel-lcd-1.5.20/` | wgrana v1.5.20 (test dźwięku — czeka na raport) |
 | Strona WWW centrali | wbudowana w firmware; kopia robocza | `Piec.html` | `www/Piec.html` | — |
 | Mapa czujników | — | `MAPA_CZUJNIKOW.md` | `dokumenty/` | — |
@@ -34,8 +34,8 @@ Odtworzono je 28.11 (patrz `android/REKONSTRUKCJA-0.31.101.md`). **Od teraz każ
 wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych łatek.**
 
 ## Linki Google Drive (folder projektu `12mi44TeZFlcVOc8qw1NPBOH5nSP0mHgz`)
-- `01-Aktualne/SterownikCO-KOMPLET-2026-11-28.zip` — ten komplet
-- `03-Android/SterownikCO-Android-0.31.111-PELNY-PROJEKT.zip` — (link w rozmowie / folder 03-Android)
+- `01-Aktualne/SterownikCO-KOMPLET-2026-11-30.zip` — ten komplet
+- `03-Android/SterownikCO-Android-0.31.112-PELNY-PROJEKT.zip` — (link w rozmowie / folder 03-Android)
 - `03-Android/SterownikCO-Android-0.31.102-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1toCtj8TsqSIhhdWGdGDoX10EPc6WA0jx/view
 - `03-Android/SterownikCO-Android-0.31.101-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1FJFGy05z8NHuWZuLoMSlTaio84GXphAa/view
 - centrala 3.58.23 — https://drive.google.com/file/d/17O3jMP5VaUH4AiLQzUrD38VnGd9MsJjK/view

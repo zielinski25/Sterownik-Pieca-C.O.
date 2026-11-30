@@ -171,4 +171,33 @@ class TelemetryChartTest {
         assertEquals(1, merged.size)
         assertEquals(33.0, merged.single().t_ogrz!!, 0.001)
     }
+
+    /** [0.31.112] bit 3 `state` = mieszadło; poziom PRACA 85 (niżej niż pompa), brak pola state → nieznany. */
+    @Test
+    fun mixerSeriesMapsStateBit3AndStaysBelowPump() {
+        val both = pumpPoint(state = PUMP_ON_STATE_BIT or MIXER_ON_STATE_BIT)
+        val onlyMixer = pumpPoint(state = MIXER_ON_STATE_BIT)
+        val none = pumpPoint(state = 0L)
+        val unknown = pumpPoint(state = 0L, stateKnown = false)
+        assertEquals(true, both.mixerOn); assertEquals(true, both.pumpOn)
+        assertEquals(true, onlyMixer.mixerOn); assertEquals(false, onlyMixer.pumpOn)
+        assertEquals(MIXER_ON_LEVEL, ChartSeries.value(onlyMixer, "mieszadlo")!!, 0.001)
+        assertTrue(MIXER_ON_LEVEL >= 50.0 && MIXER_ON_LEVEL < 100.0)
+        assertEquals(0.0, ChartSeries.value(none, "mieszadlo")!!, 0.001)
+        assertNull(unknown.mixerOn)
+        assertNull(ChartSeries.value(unknown, "mieszadlo"))
+        assertTrue(ChartSeries.PUMP.any { it.ch == "mieszadlo" && it.group == "pump" })
+        assertTrue(onlyMixer.copy(pumpOn = null).hasValues())
+    }
+
+    /** [0.31.112] reguły automatyki mieszadła jak w firmware: auto ∧ !override ∧ (piec ≥ 55 ∨ rozpalanie). */
+    @Test
+    fun mixerRulesMirrorFirmware() {
+        assertTrue(MixerRules.workAllowed(true, false, 55.0, false))
+        assertTrue(MixerRules.workAllowed(true, false, 20.0, true))
+        assertTrue(!MixerRules.workAllowed(true, false, 43.5, false))   // screen 30.11: piec 43,5 °C → stoi
+        assertTrue(!MixerRules.workAllowed(false, false, 70.0, false))
+        assertTrue(!MixerRules.workAllowed(true, true, 70.0, false))
+        assertTrue(!MixerRules.workAllowed(true, false, null, false))
+    }
 }

@@ -395,6 +395,7 @@ fun ChartSeriesSheet(m: AppModel) {
                 Text(
                     when {
                         s.servo -> "Pozycja serwomechanizmu (%)"
+                        s.ch == "mieszadlo" -> "Stan mieszadła: PRACA / STOP (centrala ≥ 3.58.24)"
                         s.group == "pump" -> "Stan pompy: PRACA / STOP"
                         else -> "Kanał telemetryczny (${s.unit})"
                     },
@@ -436,7 +437,7 @@ fun ChartAxisSheet(m: AppModel) {
 @Composable
 fun ChartToolsSheet(m: AppModel) {
     Note(
-        if (m.chartGroupSelected("pump")) "Stan pompy pochodzi z bitu 0 pola state i jest rysowany schodkowo; filtry ani progi temperatur nie zmieniają jego wartości."
+        if (m.chartGroupSelected("pump")) "Stan pompy pochodzi z bitu 0, a mieszadła z bitu 3 pola state (centrala ≥ 3.58.24; starsze firmware pokaże mieszadło zawsze STOI); oba rysowane schodkowo, mieszadło niżej, żeby nie zasłaniało pompy."
         else "Filtry zmieniają wygląd wykresu; dane w Firebase pozostają bez zmian."
     )
     CheckRow("Filtr anomalii i szpilek (Hampel / Glitch)", null, m.chartGlitch) { v -> m.setChartGlitch(v) }
@@ -480,7 +481,7 @@ private fun AlarmThresholdRow(m: AppModel, key: String, label: String, default: 
 fun ChartAnalysisSheet(m: AppModel) {
     val dataset = remember { m.chartDataset() }
     Note(
-        if (m.chartGroupSelected("pump")) "Stan pompy z bitu 0 pola telemetrycznego state; brakujące stany są pomijane, a nie liczone jako STOP."
+        if (m.chartGroupSelected("pump")) "Stan pompy z bitu 0, mieszadła z bitu 3 pola telemetrycznego state; brakujące stany są pomijane, a nie liczone jako STOP. Mieszadło: bit obejmuje całą minutę (pracowało w chwili próbki lub od poprzedniej)."
         else "Analiza liczona z pobranych próbek telemetrycznych. Statystyki min/max, średnie, cykle grzania i różnice A−B."
     )
     m.catalogOn().forEach { s ->
@@ -489,10 +490,12 @@ fun ChartAnalysisSheet(m: AppModel) {
         if (s.group == "pump") {
             val onSamples = vals.count { it >= 50.0 }
             val transitions = vals.zipWithNext().count { (a, b) -> (a >= 50.0) != (b >= 50.0) }
+            val cycles = vals.zipWithNext().count { (a, b) -> a < 50.0 && b >= 50.0 }
             DiagCard(
-                lbl = "● POMPA C.O.",
+                lbl = if (s.ch == "mieszadlo") "● MIESZADŁO" else "● POMPA C.O.",
                 value = "Ostatni stan: ${if (vals.last() >= 50.0) "PRACUJE" else "STOI"}",
-                sub = "$onSamples próbek PRACA · ${vals.size - onSamples} STOP · $transitions zmian stanu"
+                sub = if (s.ch == "mieszadlo") "$onSamples minut z pracą · ${vals.size - onSamples} bez · $cycles załączeń"
+                    else "$onSamples próbek PRACA · ${vals.size - onSamples} STOP · $transitions zmian stanu"
             )
         } else {
             val mn = vals.min(); val mx = vals.max()
