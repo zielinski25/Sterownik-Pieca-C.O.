@@ -564,8 +564,8 @@ private fun MixerConditionsCard(m: AppModel) {
             )
         }
         Text(
-            if (all) "Warunki spełnione: po „Czas OFF" (${if (S.hasData("mieszadloCzasOff")) S.mieszadloCzasOff else "?"} min, liczony od chwili spełnienia warunków) przekaźnik załączy się na „Czas ON" (${if (S.hasData("mieszadloCzasOn")) S.mieszadloCzasOn else "?"} s)."
-            else if (rows.any { it.ok == false }) "Mieszadło NIE ruszy, dopóki wszystkie trzy warunki nie są spełnione. Odliczanie „Czas OFF" zaczyna się od nowa, gdy warunki znów będą spełnione."
+            if (all) "Warunki spełnione: po „Czas OFF” (${if (S.hasData("mieszadloCzasOff")) S.mieszadloCzasOff else "?"} min, liczony od chwili spełnienia warunków) przekaźnik załączy się na „Czas ON” (${if (S.hasData("mieszadloCzasOn")) S.mieszadloCzasOn else "?"} s)."
+            else if (rows.any { it.ok == false }) "Mieszadło NIE ruszy, dopóki wszystkie trzy warunki nie są spełnione. Odliczanie „Czas OFF” zaczyna się od nowa, gdy warunki znów będą spełnione."
             else "Czekam na pełny status centrali.",
             style = Txt.note.copy(fontSize = 9.5.sp), color = if (all) Pal.Live else Pal.TextDim
         )
