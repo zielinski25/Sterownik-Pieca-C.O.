@@ -35,7 +35,7 @@ wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych �
 
 ## Linki Google Drive (folder projektu `12mi44TeZFlcVOc8qw1NPBOH5nSP0mHgz`)
 - `01-Aktualne/SterownikCO-KOMPLET-2026-11-30.zip` — ten komplet
-- `03-Android/SterownikCO-Android-0.31.114-PELNY-PROJEKT.zip` — LINK-031114
+- `03-Android/SterownikCO-Android-0.31.114-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1TahvbR20-YAuiO4ECf13MPWrXg7HM3ns/view
 - `03-Android/SterownikCO-Android-0.31.102-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1toCtj8TsqSIhhdWGdGDoX10EPc6WA0jx/view
 - `03-Android/SterownikCO-Android-0.31.101-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1FJFGy05z8NHuWZuLoMSlTaio84GXphAa/view
 - centrala 3.58.25 (mieszadło: trociny > 35 °C + telemetria) — https://drive.google.com/file/d/16POK-l9J2NV2JJkTr7XJpFdWlV0wuMun/view
