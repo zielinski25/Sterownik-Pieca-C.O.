@@ -21,7 +21,8 @@ class DeviceTest {
             note = "akwarium",
             timeoutSec = 25,
             authMode = "KLUCZE",
-            quickCmds = listOf("systemctl status ryby", "tail -n 20 /var/log/ryby.log")
+            quickCmds = listOf("systemctl status ryby", "tail -n 20 /var/log/ryby.log"),
+            favDirs = listOf("/home/root", "/etc")
         )
         val d2 = Device.fromJson(JSONObject(d.toJson().toString()))
         assertEquals(d, d2)
@@ -38,6 +39,7 @@ class DeviceTest {
         assertEquals(15, d.timeoutSec)
         assertEquals("HASLO", d.authMode)
         assertTrue(d.quickCmds.isEmpty())
+        assertTrue(d.favDirs.isEmpty())
     }
 
     @Test

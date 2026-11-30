@@ -172,6 +172,57 @@ fun FilesScreen(model: AppModel) {
                     onClick = { uploadLauncher.launch("*/*") },
                     contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                 ) { Text("⬆ Wgraj", fontSize = 11.sp) }
+                OutlinedButton(
+                    onClick = { model.toggleFav(model.filesPath) },
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        if (model.isFav(model.filesPath)) "★" else "☆",
+                        fontSize = 11.sp,
+                        color = Pal.warn
+                    )
+                }
+            }
+
+            // Ulubione foldery — skróty
+            val favs = d?.favDirs ?: emptyList()
+            if (favs.isNotEmpty()) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    favs.forEach { fav ->
+                        OutlinedButton(
+                            onClick = {
+                                model.filesPath = fav
+                                model.refreshFiles()
+                            },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                "⭐ " + fav.substringAfterLast('/').ifBlank { "/" },
+                                fontSize = 10.sp,
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Schowek: kopiuj/przenieś → wklej tutaj
+            model.fileClip?.let { clip ->
+                Button(
+                    onClick = { model.pasteClip() },
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)
+                ) {
+                    Text(
+                        if (clip.move) "📋 Wklej — przenieś tutaj: ${clip.name}"
+                        else "📋 Wklej — kopiuj tutaj: ${clip.name}",
+                        fontSize = 12.sp
+                    )
+                }
             }
 
             if (model.filesBusy) {
@@ -225,7 +276,10 @@ fun FilesScreen(model: AppModel) {
                                     fontSize = 11.sp
                                 )
                             }
-                            if (f.isDir) Pill("→", Pal.accent)
+                            TextButton(
+                                onClick = { selected = f },
+                                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+                            ) { Text("⋯", fontSize = 16.sp, color = Pal.accent) }
                         }
                     }
                 }
@@ -246,7 +300,7 @@ fun FilesScreen(model: AppModel) {
                         fontSize = 12.sp
                     )
                     MonoText(f.path, size = 11)
-                    TextButton(onClick = {
+                    if (!f.isDir) TextButton(onClick = {
                         selected = null
                         model.loadText(f) { t ->
                             if (t != null) {
@@ -255,11 +309,21 @@ fun FilesScreen(model: AppModel) {
                             }
                         }
                     }) { Text("✏️ Edytuj tekst") }
-                    TextButton(onClick = {
+                    if (!f.isDir) TextButton(onClick = {
                         selected = null
                         pendingDownload = f
                         downloadLauncher.launch(f.name)
                     }) { Text("⬇ Pobierz na telefon") }
+                    TextButton(onClick = {
+                        selected = null
+                        model.fileClip = AppModel.FileClip(f.name, f.path, f.isDir, move = false)
+                        model.toast = "Skopiuj — wklej w docelowym katalogu"
+                    }) { Text("📄 Kopiuj") }
+                    TextButton(onClick = {
+                        selected = null
+                        model.fileClip = AppModel.FileClip(f.name, f.path, f.isDir, move = true)
+                        model.toast = "Przenieś — wklej w docelowym katalogu"
+                    }) { Text("✂ Przenieś") }
                     TextButton(onClick = {
                         selected = null
                         renaming = f

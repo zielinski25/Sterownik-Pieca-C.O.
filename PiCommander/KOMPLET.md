@@ -1,6 +1,6 @@
 # PiCommander — KOMPLET (stan prac)
 
-**Stan:** 0.3.2 (2026-11-30) — przebudowa UI na wzór RaspController: jasny motyw,
+**Stan:** 0.3.3 (2026-11-30) — przebudowa UI na wzór RaspController: jasny motyw,
 kropki statusu, menu funkcji urządzenia, informacje/monitor/procesy, formularz
 z czasem oczekiwania, pasek klawiszy w terminalu, ścieżka okruszkowa w plikach.
 
@@ -27,12 +27,15 @@ z czasem oczekiwania, pasek klawiszy w terminalu, ścieżka okruszkowa w plikach
   cały kod zweryfikowany kompilatorem Kotlin w piaskownicy.
 - **0.3.2** — powłoka SSH: ▶ przy komendach = wykonanie jednym dotknięciem
   (bez okienek), 📋 kopiuje samą odpowiedź, 🧹 czyści ekran terminala.
+- **0.3.3** — ulubione foldery (★ + pasek ⭐), kopiuj/przenieś/wklej w menedżerze
+  plików (także katalogi), ⯀ menu przy każdym wierszu; SSH: WKLEJ (schowek →
+  auto-wykonanie), KOPIUJ (odpowiedź + auto-czyszczenie), WYCZYŚĆ.
 
 ## Testy
-25 testów jednostkowych (DeviceTest, NetToolsTest, FormatTest, CmdParseTest) —
-sprawdzają JSON urządzeń (także stare zapisy), parsery, maski IP, porty,
-składnię poleceń. Uruchomienie na PC: `.\gradlew.bat test` (albo wchodzisz
-w Android Studio → klawisz ▶ przy teście).
+29 testów jednostkowych (DeviceTest, NetToolsTest, FormatTest, CmdParseTest,
+ShellTest) — sprawdzają JSON urządzeń (także stare zapisy), parsery, maski IP,
+porty, cytowanie ścieżek, składnię poleceń. Uruchomienie na PC:
+`.\gradlew.bat test` (albo wchodzisz w Android Studio → klawisz ▶ przy teście).
 
 ## Urządzenia użytkownika (LAN)
 TV (dekoder): zgemmah82h, 192.168.100.103, root:root, busybox (bez /etc/os-release).

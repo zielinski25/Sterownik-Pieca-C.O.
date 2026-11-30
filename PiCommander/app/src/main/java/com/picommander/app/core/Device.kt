@@ -19,7 +19,8 @@ data class Device(
     val note: String = "",
     val timeoutSec: Int = 15,
     val authMode: String = "HASLO",
-    val quickCmds: List<String> = emptyList()
+    val quickCmds: List<String> = emptyList(),
+    val favDirs: List<String> = emptyList()
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -34,6 +35,7 @@ data class Device(
         put("timeoutSec", timeoutSec)
         put("authMode", authMode)
         put("quick", JSONArray(quickCmds))
+        put("favs", JSONArray(favDirs))
     }
 
     companion object {
@@ -62,7 +64,8 @@ data class Device(
             note = o.optString("note", ""),
             timeoutSec = o.optInt("timeoutSec", 15),
             authMode = o.optString("authMode", "HASLO"),
-            quickCmds = jsonToList(o.optJSONArray("quick"))
+            quickCmds = jsonToList(o.optJSONArray("quick")),
+            favDirs = jsonToList(o.optJSONArray("favs"))
         )
 
         private fun jsonToList(arr: JSONArray?): List<String> {

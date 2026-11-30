@@ -13,6 +13,7 @@ import com.picommander.app.core.NetTools
 import com.picommander.app.core.Prefs
 import com.picommander.app.core.RemoteFile
 import com.picommander.app.core.Res
+import com.picommander.app.core.Shell
 import com.picommander.app.core.SshClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -93,6 +94,64 @@ class AppModel(private val ctx: Context) {
     }
 
     fun newId(): String = UUID.randomUUID().toString()
+
+    // ---------- ulubione foldery (per urządzenie) ----------
+
+    fun isFav(path: String): Boolean = current?.favDirs?.contains(path) == true
+
+    fun toggleFav(path: String) {
+        val d = current ?: return
+        val favs = d.favDirs.toMutableList()
+        val updated = if (favs.remove(path)) {
+            toast = "Usunięto z ulubionych"
+            d.copy(favDirs = favs)
+        } else {
+            favs.add(path)
+            toast = "Dodano do ulubionych: $path"
+            d.copy(favDirs = favs)
+        }
+        upsertDevice(updated)
+        current = updated
+    }
+
+    // ---------- schowek plików: kopiuj / przenieś → wklej ----------
+
+    data class FileClip(val name: String, val path: String, val isDir: Boolean, val move: Boolean)
+
+    var fileClip by mutableStateOf<FileClip?>(null)
+
+    fun pasteClip() {
+        val d = current ?: return
+        val clip = fileClip ?: return
+        val dst = joinPath(filesPath, clip.name)
+        if (dst == clip.path) {
+            toast = "To ten sam katalog"
+            return
+        }
+        val q = Shell::quote
+        val cmd = when {
+            clip.move -> "mv ${q(clip.path)} ${q(dst)}"
+            clip.isDir -> "cp -R ${q(clip.path)} ${q(dst)}"
+            else -> "cp ${q(clip.path)} ${q(dst)}"
+        }
+        filesBusy = true
+        filesError = null
+        scope.launch {
+            val r = withContext(Dispatchers.IO) { SshClient(d).exec(cmd) }
+            filesBusy = false
+            when (r) {
+                is Res.Ok -> {
+                    toast = if (clip.move) "Przeniesiono ${clip.name}" else "Skopiowano ${clip.name}"
+                    if (clip.move) fileClip = null
+                    refreshFiles()
+                }
+                is Res.Err -> {
+                    filesError = r.msg
+                    toast = "BŁĄD: ${r.msg}"
+                }
+            }
+        }
+    }
 
     /** Szybki test „czy urządzenie odpowiada na porcie" — kropki online/offline na liście. */
     fun refreshOnline() {

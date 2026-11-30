@@ -24,4 +24,7 @@ object Shell {
 
     /** Lista procesów (pierwsze 40 linii). */
     const val PROCS: String = "ps aux 2>/dev/null | head -40 || ps 2>/dev/null | head -40"
+
+    /** Bezpieczne cytowanie ścieżki w powłoce (spacje, apostrofy, polskie znaki). */
+    fun quote(s: String): String = "'" + s.replace("'", "'\\''") + "'"
 }

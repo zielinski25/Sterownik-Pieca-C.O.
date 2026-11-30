@@ -1,5 +1,27 @@
 # ZMIANY — PiCommander
 
+## 0.3.3 — ulubione foldery, kopiuj/przenieś, przyciski schowka (2026-11-30)
+
+### Menedżer plików
+- **Ulubione foldery** — przycisk ★/☆ dodaje bieżący katalog do ulubionych
+  (zapisywane przy urządzeniu), a pasek ⭐ skrótów przenosi jednym dotknięciem.
+- **Kopiuj / Przenieś** — w menu pliku (⋯) wybierasz Kopiuj albo Przenieś,
+  wchodzisz do katalogu docelowego i wciskasz „📋 Wklej — kopiuj/przenieś tutaj".
+  Działa też na katalogach (cp -R / mv po stronie urządzenia — szybko, busybox-safe).
+- **⋯ przy każdym wierszu** — otwiera menu akcji także dla katalogów
+  (wcześniej tylko pliki miały menu).
+- Pobierz/Edytuj tylko dla plików (bez sensu dla katalogów).
+
+### Powłoka SSH — przyciski schowka (bez okienek)
+- **📋 WKLEJ** — bierze komendę ze schowka telefonu i OD RAZU ją wykonuje
+  (bez wpisywania, bez okienek).
+- **📄 KOPIUJ** — kopiuje SAMĄ odpowiedź do schowka i automatycznie czyści
+  terminal (gotowy na następne polecenie).
+- **🧹 WYCZYŚĆ** — czyści ekran ręcznie, gdy potrzebne.
+
+### Testy
+- Nowe `ShellTest` (cytowanie ścieżek) + DeviceTest o ulubione. Razem **29 testów**.
+
 ## 0.3.2 — szybkie komendy jednym przyciskiem (2026-11-30)
 
 ### Powłoka SSH

@@ -15,7 +15,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -60,23 +60,6 @@ fun TerminalScreen(model: AppModel) {
                         Text("←", fontSize = 18.sp, color = Pal.accent)
                     }
                 },
-                actions = {
-                    // 📋 — kopiuje SAMĄ odpowiedź (bez komendy)
-                    IconButton(onClick = {
-                        if (model.lastAnswer.isBlank()) {
-                            model.toast = "Brak odpowiedzi do skopiowania"
-                        } else {
-                            clipboard.setText(AnnotatedString(model.lastAnswer))
-                            model.toast = "Skopiowano samą odpowiedź"
-                        }
-                    }) { Text("📋", fontSize = 18.sp) }
-                    // 🧹 — czyści ekran terminala
-                    IconButton(onClick = {
-                        model.termOut = ""
-                        model.lastAnswer = ""
-                        model.toast = "Wyczyszczono terminal"
-                    }) { Text("🧹", fontSize = 18.sp) }
-                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Pal.bg,
                     titleContentColor = Pal.text
@@ -116,6 +99,51 @@ fun TerminalScreen(model: AppModel) {
                         }
                     }
                 }
+            }
+
+            // Główne przyciski: wklej ze schowka / kopiuj odpowiedź / wyczyść
+            Row(
+                Modifier.fillMaxWidth().padding(top = 2.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                GradientButton(
+                    text = "📋 WKLEJ",
+                    onClick = {
+                        val clip = clipboard.getText()?.text?.trim()
+                        if (clip.isNullOrEmpty()) {
+                            model.toast = "Schowek jest pusty"
+                        } else {
+                            cmd = clip
+                            model.runCommand(clip)
+                        }
+                    },
+                    fontSize = 12,
+                    modifier = Modifier.weight(1f)
+                )
+                GradientButton(
+                    text = "📄 KOPIUJ",
+                    onClick = {
+                        if (model.lastAnswer.isBlank()) {
+                            model.toast = "Brak odpowiedzi do skopiowania"
+                        } else {
+                            clipboard.setText(AnnotatedString(model.lastAnswer))
+                            model.termOut = ""
+                            model.lastAnswer = ""
+                            model.toast = "Skopiowano odpowiedź i wyczyszczono"
+                        }
+                    },
+                    fontSize = 12,
+                    modifier = Modifier.weight(1f)
+                )
+                OutlinedButton(
+                    onClick = {
+                        model.termOut = ""
+                        model.lastAnswer = ""
+                        model.toast = "Wyczyszczono terminal"
+                    },
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                ) { Text("🧹 WYCZYŚĆ", fontSize = 12.sp) }
             }
 
             Row(
