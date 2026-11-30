@@ -1,8 +1,11 @@
 # Analiza pracy trociniaka — 30.11.2026 (eksport RTDB `…-30-export (1).json`, 01:00–18:19)
 
 Źródło: 1032 próbek minutowych `/piec/telemetry/1m/v1/2026/11/30`. Czas lokalny (UTC+1).
-Kanały: ogrz = rura wyjściowa pieca C.O. (za wpięciem płaszcza trociniaka), powrót, trociny = płaszcz
-przystawki na trociny, bojler, pokój, zewn, dym (ADC). Bity `state`: 0 pompa, 3 mieszadło.
+Kanały (wg `MAPA_CZUJNIKOW.md`, opis od użytkownika): **ogrz = pion nad piecem C.O. = woda z kotła**; **trociny =
+pion nad przystawką = woda w płaszczu wodnym wokół paleniska trocin** (płaszcz chłodzi ścianki, jego woda ma iść do
+obiegu). **Płomień trociniaka idzie korytarzem do pieca C.O. i to piec (kopciuch) jest głównym wymiennikiem** —
+więc moc trociniaka widać przede wszystkim na `ogrz`, a `trociny` to stan paleniska. Bity `state`: 0 pompa,
+2 czujnik dymu aktywny, 3 mieszadło.
 
 ## Oś czasu
 
@@ -37,9 +40,24 @@ Skutek pojedynczego impulsu pompy (1 min) po 17:40: powrót +4…+7,5 °C na 2�
 Pokój: 9,8 °C rano → 11,3 °C po paleniu w piecu (12:00) → **11,1–11,2 °C przez cały trociniak** (ani w górę, ani w dół).
 Bojler: szczyt 74,5 °C (11:40) → 46,5 °C (18:18), spada 3,5–4 °C/h — trociniak go nie dogrzewa.
 
+### Płaszcz przystawki nie reaguje na pompę
+
+| start pompy | trociny (min −1 … +3) | ogrz (min −1 … +3) |
+|---|---|---|
+| 17:04 (5 min) | 61,8 61,8 61,8 61,8 61,8 | 50,5 51,0 50,3 47,3 45,0 |
+| 17:39 (1 min) | 62,3 62,5 62,8 62,8 62,8 | 53,0 53,5 53,3 52,8 52,8 |
+| 17:53 (1 min) | 64,0 64,0 64,3 64,0 64,0 | 48,5 49,0 49,5 49,8 49,5 |
+| 18:14 (1 min) | 64,8 64,8 65,0 65,0 64,8 | 50,5 51,5 52,3 52,5 52,5 |
+
+Kocioł po każdym starcie pompy spada o 1–7 °C (zimny powrót wchodzi), **płaszcz przystawki ani drgnie** — nawet po
+5 minutach pracy. Czyli woda z płaszcza **nie jest wymieniana przez pompę** (obieg płaszcza odcięty zaworem /
+tylko grawitacja / czujnik na ślepym odcinku pionu). Płaszcz grzeje się od paleniska i wysyca na 62–65 °C.
+Do sprawdzenia na miejscu: czy zawór na pionie przystawki jest otwarty — zamknięty płaszcz przy mocniejszym paleniu
+może dojść do wrzenia.
+
 ## Wnioski
 
-1. **Trociniak sam z siebie trzyma piec na 48–53 °C** przez 4 godziny i jeszcze lekko rośnie (płaszcz 65 °C).
+1. **Płomień trociniaka sam z siebie trzyma kocioł C.O. na 48–53 °C** przez 4 godziny i jeszcze lekko rośnie (płaszcz 65 °C).
    To realne, stabilne źródło ok. 1–1,5 kW (szacunek z nagrzania 39,8 → 48,8 °C w 30 min przy stojącej wodzie),
    ale **bez pompy to ciepło zostaje w piecu**: powrót 28–34 °C = grzejniki zimne, pokój stoi w miejscu.
 2. **Dotychczasowe 55 °C było nie do przeskoczenia** — trociniak nigdy nie dociągnął pieca do 55, więc AUTO/stary
