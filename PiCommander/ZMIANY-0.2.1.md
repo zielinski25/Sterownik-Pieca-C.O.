@@ -1,5 +1,16 @@
 # ZMIANY — PiCommander
 
+## 0.2.1 — co i dlaczego (2026-11-30)
+
+Naprawa kompilacji 0.2.0 („Redeclaration: object Pal / Conflicting overloads: PiTheme"):
+paleta `Pal` i `PiTheme` trafiły do `Kit.kt`, a stary `Theme.kt` z tymi samymi
+deklaracjami został w projekcie. `Theme.kt` usunięty — wszystkie deklaracje UI są
+teraz tylko w `Kit.kt` (zweryfikowane grepem: brak duplikatów). Kod bez innych zmian.
+
+**Lekcja (do „pułapki"):** po przenoszeniu deklaracji między plikami Kotlin kasuj
+stary plik i sprawdź duplikaty (`grep "^object \|^fun "`), bo dwie deklaracje
+w jednym pakiecie = błąd „Redeclaration" dopiero na kompilacji u użytkownika.
+
 ## 0.2.0 — co i dlaczego (2026-11-30)
 
 Naprawa skanera + nowa grafika (uwaga użytkownika po 0.1.1: „kiepsko działa, słaba grafika").

@@ -7,7 +7,7 @@ bez chmury. Obsługuje Raspberry Pi, serwery Linux, ESP, dekodery, drukarki i in
 ## Struktura
 - `app/` — aplikacja (Kotlin + Compose), pakiet `com.picommander.app`
 - `BUDUJ-ANDROID.ps1` — skrypt budujący dla PC (testy + APK + SHA256), czysty ASCII
-- `ZMIANY-0.2.0.md` — historia zmian i plan
+- `ZMIANY-0.2.1.md` — historia zmian i plan
 - `KOMPLET.md` — tabela „co / wersja / gdzie / stan" (kopiowana do ZIP jako CZYTAJ-MNIE.md)
 
 ## Budowanie
