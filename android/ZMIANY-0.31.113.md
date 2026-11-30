@@ -1,6 +1,6 @@
-# SterownikCO Android 0.31.112 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
+# SterownikCO Android 0.31.113 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
 
-Baza: 0.31.102. `versionCode = 31112`, `versionName = "0.31.112"`
+Baza: 0.31.102. `versionCode = 31113`, `versionName = "0.31.113"`
 
 0.31.108 = 0.31.107 + poprawiony test (`internetValueShowsFeelsLikeInDescription` sprawdzał `contains("odcz")`,
 a opis „odczyt stabilny" też to zawiera). Kod aplikacji bez zmian.. Zmiana tylko w aplikacji.
@@ -58,6 +58,14 @@ ilustrację-globus `Ilu.pogoda()`; `artKey` kafelka zawsze `zewn`.
   prognozy; przy wartości z czujnika linijka ukryta (`w_f_N`, `android:visibility="gone"`).
 - Aplikacja zapisuje odczuwalną do `piec_pogoda_feels_v1` przy każdym pobraniu prognozy.
 - Test: `WidgetOutdoorSourceTest.labelAndFeelsLikeFollowTheSource`.
+
+## 0.31.113 — „Warunki pracy" mieszadła wg nowej reguły centrali 3.58.25 (trociny > 35 °C)
+* Centrala 3.58.25 zmienia warunek pracy mieszadła z „piec ≥ 55 °C" na **„trociny > 35 °C"** (histereza: trzyma
+  do ≤ 34 °C). Karta „Warunki pracy (automatyka)" w arkuszu Mieszadło rozpoznaje wersję centrali po polu `fw`
+  w statusie: dla 3.58.25+ pokazuje „Trociny > 35 °C (trzyma do 34 °C) — teraz xx,x °C", dla starszych nadal
+  „Piec ≥ 55 °C". W pasie 34–35 °C pokazuje „?" (zależy, czy centrala już pracowała). `MixerRules`: `tempRule(fw)`,
+  `sawdustAllowed()`, `workAllowedSawdust()` + test `mixerSawdustRuleMirrorsFirmware35825`.
+* Poprawka 0.31.112 (wyd. 2): cudzysłowy w tekstach karty, które przerywały kompilację Control.kt.
 
 ## 0.31.112 — mieszadło na wykresie (jak pompa) + „Warunki pracy" w arkuszu Mieszadło
 * **Wykresy → POMPA**: nowa seria **Mieszadło** (żółta, schodkowa, poziom PRACA = 85, żeby nie zasłaniała pompy

@@ -7,8 +7,8 @@ Jedno miejsce z wszystkim, co potrzebne do odtworzenia każdego elementu systemu
 
 | element | wersja | gdzie w repo | gdzie w ZIP-ie KOMPLET | stan na sprzęcie |
 |---|---|---|---|---|
-| Aplikacja Android | **0.31.112** (`com.sterownikco.pro`) | `android/` | `android-0.31.112/` | 0.31.102 zbudowana 28.11 na PC; zbuduj i zainstaluj 0.31.112 (mieszadło na wykresie, warunki pracy, zadana w arkuszu Piec, prognoza w tle dla widżetu) |
-| Centrala ESP32-S3 | **v3.58.24** (`main_centrala.cpp`) | `firmware-patch/v3.58.24-mieszadlo-telemetria/` | `centrala-3.58.24/` | dostarczona 30.11 (mieszadło w telemetrii), **nie wgrana** |
+| Aplikacja Android | **0.31.113** (`com.sterownikco.pro`) | `android/` | `android-0.31.113/` | 0.31.102 zbudowana 28.11 na PC; zbuduj i zainstaluj 0.31.113 (mieszadło na wykresie, warunki pracy, zadana w arkuszu Piec, prognoza w tle dla widżetu) |
+| Centrala ESP32-S3 | **v3.58.25** (`main_centrala.cpp`) | `firmware-patch/v3.58.25-mieszadlo-trociny/` | `centrala-3.58.25/` | dostarczona 30.11 (mieszadło: trociny > 35 °C + telemetria z 3.58.24), **nie wgrana** — wgrać tę, 3.58.24 pominąć |
 | Centrala — poprzednia | v3.58.23 | `firmware-patch/v3.58.23-dht22-u2/` | `centrala-3.58.23-WGRANA/` | **wgrana** (potwierdzona telemetrią 28.11) |
 | Panel LCD (ESP32 + ILI9341) | **v1.5.20** | `LCD-Centrali/` (pełny projekt PlatformIO) | `panel-lcd-1.5.20/` | wgrana v1.5.20 (test dźwięku — czeka na raport) |
 | Strona WWW centrali | wbudowana w firmware; kopia robocza | `Piec.html` | `www/Piec.html` | — |
@@ -35,11 +35,11 @@ wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych �
 
 ## Linki Google Drive (folder projektu `12mi44TeZFlcVOc8qw1NPBOH5nSP0mHgz`)
 - `01-Aktualne/SterownikCO-KOMPLET-2026-11-30.zip` — ten komplet
-- `03-Android/SterownikCO-Android-0.31.112-PELNY-PROJEKT.zip` — (link w rozmowie / folder 03-Android)
+- `03-Android/SterownikCO-Android-0.31.113-PELNY-PROJEKT.zip` — LINK-031113
 - `03-Android/SterownikCO-Android-0.31.102-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1toCtj8TsqSIhhdWGdGDoX10EPc6WA0jx/view
 - `03-Android/SterownikCO-Android-0.31.101-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1FJFGy05z8NHuWZuLoMSlTaio84GXphAa/view
-- centrala 3.58.24 (mieszadło w telemetrii) — https://drive.google.com/file/d/1mY3Wx1Kj3ELiL27IaFB5Pq7zSGFiZ4YI/view
-- `03-Android/SterownikCO-Android-0.31.112-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1YOGYeHqZFuVXuTRYrBTPCCdAUPU40xDj/view
+- centrala 3.58.25 (mieszadło: trociny > 35 °C + telemetria) — LINK-35825
+- centrala 3.58.24 (tylko telemetria; zastąpiona przez 3.58.25) — https://drive.google.com/file/d/1mY3Wx1Kj3ELiL27IaFB5Pq7zSGFiZ4YI/view
 - centrala 3.58.23 (wgrana) — https://drive.google.com/file/d/17O3jMP5VaUH4AiLQzUrD38VnGd9MsJjK/view
 - centrala 3.58.22 (wgrana) — https://drive.google.com/file/d/1WRhl6mJILSxPY1HII7Qv5omfDtFuhjLE/view
 - panel LCD 1.5.20 — https://drive.google.com/file/d/1oZ20ikweYvjiMFakWOawafZ7OQq9V16V/view

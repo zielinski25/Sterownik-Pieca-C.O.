@@ -12,8 +12,8 @@ android {
         applicationId = "com.sterownikco.pro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31112
-        versionName = "0.31.112"
+        versionCode = 31113
+        versionName = "0.31.113"
         vectorDrawables { useSupportLibrary = true }
     }
 

@@ -200,4 +200,29 @@ class TelemetryChartTest {
         assertTrue(!MixerRules.workAllowed(true, true, 70.0, false))
         assertTrue(!MixerRules.workAllowed(true, false, null, false))
     }
+
+    /** [0.31.113] centrala 3.58.25+: trociny > 35 °C z histerezą 1 °C; wybór reguły po polu fw. */
+    @Test
+    fun mixerSawdustRuleMirrorsFirmware35825() {
+        assertEquals(MixerRules.TempRule.BOILER, MixerRules.tempRule("v3.58.24"))
+        assertEquals(MixerRules.TempRule.SAWDUST, MixerRules.tempRule("v3.58.25"))
+        assertEquals(MixerRules.TempRule.SAWDUST, MixerRules.tempRule("3.59.0"))
+        assertEquals(MixerRules.TempRule.BOILER, MixerRules.tempRule(""))
+        assertEquals(MixerRules.TempRule.BOILER, MixerRules.tempRule(null))
+        // próg > 35 (nie >=), histereza do <= 34
+        assertTrue(!MixerRules.sawdustAllowed(false, true, 35.0))
+        assertTrue(MixerRules.sawdustAllowed(false, true, 35.1))
+        assertTrue(MixerRules.sawdustAllowed(true, true, 34.5))
+        assertTrue(!MixerRules.sawdustAllowed(true, true, 34.0))
+        // stary / brak odczytu nie zmienia decyzji
+        assertTrue(!MixerRules.sawdustAllowed(false, false, 80.0))
+        assertTrue(MixerRules.sawdustAllowed(true, false, 10.0))
+        assertTrue(MixerRules.sawdustAllowed(true, true, null))
+        assertTrue(!MixerRules.sawdustAllowed(false, true, Double.NaN))
+        // screen 30.11: piec 43,5 °C bez znaczenia — trociny 40 °C → pracuje
+        assertTrue(MixerRules.workAllowedSawdust(true, false, 40.0, true, false, false))
+        assertTrue(!MixerRules.workAllowedSawdust(true, true, 40.0, true, false, false))
+        assertTrue(!MixerRules.workAllowedSawdust(false, false, 40.0, true, false, false))
+        assertTrue(MixerRules.workAllowedSawdust(true, false, 20.0, true, false, true))
+    }
 }

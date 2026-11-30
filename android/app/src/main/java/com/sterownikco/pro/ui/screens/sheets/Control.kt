@@ -531,7 +531,8 @@ fun MieszadloSheet(m: AppModel) {
 
 /**
  * [0.31.112] „Dlaczego mieszadło stoi?" — lista warunków automatyki centrali (mieszadlo() w firmware):
- * automatyka WŁ (sama włącza się przy trocinach > 30 °C) ∧ brak override ∧ (piec ≥ 55 °C ∨ Rozpalanie)
+ * automatyka WŁ (sama włącza się przy trocinach > 30 °C) ∧ brak override ∧ (warunek temp. ∨ Rozpalanie)
+ * [0.31.113] warunek temp.: centrala 3.58.25+ → trociny > 35 °C (histereza do 34 °C); starsza → piec ≥ 55 °C
  * → odliczanie „Czas OFF" od chwili spełnienia warunków → ON na „Czas ON".
  */
 @Composable
@@ -541,14 +542,33 @@ private fun MixerConditionsCard(m: AppModel) {
     data class W(val ok: Boolean?, val text: String)
     val autoOk = if (S.hasData("mieszadloWlaczony")) S.mieszadloWlaczony else null
     val ovr = if (mode == null) null else mode == 0
-    val ogrzKnown = S.hasData("t_ogrz") && S.t_ogrz.isFinite()
     val rozp = S.hasData("rozpalanie") && S.rozpalanie
-    val tempOk: Boolean? = if (!ogrzKnown && !rozp) null else (rozp || S.t_ogrz >= MixerRules.MIN_BOILER_C)
+    // [0.31.113] reguła temperaturowa wg wersji centrali: 3.58.25+ trociny > 35 °C, starsze piec ≥ 55 °C
+    val rule = MixerRules.tempRule(S.firmware)
+    val tempRow: W = if (rule == MixerRules.TempRule.SAWDUST) {
+        val trKnown = S.hasData("t_trociny") && S.t_trociny.isFinite()
+        // bez historii decyzji centrali: w pasie histerezy 34–35 °C pokazujemy „?” (zależy, czy już pracowało)
+        val ok: Boolean? = when {
+            rozp -> true
+            !trKnown -> null
+            S.t_trociny > MixerRules.SAWDUST_ON_C -> true
+            S.t_trociny <= MixerRules.SAWDUST_ON_C - MixerRules.SAWDUST_HYSTERESIS_C -> false
+            else -> null
+        }
+        W(ok, if (rozp) "Tryb Rozpalanie aktywny (zastępuje próg trocin)"
+            else "Trociny > ${MixerRules.SAWDUST_ON_C.toInt()} °C (trzyma do ${(MixerRules.SAWDUST_ON_C - MixerRules.SAWDUST_HYSTERESIS_C).toInt()} °C)" +
+                (if (trKnown) " — teraz ${S.fmt1(S.t_trociny)} °C" else " — brak odczytu"))
+    } else {
+        val ogrzKnown = S.hasData("t_ogrz") && S.t_ogrz.isFinite()
+        val ok: Boolean? = if (!ogrzKnown && !rozp) null else (rozp || S.t_ogrz >= MixerRules.MIN_BOILER_C)
+        W(ok, if (rozp) "Tryb Rozpalanie aktywny (zastępuje próg pieca)"
+            else "Piec ≥ ${MixerRules.MIN_BOILER_C.toInt()} °C (centrala do 3.58.24; od 3.58.25: trociny > 35 °C)" +
+                (if (ogrzKnown) " — teraz ${S.fmt1(S.t_ogrz)} °C" else " — brak odczytu"))
+    }
     val rows = listOf(
         W(autoOk, "Automatyka włączona" + if (autoOk == false) " — włączy się sama, gdy trociny > 30 °C" else ""),
         W(ovr, when (mode) { 1 -> "Ręczne WYMUSZONE WŁ. — automatyka pominięta"; 2 -> "Ręczne WYMUSZONE WYŁ. — automatyka pominięta"; 0 -> "Brak ręcznego wymuszenia"; else -> "Tryb sterowania nieznany" }),
-        W(tempOk, if (rozp) "Tryb Rozpalanie aktywny (zastępuje próg pieca)"
-            else "Piec ≥ ${MixerRules.MIN_BOILER_C.toInt()} °C" + (if (ogrzKnown) " — teraz ${S.fmt1(S.t_ogrz)} °C" else " — brak odczytu"))
+        tempRow
     )
     val all = rows.all { it.ok == true }
     SectionHeader("Warunki pracy (automatyka)")
