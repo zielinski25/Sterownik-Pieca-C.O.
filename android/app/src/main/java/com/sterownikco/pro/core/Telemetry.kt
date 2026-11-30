@@ -223,7 +223,7 @@ const val PUMP_ON_STATE_BIT = 1L
 /** [0.31.112] Bit 3 pola `state`: mieszadło pracowało (centrala ≥ 3.58.24; starsze firmware ma tu zawsze 0). */
 const val MIXER_ON_STATE_BIT = 8L
 
-/** Poziom „PRACA" mieszadła na wykresie — niżej niż pompa (100), żeby obie linie były widoczne, gdy pracują razem. */
+/** Wysokość pionowej kreski mieszadła na wykresie (0.31.114) — niżej niż linia PRACA pompy (100), żeby się nie nakładały. */
 const val MIXER_ON_LEVEL = 85.0
 
 /** Parsuje liczbowy bitmask `state`; null pozostaje stanem nieznanym, a nie OFF. */
@@ -263,7 +263,7 @@ object ChartSeries {
     )
     val PUMP = listOf(
         SeriesDef("pompa", "Pompa CO", "pompa", -1, -1, "STAN", "pump", "#4ade80", "74,222,128", true),
-        // [0.31.112] mieszadło obok pompy — ten sam schodkowy rysunek, poziom PRACA = 85 (patrz MIXER_ON_LEVEL)
+        // [0.31.112] mieszadło obok pompy; [0.31.114] rysowane jako pionowe kreski (ChartEngine), wysokość MIXER_ON_LEVEL
         SeriesDef("mieszadlo", "Mieszadło", "mieszadlo", -1, -1, "STAN", "pump", "#fbbf24", "251,191,36", true)
     )
     val ALL: Map<String, SeriesDef> = (TEMP + SERVO + PUMP).associateBy { it.ch }

@@ -8,6 +8,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -437,6 +438,43 @@ fun ChartCanvas(
             // [0.31.91] Pompa: linia schodkowa. Pozioma kreska na gorze
             // oznacza PRACE, na dole STOP. Bez zielonego wypelnienia.
             val vals = view.values[s.id] ?: return@forEach
+            // [0.31.114] Mieszadlo: pracuje krotko (np. 30 s co 10 min), wiec zamiast
+            // linii schodkowej rysujemy PIONOWA KRESKE w kazdej minucie z praca
+            // (od dolu do poziomu MIXER_ON_LEVEL) — bez poziomej linii STOP.
+            // Sasiednie minuty z praca lacza sie w jeden slupek.
+            if (s.ch == "mieszadlo") {
+                val accent = hexColor(s.accent)
+                val half = 1.25.dp.toPx()
+                val yTop = pumpY(com.sterownikco.pro.core.MIXER_ON_LEVEL)
+                val yBot = pumpY(0.0)
+                var runX1 = Float.NaN
+                var runX2 = Float.NaN
+                var runLastTs = 0L
+                fun flushRun() {
+                    if (!runX1.isNaN()) {
+                        clipRect(padLeft, padTop, w - padRight, padTop + plotH) {
+                            drawRect(accent, topLeft = Offset(runX1 - half, yTop), size = Size(runX2 - runX1 + half * 2f, yBot - yTop))
+                        }
+                    }
+                    runX1 = Float.NaN; runX2 = Float.NaN
+                }
+                view.rows.forEachIndexed { idx, r ->
+                    val v = vals.getOrNull(idx)
+                    val on = v != null && v.isFinite() && v >= 50.0
+                    if (on) {
+                        val x = timeAxis.xOf(r.ts)
+                        // przerwa > 2 min (np. brak probki) rozdziela slupki
+                        if (!runX1.isNaN() && r.ts - runLastTs > 150_000L) flushRun()
+                        if (runX1.isNaN()) runX1 = x
+                        runX2 = x
+                        runLastTs = r.ts
+                    } else if (!runX1.isNaN()) {
+                        flushRun()
+                    }
+                }
+                flushRun()
+                return@forEach
+            }
             // [0.31.47] Min/max dla trybu NORMALIZED liczone RAZ na serie, a nie dla
             // kazdej probki. Poprzednio vals.filterNotNull()+min()+max() stało
             // WEWNATRZ petli po wierszach — koszt rzedu n^2 (7 dni ~100 mln operacji

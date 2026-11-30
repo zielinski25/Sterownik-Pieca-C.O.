@@ -395,7 +395,7 @@ fun ChartSeriesSheet(m: AppModel) {
                 Text(
                     when {
                         s.servo -> "Pozycja serwomechanizmu (%)"
-                        s.ch == "mieszadlo" -> "Stan mieszadła: PRACA / STOP (centrala ≥ 3.58.24)"
+                        s.ch == "mieszadlo" -> "Mieszadło: pionowa kreska = pracowało w tej minucie (centrala ≥ 3.58.24)"
                         s.group == "pump" -> "Stan pompy: PRACA / STOP"
                         else -> "Kanał telemetryczny (${s.unit})"
                     },
@@ -437,7 +437,7 @@ fun ChartAxisSheet(m: AppModel) {
 @Composable
 fun ChartToolsSheet(m: AppModel) {
     Note(
-        if (m.chartGroupSelected("pump")) "Stan pompy pochodzi z bitu 0, a mieszadła z bitu 3 pola state (centrala ≥ 3.58.24; starsze firmware pokaże mieszadło zawsze STOI); oba rysowane schodkowo, mieszadło niżej, żeby nie zasłaniało pompy."
+        if (m.chartGroupSelected("pump")) "Stan pompy pochodzi z bitu 0, a mieszadła z bitu 3 pola state (centrala ≥ 3.58.24; starsze firmware pokaże mieszadło zawsze STOI); pompa rysowana schodkowo, mieszadło jako pionowe kreski w minutach, w których pracowało (bez poziomej linii STOI)."
         else "Filtry zmieniają wygląd wykresu; dane w Firebase pozostają bez zmian."
     )
     CheckRow("Filtr anomalii i szpilek (Hampel / Glitch)", null, m.chartGlitch) { v -> m.setChartGlitch(v) }

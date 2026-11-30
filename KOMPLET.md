@@ -7,7 +7,7 @@ Jedno miejsce z wszystkim, co potrzebne do odtworzenia każdego elementu systemu
 
 | element | wersja | gdzie w repo | gdzie w ZIP-ie KOMPLET | stan na sprzęcie |
 |---|---|---|---|---|
-| Aplikacja Android | **0.31.113** (`com.sterownikco.pro`) | `android/` | `android-0.31.113/` | 0.31.102 zbudowana 28.11 na PC; zbuduj i zainstaluj 0.31.113 (mieszadło na wykresie, warunki pracy, zadana w arkuszu Piec, prognoza w tle dla widżetu) |
+| Aplikacja Android | **0.31.114** (`com.sterownikco.pro`) | `android/` | `android-0.31.114/` | 0.31.102 zbudowana 28.11 na PC; zbuduj i zainstaluj 0.31.114 (mieszadło na wykresie, warunki pracy, zadana w arkuszu Piec, prognoza w tle dla widżetu) |
 | Centrala ESP32-S3 | **v3.58.25** (`main_centrala.cpp`) | `firmware-patch/v3.58.25-mieszadlo-trociny/` | `centrala-3.58.25/` | dostarczona 30.11 (mieszadło: trociny > 35 °C + telemetria z 3.58.24), **nie wgrana** — wgrać tę, 3.58.24 pominąć |
 | Centrala — poprzednia | v3.58.23 | `firmware-patch/v3.58.23-dht22-u2/` | `centrala-3.58.23-WGRANA/` | **wgrana** (potwierdzona telemetrią 28.11) |
 | Panel LCD (ESP32 + ILI9341) | **v1.5.20** | `LCD-Centrali/` (pełny projekt PlatformIO) | `panel-lcd-1.5.20/` | wgrana v1.5.20 (test dźwięku — czeka na raport) |
@@ -35,7 +35,7 @@ wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych �
 
 ## Linki Google Drive (folder projektu `12mi44TeZFlcVOc8qw1NPBOH5nSP0mHgz`)
 - `01-Aktualne/SterownikCO-KOMPLET-2026-11-30.zip` — ten komplet
-- `03-Android/SterownikCO-Android-0.31.113-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1ijJsQPtvm_jeAXcaBe_k6TMt2hlfAayC/view
+- `03-Android/SterownikCO-Android-0.31.114-PELNY-PROJEKT.zip` — LINK-031114
 - `03-Android/SterownikCO-Android-0.31.102-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1toCtj8TsqSIhhdWGdGDoX10EPc6WA0jx/view
 - `03-Android/SterownikCO-Android-0.31.101-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1FJFGy05z8NHuWZuLoMSlTaio84GXphAa/view
 - centrala 3.58.25 (mieszadło: trociny > 35 °C + telemetria) — https://drive.google.com/file/d/16POK-l9J2NV2JJkTr7XJpFdWlV0wuMun/view

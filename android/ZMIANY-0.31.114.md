@@ -1,6 +1,6 @@
-# SterownikCO Android 0.31.113 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
+# SterownikCO Android 0.31.114 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
 
-Baza: 0.31.102. `versionCode = 31113`, `versionName = "0.31.113"`
+Baza: 0.31.102. `versionCode = 31114`, `versionName = "0.31.114"`
 
 0.31.108 = 0.31.107 + poprawiony test (`internetValueShowsFeelsLikeInDescription` sprawdzał `contains("odcz")`,
 a opis „odczyt stabilny" też to zawiera). Kod aplikacji bez zmian.. Zmiana tylko w aplikacji.
@@ -58,6 +58,12 @@ ilustrację-globus `Ilu.pogoda()`; `artKey` kafelka zawsze `zewn`.
   prognozy; przy wartości z czujnika linijka ukryta (`w_f_N`, `android:visibility="gone"`).
 - Aplikacja zapisuje odczuwalną do `piec_pogoda_feels_v1` przy każdym pobraniu prognozy.
 - Test: `WidgetOutdoorSourceTest.labelAndFeelsLikeFollowTheSource`.
+
+## 0.31.114 — mieszadło na wykresie jako pionowe kreski
+* Mieszadło pracuje krótko (30 s co 10 min), więc schodkowa linia z poziomą kreską STOI była zbędna. Teraz
+  w każdej minucie, w której mieszadło pracowało, rysowana jest **pionowa żółta kreska** od dołu do poziomu 85
+  (pod linią PRACA pompy); sąsiednie minuty łączą się w jeden słupek; gdy nie pracowało — nic. `ChartEngine`
+  (gałąź `s.ch == "mieszadlo"`), opisy w Wykresach.
 
 ## 0.31.113 — „Warunki pracy" mieszadła wg nowej reguły centrali 3.58.25 (trociny > 35 °C)
 * Centrala 3.58.25 zmienia warunek pracy mieszadła z „piec ≥ 55 °C" na **„trociny > 35 °C"** (histereza: trzyma
