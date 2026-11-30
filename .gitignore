@@ -2,6 +2,9 @@
 google_drive/
 *.json.gz
 
+# Artefakty buildow (ZIP-y wersji, KOMPLETY) - tylko lokalnie, na Drive
+.cache/
+
 # Artefakty Pythona
 __pycache__/
 *.pyc
