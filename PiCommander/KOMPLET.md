@@ -1,6 +1,6 @@
 # PiCommander — KOMPLET (stan prac)
 
-**Stan:** 0.3.4 (2026-11-30) — przebudowa UI na wzór RaspController: jasny motyw,
+**Stan:** 0.3.5 (2026-11-30) — przebudowa UI na wzór RaspController: jasny motyw,
 kropki statusu, menu funkcji urządzenia, informacje/monitor/procesy, formularz
 z czasem oczekiwania, pasek klawiszy w terminalu, ścieżka okruszkowa w plikach.
 
@@ -33,6 +33,8 @@ z czasem oczekiwania, pasek klawiszy w terminalu, ścieżka okruszkowa w plikach
 - **0.3.4** — obsługa ESP przez HTTP: Panel WWW (przeglądarka w aplikacji),
   polecenia ESP jako HTTP GET, pole Port HTTP w formularzu (ESP → 80), skaner
   wykrywa ESP po portach, kropka statusu sprawdza też HTTP.
+- **0.3.5** — naprawa jednego testu (oczekiwany adres bez `:80`); asercje
+  wykonane na żywo przed wydaniem. Kod aplikacji bez zmian.
 
 ## Testy
 32 testy jednostkowe (DeviceTest, NetToolsTest, FormatTest, CmdParseTest,
@@ -55,6 +57,9 @@ centrala: esp32s3-1DAF40, 192.168.100.108. Rob: 10.207.180.234. 192.168.100.45.
 ## Lekcje (żeby nie powtarzać błędów)
 - **Kotlin: `if (a) x else y` — NIGDY dwukropek** (`: y` to nawyk z Javy = błąd
   składni, jak w 0.3.0). Przed wysyłką przepuścić kod przez kompilator.
+- **Przed wydaniem URUCHOMIĆ asercje testów na żywo** (piaskownica ma JVM —
+  można wykonać logikę testów, nie tylko je czytać). Oczekiwanie w teście musi
+  być zgodne z realnym zachowaniem funkcji (0.3.4: `:80` w adresie).
 - **Składnię można sprawdzić w piaskownicy**: `npm install kotlin-compiler`
   + `pip install jdk4py --break-system-packages`, potem
   `.cache/kt/node_modules/kotlin-compiler/bin/kotlinc-jvm <pliki.kt> -d /tmp/out`

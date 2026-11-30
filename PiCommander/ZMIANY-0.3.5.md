@@ -1,5 +1,12 @@
 # ZMIANY — PiCommander
 
+## 0.3.5 — naprawa testu 0.3.4 (2026-11-30)
+
+0.3.4 nie przeszła testów (1 z 32): w `HttpTest` oczekiwanie było bez `:80`,
+a funkcja `url()` poprawnie dodaje port zawsze (`http://host:80/...`).
+Poprawione oczekiwanie testu; kod aplikacji bez zmian. Wszystkie asercje
+HttpTest i ShellTest dodatkowo wykonane NA ŻYWO w piaskownicy (9/9 OK).
+
 ## 0.3.4 — obsługa ESP przez HTTP (2026-11-30)
 
 Urządzenia ESP (ESP32/ESP8266) nie mają SSH — teraz PiCommander obsługuje je

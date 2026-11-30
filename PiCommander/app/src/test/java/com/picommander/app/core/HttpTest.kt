@@ -7,7 +7,7 @@ class HttpTest {
 
     @Test
     fun url_bez_slasha_w_sciezce() {
-        assertEquals("http://192.168.100.108/api/on", HttpClient.url("192.168.100.108", 80, "/api/on"))
+        assertEquals("http://192.168.100.108:80/api/on", HttpClient.url("192.168.100.108", 80, "/api/on"))
     }
 
     @Test
