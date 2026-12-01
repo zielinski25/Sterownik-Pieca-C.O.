@@ -271,3 +271,35 @@ Wnioski:
 
 Wykres: `eksploracja3-smith.png` (nominalnie, zmiana zadanej, rozpalanie od 30 °C).
 Rekomendacja dla 3.58.30 bez zmian: regulator zdarzeniowy z rundy 2 (prostszy, 31 ruchów); Smith jako opcja później.
+
+## Eksploracja 4 – pompa 1/20 i artefakt czujnika `ogrz` (`eksploracja4.py`)
+
+Pytanie użytkownika: „czy bierzesz pod uwagę pracę pompy?". W rundach 1–3 pompa była tylko uśredniona w odbiorze `b`,
+a czujnik `ogrz` był idealny. Tu dochodzi: (a) jawny impuls pompy – 1 min ON co 21 min zabiera 1,5 K (lub 2,5 K) naraz;
+(b) **artefakt czujnika**: między impulsami woda w pionie stoi i stygnie, odczyt opada o 2–5 K (tau ~8 min) i wraca przy
+włączeniu pompy – tak wygląda prawdziwy `ogrz` w nocy 30.11→1.12. 10 wariantów × 12 przypadków × 12 dób.
+
+| wariant | RMS (12 przyp.) | najgorsze max | ruchy/12 h |
+|---|---|---|---|
+| **P4 zdarzeniowy + korekta artefaktu** (uczy się skoku odczytu przy włączeniu pompy) | **0,97–0,99** | 58,3 | 54 (po dostrojeniu odstęp 15/15, okno 30: 0,93 / 30) |
+| P1 predykcja 30 min co cykl pompy (runda 1) | 1,33 | 60,1 | 17 |
+| P3 zdarzeniowy na odczycie zatrzaśniętym (tylko przy pompie ON) | 1,48 | 59,3 | 43 |
+| P0 baza 3.58.29 K3 (co cykl pompy) | 1,75 | 62,7 | 14 |
+| **P2 zdarzeniowy NAIWNY na surowym odczycie co minutę** | **1,76** (idealny czujnik 0,78 → artefakt 3,5 K 1,85 → 5 K 2,19) | 61,0 | 46 |
+| P7 per-cykl z nachyleniem z 3 impulsów | 2,2–2,8 | 66 | 37 |
+
+Wnioski:
+* **Zdarzeniowy co 1 min na surowym `ogrz` NIE DZIAŁA** – artefakt czujnika (spadek 3,5 K między impulsami) wygląda
+  dla niego jak „temperatura leci 10 K/h w dół" i otwiera klapę bez powodu. Wynik gorszy niż obecna baza.
+  To jest realne zagrożenie dla planu 3.58.30 i trzeba je obsłużyć w firmware.
+* **Korekta artefaktu ratuje sprawę**: `T_kor = ogrz + D̂·(1 − exp(−τ/8 min))`, gdzie τ = minuty od końca impulsu
+  pompy, a D̂ = uczony (EMA 0,1–0,3) skok odczytu przy włączeniu pompy. Działa przy złym kształcie (tau 5 lub 12
+  zamiast 8), przy artefakcie 2–5 K, przy zmienności ±60 %. Z korektą zdarzeniowy = 0,93–0,99 vs idealny czujnik 0,78–0,88.
+* Sam impuls pompy (piła 1,5 K co 21 min) kosztuje: zdarzeniowy z idealnym czujnikiem 0,78 zamiast 0,53 z rund 2–3.
+  Większy impuls (2,5 K) pogarsza wszystkich o ~0,3.
+* Alternatywa sprzętowa: czujnik w płaszczu/króćcu kotła (bez stojącej wody) – wtedy korekta zbędna.
+* Dla 3.58.30: zdarzeniowy **musi** dostać korektę artefaktu (kilkanaście linii: licznik minut od impulsu pompy,
+  skok przy włączeniu, EMA, poprawka) albo pracować wyłącznie na odczytach przy pompie ON (wariant P1 – gorszy, 1,33).
+  Nastawy: lead 30, odstęp 15/15, okno 30, EMA 0,2, tempo uczenia 0,1.
+
+Wykres: `eksploracja4-pompa.png` (surowy odczyt vs prawda vs korekta; baza / naiwny / z korektą; czujnik idealny).
