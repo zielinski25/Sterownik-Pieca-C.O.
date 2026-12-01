@@ -117,6 +117,9 @@ class PiecState {
     var katMinSyberka = 0   // [0.31.118] ° serwa = 0 % syberka (centrala 3.58.29; 0 = brak odczytu lub 0)
     var odchylTemp = 0
     var mnoznik = 0
+    var trybRegSerw = 0        // [0.31.119] 0 = ruch przy zmianie fazy pompy (jak dawniej), 1 = regulator zdarzeniowy (centrala 3.58.30)
+    var wyprzedzenieServo = 0  // [0.31.119] min — o ile do przodu regulator przewiduje temperaturę (0–120)
+    var minOdstepServo = 0     // [0.31.119] min — minimalna przerwa między ruchami serw (1–60)
     var progAlarmTemp = 0
     var progAlarmDym = 0
     var dymCzasOn = 0
@@ -243,6 +246,7 @@ class PiecState {
         czasOn = 0; czasOff = 0; tempOn = 0; tempOff = 0; antystopDni = 0; tempMinTrociniak = 0
         mieszadloCzasOn = 0; mieszadloCzasOff = 0; tempZadServo = 0; histerServo = 0
         skokKlapy = 0; skokSyberka = 0; odchylTemp = 0; mnoznik = 0; katMaxKlapy = 0; katMinSyberka = 0
+        trybRegSerw = 0; wyprzedzenieServo = 0; minOdstepServo = 0
         progAlarmTemp = 0; progAlarmDym = 0; dymCzasOn = 0; dymCzasOff = 0
         dymCzasStabilizacji = 0; dymProgTemp = 0; dymTrybPracy = 0
         dzien = 0; miesiac = 0; rok = 0; uptime = Double.NaN
@@ -397,6 +401,9 @@ class PiecState {
         intField("katMinSyberka", 0, 80) { katMinSyberka = it }   // [0.31.118]
         intField("odchylTemp", 1, 50) { odchylTemp = it }
         intField("mnoznik", 1, 10) { mnoznik = it }
+        intField("trybRegSerw", 0, 1) { trybRegSerw = it }              // [0.31.119] centrala 3.58.30
+        intField("wyprzedzenieServo", 0, 120) { wyprzedzenieServo = it } // [0.31.119]
+        intField("minOdstepServo", 1, 60) { minOdstepServo = it }        // [0.31.119]
         intField("progAlarmTemp", 0, 100) { progAlarmTemp = it }
         intField("progAlarmDym", 0, 4095) { progAlarmDym = it }
         intField("dymCzasOn", 20, 600) { dymCzasOn = it }

@@ -465,6 +465,21 @@ fun SerwoSheet(m: AppModel) {
     NumRow("Mnożnik korekty", "Mnożnik kroku przy dużym odchyleniu", S.mnoznik, 1, 10, known = S.hasData("mnoznik")) { v ->
         m.commitNum("Mnożnik korekty", "mnoznik", 1, 10, v)
     }
+    // [0.31.119] regulator zdarzeniowy (centrala 3.58.30): co minutę trend + przewidywanie, korekta czujnika na pionie,
+    // jeden krok i przerwa. Starsza centrala nie zgłasza pól -> wiersze "brak odczytu" / kwadracik "?".
+    SectionHeader("Regulator zdarzeniowy (centrala 3.58.30)")
+    CheckRowEcho(
+        "Regulator zdarzeniowy",
+        "WŁ: co minutę trend + przewidywanie, jeden krok, potem przerwa. WYŁ: ruch tylko przy zmianie fazy pompy (jak dawniej)",
+        S.trybRegSerw == 1,
+        known = S.hasData("trybRegSerw")
+    ) { v -> m.commitBool("Regulator zdarzeniowy", "trybRegSerw", v) }
+    NumRow("Wyprzedzenie", "min — o ile do przodu przewidywać temperaturę (0 = bez przewidywania; zalecane 30)", S.wyprzedzenieServo, 0, 120, known = S.hasData("wyprzedzenieServo")) { v ->
+        m.commitNum("Wyprzedzenie", "wyprzedzenieServo", 0, 120, v)
+    }
+    NumRow("Minimalny odstęp ruchów", "min — po ruchu serwa regulator czeka co najmniej tyle (zalecane 15)", S.minOdstepServo, 1, 60, known = S.hasData("minOdstepServo")) { v ->
+        m.commitNum("Minimalny odstęp ruchów", "minOdstepServo", 1, 60, v)
+    }
 }
 
 /** `MENUS.mieszadlo` — załączenie, override ręczny, cykl pracy. */
