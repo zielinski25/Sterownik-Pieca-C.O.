@@ -44,7 +44,7 @@ wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych �
 - `03-Android/SterownikCO-Android-0.31.118-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1713ymAvgzYAflMa_6CsD571mh6txqpif/view
 - `03-Android/SterownikCO-Android-0.31.102-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1toCtj8TsqSIhhdWGdGDoX10EPc6WA0jx/view
 - `03-Android/SterownikCO-Android-0.31.101-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1FJFGy05z8NHuWZuLoMSlTaio84GXphAa/view
-- centrala 3.58.33 (wykres regulatora; zawiera 3.58.32 przyciski − / + i 3.58.24–31) — (link w odpowiedzi czatu po wgraniu na Drive)
+- centrala 3.58.33 (wykres regulatora; zawiera 3.58.32 przyciski − / + i 3.58.24–31) — https://drive.google.com/file/d/1w7P6oo1c9OCHjZS5zCpROWeIYRhoUqWH/view
 - `01-Aktualne/platformio.ini` (centrala, z `-mtext-section-literals`; prywatny — hasło OTA) — https://drive.google.com/file/d/1eOx7c8VAJ9u_yHTxn4zIk5rHSUbPbxjV/view
 - centrala 3.58.23 (wgrana) — https://drive.google.com/file/d/17O3jMP5VaUH4AiLQzUrD38VnGd9MsJjK/view
 - centrala 3.58.22 (wgrana) — https://drive.google.com/file/d/1WRhl6mJILSxPY1HII7Qv5omfDtFuhjLE/view
