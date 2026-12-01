@@ -113,6 +113,8 @@ class PiecState {
     var histerServo = 0
     var skokKlapy = 0
     var skokSyberka = 0
+    var katMaxKlapy = 0     // [0.31.118] ° serwa = 100 % klapy (centrala 3.58.29; 0 = brak odczytu -> 180)
+    var katMinSyberka = 0   // [0.31.118] ° serwa = 0 % syberka (centrala 3.58.29; 0 = brak odczytu lub 0)
     var odchylTemp = 0
     var mnoznik = 0
     var progAlarmTemp = 0
@@ -129,6 +131,13 @@ class PiecState {
     /** Pola potwierdzone rzeczywistym, poprawnym odczytem z ostatniej odpowiedzi. */
     private val receivedFields = mutableSetOf<String>()
     fun hasData(key: String): Boolean = key in receivedFields
+
+    // [0.31.118] Zakres roboczy serw (centrala 3.58.29): 100 % klapy = katMaxKlapy, 0 % syberka = katMinSyberka.
+    // Starsza centrala nie wysyła tych pól -> 180 / 0, czyli skalowanie jak dotąd.
+    fun klapaMaxDeg(): Int = if (hasData("katMaxKlapy") && katMaxKlapy in 10..180) katMaxKlapy else 180
+    fun syberekMinDeg(): Int = if (hasData("katMinSyberka") && katMinSyberka in 0..80) katMinSyberka else 0
+    fun klapaPercent(deg: Int): Int = servoPercent(deg, 0, klapaMaxDeg())
+    fun syberekPercent(deg: Int): Int = servoPercent(deg, syberekMinDeg(), 90)
     fun hasAllData(vararg keys: String): Boolean = keys.all(::hasData)
 
     /** Bufor miniwykresu — dopisywane wyłącznie przy trzech poprawnych pomiarach. */
@@ -233,7 +242,7 @@ class PiecState {
         pompa_override_min = 0; mieszadlo_override_min = 0; serwo_override_min = 0
         czasOn = 0; czasOff = 0; tempOn = 0; tempOff = 0; antystopDni = 0; tempMinTrociniak = 0
         mieszadloCzasOn = 0; mieszadloCzasOff = 0; tempZadServo = 0; histerServo = 0
-        skokKlapy = 0; skokSyberka = 0; odchylTemp = 0; mnoznik = 0
+        skokKlapy = 0; skokSyberka = 0; odchylTemp = 0; mnoznik = 0; katMaxKlapy = 0; katMinSyberka = 0
         progAlarmTemp = 0; progAlarmDym = 0; dymCzasOn = 0; dymCzasOff = 0
         dymCzasStabilizacji = 0; dymProgTemp = 0; dymTrybPracy = 0
         dzien = 0; miesiac = 0; rok = 0; uptime = Double.NaN
@@ -384,6 +393,8 @@ class PiecState {
         intField("histerServo", 0, 50) { histerServo = it }
         intField("skokKlapy", 1, 100) { skokKlapy = it }
         intField("skokSyberka", 1, 100) { skokSyberka = it }
+        intField("katMaxKlapy", 10, 180) { katMaxKlapy = it }     // [0.31.118]
+        intField("katMinSyberka", 0, 80) { katMinSyberka = it }   // [0.31.118]
         intField("odchylTemp", 1, 50) { odchylTemp = it }
         intField("mnoznik", 1, 10) { mnoznik = it }
         intField("progAlarmTemp", 0, 100) { progAlarmTemp = it }
@@ -454,4 +465,10 @@ class PiecState {
         val TRYB_NAZWA = mapOf(1 to "AUTO", 2 to "RĘCZNY", 3 to "BEZPIECZNY")
         fun pad2(v: Int) = if (v < 10) "0$v" else "$v"
     }
+}
+
+/** [0.31.118] % pozycji serwa względem zakresu roboczego [minDeg, maxDeg], obcięte do 0..100. */
+internal fun servoPercent(deg: Int, minDeg: Int, maxDeg: Int): Int {
+    val span = (maxDeg - minDeg).coerceAtLeast(1)
+    return Math.round((deg - minDeg) * 100.0 / span).toInt().coerceIn(0, 100)
 }

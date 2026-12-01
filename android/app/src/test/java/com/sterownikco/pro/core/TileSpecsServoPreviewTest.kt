@@ -62,4 +62,22 @@ class TileSpecsServoPreviewTest {
         assertEquals(27, meters[1].percentage)
         assertTrue(!meters[1].pendingTarget)
     }
+
+    @Test
+    fun workingRangeScalesPercentage() {
+        // centrala 3.58.29: katMaxKlapy 36, katMinSyberka 45 -> 18° klapy = 50 %, 67° syberka = 49 %, 45° = 0 %
+        val meters = buildServoPositionMeters(klapaDegrees = 18, syberkaDegrees = 67, klapaMaxDeg = 36, syberekMinDeg = 45)
+        assertEquals(50, meters[0].percentage)
+        assertEquals(49, meters[1].percentage)
+        assertEquals("18°", meters[0].angleText)
+        // powyżej zakresu roboczego (180° po Rozpalaniu) = 100 %, poniżej podłogi = 0 %
+        val outside = buildServoPositionMeters(klapaDegrees = 180, syberkaDegrees = 36, klapaMaxDeg = 36, syberekMinDeg = 45)
+        assertEquals(100, outside[0].percentage)
+        assertEquals(0, outside[1].percentage)
+        assertEquals("180°", outside[0].angleText)
+        // bez pól z centrali (starsza wersja) – dawne skalowanie 0–180 / 0–90
+        val legacy = buildServoPositionMeters(klapaDegrees = 90, syberkaDegrees = 45)
+        assertEquals(50, legacy[0].percentage)
+        assertEquals(50, legacy[1].percentage)
+    }
 }

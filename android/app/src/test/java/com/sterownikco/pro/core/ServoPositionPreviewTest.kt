@@ -55,4 +55,22 @@ class ServoPositionPreviewTest {
         listOf("status", "diag remote cat SERVO on", "tg_config token chat 1", "alarm_sound")
             .forEach { assertFalse("$it should not trigger a device-state refresh", commandChangesDashboardState(it)) }
     }
+
+    @Test
+    fun workingRangeFromFirmware35829MapsLikeArduinoMap() {
+        // centrala 3.58.29: klapa 0..katMaxKlapy (36), syberek katMinSyberka (45)..90
+        val flap50 = parseServoPositionCommand("klapa 50")!!.preview(1_000L, 0, 36)
+        val flap100 = parseServoPositionCommand("klapa 100")!!.preview(1_000L, 0, 36)
+        val damper0 = parseServoPositionCommand("syberek 0")!!.preview(1_000L, 45, 90)
+        val damper50 = parseServoPositionCommand("syberek 50")!!.preview(1_000L, 45, 90)
+        val damper100 = parseServoPositionCommand("syberek 100")!!.preview(1_000L, 45, 90)
+
+        assertEquals(18, flap50.targetDegrees)
+        assertEquals(36, flap100.targetDegrees)
+        assertEquals(45, damper0.targetDegrees)
+        assertEquals(67, damper50.targetDegrees)   // 45 + 50*45/100 = 67 (dzielenie całkowite jak map())
+        assertEquals(90, damper100.targetDegrees)
+        // zakres poza fizycznym limitem jest obcinany
+        assertEquals(180, parseServoPositionCommand("klapa 100")!!.preview(1_000L, 0, 250).targetDegrees)
+    }
 }

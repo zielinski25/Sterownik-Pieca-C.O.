@@ -41,21 +41,24 @@ internal fun buildServoPositionMeters(
     klapaDegrees: Int?,
     syberkaDegrees: Int?,
     klapaPreview: ServoPositionPreview? = null,
-    syberkaPreview: ServoPositionPreview? = null
+    syberkaPreview: ServoPositionPreview? = null,
+    /** [0.31.118] zakres roboczy z centrali 3.58.29: 100 % klapy = klapaMaxDeg, 0 % syberka = syberekMinDeg. */
+    klapaMaxDeg: Int = 180,
+    syberekMinDeg: Int = 0
 ): List<TilePositionMeter> {
-    fun meter(label: String, degrees: Int?, maxDegrees: Int, preview: ServoPositionPreview?): TilePositionMeter {
+    fun meter(label: String, degrees: Int?, maxDegrees: Int, workMin: Int, workMax: Int, preview: ServoPositionPreview?): TilePositionMeter {
         val validPreview = preview?.takeIf {
             it.targetDegrees in 0..maxDegrees && it.requestedPercent in 0..100
         }
         val validDegrees = validPreview?.targetDegrees ?: degrees?.takeIf { it in 0..maxDegrees }
         val percentage = validPreview?.requestedPercent
-            ?: validDegrees?.let { Math.round(it * 100.0 / maxDegrees).toInt() }
+            ?: validDegrees?.let { servoPercent(it, workMin, workMax) }
         return TilePositionMeter(label, validDegrees, percentage, pendingTarget = validPreview != null)
     }
 
     return listOf(
-        meter("KLAPA", klapaDegrees, maxDegrees = 180, preview = klapaPreview),
-        meter("SYBEREK", syberkaDegrees, maxDegrees = 90, preview = syberkaPreview)
+        meter("KLAPA", klapaDegrees, maxDegrees = 180, workMin = 0, workMax = klapaMaxDeg.coerceIn(10, 180), preview = klapaPreview),
+        meter("SYBEREK", syberkaDegrees, maxDegrees = 90, workMin = syberekMinDeg.coerceIn(0, 80), workMax = 90, preview = syberkaPreview)
     )
 }
 
@@ -453,7 +456,9 @@ fun buildTiles(m: AppModel, weatherCode: Int, isDay: Boolean): List<TileSpec> {
         klapaDegrees = S.klapa.takeIf { klapaKnown },
         syberkaDegrees = S.syberka.takeIf { syberkaKnown },
         klapaPreview = klapaPreview,
-        syberkaPreview = syberkaPreview
+        syberkaPreview = syberkaPreview,
+        klapaMaxDeg = S.klapaMaxDeg(),
+        syberekMinDeg = S.syberekMinDeg()
     )
     val klapaPct = servoPositionMeters[0].percentage
     val servoPositionPending = klapaPreview != null || syberkaPreview != null

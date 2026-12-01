@@ -1,6 +1,7 @@
 package com.sterownikco.pro.core
 
-/** Klapa and syberek command ranges match the firmware's servo map(0..100, 0..maxDegrees). */
+/** Physical servo limits. Since firmware 3.58.29 the percent command maps onto the WORKING range
+ *  (klapa 0..katMaxKlapy, syberek katMinSyberka..90) — pass it to [ServoPositionCommand.preview]. */
 internal enum class ServoPositionAxis(val commandName: String, val maxDegrees: Int) {
     KLAPA("klapa", 180),
     SYBEREK("syberek", 90)
@@ -14,10 +15,12 @@ internal data class ServoPositionPreview(
 )
 
 internal data class ServoPositionCommand(val axis: ServoPositionAxis, val percent: Int) {
-    fun preview(acceptedAtElapsedMs: Long): ServoPositionPreview {
+    fun preview(acceptedAtElapsedMs: Long, minDegrees: Int = 0, maxDegrees: Int = axis.maxDegrees): ServoPositionPreview {
         val clampedPercent = percent.coerceIn(0, 100)
-        // Arduino map() uses integer division; match it exactly rather than rounding differently.
-        val targetDegrees = clampedPercent * axis.maxDegrees / 100
+        val lo = minDegrees.coerceIn(0, axis.maxDegrees)
+        val hi = maxDegrees.coerceIn(lo, axis.maxDegrees)
+        // Arduino map(p, 0, 100, lo, hi) uses integer division; match it exactly rather than rounding differently.
+        val targetDegrees = lo + clampedPercent * (hi - lo) / 100
         return ServoPositionPreview(clampedPercent, targetDegrees, acceptedAtElapsedMs)
     }
 }

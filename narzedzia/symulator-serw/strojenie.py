@@ -6,7 +6,7 @@ Strojenie nastaw dla 3.58.29 ("zakres roboczy serw": 100 % klapy = katMaxKlapy, 
 ServoSkalowany = dokładnie to, co ma robić servo() po zmianie:
   krok klapy   = procentNaKat(skokKlapy, 0, katMax)          (co najmniej 1°)
   krok syberka = procentNaKat(skokSyberka, 0, 90 - katMin)   (co najmniej 1°)
-  na wejściu: klapa > katMax -> jeden ruch na katMax; syberek < katMin -> jeden ruch na katMin
+  klapa > katMax przy zamykaniu: pierwszy krok liczony od katMax; syberek < katMin przy otwieraniu: od katMin
   zamykanie: klapa do 0, potem syberek do katMin; otwieranie: syberek do 90, potem klapa do katMax
   ×mnożnik gdy |T - zadana| > odchył; decyzja co cykl pompy (21 min) z pomiaru przy impulsie.
 
@@ -33,15 +33,15 @@ class ServoSkalowany:
         self.kS = max(1, procent_na_kat(skokS, 0, 90 - s_min))
         self.k, self.s, self.ruchy = k, s, 0
     def decyzja(self, T, dt_min):
-        if self.k > self.k_max: self.k = self.k_max; self.ruchy += 1; return
-        if self.s < self.s_min: self.s = self.s_min; self.ruchy += 1; return
+        # semantyka 1:1 z servo() 3.58.29: klapa powyżej k_max liczy pierwszy krok od k_max ("baza"),
+        # syberek poniżej s_min przy otwieraniu startuje od s_min; przy otwieraniu klapa >= k_max nie rusza.
         kK, kS = self.kK, self.kS
-        if abs(T - self.zad) > self.odchyl: kK *= self.mn; kS *= self.mn
+        if abs(T - self.zad) > self.odchyl: kK = min(kK * self.mn, self.k_max); kS = min(kS * self.mn, 90 - self.s_min)
         if T > self.zad + self.hist:
-            if self.k > 0: self.k = max(self.k - kK, 0); self.ruchy += 1
+            if self.k > 0: self.k = max(min(self.k, self.k_max) - kK, 0); self.ruchy += 1
             elif self.s > self.s_min: self.s = max(self.s - kS, self.s_min); self.ruchy += 1
         elif T < self.zad - self.hist:
-            if self.s < 90: self.s = min(self.s + kS, 90); self.ruchy += 1
+            if self.s < 90: self.s = min(max(self.s, self.s_min) + kS, 90); self.ruchy += 1
             elif self.k < self.k_max: self.k = min(self.k + kK, self.k_max); self.ruchy += 1
 
 SKOK = {6 * 60: 0.30}

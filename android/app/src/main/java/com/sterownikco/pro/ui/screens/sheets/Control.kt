@@ -343,8 +343,8 @@ private fun ServoPositionSummary(m: AppModel) {
     val s = m.S
     val flapAngle = s.klapa.takeIf { s.hasData("klapa") && it in 0..180 }
     val damperAngle = s.syberka.takeIf { s.hasData("syberka") && it in 0..90 }
-    val flapPercent = flapAngle?.let { Math.round(it * 100.0 / 180.0).toInt() }
-    val damperPercent = damperAngle?.let { Math.round(it * 100.0 / 90.0).toInt() }
+    val flapPercent = flapAngle?.let { s.klapaPercent(it) }       // [0.31.118] % zakresu roboczego
+    val damperPercent = damperAngle?.let { s.syberekPercent(it) }
     val flapPreview = m.servoPositionPreview(ServoPositionAxis.KLAPA)
     val damperPreview = m.servoPositionPreview(ServoPositionAxis.SYBEREK)
     val hasPending = flapPreview != null || damperPreview != null
@@ -413,9 +413,9 @@ fun SerwoSheet(m: AppModel) {
             if ((S.hasData("klapa") && S.klapa in 0..180) || flapPreview != null) {
                 SliderRow(
                     name = "Klapa",
-                    value = flapPreview?.requestedPercent?.toFloat() ?: Math.round(S.klapa / 1.8).toFloat(),
+                    value = flapPreview?.requestedPercent?.toFloat() ?: S.klapaPercent(S.klapa).toFloat(),
                     min = 0f, max = 100f, step = 1f,
-                    fmt = { v -> v.toInt().toString() + "%" }, onValue = { }, onCommit = { v -> m.send("klapa ${v.toInt()}") }
+                    fmt = { v -> v.toInt().toString() + "% (" + (v.toInt() * S.klapaMaxDeg() / 100) + "°)" }, onValue = { }, onCommit = { v -> m.send("klapa ${v.toInt()}") }
                 )
             } else {
                 Note("Pozycja klapy: brak prawidłowego odczytu z centrali.")
@@ -424,9 +424,9 @@ fun SerwoSheet(m: AppModel) {
             if ((S.hasData("syberka") && S.syberka in 0..90) || syberkaPreview != null) {
                 SliderRow(
                     name = "Syberek",
-                    value = syberkaPreview?.requestedPercent?.toFloat() ?: Math.round(S.syberka / 0.9).toFloat(),
+                    value = syberkaPreview?.requestedPercent?.toFloat() ?: S.syberekPercent(S.syberka).toFloat(),
                     min = 0f, max = 100f, step = 1f,
-                    fmt = { v -> v.toInt().toString() + "%" }, onValue = { }, onCommit = { v -> m.send("syberek ${v.toInt()}") }
+                    fmt = { v -> v.toInt().toString() + "% (" + (S.syberekMinDeg() + v.toInt() * (90 - S.syberekMinDeg()) / 100) + "°)" }, onValue = { }, onCommit = { v -> m.send("syberek ${v.toInt()}") }
                 )
             } else {
                 Note("Pozycja syberka: brak prawidłowego odczytu z centrali.")
@@ -446,10 +446,17 @@ fun SerwoSheet(m: AppModel) {
     NumRow("Histereza", "°C — pasmo bez reakcji", S.histerServo, 0, 50, known = S.hasData("histerServo")) { v ->
         m.commitNum("Histereza", "histerServo", 0, 50, v)
     }
-    NumRow("Skok klapy", "% na jedno wywołanie", S.skokKlapy, 1, 100, known = S.hasData("skokKlapy")) { v ->
+    // [0.31.118] zakres roboczy serw (centrala 3.58.29); starsza centrala nie zgłasza pól -> wiersze "brak odczytu"
+    NumRow("Kąt klapy = 100 %", "° serwa — koniec zakresu roboczego klapy (180 = jak dawniej; 36–45 = pełny otwór małej klapy)", S.katMaxKlapy, 10, 180, known = S.hasData("katMaxKlapy")) { v ->
+        m.commitNum("Kąt klapy = 100 %", "katMaxKlapy", 10, 180, v)
+    }
+    NumRow("Kąt syberka = 0 %", "° serwa — dolna granica syberka w Auto (0 = jak dawniej; 45 = pół-motylek niżej nie dusi)", S.katMinSyberka, 0, 80, known = S.hasData("katMinSyberka")) { v ->
+        m.commitNum("Kąt syberka = 0 %", "katMinSyberka", 0, 80, v)
+    }
+    NumRow("Skok klapy", "% zakresu roboczego na jedno wywołanie", S.skokKlapy, 1, 100, known = S.hasData("skokKlapy")) { v ->
         m.commitNum("Skok klapy", "skokKlapy", 1, 100, v)
     }
-    NumRow("Skok syberka", "% na jedno wywołanie", S.skokSyberka, 1, 100, known = S.hasData("skokSyberka")) { v ->
+    NumRow("Skok syberka", "% zakresu roboczego na jedno wywołanie", S.skokSyberka, 1, 100, known = S.hasData("skokSyberka")) { v ->
         m.commitNum("Skok syberka", "skokSyberka", 1, 100, v)
     }
     NumRow("Odchylenie przyspieszające", "°C — powyżej: krok × mnożnik", S.odchylTemp, 1, 50, known = S.hasData("odchylTemp")) { v ->

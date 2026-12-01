@@ -1,6 +1,6 @@
-# SterownikCO Android 0.31.117 — brak odczytu czujnika → automatycznie wartość z internetu (🌐)
+# SterownikCO Android 0.31.118 — zakres roboczy serw (centrala 3.58.29)
 
-Baza: 0.31.102. `versionCode = 31117`, `versionName = "0.31.117"`
+Baza: 0.31.102. `versionCode = 31118`, `versionName = "0.31.118"`
 
 0.31.108 = 0.31.107 + poprawiony test (`internetValueShowsFeelsLikeInDescription` sprawdzał `contains("odcz")`,
 a opis „odczyt stabilny" też to zawiera). Kod aplikacji bez zmian.. Zmiana tylko w aplikacji.
@@ -58,6 +58,26 @@ ilustrację-globus `Ilu.pogoda()`; `artKey` kafelka zawsze `zewn`.
   prognozy; przy wartości z czujnika linijka ukryta (`w_f_N`, `android:visibility="gone"`).
 - Aplikacja zapisuje odczuwalną do `piec_pogoda_feels_v1` przy każdym pobraniu prognozy.
 - Test: `WidgetOutdoorSourceTest.labelAndFeelsLikeFollowTheSource`.
+
+## 0.31.118 — zakres roboczy serw (centrala 3.58.29)
+* Centrala 3.58.29 skaluje procenty serw na **zakres roboczy**: 100 % klapy = `katMaxKlapy` (10–180°, domyślnie 180),
+  0 % syberka = `katMinSyberka` (0–80°, domyślnie 0). Z geometrii: klapa jest w pełni otwarta już przy ~36–45°,
+  syberek poniżej ~45° prawie nic nie dusi — bez tego regulator AUTO schodził ze 180° godzinami.
+* Arkusz **Serwa → Automatyka**: dwa nowe wiersze **Kąt klapy = 100 %** (`ustaw katMaxKlapy N`) i **Kąt syberka = 0 %**
+  (`ustaw katMinSyberka N`) nad skokami; opisy skoków mówią „% zakresu roboczego". Starsza centrala nie zgłasza pól →
+  wiersze bez wartości („brak odczytu"), reszta działa jak dotąd.
+* `PiecState.katMaxKlapy/katMinSyberka` (`intField`), pomocnicze `klapaMaxDeg()` / `syberekMinDeg()` /
+  `klapaPercent()` / `syberekPercent()` (bez pól z centrali → 180 / 0 = dawne skalowanie).
+* Procent pozycji liczony względem zakresu roboczego: kafelek „Serwo" (`buildServoPositionMeters(klapaMaxDeg,
+  syberekMinDeg)`), karta „Bieżąca pozycja" w arkuszu, suwaki ręczne (pokazują też docelowe stopnie, np. „50% (18°)").
+* Podgląd po ACK komendy `klapa N` / `syberek N` (`ServoPositionCommand.preview(now, minDeg, maxDeg)`) liczy kąt jak
+  firmware: `lo + N·(hi−lo)/100` (dzielenie całkowite) — dzięki temu „OCZEKUJE NA STATUS" gaśnie, gdy centrala
+  zgłosi dokładnie ten kąt. Wykresy historii (`klapa %`) celowo zostają w skali 0–180° (zgodność ze starymi danymi
+  i z CSV centrali).
+* Testy: `ServoPositionPreviewTest` (domyślny zakres = dawne mapowanie; zakres 36 / 45 jak 3.58.29),
+  `TileSpecsServoPreviewTest.workingRangeScalesPercentage`.
+* Nastawy z symulatora po wgraniu 3.58.29: kąt klapy 36, kąt syberka 45, skok klapy 33, skok syberka 10,
+  histereza 1, odchylenie 3, mnożnik 2 (patrz `firmware-patch/v3.58.29-zakres-serw/CZYTAJ-NAJPIERW.txt`).
 
 ## 0.31.117 — domyślny próg Trociniaka 40 °C (centrala 3.58.28)
 * Tylko tekst: notka w arkuszu Pompa C.O. mówi „centrala 3.58.28, domyślnie 40 °C" (decyzja 30.11: Trociniak min

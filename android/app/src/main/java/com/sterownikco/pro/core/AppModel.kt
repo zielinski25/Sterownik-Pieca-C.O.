@@ -1007,7 +1007,11 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
 
     private fun recordAckedServoPosition(commandText: String) {
         val command = parseServoPositionCommand(commandText) ?: return
-        val preview = command.preview(SystemClock.elapsedRealtime())
+        // [0.31.118] procent -> kąt w zakresie roboczym (centrala 3.58.29): klapa 0..katMaxKlapy, syberek katMinSyberka..90
+        val preview = when (command.axis) {
+            ServoPositionAxis.KLAPA -> command.preview(SystemClock.elapsedRealtime(), 0, S.klapaMaxDeg())
+            ServoPositionAxis.SYBEREK -> command.preview(SystemClock.elapsedRealtime(), S.syberekMinDeg(), 90)
+        }
         when (command.axis) {
             ServoPositionAxis.KLAPA -> pendingKlapaPosition = preview
             ServoPositionAxis.SYBEREK -> pendingSyberkaPosition = preview
