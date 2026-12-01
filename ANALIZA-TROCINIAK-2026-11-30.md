@@ -159,3 +159,90 @@ telemetrii 19:26). 3.58.28 pracuje stabilnie.
    z trociniaka nie będzie. Jeśli CWU ważne — Kopciuch 55/50 zamiast 2/8 (pompa chodzi tylko gdy kocioł > 55,
    bojler dostaje gorętszą wodę, a dom mniej).
 8. Dym 250–475 ADC, czujnik aktywny 95 % czasu (kocioł > 50), alarm 900 nieprzekroczony.
+
+---
+
+# Kroki serw vs temperatura kotła (noc 30.11 → 1.12, tryb AUTO serw)
+
+Nastawy (dziennik): `tempZadServo=55`, `histerServo=3`, `skokKlapy=30 %` (= 54° z 180), `skokSyberka=30 %` (= 27° z 90),
+`odchylTemp=5`, `mnoznik=2`. Algorytm `servo()` (firmware): decyzja **tylko na przejściu ON→OFF pompy** (w Trociniaku
+1/20 = co 21 min), z temperatury kotła uśrednionej w fazie ON. Zamykaj gdy > 58, otwieraj gdy < 52, między 52–58 nic.
+Jeden krok na wywołanie; przy |T−55| > 5 krok ×2 (klapa 108°, syberka 54°). Kolejność: zamykanie = najpierw klapa
+do 0, potem syberka; otwieranie = najpierw syberka do 90, potem klapa.
+
+## Każda decyzja z nocy (algorytm odtworzony 1:1 z telemetrii)
+
+| czas | kocioł @ON | decyzja | serwa przed → po | kocioł +20 min | +40 min |
+|---|---|---|---|---|---|
+| 18:14 | 51,5 | otwieraj | k176 → **k180** | 48,5 | 46,3 |
+| 18:35–19:38 | 47–51 | otwieraj (×2) | k180 – już max, brak ruchu | | |
+| 19:59 | 53,5 | pasmo | – | 57,3 | 54,5 |
+| 20:20 | 58,5 | zamykaj | k180 → **k126** | 55,3 | 59,8 |
+| 20:41 | 56,5 | pasmo | – | 60,3 | 57,8 |
+| 21:02 | 61,3 | zamykaj ×2 | k126 → **k18** | 58,0 | 57,3 |
+| 21:23 | 59,0 | zamykaj | k18 → **k0** | 57,5 | 55,5 |
+| 21:44 | 58,3 | zamykaj | s90 → **s63** | 55,8 | 53,5 |
+| 22:05, 22:26 | 56,3 / 53,8 | pasmo | – | | |
+| 22:47 | 50,0 | otwieraj | s63 → **s90** | 51,3 | 55,5 |
+| 23:08 | 51,8 | otwieraj | k0 → **k54** | 55,8 | 51,8 |
+| 23:29–00:11 | 53–56 | pasmo | – | | |
+| 00:32 | 59,8 | zamykaj | k54 → **k0** | **64,8** | 56,3 |
+| 00:53 | 65,0 | zamykaj ×2 | s90 → **s36** | 56,5 | 53,5 |
+| 01:14–01:56 | 57 → 52 | pasmo | – | | |
+| 02:17 | 51,5 | otwieraj | s36 → **s63** | 50,5 | 50,8 |
+| 02:38 | 51,0 | otwieraj | s63 → **s90** | 51,0 | 53,0 |
+| 02:59 | 51,5 | otwieraj | k0 → **k54** | 53,3 | 53,8 |
+| 03:20–04:23 | 54–55,5 | pasmo | – | | |
+| 04:44 | 58,5 | zamykaj | k54 → **k0** | 56,3 | 55,3 |
+| 05:05–06:08 | 57 → 53 | pasmo | – | | |
+
+Wszystkie ruchy serw zgadzają się z algorytmem – regulator działa dokładnie tak, jak ustawiony. Problem jest w nastawach,
+nie w kodzie.
+
+## Co robi kocioł przy danej pozycji serw (nachylenie K/h)
+
+| pozycja | okres | czas | kocioł | nachylenie | płaszcz trocin |
+|---|---|---|---|---|---|
+| k180 s90 | 18:15–20:20 | 125 min | 52 → 58,5 | **+3,0** | 65 → 68 |
+| k126 s90 | 20:21–21:02 | 41 | 59 → 61 | +2,9 | 68 → 72 |
+| k18 s90 | 21:03–21:23 | 20 | 62 → 59 | −8,4 | 72 → 74,5 |
+| k0 s90 | 21:24–21:44 | 20 | 59,5 → 58 | −3,6 | 75 → 76 |
+| k0 **s63** | 21:45–22:47 | 62 | 58,5 → 50 | **−8,2** | 76 → 73 |
+| k0 s90 | 22:48–23:08 | 20 | 50 → 52 | +5,4 | |
+| **k54 s90** | 23:09–00:32 | 83 | 52 → 60 | **+5,6** | 71 → 72,5 |
+| k0 s90 | 00:33–00:53 | 20 | 60 → **65** | +15 (bezwładność) | 72,5 → 74 |
+| k0 **s36** | 00:54–02:17 | 83 | 65 → 51,5 | **−9,6** | 74,5 → 72,5 |
+| k0 s63 / s90 | 02:18–02:59 | 40 | 51,5 → 51,5 | ~0 | |
+| **k54 s90** | 03:00–04:44 | 104 | 52 → 58,5 | **+3,9** | 70 → 72 |
+| k0 s90 | 04:45–06:18 | 93 | 59 → 52,5 | **−4,1** | 72 → 73,5 |
+
+## Wnioski
+
+1. **Krok klapy 54° jest za duży.** Przy k54 kocioł rośnie +4…+5,6 K/h, przy k0 spada −4 K/h → punkt równowagi dla
+   55 °C leży gdzieś przy **k≈20–25°**, a regulator potrafi tylko skakać 0 ↔ 54. Skutek: cykl graniczny 50 ↔ 60 °C
+   (raz 65) o okresie ~3 h, zamiast stabilnych 55.
+2. **Bezwładność ~20 min (kocioł) i ~60 min (płaszcz).** Po zamknięciu klapy o 00:32 kocioł rósł jeszcze +5 K do 65.
+   Przy decyzji co 21 min i kroku 54° regulator zawsze „przestrzeliwuje”.
+3. **Syberka dusi za mocno.** s63 daje −8 K/h, s36 −10 K/h – to szybciej niż klapa w drugą stronę. Po zduszeniu
+   do s36 otwieranie z powrotem trwa 3 wywołania = **63 min** (s36→63→90→k54), przez które kocioł siedzi na 50–51.
+   Pełne zamknięcie z k180 to z kolei 4 wywołania = 84 min.
+4. **×2 (mnożnik) włącza się za często** – odchylenie > 5 K zdarzało się przy każdym przestrzeleniu i tylko
+   pogłębiało huśtawkę (k126→18, s90→36).
+5. Pasmo 52–58 (hist. 3) jest szerokie, ale przy tak dużych krokach i tak nie da się w nim utrzymać.
+
+## Proponowane nastawy serw (do sprawdzenia przez jedną noc)
+
+| parametr | teraz | propozycja | dlaczego |
+|---|---|---|---|
+| skokKlapy | 30 % (54°) | **10 % (18°)** | da pozycje 18/36/54 – da się trafić w równowagę ~20–36° |
+| skokSyberka | 30 % (27°) | **10 % (9°)** | syberka ma dociskać delikatnie, nie dusić |
+| odchylTemp | 5 | **4** | ×2 tylko przy wyraźnym odjeździe |
+| mnoznik | 2 | 2 | zostaje (36° klapa / 18° syberka przy > 4 K) |
+| histerServo | 3 | **2** | pasmo 53–57 |
+| tempZadServo | 55 | 55 | zostaje |
+| pompa | 1/20 | **2/8** | `servo()` wołane co 10 min zamiast 21 → dwa razy szybsza reakcja + większy odbiór |
+
+Oczekiwany efekt: kocioł 53–57 zamiast 50–65, klapa oscyluje 18–36° zamiast 0–54, syberka prawie zawsze 90.
+
+Opcja firmware (3.58.29, jeśli nastawy nie wystarczą): wołać `servo()` z własnego timera (np. co 5 min) niezależnie
+od fazy pompy – dziś przy Kopciuchu regulator serw w ogóle nie działa, dopóki pompa nie zmieni stanu.
