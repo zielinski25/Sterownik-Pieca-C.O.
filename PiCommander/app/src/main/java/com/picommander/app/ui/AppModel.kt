@@ -35,7 +35,7 @@ import java.util.UUID
 
 enum class Screen { LIST, MENU, ADD, SCANNER, TERMINAL, FILES, INFO, MONITOR, PROCS, QUICK, WEB, STATUS }
 
-data class ScanHit(val ip: String, val ports: List<Int>)
+data class ScanHit(val ip: String, val ports: List<Int>, val title: String = "")
 
 /**
  * Jeden model stanu aplikacji (Compose state) — wzór z projektu pieca.
@@ -503,6 +503,21 @@ class AppModel(private val ctx: Context) {
                                 if (open.isNotEmpty()) {
                                     scanFound.add(ScanHit(ip, open))
                                     scanFound.sortBy { it.ip.substringAfterLast('.').toIntOrNull() ?: 0 }
+                                    // Nazwa urządzenia ze strony WWW („co to za sprzęt") — w tle,
+                                    // na własnym scope, żeby nie spowalniać skanu.
+                                    val wwwPort = open.firstOrNull { it == 80 || it == 8080 || it == 8000 || it == 5000 }
+                                    if (wwwPort != null) {
+                                        scope.launch {
+                                            val r = withContext(Dispatchers.IO) {
+                                                HttpClient.get("http://$ip:$wwwPort/", 1500)
+                                            }
+                                            val t = HttpClient.htmlTitle(r.body)
+                                            if (t.isNotBlank()) {
+                                                val idx = scanFound.indexOfFirst { it.ip == ip }
+                                                if (idx >= 0) scanFound[idx] = scanFound[idx].copy(title = t)
+                                            }
+                                        }
+                                    }
                                 }
                                 scanProgress++
                             }

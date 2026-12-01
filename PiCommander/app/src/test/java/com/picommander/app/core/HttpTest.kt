@@ -75,4 +75,20 @@ class HttpTest {
         val r = HttpClient.parseReq("/api/status", "http://c:80/")
         assertEquals("http://c:80/api/status", r.url)
     }
+
+    @Test
+    fun htmlTitle_zwykly_tytul() {
+        assertEquals("Ryby LED", HttpClient.htmlTitle("<html><head><title>Ryby LED</title></head></html>"))
+    }
+
+    @Test
+    fun htmlTitle_zlamany_wiersz_i_atrybuty() {
+        assertEquals("Piec C.O. v3", HttpClient.htmlTitle("<TITLE lang=\"pl\">\n  Piec   C.O. v3\n</TITLE>"))
+    }
+
+    @Test
+    fun htmlTitle_bratytulu_pusty() {
+        assertEquals("", HttpClient.htmlTitle("<html><body>bez tytulu</body></html>"))
+        assertEquals("", HttpClient.htmlTitle(""))
+    }
 }

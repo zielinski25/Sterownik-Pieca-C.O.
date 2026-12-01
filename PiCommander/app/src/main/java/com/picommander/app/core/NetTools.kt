@@ -57,4 +57,15 @@ object NetTools {
         3232 -> "OTA ESP"
         else -> "?"
     }
+
+    /** Ludzki opis urządzenia na podstawie portów (skan sieci). */
+    fun deviceLabel(ports: List<Int>): String = when {
+        ports.contains(9100) -> "Drukarka"
+        ports.contains(22) && ports.any { it == 80 || it == 8080 || it == 8000 } -> "Linux + WWW (SSH)"
+        ports.contains(22) -> "Linux (SSH)"
+        ports.contains(23) && ports.any { it == 80 || it == 8080 } -> "Panel WWW (Telnet)"
+        ports.any { it == 80 || it == 8080 || it == 8000 } -> "Panel WWW (ESP/ruter)"
+        ports.contains(443) -> "Serwer HTTPS"
+        else -> "Urządzenie sieciowe"
+    }
 }

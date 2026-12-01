@@ -1,6 +1,7 @@
 package com.picommander.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.picommander.app.core.NetTools
@@ -166,6 +168,12 @@ fun ScannerScreen(model: AppModel) {
                             modifier = Modifier.fillMaxSize()
                         ) {
                             items(model.scanFound) { hit ->
+                                val znana = model.devices.firstOrNull { it.host == hit.ip }?.name
+                                val nazwa = when {
+                                    znana != null -> "$znana · z listy"
+                                    hit.title.isNotBlank() -> hit.title
+                                    else -> NetTools.deviceLabel(hit.ports)
+                                }
                                 Card(
                                     colors = CardDefaults.cardColors(containerColor = Pal.surface),
                                     shape = RoundedCornerShape(14.dp),
@@ -179,18 +187,43 @@ fun ScannerScreen(model: AppModel) {
                                         Spacer(Modifier.width(10.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(
-                                                hit.ip,
+                                                nazwa,
                                                 color = Pal.text,
                                                 fontSize = 15.sp,
                                                 fontWeight = FontWeight.Bold,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Text(
+                                                hit.ip,
+                                                color = Pal.textDim,
+                                                fontSize = 12.sp,
                                                 fontFamily = FontFamily.Monospace
                                             )
-                                            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                                hit.ports.forEach { p ->
-                                                    Pill("$p ${NetTools.serviceHint(p)}", Pal.accent)
+                                            // chipy portów po 2 w rzędzie — bez rozdmuchiwania karty
+                                            hit.ports.chunked(2).forEach { rzad ->
+                                                Row(
+                                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                                    modifier = Modifier.padding(top = 4.dp)
+                                                ) {
+                                                    rzad.forEach { p ->
+                                                        Text(
+                                                            "$p ${NetTools.serviceHint(p)}",
+                                                            color = Pal.accent,
+                                                            fontSize = 10.sp,
+                                                            maxLines = 1,
+                                                            modifier = Modifier
+                                                                .background(
+                                                                    Pal.accent.copy(alpha = 0.12f),
+                                                                    RoundedCornerShape(999.dp)
+                                                                )
+                                                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                                                        )
+                                                    }
                                                 }
                                             }
                                         }
+                                        Spacer(Modifier.width(8.dp))
                                         GradientButton(
                                             text = "+ DODAJ",
                                             onClick = { model.addFromScan(hit) },

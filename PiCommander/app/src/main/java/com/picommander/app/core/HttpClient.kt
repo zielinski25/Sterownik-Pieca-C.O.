@@ -104,4 +104,18 @@ object HttpClient {
             HttpRes(-1, e.message ?: "brak połączenia")
         }
     }
+
+    /**
+     * Wyciąga tytuł <title>…</title> ze strony WWW — po tym poznajemy
+     * w skanerze, CO TO ZA urządzenie (np. „Ryby LED", „Piec C.O.").
+     * Brak tytułu = pusty tekst. Czysta funkcja (testy JVM).
+     */
+    fun htmlTitle(body: String): String {
+        val m = Regex("<title[^>]*>([\\s\\S]*?)</title>", RegexOption.IGNORE_CASE).find(body)
+            ?: return ""
+        return m.groupValues[1]
+            .replace(Regex("\\s+"), " ")
+            .trim()
+            .take(48)
+    }
 }

@@ -1,5 +1,21 @@
 # ZMIANY — PiCommander
 
+## 0.4.2 — skaner pokazuje CO TO ZA urządzenie (2026-12-01)
+
+Zgłoszenie użytkownika: na liście skanu same IP-ki — **mało czytelne, nie wiadomo
+co to za urządzenia**; karta z trzema portami rozjeżdżała się w pusty blok.
+
+- **Nazwa urządzenia na pierwszym miejscu** w kafelku skanu (kolejność rozpoznania):
+  1. nazwa z Waszej listy urządzeń, jeśli IP jest już dodane („TV · z listy"),
+  2. **tytuł strony WWW urządzenia** (pobierany w tle po znalezieniu hosta —
+     np. „Ryby LED", „Piec C.O."), 
+  3. typ po portach („Linux + WWW (SSH)", „Panel WWW (ESP/ruter)", „Drukarka"…).
+  Pod spodem IP + porty.
+- **Naprawa układu kafelka**: chipy portów po 2 w rzędzie, jednolinijkowe —
+  karta już się nie rozdmuchuje (było: „8080 HTTP" łamane w wielki blok).
+- Testy: **47** (dawniej 43) — +1 opis typu, +3 tytuł strony. Wszystkie
+  wykonane na żywo przed wydaniem.
+
 ## 0.4.1 — naprawa kompilacji + ikona aplikacji (2026-11-30)
 
 **UWAGA: 0.4.0 nie zbudował się na PC** (Unclosed comment w QuickCommandsScreen.kt).

@@ -71,4 +71,14 @@ class NetToolsTest {
         assertEquals("Drukarka", NetTools.serviceHint(9100))
         assertEquals("?", NetTools.serviceHint(12345))
     }
+
+    @Test
+    fun opis_typu_urzadzenia() {
+        assertEquals("Linux + WWW (SSH)", NetTools.deviceLabel(listOf(22, 80, 8080)))
+        assertEquals("Linux (SSH)", NetTools.deviceLabel(listOf(22)))
+        assertEquals("Drukarka", NetTools.deviceLabel(listOf(9100)))
+        assertEquals("Panel WWW (ESP/ruter)", NetTools.deviceLabel(listOf(8080)))
+        assertEquals("Panel WWW (Telnet)", NetTools.deviceLabel(listOf(80, 23)))
+        assertEquals("Urządzenie sieciowe", NetTools.deviceLabel(listOf(12345)))
+    }
 }

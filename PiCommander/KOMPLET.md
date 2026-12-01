@@ -1,11 +1,12 @@
 # PiCommander — KOMPLET (stan prac)
 
-**Stan:** 0.4.1 (2026-11-30) — Panel ESP „wszystko po trochu": ekran Status
+**Stan:** 0.4.2 (2026-12-01) — Panel ESP „wszystko po trochu": ekran Status
 (`/api/status` — czujniki i stan), terminal ryb przez skrót `:8080/terminal`
 w Panelu WWW, szybkie żądania HTTP GET/POST + gotowe przyciski (szablony RYBY
-i CENTRALA), **ikona aplikacji (SSH + Total Commander)**. Do tego UI jak
-RaspController, SSH bez okienka wpisywania, pliki, skaner, monitor.
-**43 testy.**
+i CENTRALA), ikona aplikacji (SSH + Total Commander), **skaner pokazuje
+CO TO ZA urządzenie** (nazwa z listy → tytuł strony WWW → typ po portach).
+Do tego UI jak RaspController, SSH bez okienka wpisywania, pliki, monitor.
+**47 testów.**
 
 **Cel:** aplikacja Android w stylu RaspController, ale pod TWOJE urządzenia w LAN
 (dekoder TV „TV" (zgemmah82h), centrala ESP32, „ryby", drukarka, pozostałe).
@@ -52,6 +53,9 @@ RaspController, SSH bez okienka wpisywania, pliki, skaner, monitor.
   „Unclosed comment") + **ikona aplikacji**: dwa panele Total Commandera +
   tarcza SSH + terminal `>_`, pełny zestaw zasobów (mipmapy, wariant okrągły,
   adaptive icon). Źródło: `PiCommander/ikona-PiCommander.png`.
+- **0.4.2** — skaner czytelny: kafelek pokazuje **nazwę urządzenia**
+  (z listy → tytuł strony WWW z urządzenia → typ po portach), IP pod spodem,
+  chipy portów po 2 w rzędzie (koniec z rozjechanymi kartami). **47 testów.**
   Zamiast pola: pasywna linia polecenia + ▶ dla komend złożonych paskiem
   klawiszy. Tytuł ekranu w jednej linii.
 
