@@ -85,8 +85,11 @@ fun DeviceMenuScreen(model: AppModel) {
                 val hasHttp = d != null && d.effHttpPort() > 0
 
                 if (hasHttp) {
-                    MenuItem("\uD83C\uDF10", "Panel WWW", "Interfejs WWW urządzenia (ESP, kamery, serwery)") {
+                    MenuItem("\uD83C\uDF10", "Panel WWW i terminal", "Strona urządzenia + terminal :8080 (skróty u góry)") {
                         model.screen = Screen.WEB
+                    }
+                    MenuItem("\uD83D\uDCF4", "Status urządzenia", "Odczyt /api/status: czujniki, stan, wersje") {
+                        model.screen = Screen.STATUS
                     }
                 }
                 if (!isEsp) {

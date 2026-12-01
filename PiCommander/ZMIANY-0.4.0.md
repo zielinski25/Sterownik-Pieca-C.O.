@@ -1,5 +1,30 @@
 # ZMIANY — PiCommander
 
+## 0.4.0 — Panel ESP: status, terminal :8080, gotowe przyciski (2026-11-30)
+
+Zadanie użytkownika: **działać z ESP „wszystko po trochu"** — gotowe przyciski,
+terminal komend, odczyt czujników/statusu. Skąd wiemy o Waszych ESP: repo
+`zielinski25/ryby-led` (firmware Ryby_LED_fi_S3: `/api/quick/*`, `/api/status`,
+terminal `:8080/terminal`) + firmware centrali (`main_centrala.cpp`: `/api/status`,
+`/api/pompa-manual?stan=…`, `/api/servo-manual`, `/api/history`, terminal `/ws`).
+
+- **📟 Status urządzenia** (nowe w menu, dla ESP i urządzeń z portem HTTP):
+  `GET /api/status` → czytelna tabela ODCZYT/WARTOŚĆ (centrala: t_ogrz, pompa,
+  klapa, fw, online…; ryby: LED, pompa, kamera…). Zagnieżdżenia jako
+  `klucz.podklucz`; kolory: liczby cyjan, true zielone, false czerwone.
+  Przycisk PONÓW w pasku górnym.
+- **🌐 Panel WWW i terminal** — pasek skrótów URL u góry: Główna, **Terminal :8080**
+  (prawdziwy terminal ryb z przyciskami LED/pompa/kamera/restart), Panel /control,
+  Status /api/status, Historia /api/history. Działa dla centrali (Piec.html),
+  ryb (`:8080/terminal`) i każdego urządzenia WWW.
+- **⚡ Szybkie żądania HTTP GET/POST**: składnia `POST /api/pompa-manual {json}`
+  albo `/api/quick/led_off` (GET, jak dawniej). Przyciski **„＋ szablony: RYBY"**
+  i **„＋ szablony: CENTRALA"** wstawiają gotowe komendy Waszych urządzeń
+  (max 8, bez duplikatów; można edytować w Edytuj urządzenie).
+- Testy: **43** (dawniej 32) — +6 parseReq, +4 StatusJson, +1 httpBase.
+  Wykonane na żywo w sandboxie: **43/43 PASS** + smoke HTTP na żywym serwerze
+  **9/9** (GET, POST z ciałem, parseReq, brak sieci, StatusJson).
+
 ## 0.3.6 — bez okienka wpisywania w terminalu (2026-11-30)
 
 Zgoda użytkownika: **okienko do wpisywania usunięte** z powłoki SSH.

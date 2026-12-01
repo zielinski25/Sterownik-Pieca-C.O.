@@ -33,7 +33,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.UUID
 
-enum class Screen { LIST, MENU, ADD, SCANNER, TERMINAL, FILES, INFO, MONITOR, PROCS, QUICK, WEB }
+enum class Screen { LIST, MENU, ADD, SCANNER, TERMINAL, FILES, INFO, MONITOR, PROCS, QUICK, WEB, STATUS }
 
 data class ScanHit(val ip: String, val ports: List<Int>)
 
@@ -92,6 +92,15 @@ class AppModel(private val ctx: Context) {
         devices.removeAll { it.id == d.id }
         if (current?.id == d.id) current = null
         saveDevices()
+    }
+
+    /** Dopisuje szablony szybkich komend (bez duplikatów, max 8) i zapisuje urządzenie. */
+    fun addQuickTemplates(t: Device, szablony: List<String>) {
+        val merged = (t.quickCmds + szablony).distinct().take(8)
+        val nd = t.copy(quickCmds = merged)
+        upsertDevice(nd)
+        if (current?.id == nd.id) current = nd
+        toast = "Szablony dodane (${nd.quickCmds.size} poleceń)"
     }
 
     fun newId(): String = UUID.randomUUID().toString()
@@ -261,18 +270,17 @@ class AppModel(private val ctx: Context) {
         }
     }
 
-    /** Polecenie dla urządzeń bez SSH (ESP): ścieżka albo pełny adres → HTTP GET. */
+    /** Polecenie dla urządzeń bez SSH (ESP): ścieżka, GET/POST z ciałem albo pełny adres → HTTP. */
     private fun runHttp(d: Device, cmd: String) {
-        val u = if (cmd.startsWith("http://") || cmd.startsWith("https://")) {
-            cmd
-        } else {
-            HttpClient.url(d.host, d.effHttpPort().coerceAtLeast(80), cmd)
-        }
+        val req = HttpClient.parseReq(
+            cmd,
+            "http://${d.host}:${d.effHttpPort().coerceAtLeast(80)}"
+        )
         if (!termHistory.contains(cmd)) termHistory.add(0, cmd)
         termBusy = true
-        termOut = "Łączę HTTP $u…"
+        termOut = "Łączę HTTP ${req.method} ${req.url}…"
         scope.launch {
-            val r = withContext(Dispatchers.IO) { HttpClient.get(u) }
+            val r = withContext(Dispatchers.IO) { HttpClient.request(req) }
             val out = r.asText()
             termOut = out
             lastAnswer = out

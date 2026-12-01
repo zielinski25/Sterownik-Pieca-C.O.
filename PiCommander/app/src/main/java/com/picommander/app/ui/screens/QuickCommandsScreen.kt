@@ -64,6 +64,25 @@ fun QuickCommandsScreen(model: AppModel) {
                     .padding(horizontal = 16.dp)
             ) {
                 val cmds = d?.quickCmds ?: emptyList()
+                if (d != null && d.isEsp()) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 2.dp),
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+                    ) {
+                        com.picommander.app.ui.GradientButton(
+                            text = "＋ szablony: RYBY",
+                            onClick = { model.addQuickTemplates(d, SZABLONY_RYBY) },
+                            modifier = Modifier.weight(1f),
+                            fontSize = 11
+                        )
+                        com.picommander.app.ui.GradientButton(
+                            text = "＋ szablony: CENTRALA",
+                            onClick = { model.addQuickTemplates(d, SZABLONY_CENTRALA) },
+                            modifier = Modifier.weight(1f),
+                            fontSize = 11
+                        )
+                    }
+                }
                 if (cmds.isEmpty()) {
                     EmptyState(
                         emoji = "⚡",
@@ -108,3 +127,27 @@ fun QuickCommandsScreen(model: AppModel) {
         }
     }
 }
+
+/** Gotowe żądania dla ryb (Ryby_LED): /api/quick/* — jedno dotknięcie = akcja. */
+private val SZABLONY_RYBY = listOf(
+    "/api/status",
+    "/api/quick/led_off",
+    "/api/quick/led_test",
+    "/api/quick/pump_on",
+    "/api/quick/pump_off",
+    "/api/quick/camera_on",
+    "/api/quick/camera_off",
+    "/api/quick/restart"
+)
+
+/** Gotowe żądania dla centrali pieca: status, historia, pompa, serwo. */
+private val SZABLONY_CENTRALA = listOf(
+    "/api/status",
+    "/api/history",
+    "/api/history/long",
+    "/api/solar-archive",
+    "/api/pompa-manual?stan=ON",
+    "/api/pompa-manual?stan=auto",
+    "/api/servo-manual?stan=auto",
+    "/api/wifi/list"
+)

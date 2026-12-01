@@ -87,4 +87,14 @@ class DeviceTest {
         assertEquals("\uD83D\uDCE6", Device.emoji("INNE"))
         assertEquals("\uD83D\uDCE6", Device.emoji("cos"))
     }
+
+    @Test
+    fun httpBase_z_portem() {
+        val esp = Device(id = "1", name = "ryby", host = "192.168.100.50", type = "ESP")
+        assertEquals("http://192.168.100.50:80", esp.httpBase())
+        val centrala = Device(id = "2", name = "c", host = "192.168.100.151", httpPort = 80)
+        assertEquals("http://192.168.100.151:80", centrala.httpBase())
+        val custom = Device(id = "3", name = "c", host = "host", type = "ESP", httpPort = 8080)
+        assertEquals("http://host:8080", custom.httpBase())
+    }
 }

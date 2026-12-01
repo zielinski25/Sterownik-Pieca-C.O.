@@ -18,6 +18,7 @@ import com.picommander.app.ui.screens.InfoScreen
 import com.picommander.app.ui.screens.MonitorScreen
 import com.picommander.app.ui.screens.ProcsScreen
 import com.picommander.app.ui.screens.QuickCommandsScreen
+import com.picommander.app.ui.screens.StatusScreen
 import com.picommander.app.ui.screens.ScannerScreen
 import com.picommander.app.ui.screens.TerminalScreen
 import com.picommander.app.ui.screens.WebPanelScreen
@@ -60,5 +61,6 @@ fun App(model: AppModel) {
         Screen.PROCS -> ProcsScreen(model)
         Screen.QUICK -> QuickCommandsScreen(model)
         Screen.WEB -> WebPanelScreen(model)
+        Screen.STATUS -> StatusScreen(model)
     }
 }

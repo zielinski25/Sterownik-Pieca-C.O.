@@ -12,8 +12,8 @@ android {
         applicationId = "com.picommander.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 110
-        versionName = "0.3.6"
+        versionCode = 111
+        versionName = "0.4.0"
         vectorDrawables { useSupportLibrary = true }
     }
 

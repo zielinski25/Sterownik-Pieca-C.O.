@@ -1,9 +1,10 @@
 # PiCommander — KOMPLET (stan prac)
 
-**Stan:** 0.3.6 (2026-11-30) — przebudowa UI na wzór RaspController: jasny motyw,
-kropki statusu, menu funkcji urządzenia, informacje/monitor/procesy, formularz
-z czasem oczekiwania, terminal bez okienka wpisywania (WKLEJ = auto-wykonanie),
-ścieżka okruszkowa w plikach, obsługa ESP przez HTTP.
+**Stan:** 0.4.0 (2026-11-30) — Panel ESP „wszystko po trochu": ekran Status
+(`/api/status` — czujniki i stan), terminal ryb przez skrót `:8080/terminal`
+w Panelu WWW, szybkie żądania HTTP GET/POST + gotowe przyciski (szablony RYBY
+i CENTRALA). Do tego UI jak RaspController, SSH bez okienka wpisywania,
+pliki, skaner, monitor. **43 testy.**
 
 **Cel:** aplikacja Android w stylu RaspController, ale pod TWOJE urządzenia w LAN
 (dekoder TV „TV" (zgemmah82h), centrala ESP32, „ryby", drukarka, pozostałe).
@@ -38,6 +39,13 @@ z czasem oczekiwania, terminal bez okienka wpisywania (WKLEJ = auto-wykonanie),
   wykonane na żywo przed wydaniem. Kod aplikacji bez zmian.
 - **0.3.6** — terminal BEZ okienka wpisywania (zgoda użytkownika): WKLEJ
   wykonuje komendę ze schowka natychmiast, bez klawiatury i bez enter.
+- **0.4.0** — Panel ESP „wszystko po trochu": ekran Status urządzenia
+  (`GET /api/status` → tabela ODCZYT/WARTOŚĆ), skróty URL w Panelu WWW
+  (Główna, Terminal :8080, Panel /control, Status, Historia), szybkie żądania
+  HTTP GET/POST (składnia `POST /api/x {json}`) + szablony gotowych przycisków
+  RYBY (`/api/quick/*`) i CENTRALA (`/api/pompa-manual?stan=…`).
+  Wzorzec wzięty z Waszych firmware: repo `ryby-led` (Ryby_LED_fi_S3) i
+  `main_centrala.cpp`. **43 testy** (43/43 na żywo + smoke HTTP 9/9).
   Zamiast pola: pasywna linia polecenia + ▶ dla komend złożonych paskiem
   klawiszy. Tytuł ekranu w jednej linii.
 

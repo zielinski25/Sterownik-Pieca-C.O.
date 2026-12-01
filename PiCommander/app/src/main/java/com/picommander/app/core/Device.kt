@@ -32,6 +32,9 @@ data class Device(
         isEsp() -> 80
         else -> 0
     }
+
+    /** Bazowy adres HTTP urządzenia: http://host:port (bez końcowego /). */
+    fun httpBase(): String = "http://${host}:${effHttpPort().coerceAtLeast(80)}"
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
         put("name", name)

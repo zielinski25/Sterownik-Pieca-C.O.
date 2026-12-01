@@ -31,4 +31,48 @@ class HttpTest {
         val out = HttpClient.HttpRes(200, long).asText()
         assertEquals(2000 + "HTTP 200\n".length, out.length)
     }
+
+    @Test
+    fun parseReq_get_domyslny() {
+        val r = HttpClient.parseReq("/api/status", "http://192.168.100.151:80")
+        assertEquals("GET", r.method)
+        assertEquals("http://192.168.100.151:80/api/status", r.url)
+        assertEquals(null, r.body)
+    }
+
+    @Test
+    fun parseReq_get_bez_slasha_w_sciezce() {
+        val r = HttpClient.parseReq("api/status", "http://esp:80")
+        assertEquals("GET", r.method)
+        assertEquals("http://esp:80/api/status", r.url)
+    }
+
+    @Test
+    fun parseReq_post_z_cialem() {
+        val r = HttpClient.parseReq("POST /api/pompa-manual {\"stan\":\"auto\"}", "http://c:80")
+        assertEquals("POST", r.method)
+        assertEquals("http://c:80/api/pompa-manual", r.url)
+        assertEquals("{\"stan\":\"auto\"}", r.body)
+    }
+
+    @Test
+    fun parseReq_post_bezciala() {
+        val r = HttpClient.parseReq("POST /api/x", "http://c:80")
+        assertEquals("POST", r.method)
+        assertEquals("http://c:80/api/x", r.url)
+        assertEquals(null, r.body)
+    }
+
+    @Test
+    fun parseReq_pelny_adres_zostaje() {
+        val r = HttpClient.parseReq("http://192.168.100.108/api/on", "http://inny:80")
+        assertEquals("GET", r.method)
+        assertEquals("http://192.168.100.108/api/on", r.url)
+    }
+
+    @Test
+    fun parseReq_baza_z_koncowym_slashem() {
+        val r = HttpClient.parseReq("/api/status", "http://c:80/")
+        assertEquals("http://c:80/api/status", r.url)
+    }
 }
