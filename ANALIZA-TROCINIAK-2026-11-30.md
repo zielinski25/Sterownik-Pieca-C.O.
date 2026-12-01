@@ -346,3 +346,48 @@ Wnioski: (1) syberek nigdy nie dusi do zera – minimum połowa rury, stąd ogie
 ×2 z 63° do 36° prawie nic nie dołożył (−8,2 → −9,6 K/h), a wydłużył powrót o 21 min; (3) opór ∝ 1/A², więc już
 77 % przekroju (s63) ścięło moc z −4 do −8 K/h. **Krok 10 % (9°) ≈ −7…−8 % przekroju** – zostaje jako krok
 syberka; w ewentualnym 3.58.29 warto ograniczyć dolny zakres regulatora do ~45°.
+
+### Klapa – wymiary „jak smartfon”, zawias na górnej (długiej) krawędzi (szkic użytkownika 01.12 07:13)
+
+Przyjęte: otwór **16 × 7 cm = 112 cm²**, zawias u góry (klapa opada grawitacyjnie), serwo 0° = klapa leży na
+otworze, kąt klapy = kąt serwa (założenie – do sprawdzenia, patrz niżej). Szczelina = dół 16·7·sin θ + dwa boki
+7²·sin θ = 161·sin θ cm², nie więcej niż 112 cm² → **nasycenie przy θ ≈ 44°**.
+
+| serwo klapy | wolny przekrój | szczelina przy dolnej krawędzi |
+|---|---|---|
+| 0° | 0 % (+ nieszczelności) | 0 |
+| 5° | 13 % | 0,6 cm |
+| 9° (5 %) | 22 % | 1,1 cm |
+| 12° | 30 % | 1,5 cm |
+| 18° (10 %) | 44 % | 2,2 cm |
+| 21° | 52 % | 2,5 cm |
+| 27° (15 %) | 65 % | 3,2 cm |
+| 36° (20 %) | 84 % | 4,1 cm |
+| **45° (25 %)** | **100 %** | 4,9 cm |
+| 54° (30 %, nocny krok) | 100 % | – |
+| 126°, 180° | 100 % | – |
+
+To domyka obraz nocy: krok 54° = z zera **od razu na pełny otwór**; k54, k126 i k180 to ta sama moc (+3…+5,6 K/h),
+a k0 to „prawie zamknięte” z przeciekiem (−4 K/h). Punkt równowagi dla 55 °C (między −4 a +5 K/h) to ok.
+**45–55 % przekroju → serwo ≈ 18–22°, szczelina ~2–2,5 cm**. Użyteczny zakres serwa klapy: **0–45°**; wszystko
+powyżej to martwy ruch (i 4 wywołania × 21 min stracone na powrót z 180° do 54°).
+
+Skok klapy w % → ile przekroju zmienia jeden krok w strefie roboczej (0–45°):
+
+| skokKlapy | krok serwa | zmiana przekroju na krok | pozycje w strefie roboczej |
+|---|---|---|---|
+| 30 % (noc) | 54° | 100 % | 0 / pełny |
+| 10 % | 18° | ~42 % | 18 / 36 |
+| **5 %** | 9° | ~21 % | 9 / 18 / 27 / 36 |
+| 4 % | 7° | ~17 % | 7 / 14 / 21 / 28 / 35 / 42 |
+| 3 % | 5° | ~12 % | 5 / 10 / … / 40 |
+
+Decyzja: **bez zmiany firmware – skokKlapy 5 %** (9°): pozycje 18° (44 %) i 27° (65 %) obejmują równowagę,
+z k0 do 18° są 2 wywołania (42 min). 3–4 % byłoby dokładniejsze, ale przy decyzji co 21 min powrót z 0 trwałby
+~1,5 h – to ma sens dopiero z timerem `servo()` (3.58.29: co 5 min → skok 3 %, pełna strefa robocza w 40 min).
+**skokSyberka 10 %** (9°, ≈ −7…−8 % rury na krok) – bez zmian względem poprzedniej propozycji. Mnożnik 2 przy
+odchyleniu > 4 K daje 18° klapy / 18° syberka – nadal w granicach rozsądku.
+
+Sprawdzenie założenia „kąt klapy = kąt serwa” (do zrobienia przy piecu, 1 minuta): ustawić ręcznie `klapa 20` –
+dolna krawędź powinna być ~2,5 cm od ramki; `klapa 45` – ~5 cm i klapa stoi pod 45°. Jeśli szczelina jest
+wyraźnie inna, trzeba przeskalować tabelę (podać zmierzoną szczelinę przy 20° i 45°).
