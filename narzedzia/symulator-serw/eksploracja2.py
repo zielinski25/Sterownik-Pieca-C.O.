@@ -1,422 +1,439 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Eksploracja 2 (01.12) – "sky is the limit": kilkanaście STRUKTUR regulatora × siatki nastaw × decyzje z timera,
-plus warianty z dodatkowym sprzętem (czujnik spalin, wentylator nadmuchu) i automatyczne dostrajanie (Nelder–Mead).
+Eksploracja 2 (01.12) – "sky is the limit": kilkanaście kolejnych rodzin regulatorów, w tym takie, które wymagają
+timera serw, przycisku "dołożyłem", czujnika temperatury spalin, modelu kotła w firmware albo uczenia się w locie.
+Każda rodzina ma siatkę nastaw (setki konfiguracji), 12 dób nominalnych na konfigurację, finaliści → 14 przypadków
+odporności. Symulator krokowy co 1 min: regulator dostaje co minutę pomiar (z szumem) i sam decyduje, kiedy działać.
 
-Wspólny język: "otwarcie" o = 0…100 (jedna liczba zamiast dwóch serw, semantyka 3.58.29 z K3):
-   o 0…50  : klapa 0°,  syberek 45°→90°        o 50…100 : syberek 90°, klapa 0°→36°
-Regulator wylicza o (albo krok o), symulator przekłada to na kąty i liczy ruchy serw.
-
-Struktury:
-  DW  dwustan 3.58.29 (+ predykcja, + min. odstęp między ruchami, + regresja nachylenia z 3 próbek, + timer)
-  AS  dwustan z asymetrycznym wyprzedzeniem (inne przy wzroście niż przy spadku)
-  GS  dwustan 3-progowy (pasmo / 1 krok / 2 kroki / skok do krańca)
-  MO  dwustan z krokiem narastającym (momentum: kolejna decyzja w tę samą stronę = większy krok)
-  FZ  tablica rozmyta: (odchyłka × nachylenie) → krok
-  PI  PI na otwarciu o (forma przyrostowa) + predykcja, z martwą strefą ruchu
-  PD  PID na otwarciu o (jawna pochodna zamiast predykcji)
-  MD  regulator modelowy: ocena mocy ognia z nachylenia + wyliczenie otwarcia potrzebnego do zadanej
-  MP  MPC-lite: co decyzję przelicz model dla 21 kandydatów o i wybierz najlepszy w horyzoncie H
-  PW  sterowanie czasowe (PWM klapy: otwarta/zamknięta w cyklu P min, wypełnienie z PI)
-  SP  [sprzęt] czujnik temperatury spalin: kaskada – zewn. PI na temperaturze → zadana moc ognia, wewn. P na mocy
-  WN  [sprzęt] wentylator nadmuchu: jak DW+predykcja, a gdy klapa pełna i wciąż za zimno – nadmuch (moc ×1,3…1,6)
-  OPT Nelder–Mead na parametrach ciągłych 4 najlepszych struktur
-Ocena: etap 1 nominalnie (12 dób), etap 2 odporność (12 przypadków × 12 dób), ranking + Pareto wg liczby ruchów.
+Rodziny (oznaczenia jak w wynikach):
+  00 baza 3.58.29 K3                      – punkt odniesienia (decyzja przy postoju pompy, co 21 min)
+  01 predykcja (z eksploracji 1)          – K3 + T + nachylenie·30 min, co 21 min
+  02 predykcja kwadratowa                 – + przyspieszenie: T + v·L + ½·a·L²
+  03 predykcja asymetryczna               – inne wyprzedzenie, gdy rośnie (zamykanie) i gdy spada (otwieranie)
+  04 zdarzeniowy                          – pomiar co minutę (filtr), ruch gdy przewidywana T wyjdzie poza pasmo,
+                                            minimalny odstęp między ruchami (osobno dla zamykania i otwierania)
+  05 okres adaptacyjny                    – co 21 min blisko zadanej, co 5–10 min gdy daleko
+  06 krok adaptacyjny (Rprop)             – po zmianie znaku błędu krok ÷2, przy tym samym znaku krok ×1.5
+  07 PD przyrostowy                       – Δkąt = −(Kp·e + Kd·ė), ciągły (bez stałych kroków), co okres
+  08 PID pozycyjny w stopniach            – kąt = baza − Kp·e − Ki·∫e − Kd·ė, ujemny kąt → syberek; anty-windup
+  09 MPC-lite (model w firmware)          – co okres przegląda kandydatów kąta i wybiera ten, który wg modelu kotła
+                                            trafi w zadaną za H min (model może być błędny – testy odporności)
+  10 uczące się wyprzedzenie              – predykcja, której lead rośnie po przestrzale i maleje po niedostrzale
+  11 przycisk "dołożyłem" (feedforward)   – K3+predykcja + natychmiastowe przymknięcie klapy o X° po sygnale dosypania
+  12 czujnik spalin – kaskada             – zewn. pętla T → zadana moc ognia; wewn. pętla (co 3–5 min) klapa → moc
+                                            (czujnik temp. spalin ≈ moc ognia z opóźnieniem 3 min + szum)
+  13 czujnik spalin – predykcja z mocy    – jak 01, ale przewidywanie z aktualnej mocy ognia zamiast z nachylenia T
+  14 PWM klapy (timer)                    – w każdym cyklu klapa część czasu na k_hi, resztę na k_lo; wypełnienie z PI
+  15 kombinacje                           – najlepsze cechy razem (zdarzeniowy+Rprop, spaliny+zdarzeniowy, MPC co 7…)
 Uruchomienie: python3 eksploracja2.py [--szybko]
 """
-import sys, time, math, itertools
+import sys, time, itertools, math
 from multiprocessing import Pool
 import numpy as np
 sys.path.insert(0, __file__.rsplit('/', 1)[0] if '/' in __file__ else '.')
-from symulator import Kociol, u_of, PAR
-import strojenie as st
+from symulator import Kociol, PAR, u_of, a_klapy, d_syberka, k_z_powierzchni, s_z_przekroju
+import eksploracja as ek
 
-K_MAX, S_MIN, ZAD = 36, 45, 55.0
+K_MAX, S_MIN = 36, 45
+SCEN = [dict(zakl=0.15, szum=0.3), dict(zakl=0.30, szum=0.7)]
 
-# ------------------------------------------------------------------ otwarcie <-> kąty
-def o_na_ks(o):
-    o = max(0.0, min(100.0, o))
-    if o <= 50: return 0, int(round(S_MIN + (90 - S_MIN) * o / 50.0))
-    return int(round(K_MAX * (o - 50) / 50.0)), 90
-
-def ks_na_o(k, s):
-    if s < 90: return 50.0 * (max(s, S_MIN) - S_MIN) / (90 - S_MIN)
-    return 50.0 + 50.0 * min(k, K_MAX) / K_MAX
-
-def u_na_o(u, p):
-    """Odwrotność u(o) – szukanie po siatce (model nominalny; regulatory modelowe nie znają prawdziwego kotła)."""
-    best, bo = 9, 0.0
-    for o in range(0, 101):
-        k, s = o_na_ks(o); d = abs(u_of(k, s, p) - u)
-        if d < best: best, bo = d, float(o)
-    return bo
-
-# ------------------------------------------------------------------ kocioł z nadmuchem + czujnikiem spalin
-class Kociol2(Kociol):
-    def krok2(self, k, s, nadmuch=0.0):
-        p = self.p
-        self.z += self.rng.normal(0, self.zakl_sigma / math.sqrt(180.0)); self.z = max(-0.5, min(0.5, self.z))
-        bonus = self.skok_paliwa.get(self.t, 0.0)
-        if bonus: self.z += bonus
-        u = u_of(k, s, p) * (1.0 + nadmuch)
-        self.F += (u - self.F) / p['tau']
-        dT = p['a'] * self.F * (1 + self.z) - p['b'] * (self.T - p['Tref'])
-        self.T += dT / 60.0; self.t += 1
-        return self.T
-
-def uruchom2(reg, okres=21, godzin=12, seed=0, T0=50.0, zakl=0.15, skok_paliwa=None, szum=0.3, model=None):
-    kociol = Kociol2(T0=T0, k0=180, s0=90, p=model, seed=seed, zakl=zakl, skok_paliwa=skok_paliwa)
-    rng = np.random.default_rng(seed + 1000); rng_sp = np.random.default_rng(seed + 2000)
-    k, s, nad = 180, 90, 0.0; ruchy = 0; T_hist = []; spal = kociol.F
+# ------------------------------------------------------------------ symulator krokowy
+def uruchom2(reg, godzin=12, seed=0, T0=50.0, zakl=0.15, szum=0.3, model=None, skok=None, spalin_szum=0.03, spalin_tau=3.0):
+    skok = {6 * 60: 0.30} if skok is None else skok
+    kociol = Kociol(T0=T0, k0=reg.k, s0=reg.s, p=model, seed=seed, zakl=zakl, skok_paliwa=skok)
+    rng = np.random.default_rng(seed + 1000)
+    Fm = kociol.F
+    T_h, k_h, s_h = [], [], []
+    ruchy = 0
     for t in range(godzin * 60):
-        spal = spal + (kociol.F * (1 + kociol.z) - spal) / 2.0           # czujnik spalin: 2 min opóźnienia
-        if t % okres == 1 or getattr(reg, 'co_minute', False):
-            pomiar = kociol.T + rng.normal(0, szum)
-            nk, ns, nnad = reg.decyzja(pomiar, okres if t % okres == 1 else 1, t,
-                                       spaliny=spal + rng_sp.normal(0, 0.03))
-            ruchy += (nk != k) + (ns != s) + (abs(nnad - nad) > 1e-9)      # każde serwo osobno
-            k, s, nad = nk, ns, nnad
-        T_hist.append(kociol.krok2(k, s, nad))
-    T = np.array(T_hist); oc = T[120:]
-    return dict(rms=float(np.sqrt(np.mean((oc - ZAD) ** 2))), w_pasmie=float(np.mean(np.abs(oc - ZAD) <= 2) * 100),
-                tmax=float(oc.max()), tmin=float(oc.min()), ruchy=ruchy, T=T)
+        Tm = kociol.T + rng.normal(0, szum)
+        Fm += (kociol.F - Fm) / spalin_tau                       # czujnik spalin: moc ognia z opóźnieniem
+        Fobs = Fm + rng.normal(0, spalin_szum)
+        k0, s0 = reg.k, reg.s
+        reg.tick(t, Tm, Fobs, dosypano=(t in skok and skok[t] > 0))
+        if reg.k != k0 or reg.s != s0: ruchy += 1
+        T = kociol.krok(reg.k, reg.s)
+        T_h.append(T); k_h.append(reg.k); s_h.append(reg.s)
+    T_h = np.array(T_h); oc = T_h[120:]
+    return dict(T=T_h, k=np.array(k_h), s=np.array(s_h), rms=float(np.sqrt(np.mean((oc - 55) ** 2))),
+                w_pasmie=float(np.mean(np.abs(oc - 55) <= 2) * 100), tmin=float(oc.min()), tmax=float(oc.max()), ruchy=ruchy)
 
-# ------------------------------------------------------------------ wspólna baza regulatorów
+# ------------------------------------------------------------------ wspólne
+def pnk(proc, lo, hi): return lo + (hi - lo) * proc // 100
+
 class Baza:
-    co_minute = False
-    stop_na_granicy = False        # regulatory krokowe: krok zatrzymuje się na granicy klapa 0 / syberek 90 (jak servo())
-    def __init__(self, lead=0, n_regr=2, min_odstep=0, **kw):
-        self.o = 100.0; self.k, self.s, self.nad = 180, 90, 0.0
-        self.lead, self.n_regr, self.min_odstep = lead, n_regr, min_odstep
-        self.hist_T = []; self.t_ost = -10**9; self.kw = kw
-    def pomiar(self, T, dt, t):
-        """Zwraca (T_pred, nachylenie K/h). Nachylenie z regresji n ostatnich próbek."""
-        self.hist_T.append((t, T)); self.hist_T = self.hist_T[-max(2, self.n_regr):]
-        if len(self.hist_T) >= 2:
-            ts = np.array([a for a, _ in self.hist_T], float); Ts = np.array([b for _, b in self.hist_T])
-            nach = float(np.polyfit(ts, Ts, 1)[0]) * 60.0 if len(ts) > 2 else (Ts[-1] - Ts[0]) / (ts[-1] - ts[0]) * 60.0
-        else: nach = 0.0
-        return T + nach * self.lead / 60.0, nach
-    def zastosuj(self, o, t, nad=None):
-        o = max(0.0, min(100.0, o))
-        if self.stop_na_granicy and (self.o - 50.0) * (o - 50.0) < 0: o = 50.0
-        if t - self.t_ost < self.min_odstep: return self.k, self.s, self.nad
-        k, s = o_na_ks(o)
-        if self.k >= K_MAX and k == K_MAX: k = self.k      # klapa powyżej zakresu przy otwieraniu nie rusza (3.58.29)
-        if (k, s) != (self.k, self.s) or (nad is not None and abs(nad - self.nad) > 1e-9): self.t_ost = t
-        self.o = o; self.k, self.s = k, s
-        if nad is not None: self.nad = nad
-        return self.k, self.s, self.nad
-
-class DW(Baza):
-    """Dwustan 3.58.29 w języku o (+ predykcja, odstęp, regresja)."""
-    stop_na_granicy = True
-    def __init__(self, hist=1, krok=15, krok_s=4.4, odchyl=3, mnoznik=2, **kw):
-        super().__init__(**kw); self.hist, self.krok, self.krok_s, self.odchyl, self.mn = hist, krok, krok_s, odchyl, mnoznik
+    """Semantyka serw 3.58.29 (zakres 36/45) + pomiar/filtr/nachylenie; klasy pochodne decydują KIEDY i ILE."""
+    def __init__(self, zad=55, hist=1, skokK=33, skokS=10, odchyl=3, mnoznik=2, okres=21, alpha=1.0, k=180, s=90, **kw):
+        self.zad, self.hist, self.odchyl, self.mn, self.okres, self.alpha = zad, hist, odchyl, mnoznik, okres, alpha
+        self.kK = max(1, pnk(skokK, 0, K_MAX)); self.kS = max(1, pnk(skokS, 0, 90 - S_MIN))
+        self.k, self.s = k, s
+        self.Tf = None; self.Tprev = None; self.tprev = None; self.v = 0.0; self.vprev = 0.0; self.acc = 0.0
+    def pomiar(self, t, Tm):
+        self.Tf = Tm if self.Tf is None else self.alpha * Tm + (1 - self.alpha) * self.Tf
+        return self.Tf
+    def aktualizuj_nachylenie(self, t, T):          # K/h między kolejnymi decyzjami
+        if self.Tprev is not None and t > self.tprev:
+            v = (T - self.Tprev) * 60.0 / (t - self.tprev)
+            self.acc = (v - self.v) * 60.0 / (t - self.tprev)
+            self.v = v
+        self.Tprev, self.tprev = T, t
+    def zamknij(self, kK, kS):
+        if self.k > 0: self.k = max(min(self.k, K_MAX) - kK, 0); return True
+        if self.s > S_MIN: self.s = max(self.s - kS, S_MIN); return True
+        return False
+    def otworz(self, kK, kS):
+        if self.s < 90: self.s = min(max(self.s, S_MIN) + kS, 90); return True
+        if self.k < K_MAX: self.k = min(self.k + kK, K_MAX); return True
+        return False
     def kroki(self, e):
-        # strefa kroku wg kierunku: zamykanie z o<=50 i otwieranie z o<50 to ruch syberka (jak w servo())
-        kr = (self.krok if self.o > 50 else self.krok_s) if e > 0 else (self.krok if self.o >= 50 else self.krok_s)
-        return kr * (self.mn if abs(e) > self.odchyl else 1)
-    def decyzja(self, T, dt, t, **inf):
-        Tp, nach = self.pomiar(T, dt, t); e = Tp - ZAD
-        if e > self.hist:    return self.zastosuj(self.o - self.kroki(e), t)
-        if e < -self.hist:   return self.zastosuj(self.o + self.kroki(e), t)
-        return self.k, self.s, self.nad
+        kK, kS = self.kK, self.kS
+        if abs(e) > self.odchyl: kK = min(kK * self.mn, K_MAX); kS = min(kS * self.mn, 90 - S_MIN)
+        return kK, kS
+    def dwustanowo(self, e):
+        kK, kS = self.kroki(e)
+        if e > self.hist: self.zamknij(kK, kS)
+        elif e < -self.hist: self.otworz(kK, kS)
+    def czas_decyzji(self, t): return t % self.okres == 1
+    def tick(self, t, Tm, Fm, dosypano=False):
+        T = self.pomiar(t, Tm)
+        if not self.czas_decyzji(t): return
+        self.aktualizuj_nachylenie(t, T)
+        self.decyzja(t, T, Fm)
+    def decyzja(self, t, T, Fm): self.dwustanowo(T - self.zad)
 
-class AS(DW):
-    """Asymetryczne wyprzedzenie: lead_g przy wzroście temperatury, lead_d przy spadku."""
-    def __init__(self, lead_g=30, lead_d=10, **kw):
-        super().__init__(**kw); self.lg, self.ld = lead_g, lead_d
-    def decyzja(self, T, dt, t, **inf):
-        _, nach = self.pomiar(T, dt, t)
-        Tp = T + nach * (self.lg if nach > 0 else self.ld) / 60.0; e = Tp - ZAD
-        if e > self.hist:    return self.zastosuj(self.o - self.kroki(e), t)
-        if e < -self.hist:   return self.zastosuj(self.o + self.kroki(e), t)
-        return self.k, self.s, self.nad
+class Predykcja(Baza):
+    def __init__(self, lead=30, lead_dol=None, kwadrat=False, **kw):
+        super().__init__(**kw); self.lead = lead; self.lead_dol = lead if lead_dol is None else lead_dol; self.kw = kwadrat
+    def przewiduj(self):
+        L = (self.lead if self.v >= 0 else self.lead_dol) / 60.0
+        Te = self.Tf + self.v * L
+        if self.kw: Te += 0.5 * self.acc * L * L
+        return Te
+    def decyzja(self, t, T, Fm): self.dwustanowo(self.przewiduj() - self.zad)
 
-class GS(DW):
-    """3 progi: |e|<hist nic; <odchyl 1 krok; <2·odchyl 2 kroki; dalej skok do krańca."""
-    def decyzja(self, T, dt, t, **inf):
-        Tp, nach = self.pomiar(T, dt, t); e = Tp - ZAD
-        if abs(e) <= self.hist: return self.k, self.s, self.nad
-        kr = (self.krok if self.o > 50 else self.krok_s) if e > 0 else (self.krok if self.o >= 50 else self.krok_s)
-        if abs(e) > 2 * self.odchyl: cel = 0.0 if e > 0 else 100.0
-        elif abs(e) > self.odchyl: cel = self.o - 2 * kr * np.sign(e)
-        else: cel = self.o - kr * np.sign(e)
-        return self.zastosuj(cel, t)
+class Zdarzeniowy(Predykcja):
+    """Co minutę: filtr EMA, nachylenie z okna, ruch gdy przewidywana T poza pasmem i minął odstęp."""
+    def __init__(self, odstep_z=10, odstep_o=21, okno=10, **kw):
+        super().__init__(**kw); self.oz, self.oo, self.okno = odstep_z, odstep_o, okno; self.hist_T = []; self.t_ost = -999
+    def tick(self, t, Tm, Fm, dosypano=False):
+        T = self.pomiar(t, Tm); self.hist_T.append(T)
+        if len(self.hist_T) > self.okno + 1: self.hist_T.pop(0)
+        if len(self.hist_T) >= 3:
+            n = len(self.hist_T); x = np.arange(n); self.v = float(np.polyfit(x, self.hist_T, 1)[0]) * 60.0
+        e = self.przewiduj() - self.zad
+        kK, kS = self.kroki(e)
+        if e > self.hist and t - self.t_ost >= self.oz:
+            if self.zamknij(kK, kS): self.t_ost = t
+        elif e < -self.hist and t - self.t_ost >= self.oo:
+            if self.otworz(kK, kS): self.t_ost = t
 
-class MO(DW):
-    """Momentum: kolejne decyzje w tę samą stronę zwiększają krok (×wsp), zmiana kierunku zeruje."""
-    def __init__(self, wsp=1.5, maks=4, **kw):
-        super().__init__(**kw); self.wsp, self.maks, self.kier, self.n = wsp, maks, 0, 0
-    def decyzja(self, T, dt, t, **inf):
-        Tp, nach = self.pomiar(T, dt, t); e = Tp - ZAD
-        kier = 1 if e > self.hist else (-1 if e < -self.hist else 0)
-        if kier == 0: self.kier, self.n = 0, 0; return self.k, self.s, self.nad
-        self.n = self.n + 1 if kier == self.kier else 0; self.kier = kier
-        kr = ((self.krok if self.o > 50 else self.krok_s) if kier > 0 else (self.krok if self.o >= 50 else self.krok_s)) * min(self.maks, self.wsp ** self.n)
-        return self.zastosuj(self.o - kier * kr, t)
+class OkresAdaptacyjny(Predykcja):
+    def __init__(self, okres_szybki=7, **kw): super().__init__(**kw); self.osz = okres_szybki; self.t_ost = -999; self.daleko = False
+    def czas_decyzji(self, t):
+        okr = self.osz if self.daleko else self.okres
+        return t - self.t_ost >= okr
+    def decyzja(self, t, T, Fm):
+        self.t_ost = t; e = self.przewiduj() - self.zad; self.daleko = abs(e) > self.odchyl
+        self.dwustanowo(e)
 
-class FZ(Baza):
-    """Tablica rozmyta: wiersz = odchyłka (-2,-1,0,1,2), kolumna = nachylenie (spada, stoi, rośnie) → mnożnik kroku."""
-    stop_na_granicy = True
-    TAB = {'A': [[+2, +2, +1], [+1, +1, 0], [+1, 0, -1], [0, -1, -1], [-1, -2, -2]],
-           'B': [[+2, +2, +2], [+2, +1, 0], [+1, 0, -1], [0, -1, -2], [-2, -2, -2]],
-           'C': [[+1, +2, +2], [0, +1, +1], [0, 0, 0], [-1, -1, 0], [-2, -2, -1]]}
-    def __init__(self, hist=1, odchyl=3, krok=10, r=1.0, tab='A', **kw):
-        super().__init__(**kw); self.hist, self.odchyl, self.krok, self.r, self.tab = hist, odchyl, krok, r, self.TAB[tab]
-    def decyzja(self, T, dt, t, **inf):
-        Tp, nach = self.pomiar(T, dt, t); e = Tp - ZAD
-        i = 0 if e < -self.odchyl else 1 if e < -self.hist else 2 if e <= self.hist else 3 if e <= self.odchyl else 4
-        j = 0 if nach < -self.r else 2 if nach > self.r else 1
-        m = self.tab[i][j]
-        if m == 0: return self.k, self.s, self.nad
-        return self.zastosuj(self.o + m * self.krok, t)
+class Rprop(Predykcja):
+    def __init__(self, krok0=11, mnoz=1.5, dziel=0.5, kmin=2, **kw):
+        super().__init__(**kw); self.krok = krok0; self.mz, self.dz, self.kmin = mnoz, dziel, kmin; self.znak = 0
+    def decyzja(self, t, T, Fm):
+        e = self.przewiduj() - self.zad
+        z = 1 if e > self.hist else (-1 if e < -self.hist else 0)
+        if z == 0: self.znak = 0; return
+        if z == self.znak: self.krok = min(self.krok * self.mz, K_MAX)
+        elif self.znak != 0: self.krok = max(self.krok * self.dz, self.kmin)
+        self.znak = z
+        kK = int(round(self.krok)); kS = max(1, int(round(self.krok * (90 - S_MIN) / K_MAX)))
+        if z > 0: self.zamknij(kK, kS)
+        else: self.otworz(kK, kS)
 
-class PI(Baza):
-    """PI przyrostowe na o: Δo = Kp·Δe + Ki·e·dt; martwa strefa ruchu min_ruch (w jednostkach o)."""
-    def __init__(self, Kp=4.0, Ki=0.15, min_ruch=3.0, Kd=0.0, **kw):
-        super().__init__(**kw); self.Kp, self.Ki, self.Kd, self.min_ruch = Kp, Ki, Kd, min_ruch
-        self.e_prev = None; self.n_prev = 0.0; self.o_cel = 100.0
-    def decyzja(self, T, dt, t, **inf):
-        Tp, nach = self.pomiar(T, dt, t); e = ZAD - Tp
-        if self.e_prev is None: self.e_prev = e
-        self.o_cel += self.Kp * (e - self.e_prev) + self.Ki * e * dt - self.Kd * (nach - self.n_prev)
-        self.o_cel = max(0.0, min(100.0, self.o_cel)); self.e_prev, self.n_prev = e, nach
-        if abs(self.o_cel - self.o) >= self.min_ruch or self.o_cel in (0.0, 100.0) and self.o_cel != self.o:
-            return self.zastosuj(self.o_cel, t)
-        return self.k, self.s, self.nad
+def ustaw_u(reg, k_ciagly):
+    """Ciągła 'pozycja' w stopniach klapy: 0..K_MAX = klapa (syberek 90); poniżej 0 = klapa 0, syberek 90→S_MIN."""
+    if k_ciagly >= 0:
+        reg.k = int(round(min(k_ciagly, K_MAX))); reg.s = 90
+    else:
+        reg.k = 0; reg.s = int(round(max(S_MIN, 90 + k_ciagly * (90 - S_MIN) / K_MAX)))
 
-class MD(Baza):
-    """Modelowy: F_est = (nachylenie + b(T−Tref))/a ; u potrzebne = u_eq + Kc·(zad − T_pred); o = u⁻¹."""
-    def __init__(self, Kc=0.03, min_ruch=3.0, Ki=0.0, **kw):
-        super().__init__(**kw); self.Kc, self.Ki, self.min_ruch, self.I = Kc, Ki, min_ruch, 0.0
-        self.u_eq = PAR['b'] * (ZAD - PAR['Tref']) / PAR['a']
-    def decyzja(self, T, dt, t, **inf):
-        Tp, nach = self.pomiar(T, dt, t); e = ZAD - Tp
-        self.I = max(-0.3, min(0.3, self.I + self.Ki * e * dt))
-        u = max(0.0, min(1.0, self.u_eq + self.Kc * e + self.I))
-        o = u_na_o(u, PAR)
-        if abs(o - self.o) >= self.min_ruch: return self.zastosuj(o, t)
-        return self.k, self.s, self.nad
+class PDprzyrostowy(Predykcja):
+    def __init__(self, Kp=4.0, Kd=1.0, martwa=0.5, min_ruch=2, **kw):
+        super().__init__(**kw); self.Kp, self.Kd, self.martwa, self.min_ruch = Kp, Kd, martwa, min_ruch
+        self.x = float(min(kw.get('k', 180), K_MAX))
+    def decyzja(self, t, T, Fm):
+        e = T - self.zad
+        if abs(e) < self.martwa and abs(self.v) < 0.5: return
+        d = -(self.Kp * e + self.Kd * self.v)
+        if abs(d) < self.min_ruch: return
+        self.x = max(-K_MAX, min(K_MAX, self.x + d)); ustaw_u(self, self.x)
 
-class MP(Baza):
-    """MPC-lite: F_est z nachylenia, dla o ∈ {0,5,…,100} symuluj model nominalny H min, minimalizuj (T_H−zad)² + lam·|Δo|."""
-    def __init__(self, H=45, lam=0.002, min_ruch=3.0, **kw):
-        super().__init__(**kw); self.H, self.lam, self.min_ruch = H, lam, min_ruch
-        self.us = [u_of(*o_na_ks(o), PAR) for o in range(0, 101, 5)]
-    def decyzja(self, T, dt, t, **inf):
-        _, nach = self.pomiar(T, dt, t)
-        F = max(0.0, min(1.5, (nach + PAR['b'] * (T - PAR['Tref'])) / PAR['a']))
-        best, bo = 1e9, self.o
-        for i, u in enumerate(self.us):
-            o = i * 5; Tt, Ft = T, F
+class PIDpozycyjny(Baza):
+    def __init__(self, Kp=4.0, Ki=0.3, Kd=1.0, min_ruch=2, **kw):
+        super().__init__(**kw); self.Kp, self.Ki, self.Kd, self.min_ruch = Kp, Ki, Kd, min_ruch; self.I = float(min(kw.get('k', 180), K_MAX)); self.x = self.I
+    def decyzja(self, t, T, Fm):
+        e = T - self.zad
+        self.I -= self.Ki * e * (self.okres / 21.0)
+        self.I = max(-K_MAX, min(K_MAX, self.I))
+        x = self.I - self.Kp * e - self.Kd * self.v
+        x = max(-K_MAX, min(K_MAX, x))
+        if abs(x - self.x) >= self.min_ruch or x in (-K_MAX, K_MAX): self.x = x; ustaw_u(self, x)
+
+class MPClite(Baza):
+    """Model kotła w firmware (może być błędny). Co okres: dla kandydatów pozycji symuluje H minut i wybiera
+    najlepszą wg |T(H) − zad| + kara·|zmiana|. Stan ognia F estymowany z nachylenia T."""
+    def __init__(self, H=40, kara=0.02, par=None, krok_kand=3, **kw):
+        super().__init__(**kw); self.H, self.kara, self.par, self.kk = H, kara, dict(PAR, **(par or {})), krok_kand
+        self.x = float(min(kw.get('k', 180), K_MAX)); self.F = None
+    def decyzja(self, t, T, Fm):
+        p = self.par
+        # estymata mocy ognia z dynamiki: dT/dt = a F − b (T − Tref)
+        F_est = (self.v + p['b'] * (T - p['Tref'])) / p['a']
+        F_est = max(0.0, min(1.5, F_est))
+        self.F = F_est if self.F is None else 0.5 * self.F + 0.5 * F_est
+        best, bx = None, self.x
+        for x in np.arange(-K_MAX, K_MAX + 0.1, self.kk):
+            k, s = (x, 90) if x >= 0 else (0, 90 + x * (90 - S_MIN) / K_MAX)
+            u = u_of(k, s, p); Tt, Ft = T, self.F
             for _ in range(self.H):
-                Ft += (u - Ft) / PAR['tau']; Tt += (PAR['a'] * Ft - PAR['b'] * (Tt - PAR['Tref'])) / 60.0
-            J = (Tt - ZAD) ** 2 + self.lam * abs(o - self.o) ** 2
-            if J < best: best, bo = J, o
-        if abs(bo - self.o) >= self.min_ruch: return self.zastosuj(bo, t)
-        return self.k, self.s, self.nad
+                Ft += (u - Ft) / p['tau']; Tt += (p['a'] * Ft - p['b'] * (Tt - p['Tref'])) / 60.0
+            koszt = abs(Tt - self.zad) + self.kara * abs(x - self.x)
+            if best is None or koszt < best: best, bx = koszt, x
+        if abs(bx - self.x) >= 2 or bx in (-K_MAX, K_MAX):
+            self.x = bx; ustaw_u(self, bx)
 
-class PW(Baza):
-    """PWM klapy: w cyklu P min klapa otwarta (o=100) przez d·P, potem zamknięta (o=50: klapa 0, syberek 90); d z PI co P."""
-    co_minute = True
-    def __init__(self, P=20, Kp=0.08, Ki=0.004, **kw):
-        super().__init__(**kw); self.P, self.Kp, self.Ki, self.d, self.e_prev = P, Kp, Ki, 0.5, None; self.faza = 0
-    def decyzja(self, T, dt, t, **inf):
-        if t % self.P == 1:
-            Tp, nach = self.pomiar(T, self.P, t); e = ZAD - Tp
+class UczaceLead(Predykcja):
+    def __init__(self, lead0=20, d_lead=5, lead_min=5, lead_max=90, prog=1.0, **kw):
+        super().__init__(lead=lead0, **kw); self.dl, self.lmin, self.lmax, self.prog = d_lead, lead_min, lead_max, prog
+        self.faza = 0; self.ekstr = None
+    def decyzja(self, t, T, Fm):
+        e = T - self.zad
+        # obserwuj przestrzały: po przejściu przez zadaną zapamiętaj ekstremum; gdy wraca – oceń
+        if self.faza == 0 and abs(e) > self.hist: self.faza = 1 if e > 0 else -1; self.ekstr = e
+        elif self.faza != 0:
+            if self.faza * e > self.faza * self.ekstr: self.ekstr = e
+            if self.faza * e < 0:                                   # wrócił przez zadaną
+                if abs(self.ekstr) > self.prog: self.lead = min(self.lead + self.dl, self.lmax)
+                else: self.lead = max(self.lead - self.dl, self.lmin)
+                self.faza = 0
+        self.lead_dol = self.lead
+        self.dwustanowo(self.przewiduj() - self.zad)
+
+class Dolozylem(Predykcja):
+    def __init__(self, przymknij=10, **kw): super().__init__(**kw); self.ff = przymknij
+    def tick(self, t, Tm, Fm, dosypano=False):
+        if dosypano:
+            self.k = max(0, min(self.k, K_MAX) - self.ff)
+        super().tick(t, Tm, Fm)
+
+class KaskadaSpalin(Baza):
+    """Zewnętrzna pętla (co okres): F_zad += Ki·(zad − T_przewidywana). Wewnętrzna (co okres_w): klapa ± G·(F_zad − F_mierz)."""
+    def __init__(self, Ki=0.02, G=30.0, okres_w=5, lead=20, min_ruch=2, **kw):
+        super().__init__(**kw); self.Ki, self.G, self.ow, self.lead, self.min_ruch = Ki, G, okres_w, lead, min_ruch
+        self.Fz = None; self.x = float(min(kw.get('k', 180), K_MAX)); self.Fm = None
+    def tick(self, t, Tm, Fm, dosypano=False):
+        T = self.pomiar(t, Tm); self.Fm = Fm if self.Fm is None else 0.7 * self.Fm + 0.3 * Fm
+        if self.Fz is None: self.Fz = Fm
+        if t % self.okres == 1:
+            self.aktualizuj_nachylenie(t, T)
+            Te = T + self.v * self.lead / 60.0
+            self.Fz = max(0.0, min(1.0, self.Fz + self.Ki * (self.zad - Te)))
+        if t % self.ow == 1:
+            d = self.G * (self.Fz - self.Fm)
+            if abs(d) >= self.min_ruch:
+                self.x = max(-K_MAX, min(K_MAX, self.x + d)); ustaw_u(self, self.x)
+
+class PredykcjaZmocy(Baza):
+    """Przewidywanie z mocy ognia: dT/dt ≈ a·F − b·(T − Tref) (parametry w firmware), horyzont L."""
+    def __init__(self, lead=30, par=None, **kw):
+        super().__init__(**kw); self.lead = lead; self.par = dict(PAR, **(par or {}))
+    def decyzja(self, t, T, Fm):
+        p = self.par
+        dT = p['a'] * Fm - p['b'] * (T - p['Tref'])
+        self.dwustanowo(T + dT * self.lead / 60.0 - self.zad)
+
+class PWM(Baza):
+    """Timer: w każdym cyklu `okres` klapa stoi `wyp` części czasu na k_hi, resztę na k_lo. Wypełnienie z PI + predykcja."""
+    def __init__(self, k_lo=0, k_hi=36, Kp=0.08, Ki=0.04, lead=20, **kw):
+        super().__init__(**kw); self.klo, self.khi, self.Kp, self.Ki, self.lead = k_lo, k_hi, Kp, Ki, lead; self.wyp = 0.5; self.e_prev = None
+    def tick(self, t, Tm, Fm, dosypano=False):
+        T = self.pomiar(t, Tm)
+        faza = t % self.okres
+        if faza == 1:
+            self.aktualizuj_nachylenie(t, T)
+            e = self.zad - (T + self.v * self.lead / 60.0)
             if self.e_prev is None: self.e_prev = e
-            self.d = max(0.0, min(1.0, self.d + self.Kp * (e - self.e_prev) + self.Ki * e * self.P)); self.e_prev = e
-        faza = (t % self.P) / float(self.P)
-        return self.zastosuj(100.0 if faza < self.d else 50.0, t)
+            self.wyp = max(0.0, min(1.0, self.wyp + self.Kp * (e - self.e_prev) + self.Ki * e)); self.e_prev = e
+        self.s = 90
+        self.k = self.khi if faza < self.wyp * self.okres else self.klo
 
-class SP(Baza):
-    """[sprzęt] czujnik spalin: zewnętrzny PI (co okres) → F_zad; wewnętrzny P na mocy (co 2 min) → o."""
-    co_minute = True
-    def __init__(self, Kp=0.02, Ki=0.0015, Kin=20.0, okres_zew=10, min_ruch=2.0, **kw):
-        super().__init__(**kw); self.Kp, self.Ki, self.Kin, self.oz, self.min_ruch = Kp, Ki, Kin, okres_zew, min_ruch
-        self.F_zad = PAR['b'] * (ZAD - PAR['Tref']) / PAR['a']; self.e_prev = None
-    def decyzja(self, T, dt, t, spaliny=0.0, **inf):
-        if t % self.oz == 1:
-            Tp, nach = self.pomiar(T, self.oz, t); e = ZAD - Tp
-            if self.e_prev is None: self.e_prev = e
-            self.F_zad = max(0.0, min(1.0, self.F_zad + self.Kp * (e - self.e_prev) + self.Ki * e * self.oz)); self.e_prev = e
-        if t % 2 == 0:
-            o = self.o + self.Kin * (self.F_zad - spaliny)
-            if abs(o - self.o) >= self.min_ruch: return self.zastosuj(o, t)
-        return self.k, self.s, self.nad
+class ZdarzeniowyZmocy(Zdarzeniowy):
+    """Zdarzeniowy, ale przewidywanie z mocy ognia (czujnik spalin): dT/dt ≈ a·F − b·(T − Tref)."""
+    def __init__(self, par=None, **kw): super().__init__(**kw); self.par = dict(PAR, **(par or {})); self.Fo = None
+    def tick(self, t, Tm, Fm, dosypano=False):
+        self.Fo = Fm if self.Fo is None else 0.7 * self.Fo + 0.3 * Fm
+        super().tick(t, Tm, Fm, dosypano)
+    def przewiduj(self):
+        p = self.par
+        return self.Tf + (p['a'] * self.Fo - p['b'] * (self.Tf - p['Tref'])) * self.lead / 60.0
 
-class WN(DW):
-    """[sprzęt] nadmuch: jak DW; gdy o=100 i wciąż za zimno → nadmuch +krok_n; gdy za ciepło → najpierw zdejmij nadmuch."""
-    def __init__(self, boost=0.5, krok_n=0.25, **kw):
-        super().__init__(**kw); self.boost, self.krok_n = boost, krok_n
-    def decyzja(self, T, dt, t, **inf):
-        Tp, nach = self.pomiar(T, dt, t); e = Tp - ZAD
-        if e > self.hist:
-            if self.nad > 0: return self.zastosuj(self.o, t, nad=max(0.0, self.nad - self.krok_n * self.boost))
-            return self.zastosuj(self.o - self.kroki(e), t)
-        if e < -self.hist:
-            if self.o >= 100: return self.zastosuj(100.0, t, nad=min(self.boost, self.nad + self.krok_n * self.boost))
-            return self.zastosuj(self.o + self.kroki(e), t)
-        return self.k, self.s, self.nad
+class ZdarzeniowyRprop(Zdarzeniowy):
+    def __init__(self, krok0=11, mnoz=1.5, dziel=0.5, kmin=2, **kw):
+        super().__init__(**kw); self.krok = krok0; self.mz, self.dz, self.kmin = mnoz, dziel, kmin; self.znak = 0
+    def kroki(self, e):
+        z = 1 if e > self.hist else (-1 if e < -self.hist else 0)
+        if z != 0 and z != self.znak and self.znak != 0: self.krok = max(self.krok * self.dz, self.kmin)
+        return int(round(self.krok)), max(1, int(round(self.krok * (90 - S_MIN) / K_MAX)))
+    def zamknij(self, kK, kS):
+        r = super().zamknij(kK, kS)
+        if r: self.krok = min(self.krok * self.mz, K_MAX) if self.znak == 1 else self.krok; self.znak = 1
+        return r
+    def otworz(self, kK, kS):
+        r = super().otworz(kK, kS)
+        if r: self.krok = min(self.krok * self.mz, K_MAX) if self.znak == -1 else self.krok; self.znak = -1
+        return r
 
-KLASY = dict(DW=DW, AS=AS, GS=GS, MO=MO, FZ=FZ, PI=PI, PD=PI, MD=MD, MP=MP, PW=PW, SP=SP, WN=WN)
+class ZdarzeniowyDolozylem(Zdarzeniowy):
+    def __init__(self, przymknij=8, **kw): super().__init__(**kw); self.ff = przymknij
+    def tick(self, t, Tm, Fm, dosypano=False):
+        if dosypano: self.k = max(0, min(self.k, K_MAX) - self.ff); self.t_ost = t
+        super().tick(t, Tm, Fm)
 
-# ------------------------------------------------------------------ ocena
-SCEN = st.SCENARIUSZE
-TESTY = [("nominalnie", {}, 50.0, None), ("klapa nasyca się przy 35°", dict(k_sat=35.0), 50.0, None),
-         ("klapa nasyca się przy 60°", dict(k_sat=60.0), 50.0, None), ("moc +40 %", dict(a=15.3), 50.0, None),
-         ("moc +80 %", dict(a=19.6), 50.0, None), ("moc −40 %", dict(a=6.5), 50.0, None),
-         ("ogień wolniejszy (tau 30)", dict(tau=30.0), 50.0, None), ("przeciek klapy 0,60", dict(leak=0.60), 50.0, None),
-         ("start przegrzany 62 °C", {}, 62.0, None), ("start 45 °C", {}, 45.0, None),
-         ("czujnik szumi 1,0 K", {}, 50.0, dict(szum=1.0)), ("zakłócenia ±45 %", {}, 50.0, dict(zakl=0.45))]
+class MPCzdarzeniowy(MPClite):
+    """MPC-lite liczony co minutę, ale ruch tylko gdy zmiana ≥ prog i minął odstęp."""
+    def __init__(self, odstep=10, prog=4, **kw): super().__init__(**kw); self.od, self.prog = odstep, prog; self.t_ost = -999; self.okres = 1
+    def czas_decyzji(self, t): return t % 3 == 1
+    def decyzja(self, t, T, Fm):
+        xs = self.x
+        self.alpha_old = None
+        super().decyzja(t, T, Fm)
+        if self.x != xs:
+            if t - self.t_ost < self.od or abs(self.x - xs) < self.prog: self.x = xs; ustaw_u(self, xs)
+            else: self.t_ost = t
 
-def ocen(rodz, cfg, okres, seeds=range(6), model=None, T0=50.0, sn=None):
+# ------------------------------------------------------------------ rodziny
+B = dict(hist=1, skokK=33, skokS=10, odchyl=3, mnoznik=2)
+
+def rodziny(szybko):
+    R = {}
+    R['00 baza 3.58.29 K3'] = [(Baza, dict(B))]
+    R['01 predykcja 30 (ekspl. 1)'] = [(Predykcja, dict(B, lead=l)) for l in [20, 30, 45]]
+    R['02 predykcja kwadratowa'] = [(Predykcja, dict(B, lead=l, kwadrat=True, hist=h, alpha=a)) for l in [15, 20, 30, 45] for h in [1, 2] for a in [1.0, 0.6]]
+    R['03 predykcja asymetryczna'] = [(Predykcja, dict(B, lead=lg, lead_dol=ld, hist=h)) for lg in [20, 30, 45, 60] for ld in [0, 10, 20, 30, 45] for h in [0, 1, 2] if lg != ld]
+    R['04 zdarzeniowy'] = [(Zdarzeniowy, dict(B, lead=l, hist=h, odstep_z=oz, odstep_o=oo, okno=ok, alpha=a, skokK=sk))
+                           for l in [10, 20, 30] for h in [1, 2] for oz in [5, 10, 15] for oo in [10, 21, 30] for ok in [10, 20] for a in [0.3, 0.6] for sk in [20, 33]]
+    R['05 okres adaptacyjny'] = [(OkresAdaptacyjny, dict(B, lead=l, okres_szybki=os, odchyl=o, skokK=sk)) for l in [0, 20, 30] for os in [5, 7, 10] for o in [2, 3, 4] for sk in [20, 33]]
+    R['06 krok adaptacyjny (Rprop)'] = [(Rprop, dict(B, lead=l, krok0=k0, mnoz=m, dziel=d, hist=h)) for l in [0, 20, 30] for k0 in [6, 11, 18] for m in [1.3, 1.5, 2.0] for d in [0.5, 0.7] for h in [1, 2]]
+    R['07 PD przyrostowy'] = [(PDprzyrostowy, dict(B, Kp=kp, Kd=kd, martwa=m, okres=ok, lead=0, min_ruch=mr)) for kp in [1, 2, 4, 6, 10] for kd in [0, 1, 2, 4] for m in [0.3, 0.7] for ok in [7, 14, 21] for mr in [2, 4, 6]]
+    R['08 PID pozycyjny'] = [(PIDpozycyjny, dict(B, Kp=kp, Ki=ki, Kd=kd, okres=ok)) for kp in [2, 4, 8, 12] for ki in [0.2, 0.5, 1.0, 2.0] for kd in [0, 2, 4, 8] for ok in [7, 14, 21]]
+    R['09 MPC-lite'] = [(MPClite, dict(B, H=H, kara=kr, okres=ok)) for H in [20, 30, 40, 60, 90] for kr in [0.0, 0.01, 0.02, 0.05, 0.1] for ok in [7, 14, 21]]
+    R['10 uczące się wyprzedzenie'] = [(UczaceLead, dict(B, lead0=l0, d_lead=dl, prog=pr, hist=h)) for l0 in [10, 20, 30] for dl in [3, 5, 10] for pr in [0.5, 1.0, 1.5] for h in [1, 2]]
+    R['11 przycisk dołożyłem'] = [(Dolozylem, dict(B, lead=l, przymknij=x)) for l in [0, 30] for x in [4, 8, 12, 16, 24, 36]]
+    R['12 spaliny – kaskada'] = [(KaskadaSpalin, dict(B, Ki=ki, G=g, okres_w=ow, lead=l)) for ki in [0.01, 0.02, 0.04, 0.08] for g in [15, 30, 60, 100] for ow in [3, 5, 7] for l in [0, 20]]
+    R['13 spaliny – predykcja z mocy'] = [(PredykcjaZmocy, dict(B, lead=l, hist=h, okres=ok, skokK=sk)) for l in [15, 20, 30, 45, 60] for h in [1, 2] for ok in [7, 14, 21] for sk in [20, 33]]
+    R['14 PWM klapy (timer)'] = [(PWM, dict(B, k_hi=kh, Kp=kp, Ki=ki, okres=ok, lead=l)) for kh in [24, 36] for kp in [0.04, 0.08, 0.15] for ki in [0.02, 0.04, 0.08] for ok in [10, 21] for l in [0, 20]]
+    R['15 kombinacje'] = (
+        [(ZdarzeniowyZmocy, dict(B, lead=l, hist=h, odstep_z=oz, odstep_o=oo, okno=20, alpha=a, skokK=20)) for l in [10, 15, 20, 30] for h in [1, 2] for oz in [5, 10, 15] for oo in [10, 21] for a in [0.3, 0.6]] +
+        [(ZdarzeniowyRprop, dict(B, lead=l, hist=h, odstep_z=oz, odstep_o=oo, okno=20, alpha=0.6, krok0=k0, mnoz=m, dziel=d)) for l in [20, 30] for h in [1, 2] for oz in [5, 10] for oo in [10, 21] for k0 in [6, 11] for m in [1.3, 1.5] for d in [0.5, 0.7]] +
+        [(ZdarzeniowyDolozylem, dict(B, lead=l, hist=h, odstep_z=10, odstep_o=oo, okno=20, alpha=0.6, skokK=20, przymknij=x)) for l in [20, 30] for h in [1, 2] for oo in [10, 21] for x in [4, 8, 12, 18]] +
+        [(MPCzdarzeniowy, dict(B, H=H, kara=kr, odstep=od, prog=pr)) for H in [20, 30, 40] for kr in [0.0, 0.02] for od in [5, 10, 15] for pr in [3, 5]])
+    if szybko:
+        for n in R: R[n] = R[n][::6] or R[n]
+    return R
+
+TESTY = [("nominalnie", {}, 50.0, 180, {}),
+         ("klapa nasyca się przy 35°", dict(k_sat=35.0), 50.0, 180, {}),
+         ("klapa nasyca się przy 60°", dict(k_sat=60.0), 50.0, 180, {}),
+         ("moc +40 %", dict(a=15.3), 50.0, 180, {}),
+         ("moc +80 %", dict(a=19.6), 50.0, 180, {}),
+         ("moc −40 %", dict(a=6.5), 50.0, 180, {}),
+         ("ogień wolniejszy (tau 30)", dict(tau=30.0), 50.0, 180, {}),
+         ("przeciek klapy 0,60", dict(leak=0.60), 50.0, 180, {}),
+         ("start przegrzany 62 °C", {}, 62.0, 180, {}),
+         ("start zimny 45 °C, klapa 0", {}, 45.0, 0, {}),
+         ("czujnik szumi 1,0 K", {}, 50.0, 180, dict(szum=1.0)),
+         ("zakłócenia ±45 %", {}, 50.0, 180, dict(zakl=0.45)),
+         ("paliwo wypala się (−40 %/12 h)", {}, 50.0, 180, dict(skok={t: -0.40 / 720 for t in range(720)})),
+         ("dwa dosypania (+30 % o 4 h i 8 h)", {}, 50.0, 180, dict(skok={240: 0.30, 480: 0.30}))]
+
+def ocen(kl, cfg, model=None, T0=50.0, k0=180, nadp=None, seeds=range(6)):
     rms, pas, mx, mn, ru = [], [], [], [], []
     for sc in SCEN:
-        sc = dict(sc, **(sn or {}))
+        sc = dict(sc, **(nadp or {}))
         for sd in seeds:
-            r = uruchom2(KLASY[rodz](**cfg), okres=okres, seed=sd, skok_paliwa=st.SKOK, T0=T0, model=model, **sc)
+            r = uruchom2(kl(k=k0, **cfg), seed=sd, T0=T0, model=model, **sc)
             rms.append(r['rms']); pas.append(r['w_pasmie']); mx.append(r['tmax']); mn.append(r['tmin']); ru.append(r['ruchy'])
     return dict(rms=float(np.mean(rms)), pas=float(np.mean(pas)), max=float(np.max(mx)), min=float(np.min(mn)), ruchy=float(np.mean(ru)))
 
-def _j1(a): rodz, cfg, okres = a; return (rodz, cfg, okres, ocen(rodz, cfg, okres))
-def _j2(a): n, rodz, cfg, okres, (tn, m, T0, sn) = a; return (n, tn, ocen(rodz, cfg, okres, model=m or None, T0=T0, sn=sn))
+def _job(a):
+    rodz, kl, cfg = a
+    return (rodz, kl, cfg, ocen(kl, cfg))
+def _job_odp(a):
+    nazwa, kl, cfg, (tn, model, T0, k0, nadp) = a
+    return (nazwa, tn, ocen(kl, cfg, model=model or None, T0=T0, k0=k0, nadp=nadp))
 
-# ------------------------------------------------------------------ siatki
-def siatki(szybko):
-    G = {}
-    okr_t = [5, 10, 21]
-    G['DW'] = [(dict(hist=h, krok=kr, lead=l, min_odstep=mo, n_regr=nr), ok)
-               for ok in [21, 10, 7, 5] for h in [0, 1, 2] for kr in [5, 10, 15, 25] for l in [0, 20, 30, 45]
-               for mo in [0, 15, 30] for nr in [2, 3] if not (ok == 21 and mo > 0)]
-    G['AS'] = [(dict(hist=h, krok=15, lead_g=lg, lead_d=ld), ok) for ok in [21, 10] for h in [0, 1] for lg in [20, 30, 45, 60] for ld in [0, 10, 20, 30] if lg != ld]
-    G['GS'] = [(dict(hist=h, krok=kr, odchyl=o, lead=l), ok) for ok in [21, 10] for h in [0, 1] for kr in [5, 10, 15] for o in [2, 3, 4] for l in [0, 30]]
-    G['MO'] = [(dict(hist=h, krok=kr, wsp=w, maks=m, lead=l), ok) for ok in [21, 10] for h in [0, 1] for kr in [5, 10] for w in [1.5, 2.0] for m in [3, 6] for l in [0, 30]]
-    G['FZ'] = [(dict(hist=h, odchyl=o, krok=kr, r=r, tab=tb, lead=l), ok) for ok in [21, 10, 5] for h in [0, 1] for o in [3] for kr in [5, 10, 15]
-               for r in [0.5, 1.0, 2.0] for tb in 'ABC' for l in [0, 20]]
-    G['PI'] = [(dict(Kp=kp, Ki=ki, min_ruch=mr, lead=l), ok) for ok in okr_t for kp in [1, 2, 4, 8, 12] for ki in [0.05, 0.1, 0.2, 0.4]
-               for mr in [2, 4, 8] for l in [0, 20, 30]]
-    G['PD'] = [(dict(Kp=kp, Ki=ki, Kd=kd, min_ruch=mr), ok) for ok in okr_t for kp in [2, 4, 8] for ki in [0.1, 0.2, 0.4] for kd in [1, 2, 4, 8] for mr in [2, 4]]
-    G['MD'] = [(dict(Kc=kc, Ki=ki, min_ruch=mr, lead=l, n_regr=nr), ok) for ok in okr_t for kc in [0.01, 0.02, 0.04, 0.08] for ki in [0, 0.001, 0.003]
-               for mr in [2, 4, 8] for l in [0, 20] for nr in [2, 3]]
-    G['MP'] = [(dict(H=H, lam=lam, min_ruch=mr), ok) for ok in [10, 21] for H in [30, 45, 60, 90] for lam in [0.0005, 0.002, 0.01] for mr in [3, 6]]
-    G['PW'] = [(dict(P=P, Kp=kp, Ki=ki, lead=l), 1) for P in [10, 20, 30] for kp in [0.04, 0.08, 0.16] for ki in [0.002, 0.004, 0.008] for l in [0, 20]]
-    G['SP'] = [(dict(Kp=kp, Ki=ki, Kin=kin, okres_zew=oz, min_ruch=mr), 1) for kp in [0.01, 0.02, 0.04] for ki in [0.0005, 0.0015, 0.004]
-               for kin in [10, 20, 40] for oz in [5, 10, 21] for mr in [2, 4]]
-    G['WN'] = [(dict(hist=h, krok=15, lead=l, boost=b, krok_n=kn), ok) for ok in [21, 10] for h in [0, 1] for l in [0, 30] for b in [0.3, 0.6] for kn in [0.25, 0.5]]
-    if szybko:
-        for n in G: G[n] = G[n][::6] or G[n][:1]
-    return G
+def opis(cfg):
+    cz = []
+    for kl, v in cfg.items():
+        if kl in B and B[kl] == v: continue
+        if kl == 'okres' and v == 21: continue
+        if v in (None, False) or (kl == 'alpha' and v == 1.0): continue
+        cz.append("%s=%s" % (kl, v))
+    return ", ".join(cz) or "(K3)"
 
-OPIS = dict(DW="dwustan 3.58.29", AS="dwustan, asym. wyprzedzenie", GS="dwustan 3-progowy", MO="dwustan momentum", FZ="tablica rozmyta",
-            PI="PI na otwarciu", PD="PID na otwarciu", MD="modelowy", MP="MPC-lite", PW="PWM klapy", SP="[sprzęt] czujnik spalin", WN="[sprzęt] nadmuch")
-
-def opis(rodz, cfg, okres):
-    s = ", ".join("%s=%s" % (k, v) for k, v in cfg.items() if v not in (0, 0.0, None, False) or k in ('hist',))
-    if okres != 21 and rodz not in ('PW', 'SP'): s += ", co %d min" % okres
-    return "%s | %s" % (OPIS[rodz], s)
-
-# ------------------------------------------------------------------ Nelder-Mead
-CIAGLE = dict(DW=['krok', 'lead'], AS=['lead_g', 'lead_d', 'krok'], PI=['Kp', 'Ki', 'min_ruch', 'lead'], PD=['Kp', 'Ki', 'Kd', 'min_ruch'],
-              MD=['Kc', 'Ki', 'min_ruch', 'lead'], FZ=['krok', 'r', 'lead'], MP=['lam', 'min_ruch'], GS=['krok', 'odchyl', 'lead'],
-              MO=['krok', 'wsp'], WN=['krok', 'lead', 'krok_n'], SP=['Kp', 'Ki', 'Kin'], PW=['Kp', 'Ki'])
-PRZYP_OPT = [("nominalnie", {}, 50.0, None), ("moc +40 %", dict(a=15.3), 50.0, None), ("ogień wolniejszy (tau 30)", dict(tau=30.0), 50.0, None),
-             ("start przegrzany 62 °C", {}, 62.0, None), ("czujnik szumi 1,0 K", {}, 50.0, dict(szum=1.0))]
-
-def _cel_opt(a):
-    rodz, cfg, okres, (tn, m, T0, sn) = a
-    return ocen(rodz, cfg, okres, seeds=range(3), model=m or None, T0=T0, sn=sn)['rms']
-
-def optymalizuj(rodz, cfg, okres, pool, maxfev=60):
-    from scipy.optimize import minimize
-    nazwy = [n for n in CIAGLE.get(rodz, []) if n in cfg and isinstance(cfg[n], (int, float))]
-    if not nazwy: return cfg, None
-    x0 = np.array([float(cfg[n]) for n in nazwy]); skala = np.where(x0 == 0, 1.0, np.abs(x0))
-    def f(x):
-        c = dict(cfg)
-        for n, v, s0 in zip(nazwy, x, skala):
-            v = float(v) * s0
-            if n in ('H',): v = int(round(v))
-            c[n] = max(0.0, v)
-        if 'min_ruch' in c: c['min_ruch'] = max(0.5, c['min_ruch'])
-        if 'wsp' in c: c['wsp'] = max(1.0, c['wsp'])
-        return float(np.mean(pool.map(_cel_opt, [(rodz, c, okres, p) for p in PRZYP_OPT]))), c
-    best = [None, None]
-    def g(x):
-        v, c = f(x)
-        if best[0] is None or v < best[0]: best[0], best[1] = v, c
-        return v
-    minimize(g, np.ones(len(nazwy)), method='Nelder-Mead', options=dict(maxfev=maxfev, xatol=0.02, fatol=0.005, initial_simplex=None))
-    return best[1], best[0]
-
-# ------------------------------------------------------------------ main
 def main():
     szybko = '--szybko' in sys.argv
     t0 = time.time()
-    G = siatki(szybko)
-    zad = [(r, c, o) for r, lst in G.items() for c, o in lst]
-    print("ETAP 1 – %d konfiguracji w %d strukturach × 12 dób = %d symulacji" % (len(zad), len(G), 12 * len(zad)))
-    with Pool() as pool: w1 = pool.map(_j1, zad, chunksize=4)
+    R = rodziny(szybko)
+    zad = [(rodz, kl, cfg) for rodz, lst in R.items() for kl, cfg in lst]
+    print("ETAP 1 – %d konfiguracji × 12 dób = %d symulacji" % (len(zad), 12 * len(zad)))
+    with Pool() as pool: w1 = pool.map(_job, zad, chunksize=4)
     print("(%.0f s)" % (time.time() - t0))
     fin = []
-    for rodz in G:
+    for rodz in R:
         ws = sorted([w for w in w1 if w[0] == rodz], key=lambda w: w[3]['rms'])
-        print("\n== %s – %s (%d konfiguracji)" % (rodz, OPIS[rodz], len(ws)))
-        print("   %-78s %5s %6s %5s %5s %5s" % ("nastawy", "RMS", "w±2K%", "min", "max", "ruchy"))
+        print("\n== %s (%d konfiguracji)" % (rodz, len(ws)))
+        print("   %-74s %5s %6s %5s %5s %5s" % ("nastawy (poza K3)", "RMS", "w±2K%", "min", "max", "ruchy"))
         for w in ws[:4]:
-            r = w[3]; print("   %-78s %5.2f %6.0f %5.1f %5.1f %5.0f" % (opis(*w[:3])[len(OPIS[rodz]) + 3:][:78], r['rms'], r['pas'], r['min'], r['max'], r['ruchy']))
-        # najlepszy bez limitu + najlepszy z ruchami ≤ 25 (oszczędny)
-        fin.append(ws[0][:3])
-        osz = [w for w in ws if w[3]['ruchy'] <= 25]
-        if osz and osz[0][:3] != ws[0][:3]: fin.append(osz[0][:3])
-        if rodz == 'DW':
-            fin.append(('DW', dict(hist=1, krok=15, lead=0), 21))      # czyste 3.58.29 K3
-            fin.append(('DW', dict(hist=1, krok=15, lead=30), 21))     # K3 + predykcja 30
-    # ---- Nelder-Mead dla 4 najlepszych struktur (po jednym kandydacie)
-    print("\nETAP 1b – Nelder–Mead (5 przypadków × 3 ziarna × 2 scenariusze na ewaluację)")
-    kand = sorted(fin, key=lambda f: next(w[3]['rms'] for w in w1 if w[:3] == f) if any(w[:3] == f for w in w1) else 9)[:4]
-    with Pool() as pool:
-        for rodz, cfg, okres in kand:
-            c2, v = optymalizuj(rodz, cfg, okres, pool, maxfev=20 if szybko else 70)
-            if c2 is not None and c2 != cfg:
-                fin.append((rodz, c2, okres)); print("   %s → %s  (cel %.3f, %.0f s)" % (opis(rodz, cfg, okres)[:60], {k: (round(v2, 4) if isinstance(v2, float) else v2) for k, v2 in c2.items()}, v, time.time() - t0))
-    # ---- etap 2
-    fin = list(dict.fromkeys((r, tuple(sorted(c.items())), o) for r, c, o in fin))
-    fin = [(r, dict(c), o) for r, c, o in fin]
-    nazwy = ["#%02d %s" % (i + 1, opis(r, c, o)) for i, (r, c, o) in enumerate(fin)]
-    zad2 = [(n, r, c, o, t) for n, (r, c, o) in zip(nazwy, fin) for t in TESTY]
-    print("\nETAP 2 – odporność: %d finalistów × 12 przypadków × 12 dób = %d symulacji" % (len(fin), 144 * len(fin)))
-    with Pool() as pool: w2 = pool.map(_j2, zad2, chunksize=2)
+            r = w[3]; print("   %-74s %5.2f %6.0f %5.1f %5.1f %5.0f" % (opis(w[2])[:74], r['rms'], r['pas'], r['min'], r['max'], r['ruchy']))
+        if len(ws) > 4:
+            r = ws[-1][3]; print("   %-74s %5.2f %6.0f %5.1f %5.1f %5.0f" % (("najgorsza: " + opis(ws[-1][2]))[:74], r['rms'], r['pas'], r['min'], r['max'], r['ruchy']))
+        # do finału: najlepsza + najlepsza "oszczędna" (≤ 30 ruchów), jeśli inna
+        fin.append((rodz, ws[0][1], ws[0][2]))
+        osz = [w for w in ws if w[3]['ruchy'] <= 30 and w[3]['rms'] < 2.0]
+        if osz and osz[0] is not ws[0]: fin.append((rodz + " [≤30 ruchów]", osz[0][1], osz[0][2]))
+    # ---- odporność
+    nazwy = ["%s | %s" % (rodz, opis(cfg)) for rodz, kl, cfg in fin]
+    zad3 = [(n, kl, cfg, t) for n, (rodz, kl, cfg) in zip(nazwy, fin) for t in TESTY]
+    print("\nETAP 2 – odporność: %d finalistów × %d przypadków × 12 dób = %d symulacji" % (len(fin), len(TESTY), 12 * len(zad3)))
+    with Pool() as pool: w3 = pool.map(_job_odp, zad3, chunksize=2)
     wyn = {}
-    for n, tn, r in w2: wyn.setdefault(n, {})[tn] = r
+    for n, tn, r in w3: wyn.setdefault(n, {})[tn] = r
     rank = []
     for n in nazwy:
-        d = wyn[n]; rm = [d[t[0]]['rms'] for t in TESTY]
-        rank.append(dict(n=n, rms=float(np.mean(rm)), rms_bez_slabego=float(np.mean([x for t, x in zip(TESTY, rm) if 'moc −40' not in t[0]])),
-                         max=max(d[t[0]]['max'] for t in TESTY), min=min(d[t[0]]['min'] for t in TESTY),
-                         pas=float(np.mean([d[t[0]]['pas'] for t in TESTY])), ruchy=float(np.mean([d[t[0]]['ruchy'] for t in TESTY])),
-                         szum=d["czujnik szumi 1,0 K"]['rms'], slabe=d["moc −40 %"]['rms']))
-    rank.sort(key=lambda r: r['rms'])
-    print("\nRANKING ODPORNOŚCI (12 przypadków; RMS* = bez przypadku 'moc −40 %', którego żaden regulator bez nadmuchu nie utrzyma)")
-    print("%-4s %-5s %-5s %-5s %-5s %-6s %-5s %-5s %-5s  %s" % ("lp", "RMS", "RMS*", "max", "min", "w±2K%", "ruchy", "szum", "−40%", "wariant"))
-    for i, r in enumerate(rank):
-        print("%-4d %-5.2f %-5.2f %-5.1f %-5.1f %-6.0f %-5.0f %-5.2f %-5.2f  %s" % (i + 1, r['rms'], r['rms_bez_slabego'], r['max'], r['min'], r['pas'], r['ruchy'], r['szum'], r['slabe'], r['n']))
-    print("\nPARETO – najlepszy wariant przy budżecie ruchów serw na dobę (12 h symulacji ×2):")
-    for lim in [20, 30, 45, 70, 120, 10**6]:
-        c = [r for r in rank if r['ruchy'] * 2 <= lim]
-        if c: print("   ≤ %4s ruchów/dobę: RMS %.2f  max %.1f  %s" % (lim if lim < 10**6 else "∞", c[0]['rms'], c[0]['max'], c[0]['n']))
-    print("\nSZCZEGÓŁY – 10 najlepszych + baza K3")
-    pok = [r['n'] for r in rank[:10]]
-    for r in rank:
-        if 'dwustan 3.58.29 | hist=1, krok=15' in r['n'] and r['n'] not in pok: pok.append(r['n'])
-    print("%-28s" % "przypadek" + "".join(" %6s" % n[:3] for n in pok))
-    for t in TESTY: print("%-28s" % t[0][:28] + "".join(" %6.2f" % wyn[n][t[0]]['rms'] for n in pok))
-    print("%-28s" % "najgorsze max" + "".join(" %6.1f" % max(wyn[n][t[0]]['max'] for t in TESTY) for n in pok))
-    print("%-28s" % "ruchy / 12 h" + "".join(" %6.0f" % np.mean([wyn[n][t[0]]['ruchy'] for t in TESTY]) for n in pok))
-    for n in pok: print("  " + n)
+        d = wyn[n]; rmsy = [d[t[0]]['rms'] for t in TESTY]
+        rank.append((float(np.mean(rmsy)), float(max(d[t[0]]['max'] for t in TESTY)), float(min(d[t[0]]['min'] for t in TESTY)),
+                     float(np.mean([d[t[0]]['pas'] for t in TESTY])), float(np.mean([d[t[0]]['ruchy'] for t in TESTY])), n))
+    rank.sort()
+    print("\nRANKING ODPORNOŚCI (średnia RMS z %d przypadków; max/min = najgorsze; ruchy = średnio na 12 h)" % len(TESTY))
+    print("%-4s %-6s %-5s %-5s %-6s %-5s  %s" % ("lp", "RMS", "max", "min", "w±2K%", "ruchy", "wariant"))
+    for i, (rms, mx, mn, pas, ru, n) in enumerate(rank):
+        print("%-4d %-6.2f %-5.1f %-5.1f %-6.0f %-5.0f  %s" % (i + 1, rms, mx, mn, pas, ru, n))
+    print("\nRANKING Z KARĄ ZA ZUŻYCIE SERW (RMS + 0,005·ruchy, czyli 100 ruchów/12 h = +0,5 K)")
+    rank2 = sorted(rank, key=lambda r: r[0] + 0.005 * r[4])
+    for i, (rms, mx, mn, pas, ru, n) in enumerate(rank2[:15]):
+        print("%-4d %-6.2f (RMS %4.2f, ruchy %3.0f)  %s" % (i + 1, rms + 0.005 * ru, rms, ru, n))
+    print("\nSZCZEGÓŁY (RMS w każdym przypadku) – 10 najlepszych wg odporności + baza")
+    sel = [r[5] for r in rank[:10]]
+    baza = [n for n in nazwy if n.startswith('00')][0]
+    if baza not in sel: sel.append(baza)
+    print("%-32s" % "przypadek" + "".join(" #%-5d" % (i + 1) for i in range(len(sel))))
+    for t in TESTY:
+        print("%-32s" % t[0][:32] + "".join(" %6.2f" % wyn[n][t[0]]['rms'] for n in sel))
+    print("%-32s" % "najgorsze max" + "".join(" %6.1f" % max(wyn[n][t[0]]['max'] for t in TESTY) for n in sel))
+    print("%-32s" % "ruchy (śr.)" + "".join(" %6.0f" % np.mean([wyn[n][t[0]]['ruchy'] for t in TESTY]) for n in sel))
+    for i, n in enumerate(sel): print("  #%d %s" % (i + 1, n))
     print("\nrazem %.0f s" % (time.time() - t0))
 
 if __name__ == '__main__':

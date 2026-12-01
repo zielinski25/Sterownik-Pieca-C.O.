@@ -208,3 +208,28 @@ Nie opłaca się: PWM klapy (1,38, max 65), momentum (1,1–1,2), tablica rozmyt
 (0,94–1,02 – nie lepszy od prostego modelowego), sam timer bez dodatkowych ruchów (min. odstęp 15 min → 0,98 = tyle,
 co predykcja przy cyklu pompy). Regulator modelowy jest odporny na błędny model (b ×0,6/×1,5, Tref 36/48, a i b ×0,6,
 tau 5, q 2 – dodatek na końcu wyniku), bo człon całkujący koryguje punkt równowagi.
+
+## Eksploracja 2 – „sky is the limit” (`eksploracja2.py`, 01.12) – 1878 konfiguracji, 26 000 symulacji, 16 rodzin
+
+Symulator krokowy co 1 min (regulator sam decyduje, kiedy działać), 14 przypadków odporności (dodane: paliwo
+wypalające się −40 %/12 h, dwa dosypania). Rodziny: predykcja kwadratowa / asymetryczna, **zdarzeniowy** (pomiar co
+minutę, ruch gdy przewidywana T wyjdzie z pasma, minimalny odstęp), okres adaptacyjny, krok adaptacyjny (Rprop),
+PD przyrostowy, PID pozycyjny, MPC-lite (model kotła w firmware), uczące się wyprzedzenie, przycisk „dołożyłem”
+(feedforward), czujnik spalin (kaskada i predykcja z mocy), PWM klapy, kombinacje. Wyniki: `eksploracja2-wynik.txt`,
+wykres `eksploracja2-zdarzeniowy.png`.
+
+| regulator | odporność RMS (14 przyp.) | najgorsze max | ruchy/12 h | wymaga |
+|---|---|---|---|---|
+| 3.58.29 K3 | 1,51 | 60,3 | 15 | — |
+| K3 + predykcja 30 (co 21 min) | 1,01 | 58,3 | 17 | 1 zmienna w servo() |
+| **zdarzeniowy** (co 1 min, EMA 0,3, nachylenie z 20 min, lead 30, ruch co ≥10 min, kroki K3) | **0,76** | **56,9** | 29 | timer 1 min + bufor 20 odczytów |
+| PD przyrostowy co 7 min | 0,84 | 57,0 | 70 | timer |
+| MPC-lite co 7 min | 0,91 | 57,8 | 66 | model kotła w firmware |
+| PI + predykcja (3.58.30 wg planu) | 0,89 | 59,4 | 30 | timer/PI |
+| czujnik spalin (kaskada) | 0,95 | 58,1 | 60 | **nowy czujnik** – w tym modelu nic nie daje ponad nachylenie T |
+| przycisk „dołożyłem” | 1,01 (+zdarzeniowy: 0,76) | — | — | zysk ≈ 0 |
+| PWM klapy | 1,32 | 65,4 | 84 | nie |
+
+Wniosek: **regulator zdarzeniowy** bije zaplanowany PI (0,76 vs 0,89) przy tej samej liczbie ruchów, zachowuje
+logikę kroków i nastawy z 3.58.29 (zrozumiałe dla użytkownika) i ma płaskie optimum (tabela wrażliwości w wyniku).
+To jest kandydat na 3.58.30 zamiast PI.
