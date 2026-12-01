@@ -128,7 +128,7 @@ fun QuickCommandsScreen(model: AppModel) {
     }
 }
 
-/** Gotowe żądania dla ryb (Ryby_LED): /api/quick/* — jedno dotknięcie = akcja. */
+/** Gotowe żądania dla ryb (Ryby_LED): api/quick — jedno dotknięcie = akcja. */
 private val SZABLONY_RYBY = listOf(
     "/api/status",
     "/api/quick/led_off",

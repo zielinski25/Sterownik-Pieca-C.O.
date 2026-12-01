@@ -1,10 +1,11 @@
 # PiCommander — KOMPLET (stan prac)
 
-**Stan:** 0.4.0 (2026-11-30) — Panel ESP „wszystko po trochu": ekran Status
+**Stan:** 0.4.1 (2026-11-30) — Panel ESP „wszystko po trochu": ekran Status
 (`/api/status` — czujniki i stan), terminal ryb przez skrót `:8080/terminal`
 w Panelu WWW, szybkie żądania HTTP GET/POST + gotowe przyciski (szablony RYBY
-i CENTRALA). Do tego UI jak RaspController, SSH bez okienka wpisywania,
-pliki, skaner, monitor. **43 testy.**
+i CENTRALA), **ikona aplikacji (SSH + Total Commander)**. Do tego UI jak
+RaspController, SSH bez okienka wpisywania, pliki, skaner, monitor.
+**43 testy.**
 
 **Cel:** aplikacja Android w stylu RaspController, ale pod TWOJE urządzenia w LAN
 (dekoder TV „TV" (zgemmah82h), centrala ESP32, „ryby", drukarka, pozostałe).
@@ -46,6 +47,11 @@ pliki, skaner, monitor. **43 testy.**
   RYBY (`/api/quick/*`) i CENTRALA (`/api/pompa-manual?stan=…`).
   Wzorzec wzięty z Waszych firmware: repo `ryby-led` (Ryby_LED_fi_S3) i
   `main_centrala.cpp`. **43 testy** (43/43 na żywo + smoke HTTP 9/9).
+  **UWAGA: 0.4.0 nie zbudował się na PC** (błąd komentarza — patrz 0.4.1).
+- **0.4.1** — naprawa kompilacji (`/*` w komentarzu KDoc zjadał resztę pliku —
+  „Unclosed comment") + **ikona aplikacji**: dwa panele Total Commandera +
+  tarcza SSH + terminal `>_`, pełny zestaw zasobów (mipmapy, wariant okrągły,
+  adaptive icon). Źródło: `PiCommander/ikona-PiCommander.png`.
   Zamiast pola: pasywna linia polecenia + ▶ dla komend złożonych paskiem
   klawiszy. Tytuł ekranu w jednej linii.
 
@@ -94,3 +100,11 @@ centrala: esp32s3-1DAF40, 192.168.100.108. Rob: 10.207.180.234. 192.168.100.45.
   + ZIP na Dysk. Jedna wersja = jeden komplet.
 - Aplikacja musi działać na KAŻDym Linuksie (busybox) — bez ostrzeżeń
   „nieobsługiwany system" (takie wady miało RaspController).
+- **`/*` w treści komentarza Kotlinu** (np. `/api/quick/*` w KDoc) otwiera
+  ZAGNIEŻDŻONY komentarz — powstaje „Unclosed comment" i reszta pliku znika
+  (0.4.0, budowa na PC). W komentarzach nigdy nie pisz `/*`; bramka brać
+  grep `error` BEZ rozróżniania wielkości liter i przeglądać CAŁY wynik.
+- **Unresolved reference symbolu z TEGO SAMEGO pliku** (np. `private val`
+  widoczna w tej samej pliku) = ZAWSZE realny błąd pliku, nigdy „hałas
+  androidx". Hałas dotyczy TYLKO bibliotek z classpath (androidx, jsch,
+  org.json) i członków zmiennych stanu.

@@ -1,5 +1,22 @@
 # ZMIANY — PiCommander
 
+## 0.4.1 — naprawa kompilacji + ikona aplikacji (2026-11-30)
+
+**UWAGA: 0.4.0 nie zbudował się na PC** (Unclosed comment w QuickCommandsScreen.kt).
+Ta wersja to naprawa + długo wyczekiwana ikona. Kod funkcjonalny bez zmian
+względem 0.4.0 (poza komentarzem).
+
+- **Naprawa kompilacji**: w komentarzu KDoc było `/api/quick/*` — Kotlin traktuje
+  `/*` jako początek **zagnieżdżonego** komentarza i „zjadał" resztę pliku
+  (stąd `Unresolved reference 'SZABLONY_RYBY'` + `Unclosed comment`). Tekst
+  komentarza zmieniony na bezpieczny. Lekcja w KOMPLET.md.
+- **Ikona aplikacji** (wybrana przez użytkownika, motyw „SSH + Total Commander"):
+  dwa panele plików jak w Total Commanderze + tarcza z zamkiem (SSH) + terminal
+  `>_`. Podpięta w manifeście (`android:icon` + `roundIcon`), kompletny zestaw:
+  `mipmap-*` (48–192 px, wariant okrągły), adaptive icon
+  (`mipmap-anydpi-v26` + `drawable/ic_launcher_foreground.png`), kolor tła
+  granat `#051731`. Źródło grafiki: `PiCommander/ikona-PiCommander.png`.
+
 ## 0.4.0 — Panel ESP: status, terminal :8080, gotowe przyciski (2026-11-30)
 
 Zadanie użytkownika: **działać z ESP „wszystko po trochu"** — gotowe przyciski,
