@@ -1,6 +1,9 @@
 # Centrala ESP32-S3 — v3.58.30 „Regulator zdarzeniowy” (co 1 min trend + przewidywanie, korekta czujnika `ogrz`)
 
 **Start: `CZYTAJ-NAJPIERW.txt`.** Zmienia się tylko `src/main_centrala.cpp` (SHA-256 w `SHA256SUMS.txt`).
+**Budowanie:** w `platformio.ini` (env `esp32-s3-n16r8`) dopisz do `build_flags` flagę `-mtext-section-literals` —
+bez niej linker kończy błędem `dangerous relocation: l32r: literal target out of range` (jedna jednostka kompilacji
+przekroczyła zasięg 256 KB instrukcji l32r Xtensa; flaga trzyma literały przy funkcjach, nie zmienia działania). Potem Clean + Build.
 **Domyślnie nowy regulator jest WYŁĄCZONY (`trybRegSerw 0`) — po wgraniu centrala działa jak 3.58.29.**
 
 | Plik | Co |

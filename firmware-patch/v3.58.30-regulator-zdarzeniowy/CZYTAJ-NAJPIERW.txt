@@ -1,8 +1,9 @@
 FIRMWARE CENTRALI 3.58.30 - co zrobic w 3 krokach (SERWA: REGULATOR ZDARZENIOWY - co minute trend + przewidywanie, korekta czujnika)
 ==========================================================================================================================================
 Zmienia sie JEDEN plik: src/main_centrala.cpp
-Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h. Biblioteki i platformio.ini: BEZ ZMIAN
-(platformio.ini CENTRALI: env esp32-s3-n16r8!).
+Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h. Biblioteki: BEZ ZMIAN.
+platformio.ini CENTRALI (env esp32-s3-n16r8): JEDNA LINIA DO DODANIA - patrz KROK 1, pkt 3 (blad linkera
+"dangerous relocation: l32r: literal target out of range" przy budowaniu 01.12).
 
 Ta paczka = 3.58.29 (zakres roboczy serw) + regulator zdarzeniowy. Nic poza regulatorem AUTO serw sie nie zmienia.
 DOMYSLNIE NOWY REGULATOR JEST WYLACZONY (trybRegSerw = 0) - po wgraniu centrala dziala DOKLADNIE jak 3.58.29,
@@ -49,7 +50,19 @@ KROK 1 - WGRANIE
   1. Kopia zapasowa: Documents\PlatformIO\sterownik-co-esp32\src\main_centrala.cpp -> main_centrala-3.58.29.cpp.bak
   2. Podmien src\main_centrala.cpp na plik z tej paczki (SHA-256 w SHA256SUMS.txt):
        powershell: Get-FileHash "$env:USERPROFILE\Documents\PlatformIO\sterownik-co-esp32\src\main_centrala.cpp" -Algorithm SHA256
-  3. PlatformIO: Build + Upload (env esp32-s3-n16r8) albo OTA jak dotad.
+  3. platformio.ini -> w sekcji [env:esp32-s3-n16r8] dopisz do build_flags flage:
+         build_flags =
+             ${env.build_flags}      ; (zostaw to, co juz tam jest - jesli jest)
+             -mtext-section-literals
+     Jesli linii build_flags nie ma - dodaj ja z sama flaga:  build_flags = -mtext-section-literals
+     DLACZEGO: plik main_centrala.cpp jest jedna jednostka kompilacji (2,7 MB zrodla) i jego kod przekroczyl
+     zasieg instrukcji l32r procesora Xtensa (literal musi lezec max 256 KB przed instrukcja). Linker konczy
+     bledem "dangerous relocation: l32r: literal target out of range (try using text-section-literals)" -
+     akurat w FirebaseApp::processAuth(), ale to przypadek: pada funkcja, ktorej literaly wyladowaly
+     najdalej. Flaga -mtext-section-literals kaze kompilatorowi trzymac literaly tuz przy funkcji. Zmiana
+     jest czysto techniczna (uklad kodu w pamieci flash), nie zmienia dzialania programu; dotyczy tez
+     3.58.29 (nigdy nie byla budowana). Po dopisaniu: PlatformIO -> Clean, potem Build (pelna rekompilacja).
+  4. PlatformIO: Build + Upload (env esp32-s3-n16r8) albo OTA jak dotad.
   Albo patch: main_centrala-v3.58.29-do-v3.58.30.patch (-p1) na plik 3.58.29 (SHA 47c79040...).
 
 KROK 2 - PO 5 MINUTACH (WLACZENIE NOWEGO REGULATORA)
