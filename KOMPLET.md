@@ -38,7 +38,7 @@ wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych �
 
 ## Linki Google Drive (folder projektu `12mi44TeZFlcVOc8qw1NPBOH5nSP0mHgz`)
 - `01-Aktualne/SterownikCO-KOMPLET-2026-12-01.zip` — ten komplet
-- `01-Aktualne/SterownikCO-Android-0.31.119-PELNY-PROJEKT.zip` — (link w odpowiedzi czatu / po wgraniu na Drive)
+- `01-Aktualne/SterownikCO-Android-0.31.119-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1YDwvuG_hm5LP5iilAhYKC4KFszU2fEyH/view
 - `03-Android/SterownikCO-Android-0.31.118-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1713ymAvgzYAflMa_6CsD571mh6txqpif/view
 - `03-Android/SterownikCO-Android-0.31.102-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1toCtj8TsqSIhhdWGdGDoX10EPc6WA0jx/view
 - `03-Android/SterownikCO-Android-0.31.101-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1FJFGy05z8NHuWZuLoMSlTaio84GXphAa/view
