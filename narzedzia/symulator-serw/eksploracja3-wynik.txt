@@ -1,0 +1,187 @@
+ETAP 1 – 167 konfiguracji × 12 dób = 2004 symulacji
+(39 s)
+
+== Z0 zdarzeniowy (runda 2) (1 konfiguracji)
+   nastawy (poza zwycięzcą)                                                     RMS  w±2K%   min   max ruchy
+   (zwycięzca rundy 2)                                                         0.53     99  52.5  56.4    28
+
+== Z1 krok proporcjonalny (10 konfiguracji)
+   nastawy (poza zwycięzcą)                                                     RMS  w±2K%   min   max ruchy
+   kp=8                                                                        0.53     99  52.5  56.6    29
+   kp=4                                                                        0.55     99  52.4  56.2    28
+   kp=6                                                                        0.55     99  52.4  56.4    29
+   kp=3                                                                        0.62     98  52.4  56.4    29
+   najgorsza: hist=2, kp=2                                                     1.02     96  52.3  57.2    13
+
+== Z2 odstęp zależny od błędu (27 konfiguracji)
+   nastawy (poza zwycięzcą)                                                     RMS  w±2K%   min   max ruchy
+   odstep_daleko=5                                                             0.52     99  52.5  56.4    28
+   odstep_daleko=7                                                             0.52     99  52.5  56.4    28
+   odchyl=2, odstep_z=20, odstep_o=20, odstep_daleko=7                         0.53     99  52.5  56.2    22
+   odchyl=4, odstep_daleko=7                                                   0.53     99  52.5  56.4    28
+   najgorsza: odchyl=2, odstep_daleko=3                                        0.62     99  52.5  56.4    54
+
+== Z3 filtr alfa-beta (24 konfiguracji)
+   nastawy (poza zwycięzcą)                                                     RMS  w±2K%   min   max ruchy
+   lead=20, fa=0.1, fb=0.02                                                    0.49     99  52.4  56.1    27
+   fa=0.1, fb=0.02                                                             0.51     97  52.3  55.9    39
+   fa=0.2, fb=0.02                                                             0.52     98  52.4  56.3    36
+   lead=20, fa=0.2, fb=0.04                                                    0.53     98  52.4  56.1    39
+   najgorsza: lead=20, fa=0.3, fb=0.005                                        0.99     96  52.3  57.4    36
+
+== Z4 kompensacja ruchów (Smith) (54 konfiguracji)
+   nastawy (poza zwycięzcą)                                                     RMS  w±2K%   min   max ruchy
+   lead=45, odstep_z=5, odstep_o=5, mnoz_g=1.5, tau_est=15                     0.45     98  52.4  55.8    44
+   lead=45, odstep_z=5, odstep_o=5, mnoz_g=1.5, tau_est=10                     0.45     98  52.4  56.1    46
+   odstep_z=5, odstep_o=5, mnoz_g=1.0, tau_est=15                              0.46     99  52.5  56.1    35
+   odstep_z=5, odstep_o=5, mnoz_g=1.5, tau_est=15                              0.46     99  52.5  56.0    31
+   najgorsza: lead=20, odstep_z=5, odstep_o=5, mnoz_g=0.5, tau_est=6           0.63     99  52.5  56.5    49
+
+== Z5 dwa horyzonty (9 konfiguracji)
+   nastawy (poza zwycięzcą)                                                     RMS  w±2K%   min   max ruchy
+   lead2=45, hist2=3                                                           0.53     99  52.5  56.4    28
+   lead2=90, hist2=2                                                           0.53     98  52.3  56.7    38
+   lead2=60, hist2=3                                                           0.53     98  52.5  56.1    30
+   lead2=45, hist2=2                                                           0.54     99  52.5  56.4    29
+   najgorsza: lead2=90, hist2=1.5                                              0.64     96  51.9  56.5    47
+
+== Z6 pozycja docelowa (PD) (36 konfiguracji)
+   nastawy (poza zwycięzcą)                                                     RMS  w±2K%   min   max ruchy
+   hist=0.5, Kp=4, min_ruch=3                                                  0.51     98  52.4  56.3    49
+   hist=0.5, Kp=6, min_ruch=2                                                  0.52     98  52.4  56.2    51
+   hist=0.5, Kp=6, min_ruch=3                                                  0.52     98  52.4  56.2    51
+   Kp=4, min_ruch=5                                                            0.53     99  52.4  56.0    27
+   najgorsza: hist=2, Kp=2, min_ruch=3                                         1.02     97  52.3  57.1    13
+
+== Z7 ochrona czujnika (3 konfiguracji)
+   nastawy (poza zwycięzcą)                                                     RMS  w±2K%   min   max ruchy
+   zamroz_min=6                                                                0.53     99  52.5  56.4    28
+   zamroz_min=12                                                               0.53     99  52.5  56.4    28
+   zamroz_min=20                                                               0.53     99  52.5  56.4    28
+
+== Z9 tablica decyzyjna (domyślna) (3 konfiguracji)
+   nastawy (poza zwycięzcą)                                                     RMS  w±2K%   min   max ruchy
+   okres=10                                                                    0.54     99  52.5  56.3    20
+   okres=15                                                                    0.60     99  52.4  57.0    14
+   okres=7                                                                     0.60     99  52.4  56.5    35
+
+Z8 – strojenie odpornościowe: 500 losowych nastaw × 6 przypadków × 8 dób (39 s)
+   nastawy                                                                    śr. RMS (6 trudnych)
+   skokK=15, skokS=5, mnoznik=1, odstep_z=5, odstep_o=5, alpha=0.8             0.56
+   (zwycięzca rundy 2)                                                         0.58
+   skokS=5, odchyl=4, mnoznik=1, lead=25, odstep_z=5, odstep_o=5, okno=15, al  0.58
+   skokK=20, lead=40, odstep_z=8, odstep_o=5, okno=10, alpha=0.15              0.59
+   skokK=15, odchyl=4, mnoznik=3, lead=25, odstep_z=5, odstep_o=5, alpha=0.5   0.59
+   skokK=20, odchyl=2, mnoznik=1, lead=40, odstep_z=8, alpha=0.5               0.59
+   (zwycięzca rundy 2 dla porównania)                                          0.58
+
+Z9 – uczenie tablicy decyzyjnej (508 s)
+   nauczona tablica (wiersze: błąd przew. <−3,−3..−2,−2..−1,−1..1,1..2,2..3,>3; kolumny: nachylenie <−2,−2..−0.5,−0.5..0.5,0.5..2,>2 K/h):
+      -2 -2 -2 -2 -2
+      -2 -1 -1 -2 -2
+      -1 -1 +0 -1 +0
+      -1 +0 +0 +0 +0
+      +1 +1 +0 +1 +1
+      +1 +1 +2 +2 +1
+      +2 +2 +2 +2 +2
+   śr. RMS (3 przypadki uczące): 0.62
+
+ETAP 2 – odporność: 16 finalistów × 19 przypadków × 12 dób = 3648 symulacji (956 s)
+
+RANKING ODPORNOŚCI (średnia RMS z 19 przypadków; max/min = najgorsze; ruchy = średnio na 12 h)
+lp   RMS    max   min   w±2K%  ruchy  wariant
+1    0.73   60.6  47.1  93     48     Z10 Smith + odstęp zależny | lead=45, odstep_z=5, odstep_o=5, mnoz_g=1.5, tau_est=15, odstep_daleko=5
+2    0.73   60.6  47.1  93     48     Z4 kompensacja ruchów (Smith) | lead=45, odstep_z=5, odstep_o=5, mnoz_g=1.5, tau_est=15
+3    0.78   60.9  47.1  94     27     Z4 kompensacja ruchów (Smith) [≤30 ruchów] | mnoz_g=1.5, tau_est=15
+4    0.80   61.1  47.1  94     29     Z3 filtr alfa-beta | lead=20, fa=0.1, fb=0.02
+5    0.80   60.5  47.1  93     62     Z10 Smith na nastawach Z8 | skokK=15, skokS=5, mnoznik=1, odstep_z=5, odstep_o=5, alpha=0.8, mnoz_g=1.5, tau_e
+6    0.80   61.2  47.1  94     32     Z2 odstęp zależny od błędu | odstep_daleko=5
+7    0.80   60.9  47.1  94     31     Z0 zdarzeniowy (runda 2) | (zwycięzca rundy 2)
+8    0.80   60.9  47.1  94     31     Z8 strojony odpornościowo #2 | (zwycięzca rundy 2)
+9    0.80   60.9  47.1  94     31     Z5 dwa horyzonty | lead2=45, hist2=3
+10   0.80   60.9  47.1  94     31     Z7 ochrona czujnika | zamroz_min=6
+11   0.81   61.1  47.1  93     70     Z8 strojony odpornościowo | skokK=15, skokS=5, mnoznik=1, odstep_z=5, odstep_o=5, alpha=0.8
+12   0.81   61.1  47.1  93     47     Z6 pozycja docelowa (PD) | hist=0.5, Kp=4, min_ruch=3
+13   0.81   60.9  47.1  94     31     Z6 pozycja docelowa (PD) [≤30 ruchów] | Kp=4, min_ruch=5
+14   0.82   61.5  47.1  94     21     Z9 tablica nauczona | okres=10
+15   0.83   60.8  47.1  94     33     Z1 krok proporcjonalny | kp=8
+16   0.83   61.2  47.1  94     22     Z9 tablica decyzyjna (domyślna) | okres=10
+
+SZCZEGÓŁY (RMS w każdym przypadku) – 8 najlepszych + zwycięzca rundy 2
+przypadek                          #1     #2     #3     #4     #5     #6     #7     #8    
+nominalnie                           0.45   0.45   0.49   0.49   0.50   0.52   0.53   0.53
+klapa nasyca się przy 35°            0.37   0.37   0.45   0.46   0.42   0.49   0.49   0.49
+klapa nasyca się przy 60°            0.60   0.60   0.64   0.57   0.64   0.66   0.65   0.65
+moc +40 %                            0.32   0.32   0.42   0.45   0.41   0.44   0.43   0.43
+moc +80 %                            0.34   0.34   0.47   0.57   0.51   0.49   0.50   0.50
+moc −40 %                            2.26   2.26   2.14   2.09   2.32   2.15   2.15   2.15
+ogień wolniejszy (tau 30)            0.53   0.53   0.67   0.75   0.60   0.76   0.71   0.71
+przeciek klapy 0,60                  0.48   0.48   0.59   0.53   0.56   0.50   0.51   0.51
+start przegrzany 62 °C               0.49   0.49   0.48   0.82   0.46   0.59   0.63   0.63
+start zimny 45 °C, klapa 0           0.55   0.55   0.56   0.57   0.59   0.60   0.61   0.61
+czujnik szumi 1,0 K                  0.52   0.52   0.60   0.63   0.62   0.66   0.64   0.64
+zakłócenia ±45 %                     0.81   0.81   0.84   0.81   0.88   0.86   0.87   0.87
+paliwo wypala się (−40 %/12 h)       1.23   1.23   1.25   1.23   1.24   1.24   1.25   1.25
+dwa dosypania (+30 % o 4 h i 8 h)    0.36   0.36   0.46   0.45   0.45   0.46   0.46   0.46
+rozpalanie od 30 °C, klapa 180       1.04   1.04   1.02   0.98   1.04   1.03   1.04   1.04
+zmiana zadanej 55→60 w 6 h           1.74   1.74   1.75   1.70   1.77   1.72   1.75   1.75
+podmuchy wiatru ±25 %                0.39   0.39   0.46   0.47   0.47   0.44   0.46   0.46
+czujnik zamrożony 30 min (5 h)       0.45   0.45   0.49   0.49   0.50   0.52   0.51   0.51
+szum 1,5 K + zakłócenia ±45 %        1.00   1.00   1.06   1.05   1.18   1.04   1.07   1.07
+najgorsze max                        60.6   60.6   60.9   61.1   60.5   61.2   60.9   60.9
+ruchy (śr.)                            48     48     27     29     62     32     31     31
+  #1 Z10 Smith + odstęp zależny | lead=45, odstep_z=5, odstep_o=5, mnoz_g=1.5, tau_est=15, odstep_daleko=5
+  #2 Z4 kompensacja ruchów (Smith) | lead=45, odstep_z=5, odstep_o=5, mnoz_g=1.5, tau_est=15
+  #3 Z4 kompensacja ruchów (Smith) [≤30 ruchów] | mnoz_g=1.5, tau_est=15
+  #4 Z3 filtr alfa-beta | lead=20, fa=0.1, fb=0.02
+  #5 Z10 Smith na nastawach Z8 | skokK=15, skokS=5, mnoznik=1, odstep_z=5, odstep_o=5, alpha=0.8, mnoz_g=1.5, tau_est=15
+  #6 Z2 odstęp zależny od błędu | odstep_daleko=5
+  #7 Z0 zdarzeniowy (runda 2) | (zwycięzca rundy 2)
+  #8 Z8 strojony odpornościowo #2 | (zwycięzca rundy 2)
+
+PEŁNE NASTAWY FINALISTÓW:
+  Z0 zdarzeniowy (runda 2) | (zwycięzca rundy 2)
+      Zdarzeniowy {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'lead': 30, 'odstep_z': 10, 'odstep_o': 10, 'okno': 20, 'alpha': 0.3}
+  Z1 krok proporcjonalny | kp=8
+      ZdProp {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'lead': 30, 'odstep_z': 10, 'odstep_o': 10, 'okno': 20, 'alpha': 0.3, 'kp': 8}
+  Z2 odstęp zależny od błędu | odstep_daleko=5
+      ZdOdstep {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'lead': 30, 'odstep_z': 10, 'odstep_o': 10, 'okno': 20, 'alpha': 0.3, 'odstep_daleko': 5}
+  Z3 filtr alfa-beta | lead=20, fa=0.1, fb=0.02
+      ZdAlfaBeta {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'lead': 20, 'odstep_z': 10, 'odstep_o': 10, 'okno': 20, 'alpha': 0.3, 'fa': 0.1, 'fb': 0.02}
+  Z4 kompensacja ruchów (Smith) | lead=45, odstep_z=5, odstep_o=5, mnoz_g=1.5, tau_est=15
+      ZdSmith {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'lead': 45, 'odstep_z': 5, 'odstep_o': 5, 'okno': 20, 'alpha': 0.3, 'mnoz_g': 1.5, 'tau_est': 15}
+  Z4 kompensacja ruchów (Smith) [≤30 ruchów] | mnoz_g=1.5, tau_est=15
+      ZdSmith {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'lead': 30, 'odstep_z': 10, 'odstep_o': 10, 'okno': 20, 'alpha': 0.3, 'mnoz_g': 1.5, 'tau_est': 15}
+  Z5 dwa horyzonty | lead2=45, hist2=3
+      ZdDwaHoryzonty {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'lead': 30, 'odstep_z': 10, 'odstep_o': 10, 'okno': 20, 'alpha': 0.3, 'lead2': 45, 'hist2': 3}
+  Z6 pozycja docelowa (PD) | hist=0.5, Kp=4, min_ruch=3
+      ZdPD {'hist': 0.5, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'lead': 30, 'odstep_z': 10, 'odstep_o': 10, 'okno': 20, 'alpha': 0.3, 'Kp': 4, 'min_ruch': 3}
+  Z6 pozycja docelowa (PD) [≤30 ruchów] | Kp=4, min_ruch=5
+      ZdPD {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'lead': 30, 'odstep_z': 10, 'odstep_o': 10, 'okno': 20, 'alpha': 0.3, 'Kp': 4, 'min_ruch': 5}
+  Z7 ochrona czujnika | zamroz_min=6
+      ZdOchrona {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'lead': 30, 'odstep_z': 10, 'odstep_o': 10, 'okno': 20, 'alpha': 0.3, 'zamroz_min': 6}
+  Z9 tablica decyzyjna (domyślna) | okres=10
+      Tablica {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'lead': 30, 'odstep_z': 10, 'odstep_o': 10, 'okno': 20, 'alpha': 0.3, 'okres': 10}
+  Z8 strojony odpornościowo | skokK=15, skokS=5, mnoznik=1, odstep_z=5, odstep_o=5, alpha=0.8
+      Zdarzeniowy {'hist': 1, 'skokK': 15, 'skokS': 5, 'odchyl': 3, 'mnoznik': 1, 'lead': 30, 'odstep_z': 5, 'odstep_o': 5, 'okno': 20, 'alpha': 0.8}
+  Z8 strojony odpornościowo #2 | (zwycięzca rundy 2)
+      Zdarzeniowy {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'lead': 30, 'odstep_z': 10, 'odstep_o': 10, 'okno': 20, 'alpha': 0.3}
+  Z9 tablica nauczona | okres=10
+      Tablica {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'lead': 30, 'odstep_z': 10, 'odstep_o': 10, 'okno': 20, 'alpha': 0.3, 'okres': 10}
+  Z10 Smith + odstęp zależny | lead=45, odstep_z=5, odstep_o=5, mnoz_g=1.5, tau_est=15, odstep_daleko=
+      ZdSmithOdstep {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'lead': 45, 'odstep_z': 5, 'odstep_o': 5, 'okno': 20, 'alpha': 0.3, 'mnoz_g': 1.5, 'tau_est': 15, 'odstep_daleko': 5}
+  Z10 Smith na nastawach Z8 | skokK=15, skokS=5, mnoznik=1, odstep_z=5, odstep_o=5, alpha=0.8, mnoz_g=
+      ZdSmith {'hist': 1, 'skokK': 15, 'skokS': 5, 'odchyl': 3, 'mnoznik': 1, 'lead': 30, 'odstep_z': 5, 'odstep_o': 5, 'okno': 20, 'alpha': 0.8, 'mnoz_g': 1.5, 'tau_est': 15}
+
+razem 1024 s
+
+DODATEK – zapas mocy przy katMaxKlapy 36 (model nominalny, syberek 90)
+  klapa 36° → u = 0,915 → temperatura równowagi 60,1 °C
+  klapa ≥45° → u = 1,000 → temperatura równowagi 61,8 °C
+  Wniosek: zadana 55 °C ma zapas, zadana 60 °C jest na granicy możliwości klapy 36° – dojście 55→60 trwa ~3 h
+  (stąd RMS ~1,7 w przypadku "zmiana zadanej" dla WSZYSTKICH regulatorów – to nie wina regulatora, tylko brak mocy).
+  Kto chce grzać 60 °C, powinien podnieść katMaxKlapy do ~45–50.
+
+  Rozpalanie od 30 °C (klapa 180 → AUTO): dojście do 55 °C w ~3,5 h, bez przeregulowania (max 55,3–55,7) – patrz eksploracja3-smith.png.
+  Czujnik zamrożony 30 min: zdarzeniowy sam z siebie przestaje ruszać (nachylenie = 0, przewidywanie = ostatnia wartość),
+  dodatkowa ochrona Z7 nic nie zmienia (identyczny wynik).

@@ -233,3 +233,41 @@ wykres `eksploracja2-zdarzeniowy.png`.
 Wniosek: **regulator zdarzeniowy** bije zaplanowany PI (0,76 vs 0,89) przy tej samej liczbie ruchów, zachowuje
 logikę kroków i nastawy z 3.58.29 (zrozumiałe dla użytkownika) i ma płaskie optimum (tabela wrażliwości w wyniku).
 To jest kandydat na 3.58.30 zamiast PI.
+
+## Eksploracja 3 – ulepszenia regulatora zdarzeniowego (`eksploracja3.py`)
+
+Punkt wyjścia: zwycięzca rundy 2 (zdarzeniowy co 1 min, lead 30, odstęp 10/10, okno 20, EMA 0,3, kroki K3).
+Pytanie: da się go jeszcze poprawić? 11 pomysłów (Z0–Z10), 19 przypadków odporności (14 z rundy 2 + rozpalanie
+od 30 °C, zmiana zadanej 55→60, podmuchy wiatru ±25 %, czujnik zamrożony 30 min, szum 1,5 K + zakłócenia ±45 %).
+Uruchomienie: `python3 eksploracja3.py > eksploracja3-wynik.txt` (~19 min, 8 rdzeni; `--szybko` ~3 min).
+
+| lp | wariant | RMS (19 przyp.) | najgorsze max | ruchy/12 h |
+|---|---|---|---|---|
+| 1 | **Z4 kompensacja własnych ruchów (Smith)** lead 45, odstęp 5/5, wzmocnienie ×1,5, tau 15 | **0,73** | 60,6 | 48 |
+| 3 | Z4 Smith na nastawach rundy 2 (odstęp 10/10) | 0,78 | 60,9 | 27 |
+| 4 | Z3 filtr alfa-beta zamiast EMA+regresji | 0,80 | 61,1 | 29 |
+| 7 | **Z0 zdarzeniowy (runda 2) – odniesienie** | **0,80** | 60,9 | 31 |
+| – | Z2 odstęp zależny od błędu, Z5 dwa horyzonty, Z7 ochrona czujnika | 0,80 | – | 31–32 |
+| 11 | Z8 strojenie odpornościowe (500 losowych nastaw) | 0,81 | 61,1 | 70 |
+| 12 | Z6 pozycja docelowa (PD) | 0,81 | 61,1 | 47 |
+| 14 | Z9 tablica decyzyjna 7×5 nauczona (hill-climbing) | 0,82 | 61,5 | 21 |
+| 15 | Z1 krok proporcjonalny do błędu | 0,83 | 60,8 | 33 |
+
+Wnioski:
+* **Regulator zdarzeniowy z rundy 2 jest już blisko optimum.** Żadna zmiana nie daje skoku – najlepsza (Smith)
+  poprawia RMS o 9 % kosztem +55 % ruchów serw. Strojenie losowe (Z8) i uczenie tablicy (Z9) nie znalazły nic
+  lepszego niż nastawy ręczne – to dobry znak, że nastawy nie są przypadkowe.
+* Kompensacja własnych ruchów (Smith) = do przewidywania dodajemy skutek ruchów, które już wykonaliśmy, a których
+  czujnik jeszcze nie widzi (0,14 K/h na 1° klapy, 0,10 K/h na 1° syberka, zanik 15 min). Dzięki temu regulator
+  nie "dokłada" drugiego kroku, zanim pierwszy zadziała. Zysk głównie przy dużej mocy (+80 %: 0,34 vs 0,50)
+  i po dosypaniu (0,36 vs 0,46). Kandydat na 3.58.31, jeśli zdarzeniowy w praktyce będzie "dokładał" za dużo.
+* **Zadana 60 °C jest na granicy klapy 36°** – równowaga przy klapie 36 i syberku 90 to w modelu 60,1 °C;
+  dojście 55→60 trwa ~3 h dla każdego regulatora. Kto chce 60 °C, musi podnieść `katMaxKlapy` do ~45–50.
+* Rozpalanie od 30 °C: 3,5 h do 55 °C, bez przeregulowania (max 55,3–55,7).
+* Czujnik zamrożony (stała wartość 30 min): zdarzeniowy sam przestaje ruszać serwami (nachylenie 0) –
+  osobna ochrona niepotrzebna. Dodatkowo: warto w firmware traktować brak zmiany odczytu >20 min jako
+  usterkę czujnika i przejść na bezpieczne 0/90.
+* Moc −40 % (2,1–2,3) i wypalanie paliwa (1,2) pozostają nierozwiązywalne regulacją – to brak paliwa/ciągu.
+
+Wykres: `eksploracja3-smith.png` (nominalnie, zmiana zadanej, rozpalanie od 30 °C).
+Rekomendacja dla 3.58.30 bez zmian: regulator zdarzeniowy z rundy 2 (prostszy, 31 ruchów); Smith jako opcja później.
