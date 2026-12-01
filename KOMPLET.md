@@ -1,4 +1,4 @@
-# SterownikCO — KOMPLET (stan na 1.12.2026, wyd. 11)
+# SterownikCO — KOMPLET (stan na 1.12.2026, wyd. 12)
 
 Jedno miejsce z wszystkim, co potrzebne do odtworzenia każdego elementu systemu.
 Źródłem prawdy jest **to repozytorium** (`zielinski25/Sterownik-Pieca-C.O.`, gałąź
@@ -7,9 +7,10 @@ Jedno miejsce z wszystkim, co potrzebne do odtworzenia każdego elementu systemu
 
 | element | wersja | gdzie w repo | gdzie w ZIP-ie KOMPLET | stan na sprzęcie |
 |---|---|---|---|---|
-| Aplikacja Android | **0.31.118** (`com.sterownikco.pro`) | `android/` | `android-0.31.118/` | 0.31.102 zbudowana 28.11 na PC; zbuduj i zainstaluj 0.31.118 (zakres roboczy serw: wiersze „Kąt klapy = 100 %” / „Kąt syberka = 0 %”, procenty względem zakresu; zawiera 0.31.103–117) |
-| Centrala ESP32-S3 | **v3.58.31** (`main_centrala.cpp`) | `firmware-patch/v3.58.31-telegram-nastawy/` | `centrala-3.58.31/` | dostarczona 1.12 (Telegram: `/ustaw pole wartość`, `/nastawy`, `/regulator 1|0`, przyciski regulatora w menu Tryb Serwa, linia Regulator w `/status`; zawiera 3.58.24–30) — **wgrać i włączyć regulator przez Telegram** (`/ustaw wyprzedzenieServo 30`, `/ustaw minOdstepServo 15`, `/regulator 1`); `platformio.ini` z `-mtext-section-literals` |
-| Centrala — 3.58.30 | v3.58.30 | `firmware-patch/v3.58.30-regulator-zdarzeniowy/` | — | **wgrana 1.12 ~11:30** (regulator zdarzeniowy, domyślnie wyłączony); baza 3.58.31 |
+| Aplikacja Android | **0.31.119** (`com.sterownikco.pro`) | `android/` | `android-0.31.119/` | 0.31.102 zbudowana 28.11 na PC; zbuduj i zainstaluj 0.31.119 (Serwa → Automatyka → sekcja „Regulator zdarzeniowy”: WŁ/WYŁ, wyprzedzenie, minimalny odstęp ruchów — koniec z Terminalem; zawiera 0.31.103–118) |
+| Centrala ESP32-S3 | **v3.58.32** (`main_centrala.cpp`) | `firmware-patch/v3.58.32-telegram-przyciski/` | `centrala-3.58.32/` | dostarczona 1.12 (Telegram: `/nastawy` = raport **z przyciskami − / +** dla każdej nastawy, 2 strony: regulator/temperatury i kąty/skoki/pompa; klik = zapis + odświeżone menu; zawiera 3.58.24–31) — **wgrać OTA**; `platformio.ini` bez zmian (`-mtext-section-literals`) |
+| Centrala — 3.58.31 | v3.58.31 | `firmware-patch/v3.58.31-telegram-nastawy/` | — | **wgrana 1.12 ~12:35 OTA** (Telegram `/ustaw`, `/nastawy`, `/regulator`, linia Regulator w `/status`); regulator zdarzeniowy WŁĄCZONY (wyprzedzenie 30, odstęp 15); baza 3.58.32 |
+| Centrala — 3.58.30 | v3.58.30 | `firmware-patch/v3.58.30-regulator-zdarzeniowy/` | — | wgrana 1.12 ~11:30 (regulator zdarzeniowy); baza 3.58.31 |
 | Centrala — 3.58.29 | v3.58.29 | `firmware-patch/v3.58.29-zakres-serw/` | — | baza 3.58.30 (zakres roboczy serw); ZIP zastąpiony przez 3.58.30 |
 | Centrala — poprzednia | v3.58.23 | `firmware-patch/v3.58.23-dht22-u2/` | `centrala-3.58.23-WGRANA/` | **wgrana** (potwierdzona telemetrią 28.11) |
 | Panel LCD (ESP32 + ILI9341) | **v1.5.20** | `LCD-Centrali/` (pełny projekt PlatformIO) | `panel-lcd-1.5.20/` | wgrana v1.5.20 (test dźwięku — czeka na raport) |
@@ -37,10 +38,11 @@ wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych �
 
 ## Linki Google Drive (folder projektu `12mi44TeZFlcVOc8qw1NPBOH5nSP0mHgz`)
 - `01-Aktualne/SterownikCO-KOMPLET-2026-12-01.zip` — ten komplet
+- `01-Aktualne/SterownikCO-Android-0.31.119-PELNY-PROJEKT.zip` — (link w odpowiedzi czatu / po wgraniu na Drive)
 - `03-Android/SterownikCO-Android-0.31.118-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1713ymAvgzYAflMa_6CsD571mh6txqpif/view
 - `03-Android/SterownikCO-Android-0.31.102-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1toCtj8TsqSIhhdWGdGDoX10EPc6WA0jx/view
 - `03-Android/SterownikCO-Android-0.31.101-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1FJFGy05z8NHuWZuLoMSlTaio84GXphAa/view
-- centrala 3.58.31 (Telegram nastawy + regulator zdarzeniowy + 3.58.24–30) — https://drive.google.com/file/d/1ooZZHweJ7bDXiP-Ksw7_kl-AGPCW7QSQ/view
+- centrala 3.58.32 (Telegram przyciski − / + ; zawiera 3.58.24–31) — https://drive.google.com/file/d/1aDYyDvnE6-ZR4YOPV6YRDkMClkBz5wWZ/view
 - `01-Aktualne/platformio.ini` (centrala, z `-mtext-section-literals`; prywatny — hasło OTA) — https://drive.google.com/file/d/1eOx7c8VAJ9u_yHTxn4zIk5rHSUbPbxjV/view
 - centrala 3.58.23 (wgrana) — https://drive.google.com/file/d/17O3jMP5VaUH4AiLQzUrD38VnGd9MsJjK/view
 - centrala 3.58.22 (wgrana) — https://drive.google.com/file/d/1WRhl6mJILSxPY1HII7Qv5omfDtFuhjLE/view
