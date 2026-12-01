@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propozycja 0.31.122 — wykres regulatora</title>
+<style>
+  :root { --bg:#070d1a; --card:#0d1626; --line:#1b2a44; --txt:#e5edf8; --mut:#8ea0bb; --acc:#22d3ee; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#04080f; color:var(--txt); font:15px/1.4 system-ui, Segoe UI, Roboto, sans-serif; }
+  .page { display:flex; gap:26px; padding:18px; justify-content:center; flex-wrap:wrap; align-items:flex-start; }
+  .phone { width:400px; background:var(--bg); border:2px solid #1e293b; border-radius:34px; padding:18px 12px 20px; box-shadow:0 20px 60px rgba(0,0,0,.6); }
+  .bar { display:flex; justify-content:space-between; color:var(--mut); font-size:12px; padding:0 10px 10px; }
+  h2 { margin:4px 10px 0; font-size:19px; letter-spacing:.5px; }
+  .sub { margin:0 10px 10px; color:var(--mut); font-size:12px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:12px; margin:0 0 10px; }
+  .chips { display:flex; gap:6px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; }
+  .chip { flex:0 0 auto; border:1px solid var(--line); border-radius:12px; padding:6px 10px; font-size:12px; font-weight:600; color:var(--mut); cursor:pointer; white-space:nowrap; background:#0a1322; }
+  .chip i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; vertical-align:middle; }
+  .chip.on { color:var(--txt); border-color:#2b3b5c; background:#111d33; }
+  canvas { width:100%; display:block; border-radius:12px; background:#0a1324; }
+  .tools { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .tog { border:1px solid var(--line); border-radius:10px; padding:5px 9px; font-size:11.5px; color:var(--mut); cursor:pointer; background:#0a1322; }
+  .tog.on { color:var(--acc); border-color:var(--acc); background:#0b1f2b; }
+  .an h4 { margin:0 0 8px; font-size:11px; letter-spacing:1.2px; color:var(--acc); }
+  .kpis { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+  .kpi { background:#0a1322; border:1px solid var(--line); border-radius:12px; padding:8px 10px; }
+  .kpi b { display:block; font-size:20px; font-variant-numeric:tabular-nums; }
+  .kpi span { font-size:11px; color:var(--mut); }
+  .kpi.bad b { color:#f87171; } .kpi.ok b { color:#4ade80; } .kpi.warn b { color:#fbbf24; }
+  .verdict { margin-top:8px; font-size:12.5px; color:var(--mut); border-left:3px solid var(--acc); padding-left:8px; }
+  .panel { width:340px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px 16px; font-size:13.5px; }
+  .panel h3 { margin:0 0 6px; font-size:12px; letter-spacing:1.2px; color:var(--mut); text-transform:uppercase; }
+  .panel label { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:8px 0; color:var(--mut); }
+  .panel b { color:var(--txt); font-variant-numeric:tabular-nums; }
+  input[type=range] { width:150px; accent-color:var(--acc); }
+  .panel .chk { display:flex; gap:8px; align-items:center; cursor:pointer; margin:8px 0; color:var(--mut); }
+  .panel .chk input { accent-color:var(--acc); }
+  .what { margin-top:12px; font-size:13px; color:var(--mut); }
+  .what li { margin:5px 0; } .what b { color:var(--acc); }
+  .tip { position:fixed; pointer-events:none; background:#111c30; border:1px solid var(--line); border-radius:8px; padding:6px 9px; font-size:12px; display:none; white-space:pre; z-index:9; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="phone">
+    <div class="bar"><span id="clock">16:03</span><span>● LIVE</span></div>
+    <h2>WYKRESY TELEMETRII</h2>
+    <p class="sub">propozycja 0.31.122 — regulator na wykresie</p>
+
+    <div class="card">
+      <div class="chips" id="chips">
+        <span class="chip on" data-s="ogrz"><i style="background:#f05f73"></i>Ogrz.</span>
+        <span class="chip on" data-s="tkor"><i style="background:#f3f4f6"></i>Kocioł wg reg.</span>
+        <span class="chip on" data-s="pred"><i style="background:#e879f9"></i>Oczekiwana</span>
+        <span class="chip" data-s="tf"><i style="background:#94a3b8"></i>Tf</span>
+        <span class="chip on" data-s="ruch"><i style="background:#60a5fa"></i>Ruchy reg.</span>
+      </div>
+      <canvas id="c" height="430"></canvas>
+      <div class="tools">
+        <span class="tog on" data-t="cel">◎ Celownik „dokąd zmierza”</span>
+        <span class="tog on" data-t="kier">▲▼ Kierunek ruchu</span>
+        <span class="tog on" data-t="pompa">| Załączenia pompy</span>
+        <span class="tog" data-t="b">⇥ Prognoza vs rzeczywistość</span>
+      </div>
+    </div>
+
+    <div class="card an">
+      <h4>ANALIZA — OSTATNIE <span id="anWin">90</span> MIN</h4>
+      <div class="kpis">
+        <div class="kpi" id="k1"><b>—</b><span>czas w paśmie</span></div>
+        <div class="kpi" id="k2"><b>—</b><span>śr. błąd prognozy</span></div>
+        <div class="kpi" id="k3"><b>—</b><span>ruchy · pod prąd</span></div>
+      </div>
+      <div class="verdict" id="verdict"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Symulacja</h3>
+    <label>Teraz <b id="vNow"></b><input type="range" id="now" min="40" max="180" value="125"></label>
+    <label class="chk"><input type="checkbox" id="anim"> animuj</label>
+    <label>Wyprzedzenie <b id="vW"></b><input type="range" id="W" min="0" max="60" step="5" value="20"></label>
+    <label>Histereza <b id="vH"></b><input type="range" id="H" min="0.5" max="3" step="0.5" value="1"></label>
+    <label>Odstęp ruchów <b id="vO"></b><input type="range" id="O" min="5" max="30" step="5" value="15"></label>
+    <label class="chk"><input type="checkbox" id="old"> pokaż jak jest dziś (0.31.120) — bez dodatków</label>
+
+    <div class="what">
+      <h3>Co jest nowe</h3>
+      <ul>
+        <li><b>Celownik</b> — jedna strzałka od ostatniego punktu do prognozy za W min; oś wydłużona o W, tło za „teraz” przyciemnione. Celuje w pasmo = spokój; poza = zaraz ruch.</li>
+        <li><b>▲ / ▼</b> — otwarcie / domknięcie, wyliczane z pozycji serw w próbce.</li>
+        <li><b>Kreski pompy</b> — momenty, gdy czujnik „mówi prawdę”; po nich oceniasz poprawkę regulatora.</li>
+        <li><b>Prognoza vs rzeczywistość</b> — włącznik: fioletowa przesunięta w prawo, z ogonem w przyszłość.</li>
+        <li><b>Analiza</b> — trzy liczby zamiast drugiego wykresu.</li>
+      </ul>
+      <p>Najedź na wykres, żeby zobaczyć podpowiedź.</p>
+    </div>
+  </div>
+</div>
+<div class="tip" id="tip"></div>
+
+<script src="sim.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const START = 13 * 60 + 30, ZAD = 55;
+const hhmm = m => { const t = START + m; return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+const series = { ogrz: true, tkor: true, pred: true, tf: false, ruch: true };
+const tools = { cel: true, kier: true, pompa: true, b: false };
+let data = [], now, X, Y, xMax, pad = { l: 40, r: 14, t: 16, b: 28 };
+
+function run() {
+  data = SymRegulator.symuluj({ minut: 180, zad: ZAD, hist: +$('H').value, odstep: +$('O').value, odchyl: 3, mnoznik: 2, W: +$('W').value });
+  draw();
+}
+function setup(cv) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = +cv.getAttribute('height');
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + 'px';
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return { g, w, h };
+}
+
+function draw() {
+  now = +$('now').value;
+  const old = $('old').checked;
+  const H = +$('H').value;
+  $('vNow').textContent = hhmm(now); $('vW').textContent = $('W').value + ' min'; $('vH').textContent = $('H').value + ' °C'; $('vO').textContent = $('O').value + ' min';
+  $('clock').textContent = hhmm(now);
+  document.querySelectorAll('.tog').forEach(t => t.style.display = old ? 'none' : '');
+  const vis = data.slice(0, now), last = vis[vis.length - 1];
+  const W = last.W;
+  const cel = !old && tools.cel, kier = !old && tools.kier, pompa = !old && tools.pompa, b = !old && tools.b;
+  const tail = (cel || b) ? W : 0;
+  const { g, w, h } = setup($('c'));
+  const x0 = Math.max(0, now - 95);
+  xMax = now + tail;
+  const yMin = 45, yMaxV = 61;
+  X = m => pad.l + ((m - x0) / (xMax - x0)) * (w - pad.l - pad.r);
+  Y = t => pad.t + (1 - (t - yMin) / (yMaxV - yMin)) * (h - pad.t - pad.b);
+  g.clearRect(0, 0, w, h);
+
+  g.font = '11px system-ui'; g.textBaseline = 'middle'; g.textAlign = 'right';
+  for (let t = yMin; t <= yMaxV; t += 1) { g.strokeStyle = t % 2 ? '#101a2d' : '#17233a'; g.beginPath(); g.moveTo(pad.l, Y(t)); g.lineTo(w - pad.r, Y(t)); g.stroke(); if (t % 2 === 1) { g.fillStyle = '#6b7c97'; g.fillText(t + '°', pad.l - 5, Y(t)); } }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  for (let m = Math.ceil(x0 / 15) * 15; m <= xMax; m += 15) { g.fillStyle = m > now ? '#3b4761' : '#6b7c97'; g.fillText(hhmm(m), X(m), h - pad.b + 7); }
+
+  g.fillStyle = 'rgba(148,163,184,0.13)'; g.fillRect(pad.l, Y(ZAD + H), w - pad.l - pad.r, Y(ZAD - H) - Y(ZAD + H));
+  g.setLineDash([3, 4]); g.strokeStyle = '#64748b'; g.beginPath(); g.moveTo(pad.l, Y(ZAD)); g.lineTo(w - pad.r, Y(ZAD)); g.stroke(); g.setLineDash([]);
+
+  if (tail) { g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(X(now), pad.t, X(xMax) - X(now), h - pad.t - pad.b); g.fillStyle = '#22d3ee'; g.font = '10px system-ui'; g.textAlign = 'left'; g.fillText('za ' + W + ' min', X(now) + 4, pad.t + 1); }
+
+  const line = (pts, color, dash, width, alpha) => {
+    g.save(); g.globalAlpha = alpha ?? 1; g.strokeStyle = color; g.lineWidth = width; g.setLineDash(dash); g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); let f = true;
+    for (const p of pts) { if (p[0] < x0 - 1) continue; if (f) { g.moveTo(X(p[0]), Y(p[1])); f = false; } else g.lineTo(X(p[0]), Y(p[1])); } g.stroke(); g.restore();
+  };
+
+  // kreski pompy
+  if (pompa) for (const d of vis) if (d.pompa && d.m >= x0) { g.save(); g.strokeStyle = '#38bdf8'; g.globalAlpha = .55; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(d.m), h - pad.b); g.lineTo(X(d.m), h - pad.b - 7); g.stroke(); g.restore(); }
+
+  // ruchy
+  if (series.ruch) for (const d of vis) if (d.ruch && d.m >= x0) {
+    g.save(); g.strokeStyle = '#60a5fa'; g.setLineDash([5, 5]); g.lineWidth = 1.3; g.globalAlpha = .85; g.beginPath(); g.moveTo(X(d.m), pad.t); g.lineTo(X(d.m), h - pad.b - 12); g.stroke(); g.restore();
+    g.fillStyle = '#60a5fa'; g.beginPath(); const yb = h - pad.b - 11, x = X(d.m);
+    if (!kier || d.ruch > 0) { g.moveTo(x - 6, yb); g.lineTo(x + 6, yb); g.lineTo(x, yb - 10); } else { g.moveTo(x - 6, yb - 10); g.lineTo(x + 6, yb - 10); g.lineTo(x, yb); }
+    g.fill();
+  }
+
+  if (series.ogrz) { // wypełnienie jak w aplikacji
+    g.save(); g.beginPath(); let f = true; for (const d of vis) { if (d.m < x0 - 1) continue; if (f) { g.moveTo(X(d.m), Y(d.Tsur)); f = false; } else g.lineTo(X(d.m), Y(d.Tsur)); }
+    g.lineTo(X(last.m), h - pad.b); g.lineTo(X(Math.max(x0, 0)), h - pad.b); g.closePath();
+    const gr = g.createLinearGradient(0, Y(56), 0, h - pad.b); gr.addColorStop(0, 'rgba(240,95,115,0.22)'); gr.addColorStop(1, 'rgba(240,95,115,0)'); g.fillStyle = gr; g.fill(); g.restore();
+    line(vis.map(d => [d.m, d.Tsur]), '#f05f73', [], 2.6);
+  }
+  if (series.tkor) line(vis.map(d => [d.m, d.Tk]), '#f3f4f6', [6, 4], 1.7);
+  if (series.tf) line(vis.map(d => [d.m, d.Tf]), '#94a3b8', [2, 4], 1.5);
+  if (series.pred) {
+    if (!b) line(vis.map(d => [d.m, d.pred]), '#e879f9', [2, 4], 2.1);
+    else {
+      const past = [], fut = [];
+      for (const d of vis) { const x = d.m + d.W; (x <= now ? past : fut).push([x, d.pred]); }
+      line(past, '#e879f9', [2, 4], 2.1);
+      if (fut.length) { if (past.length) fut.unshift(past[past.length - 1]); line(fut, '#e879f9', [2, 4], 2.1, .5); }
+    }
+  }
+
+  // celownik
+  if (cel && series.pred) {
+    const x1 = X(last.m), y1 = Y(last.Tf), x2 = X(last.m + W), y2 = Y(last.pred);
+    const inBand = Math.abs(last.pred - ZAD) <= H;
+    const col = inBand ? '#4ade80' : (last.pred > ZAD ? '#fb923c' : '#38bdf8');
+    g.save(); g.strokeStyle = g.fillStyle = col; g.lineWidth = 2.6; g.shadowColor = col; g.shadowBlur = 8;
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    const a = Math.atan2(y2 - y1, x2 - x1), s = 11;
+    g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - s * Math.cos(a - .45), y2 - s * Math.sin(a - .45)); g.lineTo(x2 - s * Math.cos(a + .45), y2 - s * Math.sin(a + .45)); g.closePath(); g.fill();
+    g.beginPath(); g.arc(x1, y1, 4, 0, 7); g.fill(); g.restore();
+    g.fillStyle = col; g.font = 'bold 12px system-ui'; g.textAlign = 'right'; g.textBaseline = y2 < Y(ZAD) ? 'bottom' : 'top';
+    g.fillText(last.pred.toFixed(1) + '°', x2 - 2, y2 + (y2 < Y(ZAD) ? -8 : 8));
+    g.font = '10px system-ui'; g.fillStyle = col; g.textBaseline = 'top'; g.textAlign = 'right';
+    g.fillText(inBand ? 'celuje w pasmo — bez ruchu' : (last.pred > ZAD ? 'celuje za wysoko → domknie' : 'celuje za nisko → otworzy'), w - pad.r - 2, pad.t + 14);
+  }
+
+  // teraz
+  g.save(); g.strokeStyle = '#22d3ee'; g.lineWidth = 1.2; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(X(now), pad.t); g.lineTo(X(now), h - pad.b); g.stroke(); g.restore();
+
+  analiza(vis, H, W);
+}
+
+function analiza(vis, H, W) {
+  const win = vis.slice(Math.max(0, vis.length - 90)); $('anWin').textContent = win.length;
+  const inBand = win.filter(d => Math.abs(d.Tsur - ZAD) <= H).length / win.length * 100;
+  let errs = [];
+  for (const d of win) { const j = d.m + d.W; if (j < now && d.m >= 31) errs.push(Math.abs(d.pred - data[j].Tsur)); }
+  const err = errs.length ? errs.reduce((a, b) => a + b, 0) / errs.length : NaN;
+  const moves = win.filter(d => d.ruch);
+  const wrong = moves.filter(d => (d.ruch < 0 && d.Tsur < ZAD - H) || (d.ruch > 0 && d.Tsur > ZAD + H)).length;
+  const k1 = $('k1'), k2 = $('k2'), k3 = $('k3');
+  k1.querySelector('b').textContent = inBand.toFixed(0) + ' %'; k1.className = 'kpi ' + (inBand >= 60 ? 'ok' : inBand >= 30 ? 'warn' : 'bad');
+  k2.querySelector('b').textContent = isNaN(err) ? '—' : '±' + err.toFixed(1) + ' K'; k2.className = 'kpi ' + (err <= 1.5 ? 'ok' : err <= 3 ? 'warn' : 'bad');
+  k3.querySelector('b').textContent = moves.length + ' · ' + wrong; k3.className = 'kpi ' + (wrong === 0 ? 'ok' : wrong <= 1 ? 'warn' : 'bad');
+  let v;
+  if (inBand >= 60 && wrong === 0) v = 'Regulator trzyma pasmo. Nic nie zmieniaj.';
+  else if (err > 3 && wrong >= 2) v = 'Prognoza przesadza (błąd > 3 K) i są ruchy pod prąd — skróć wyprzedzenie (teraz ' + W + ' min).';
+  else if (moves.length >= 5 && inBand < 40) v = 'Dużo ruchów, mało czasu w paśmie — wydłuż odstęp między ruchami.';
+  else if (inBand < 30) v = 'Temperatura poza pasmem przez większość czasu — sprawdź poprawkę czujnika (odstęp białej od czerwonej przy załączeniach pompy).';
+  else v = 'Umiarkowanie. Obserwuj kolejny cykl, zanim coś zmienisz.';
+  $('verdict').textContent = v;
+}
+
+$('c').addEventListener('mousemove', ev => {
+  const r = $('c').getBoundingClientRect(); const x0 = Math.max(0, now - 95);
+  const m = Math.round(x0 + (ev.clientX - r.left - pad.l) / (r.width - pad.l - pad.r) * (xMax - x0));
+  const tip = $('tip'); if (m < x0 || m > xMax) { tip.style.display = 'none'; return; }
+  let s = hhmm(m) + (m >= now ? '  (przyszłość)' : '') + '\n';
+  if (m < now) { const d = data[m]; s += `czujnik ${d.Tsur.toFixed(1)}°  ·  wg reg. ${d.Tk.toFixed(1)}°\nprognoza na ${hhmm(m + d.W)}: ${d.pred.toFixed(1)}°  ·  trend ${(d.v >= 0 ? '+' : '') + d.v.toFixed(1)} K/h` + (d.ruch ? `\nRUCH: ${d.ruch > 0 ? '▲ otwarcie' : '▼ domknięcie'}` : '') + (d.pompa ? '\npompa: czujnik odświeżony' : ''); }
+  const src = data.slice(0, now).find(q => q.m + q.W === m);
+  if (src) s += `\nprognoza z ${hhmm(src.m)} na tę chwilę: ${src.pred.toFixed(1)}°` + (m < now ? `  → było ${data[m].Tsur.toFixed(1)}°` : '');
+  tip.textContent = s; tip.style.display = 'block'; tip.style.left = Math.min(window.innerWidth - 330, ev.clientX + 14) + 'px'; tip.style.top = (ev.clientY + 14) + 'px';
+});
+$('c').addEventListener('mouseleave', () => $('tip').style.display = 'none');
+$('chips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (!c) return; series[c.dataset.s] = !series[c.dataset.s]; c.classList.toggle('on', series[c.dataset.s]); draw(); });
+document.querySelectorAll('.tog').forEach(t => t.addEventListener('click', () => { tools[t.dataset.t] = !tools[t.dataset.t]; t.classList.toggle('on', tools[t.dataset.t]); draw(); }));
+for (const id of ['W', 'H', 'O']) $(id).addEventListener('input', run);
+for (const id of ['now', 'old']) $(id).addEventListener('input', draw);
+let timer = null;
+$('anim').addEventListener('change', () => { if (timer) { clearInterval(timer); timer = null; } if ($('anim').checked) timer = setInterval(() => { let v = +$('now').value + 1; if (v > 180) v = 40; $('now').value = v; draw(); }, 130); });
+window.addEventListener('resize', draw);
+run();
+</script>
+</body>
+</html>

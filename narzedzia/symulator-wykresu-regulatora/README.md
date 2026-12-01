@@ -12,5 +12,7 @@ minimalny odstęp) narysowane na kilka sposobów:
 - **A + B** razem,
 - **E** — słupki błędu prognozy pod wykresem.
 
+Druga strona: `propozycja.html` — makieta telefonu z proponowanym widokiem 0.31.122 (celownik, ▲▼, kreski pompy, włącznik B, karta Analiza).
+
 Suwaki: „teraz”, wyprzedzenie, histereza, odstęp; opcja zmiany wyprzedzenia w trakcie (pułapka
 przesuwania B o zapisane vs. aktualne W). Model kotła jest umowny — chodzi o kształt wykresu.
