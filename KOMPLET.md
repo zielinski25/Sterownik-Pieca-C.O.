@@ -1,4 +1,4 @@
-# SterownikCO — KOMPLET (stan na 1.12.2026, wyd. 10)
+# SterownikCO — KOMPLET (stan na 1.12.2026, wyd. 11)
 
 Jedno miejsce z wszystkim, co potrzebne do odtworzenia każdego elementu systemu.
 Źródłem prawdy jest **to repozytorium** (`zielinski25/Sterownik-Pieca-C.O.`, gałąź
@@ -8,7 +8,8 @@ Jedno miejsce z wszystkim, co potrzebne do odtworzenia każdego elementu systemu
 | element | wersja | gdzie w repo | gdzie w ZIP-ie KOMPLET | stan na sprzęcie |
 |---|---|---|---|---|
 | Aplikacja Android | **0.31.118** (`com.sterownikco.pro`) | `android/` | `android-0.31.118/` | 0.31.102 zbudowana 28.11 na PC; zbuduj i zainstaluj 0.31.118 (zakres roboczy serw: wiersze „Kąt klapy = 100 %” / „Kąt syberka = 0 %”, procenty względem zakresu; zawiera 0.31.103–117) |
-| Centrala ESP32-S3 | **v3.58.30** (`main_centrala.cpp`) | `firmware-patch/v3.58.30-regulator-zdarzeniowy/` | `centrala-3.58.30/` | dostarczona 1.12 (regulator zdarzeniowy serw: co 1 min trend + przewidywanie 30 min, korekta artefaktu czujnika `ogrz`, min. odstęp ruchów 15 min; **domyślnie wyłączony** `trybRegSerw 0` = zachowanie 3.58.29; zawiera 3.58.24–29), **nie wgrana** — przed Build dopisać w `platformio.ini` `build_flags` `-mtext-section-literals` (błąd linkera l32r 01.12), wgrać, ustawić nastawy K3 z 3.58.29 (kąt klapy 36, kąt syberka 45, skok klapy 33, skok syberka 10, histereza 1, odchylenie 3, mnożnik 2), potem `wyprzedzenieServo 30`, `minOdstepServo 15`, `trybRegSerw 1` wg `CZYTAJ-NAJPIERW.txt` |
+| Centrala ESP32-S3 | **v3.58.31** (`main_centrala.cpp`) | `firmware-patch/v3.58.31-telegram-nastawy/` | `centrala-3.58.31/` | dostarczona 1.12 (Telegram: `/ustaw pole wartość`, `/nastawy`, `/regulator 1|0`, przyciski regulatora w menu Tryb Serwa, linia Regulator w `/status`; zawiera 3.58.24–30) — **wgrać i włączyć regulator przez Telegram** (`/ustaw wyprzedzenieServo 30`, `/ustaw minOdstepServo 15`, `/regulator 1`); `platformio.ini` z `-mtext-section-literals` |
+| Centrala — 3.58.30 | v3.58.30 | `firmware-patch/v3.58.30-regulator-zdarzeniowy/` | — | **wgrana 1.12 ~11:30** (regulator zdarzeniowy, domyślnie wyłączony); baza 3.58.31 |
 | Centrala — 3.58.29 | v3.58.29 | `firmware-patch/v3.58.29-zakres-serw/` | — | baza 3.58.30 (zakres roboczy serw); ZIP zastąpiony przez 3.58.30 |
 | Centrala — poprzednia | v3.58.23 | `firmware-patch/v3.58.23-dht22-u2/` | `centrala-3.58.23-WGRANA/` | **wgrana** (potwierdzona telemetrią 28.11) |
 | Panel LCD (ESP32 + ILI9341) | **v1.5.20** | `LCD-Centrali/` (pełny projekt PlatformIO) | `panel-lcd-1.5.20/` | wgrana v1.5.20 (test dźwięku — czeka na raport) |
@@ -39,7 +40,8 @@ wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych �
 - `03-Android/SterownikCO-Android-0.31.118-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1713ymAvgzYAflMa_6CsD571mh6txqpif/view
 - `03-Android/SterownikCO-Android-0.31.102-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1toCtj8TsqSIhhdWGdGDoX10EPc6WA0jx/view
 - `03-Android/SterownikCO-Android-0.31.101-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1FJFGy05z8NHuWZuLoMSlTaio84GXphAa/view
-- centrala 3.58.30 (regulator zdarzeniowy + 3.58.24–29) — https://drive.google.com/file/d/1SC27gjCHpbAFMx2d6p6Rm7GXwnAdh8XT/view
+- centrala 3.58.31 (Telegram nastawy + regulator zdarzeniowy + 3.58.24–30) — https://drive.google.com/file/d/1ooZZHweJ7bDXiP-Ksw7_kl-AGPCW7QSQ/view
+- `01-Aktualne/platformio.ini` (centrala, z `-mtext-section-literals`; prywatny — hasło OTA) — https://drive.google.com/file/d/1eOx7c8VAJ9u_yHTxn4zIk5rHSUbPbxjV/view
 - centrala 3.58.23 (wgrana) — https://drive.google.com/file/d/17O3jMP5VaUH4AiLQzUrD38VnGd9MsJjK/view
 - centrala 3.58.22 (wgrana) — https://drive.google.com/file/d/1WRhl6mJILSxPY1HII7Qv5omfDtFuhjLE/view
 - panel LCD 1.5.20 — https://drive.google.com/file/d/1oZ20ikweYvjiMFakWOawafZ7OQq9V16V/view
