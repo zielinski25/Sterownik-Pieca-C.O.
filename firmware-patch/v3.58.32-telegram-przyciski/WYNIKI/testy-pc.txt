@@ -1,0 +1,81 @@
+=== A. g++: Telegram 3.58.32 (wycinek z /home/user/Sterownik-Pieca-C.O./firmware-patch/v3.58.32-telegram-przyciski/src/main_centrala.cpp) ===
+    wyciete: buildTelegramNastawyReport, sendTelegramTrybMenu, tgWierszPM, tgMenuNastawDlaPola, sendTelegramNastawyMenu, tgParsujUstawPrzycisk, buildTelegramStatusReport, case TG_USTAW..TG_NAST_MENU_KAT (219 linii)
+    [OK] parser: ust_tempZadServo_56 -> 'tempZadServo 56'
+    [OK] parser: ust_wyprzedzenieServo_120 (25 znakow, < 64 B Telegrama)
+    [OK] parser: ust_wybor_3
+    [OK] parser: puste pole/wartosc odrzucone
+    [OK] parser: spacje/HTML/minus/litery/5 cyfr odrzucone
+    [OK] parser: inne callbacki nie sa nastawa
+    [OK] menu 1: tekst = raport nastaw + podpowiedz przyciskow
+    [OK] menu 1: zadana 55 -> przyciski -1 (54) / +1 (56)
+    [OK] menu 1: wyprzedzenie 30 -> 25/35, odstep 15 -> 10/20 (krok 5)
+    [OK] menu 1: histereza/odchylenie/mnoznik/prog alarmu -/+
+    [OK] menu 1: regulator WL -> przycisk wylaczenia (ust_trybRegSerw_0)
+    [OK] menu 1: nawigacja (nast_kat, tryb_menu, menu) + 7 srodkowych 'odswiez'
+    [OK] menu 1: 25 przyciskow, bez pol strony 2
+    [OK] menu 2: kat klapy 36 -> 33/39, kat syberka 45 -> 40/50
+    [OK] menu 2: skoki i min T trociniaka -/+
+    [OK] menu 2: wybor pompy z zaznaczeniem aktualnego
+    [OK] menu 2: nawigacja do strony 1, bez pol strony 1
+    [OK] granice: + przy 100 -> 100, - przy 2 (krok 5) -> 0, - przy 1 -> 1
+    [OK] przycisk +1 zadana -> wykonajKomendePanelu('ustaw tempZadServo 56') (ta sama sciezka co Firebase)
+    [OK] przycisk: JEDNA wiadomosc = naglowek ✅ + raport ze swieza wartoscia 56
+    [OK] przycisk: klawiatura przeliczona wokol 56 (55/57)
+    [OK] przycisk z pola strony 2 -> odsylana strona 2
+    [OK] przycisk wybor 2 -> Kopciuch zaznaczony
+    [OK] przycisk regulator WYL -> menu z przyciskiem WL
+    [OK] przycisk odrzucony -> naglowek ❌ + menu (mozna klikac dalej)
+    [OK] przycisk poza zakresem -> odrzucone przez ustawParametrPieca, menu strony 2
+    [OK] /nastawy i przycisk 'nastawy' -> menu strony 1 z przyciskami
+    [OK] nast_kat -> strona 2
+    [OK] nast_reg -> strona 1
+    [OK] /ustaw (tekst): odpowiedz jak w 3.58.31 (bez klawiatury, z linia regulatora)
+    [OK] /ustaw foo 5 -> odrzucone z powodem
+    [OK] /ustaw bez argumentow -> uzycie, bez wykonania
+    [OK] znaki HTML usuniete z pola/wartosci
+    [OK] przycisk Tryb Serwa WYL -> ustaw trybRegSerw 0
+    [OK] przycisk Tryb Serwa WL -> ustaw trybRegSerw 1
+    [OK] raport nastaw: pola + podpowiedz, bez '<pole>'
+    [OK] /status: linia Regulator po Tryb serw
+    [OK] menu Tryb Serwa: przycisk Nastawy -/+ i przycisk regulatora
+    0 bledow
+    [ASan+UBSan] 0 bledow
+    [OK] kb_reg.json: poprawny JSON Telegrama, 10 wierszy, 25 przyciskow, callback_data max 24 B
+    [OK] kb_kat.json: poprawny JSON Telegrama, 8 wierszy, 21 przyciskow, callback_data max 23 B
+
+=== A2. g++: regulator zdarzeniowy 3.58.30 na tym pliku (regresja) ===
+    zapisano /tmp/centrala_35832_test/regulator_wycinek.h (278 linii)
+      WYNIK: 42 OK, 0 bledow
+
+=== B. WWW (node --check), znaczniki 3.58.32 ===
+    wyciete: <script> (416343 B)
+    [OK] node --check: caly <script> WWW bez bledow skladni
+    [OK] FIRMWARE_VERSION = "v3.58.32"
+    [OK] naglowek i historia zmian 3.58.32
+    [OK] enum + case TG_USTAW
+    [OK] enum + case TG_USTAW_BTN
+    [OK] enum + case TG_NASTAWY
+    [OK] enum + case TG_NAST_MENU_REG
+    [OK] enum + case TG_NAST_MENU_KAT
+    [OK] enum + case TG_REG_ZD_WL
+    [OK] enum + case TG_REG_ZD_WYL
+    [OK] callbacki nast_reg / nast_kat / ust_* -> kolejka
+    [OK] tgParsujUstawPrzycisk zdefiniowany przed pollTelegramCommands
+    [OK] sendTelegramNastawyMenu: prototyp + definicja
+    [OK] tgWierszPM: 12 wierszy -/+ (7 na stronie 1, 5 na stronie 2)
+    [OK] tgTaskFn: menu po nastawie z przycisku, /nastawy -> strona 1, nast_kat -> strona 2
+    [OK] przycisk "Nastawy − / +" w menu Sterowanie i Tryb Serwa
+    [OK] przyciski i /ustaw wykonuja wykonajKomendePanelu("ustaw ...") = ta sama sciezka co Firebase
+    [OK] komendy tekstowe 3.58.31 zachowane
+    [OK] sendTelegramNastawyMenu zdefiniowane przed tgTaskFn
+    [OK] servo()/servoKrokAuto()/regulatorZdarzeniowy()/JSON identyczne z 3.58.31
+    [OK] WWW identyczne z 3.58.31
+    [OK] ustawParametrPieca identyczna z 3.58.31
+    [OK] sendTelegramMessage/tgPostJson i raporty do buildTelegramNastawyReport identyczne z 3.58.31
+
+=== B2. generator, patch, SHA ===
+    [OK] zastosuj_zmiany.py(3.58.31) == src/main_centrala.cpp (bajt w bajt)
+    [OK] 3.58.31 + patch == src/main_centrala.cpp (bajt w bajt)
+    [OK] SHA256SUMS.txt
+
+WSZYSTKO OK

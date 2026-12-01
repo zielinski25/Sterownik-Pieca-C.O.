@@ -1,0 +1,47 @@
+FIRMWARE CENTRALI 3.58.32 - co zrobic w 3 krokach (TELEGRAM: nastawy PRZYCISKAMI - / +, bez wpisywania komend)
+================================================================================================================
+Zmienia sie JEDEN plik: src/main_centrala.cpp (= 3.58.31 + patch). Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h.
+platformio.ini: ten sam co dla 3.58.30/31 (z flaga -mtext-section-literals w build_flags). Biblioteki: BEZ ZMIAN.
+
+DLACZEGO (01.12)
+----------------
+  "W Telegramie chce miec przycisk, a nie z palca pisac komendy." 3.58.31 dala /ustaw pole wartosc (tekst).
+  Teraz kazda nastawa ma wiersz przyciskow:   [-krok]  [nazwa: wartosc]  [+krok]
+
+CO SIE ZMIENIA (tylko Telegram; regulator, serwa, pompa, WWW, Firebase, LAN API, alarmy - identyczne z 3.58.31)
+-------------------------------------------------------------------------------------------------------------
+  /nastawy  (albo /menu -> Sterowanie -> "Nastawy - / +"  albo /menu -> Tryb Serwa -> "Nastawy - / +")
+     wysyla raport nastaw Z PRZYCISKAMI. Dwie strony:
+     strona 1 "regulator i temperatury":  Regulator ZDARZENIOWY WL/WYL (jeden przycisk),
+         zadana +-1 C, histereza +-1 C, wyprzedzenie +-5 min, odstep ruchow +-5 min, odchylenie +-1 C,
+         mnoznik +-1, prog alarmu +-5 C,  przycisk "Katy, skoki, pompa >>"
+     strona 2 "katy, skoki, pompa":  kat klapy max +-3, kat syberka min +-5, skok klapy +-3 %, skok syberka +-2 %,
+         min T trociniaka +-1 C, wybor pompy [Trociniak] [Kopciuch] [Auto] (aktualny ma znaczek),
+         przycisk "Regulator i temperatury >>"
+  Klik w - albo + = nastawa zapisana OD RAZU (ta sama sciezka co komenda z aplikacji: walidacja zakresu + NVS),
+  a centrala odsyla to samo menu jeszcze raz z naglowkiem "Ustawiono pole = wartosc" i swiezymi liczbami,
+  wiec mozna klikac dalej. Srodkowy przycisk wiersza = odswiez. Przy granicy zakresu przycisk nic nie zmienia.
+  Komendy tekstowe z 3.58.31 (/ustaw, /nastawy, /regulator, /regulator 1|0) dzialaja jak dotad.
+  Log: kazda nastawa = "tag=TG akcja=ustaw pole=... wartosc=... wynik=ok|odrzucone" (jak w 3.58.31).
+
+KROK 1 - WGRANIE (OTA, tak jak 3.58.31)
+---------------------------------------
+  1. Kopia: src\main_centrala.cpp -> main_centrala-3.58.31.cpp.bak
+  2. Podmien src\main_centrala.cpp na plik z paczki (SHA-256 w SHA256SUMS.txt). platformio.ini zostaje.
+  3. PlatformIO: Build + Upload (env esp32-s3-ota).  Telegram /version -> "Obecna wersja: v3.58.32"
+
+KROK 2 - Z TELEFONU
+-------------------
+  /nastawy  -> klikasz. Zalecane na start: prog alarmu 70 (dzis 90): na stronie 1 klik "-5" przy "prog alarmu" 4 razy.
+  Regulator: wiersz pierwszy pokazuje "ZDARZENIOWY" - zostaw.
+
+KROK 3 - OBSERWACJA
+-------------------
+  /regulator co kilka godzin (poprawka 2-5 K, ruchow +1-3/h, kociol 53-57 C). Przegrzewa -> "odstep ruchow +5";
+  reaguje za pozno -> "wyprzedzenie +5" (x3 = 45).
+
+TESTY PC (tests/uruchom_testy.sh, WYNIKI/testy-pc.txt): parser callbackow ust_<pole>_<wartosc> (zle dane odrzucane),
+obie strony menu (25 i 21 przyciskow, poprawny JSON Telegrama, callback_data <= 24 B), przyciecie do zakresu,
+nastawa z przycisku -> wykonajKomendePanelu("ustaw ...") + odswiezone menu, regresja 3.58.31 i regulatora 3.58.30
+(42 OK), ASan+UBSan; WWW/regulator/ustawParametrPieca/sendTelegramMessage identyczne z 3.58.31;
+plik = 3.58.31 + patch = generator. WSZYSTKO OK.
