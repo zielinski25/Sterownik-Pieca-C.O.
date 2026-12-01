@@ -246,3 +246,60 @@ Oczekiwany efekt: kocioł 53–57 zamiast 50–65, klapa oscyluje 18–36° zami
 
 Opcja firmware (3.58.29, jeśli nastawy nie wystarczą): wołać `servo()` z własnego timera (np. co 5 min) niezależnie
 od fazy pompy – dziś przy Kopciuchu regulator serw w ogóle nie działa, dopóki pompa nie zmieni stanu.
+
+## Korekta 01.12 – „trzymać temperaturę, ale nie kosztem większego oddawania ciepła do mieszkania”
+
+**Wiersz `pompa 1/20 → 2/8` z tabeli wyżej jest wycofany.** Krótszy cykl pompy = więcej ciepła do mieszkania
+(impuls pompy podnosi powrót o 5,5–9 K, patrz „Noc 30.11 → 1.12”), a tego nie chcemy. Pompa zostaje **1/20**.
+
+### Co wiadomo o geometrii klap (z firmware i raportów – osobnego pliku z geometrią na Dysku nie znalazłem)
+
+| serwo | co to fizycznie | zakres | rola |
+|---|---|---|---|
+| **Klapa** (`pozycjaKlapa`) | **klapa dolna – dolot** powietrza pierwotnego pod ruszt | 0–180° | reguluje ilość powietrza do złoża → **moc spalania** |
+| **Syberek** (`pozycjaSyberek`) | **przepustnica w kominie** (czopuch) | 0–90° | dławi ciąg całego kotła → ogranicza też powietrze z nieszczelności i stratę kominową |
+
+Źródła: `main_centrala.cpp` (status Telegram: „Klapa dolna (dolot)”, „Syberek (komin)”), `PRZEKAZANIE-NOWY-WATEK.md`
+(zakresy), `RAPORT-STEROWANIE-pieca-2026-10-28.html` (kocioł z ciągiem naturalnym, bez dmuchawy; moc zależy
+głównie od ilości paliwa w palenisku, serwa tylko „podcinają” to, co już się pali, i robią to z opóźnieniem).
+Czego **nie** wiadomo z plików: czy klapa 0° jest szczelna, jaka jest zależność kąt → przekrój (klapa uchylna
+daje przekrój ~sin(kąt), więc pierwsze 20–30° robi najwięcej), gdzie dokładnie siedzi syberek. Dane nocne
+podpowiadają, że **klapa 0° nie odcina spalania** (przy k0/s90 kocioł spada tylko −3,6…−4 K/h, a dopiero
+syberek 63°/36° daje −8…−10 K/h) – czyli przy zamkniętej klapie powietrze dalej wchodzi bokiem i to **syberek
+jest faktycznym „hamulcem”**, a klapa reguluje tylko górną połowę mocy.
+
+### Bilans: skąd się bierze stała temperatura
+
+Temperatura kotła jest stała, gdy **moc spalania = odbiór**. Odbiór przy pompie 1/20 jest z góry ustalony
+(~stały, zależny tylko od ogrz−powrót). Skoro odbioru nie podnosimy, jedyne co można zrobić, to **sprowadzić moc
+spalania do tego odbioru i tam ją trzymać** – czyli palić wolniej i równo, a nie na przemian „pełny dolot /
+zamknięte”. To jest dokładnie przeciwieństwo tego, co robił regulator w nocy (0 ↔ 54°).
+
+Z nachyleń nocnych (k54 → +4…+5,6 K/h, k0 → −3,6…−4,1 K/h) punkt równowagi dla 55 °C przy syberku 90°
+leży przy klapie **≈ 20–27°**. Regulator musi umieć tam stanąć i robić wokół tego małe kroki.
+
+### Nastawy pod ten cel (bez zmiany pompy)
+
+| parametr | teraz | propozycja | dlaczego |
+|---|---|---|---|
+| pompa | 1/20 | **1/20 (bez zmian)** | odbiór ma zostać taki sam |
+| skokKlapy | 30 % (54°) | **5 % (9°)** | pozycje 9/18/27/36 – trafia w równowagę ~20–27°; przy kroku 18° równowaga wypada *między* pozycjami |
+| skokSyberka | 30 % (27°) | **5 % (4,5°)** | syberek to hamulec −8…−10 K/h; ma dociskać po 4–5°, nie o 27° |
+| odchylTemp | 5 | **4** | ×2 (18° klapa / 9° syberek) tylko gdy kocioł ucieka > 4 K od zadanej |
+| mnoznik | 2 | 2 | zostaje |
+| histerServo | 3 | **2** | pasmo 53–57: regulator reaguje wcześniej, zanim odjedzie o 5–10 K |
+| tempZadServo | 55 | 55 | zostaje |
+
+Dlaczego małe kroki nie są „za wolne”: w pobliżu równowagi nachylenia są rzędu ±1–2 K/h, a decyzja co 21 min
+(cykl pompy) przy kroku 9° przesuwa moc o ~0,7 K/h na krok – to jest adekwatne do bezwładności kotła (~20 min).
+Problem w nocy nie polegał na tym, że regulator był za wolny, tylko że **wzmocnienie było ~6× za duże** (54° na raz).
+
+Koszt tej zmiany: start z zimna i wyjście z głębokiego przegrzania są wolniejsze (z k0 do k27 trzy wywołania
+= 63 min). Jeśli to przeszkadza – rozwiązaniem jest timer dla `servo()` (poniżej), nie większy krok.
+
+Oczekiwany efekt: kocioł 53–57 °C, klapa krąży w 18–36°, syberek prawie zawsze 90°, taka sama (nie większa)
+ilość ciepła do mieszkania, mniej paliwa niż przy huśtawce 50 ↔ 65 (przegrzanie do 65 °C to ciepło, które
+w większości idzie w komin i w płaszcz, nie do mieszkania).
+
+Opcja firmware 3.58.29 (tylko na wyraźną decyzję): `servo()` z własnego timera co 5–10 min niezależnie od pompy.
+Wtedy można zostać przy kroku 5 % i mieć 2–4× szybszą reakcję bez dotykania pompy.
