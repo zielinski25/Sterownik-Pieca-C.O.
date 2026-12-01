@@ -50,7 +50,10 @@ KROK 1 - WGRANIE
   1. Kopia zapasowa: Documents\PlatformIO\sterownik-co-esp32\src\main_centrala.cpp -> main_centrala-3.58.29.cpp.bak
   2. Podmien src\main_centrala.cpp na plik z tej paczki (SHA-256 w SHA256SUMS.txt):
        powershell: Get-FileHash "$env:USERPROFILE\Documents\PlatformIO\sterownik-co-esp32\src\main_centrala.cpp" -Algorithm SHA256
-  3. platformio.ini -> w sekcji [env:esp32-s3-n16r8] dopisz do build_flags flage:
+  3. platformio.ini -> GOTOWY POPRAWIONY PLIK (Twoj platformio.ini + flaga, nic wiecej):
+     Google Drive -> 01-Aktualne -> platformio.ini (id 1eOx7c8VAJ9u_yHTxn4zIk5rHSUbPbxjV, prywatny - zawiera
+     haslo OTA). Nadpisz nim Documents\PlatformIO\sterownik-co-esp32\platformio.ini.
+     Recznie to samo: w sekcji [env:esp32-s3-n16r8] dopisz do build_flags flage:
          build_flags =
              ${env.build_flags}      ; (zostaw to, co juz tam jest - jesli jest)
              -mtext-section-literals
