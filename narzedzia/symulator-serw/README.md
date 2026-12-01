@@ -154,3 +154,13 @@ Wnioski ze strojenia – wbrew intuicji „małe kroki = stabilniej”:
 
 **Nastawy po wgraniu 3.58.29:** `katMaxKlapy 36`, `katMinSyberka 45`, `skokKlapy 33`, `skokSyberka 10`,
 `histerServo 1`, `odchylTemp 3`, `mnoznik 2`, `tempZadServo 55`, pompa 1/20 bez zmian.
+
+## Rezerwa poza zakresem roboczym? (`rezerwa.py`, 01.12)
+
+Pytanie: czy gdy temperatura ucieka poza histerezę / odchył, regulator powinien móc zejść syberkiem poniżej
+`katMinSyberka` (do 0°) albo otworzyć klapę powyżej `katMaxKlapy` (do 63° / 180°)? `rezerwa.py` dokłada taką
+regułę do semantyki 3.58.29 (próg uruchomienia 1 / 3 / 5 / 8 K, krok zwykły albo jeden skok) i porównuje na
+nastawach K3 w 10 przypadkach odporności + 4 „ogień poza kontrolą”. Wynik w `rezerwa-wynik.txt`: **brak poprawy**
+(średni RMS 1,71 we wszystkich wariantach; max temperatury identyczne). W realistycznych przypadkach syberek nie
+dochodzi nawet do 45°; przegrzania biorą się z opóźnienia ognia, nie z braku „siły domykania”. Skrajne przegrzania
+obsługuje alarm (`progAlarmTemp`, oba serwa do 0 + pompa), nie regulator.
