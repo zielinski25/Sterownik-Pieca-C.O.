@@ -1,0 +1,50 @@
+=== A. g++: Telegram 3.58.31 (wycinek z /home/user/Sterownik-Pieca-C.O./firmware-patch/v3.58.31-telegram-nastawy/src/main_centrala.cpp) ===
+    wyciete: buildTelegramNastawyReport, sendTelegramTrybMenu, buildTelegramStatusReport, case TG_USTAW/TG_REG_ZD_WL/TG_REG_ZD_WYL (130 linii)
+    [OK] /ustaw trybRegSerw 1 -> komenda 'ustaw trybRegSerw 1', odpowiedz OK
+    [OK] /ustaw foo 5 -> odrzucone z powodem
+    [OK] /ustaw bez argumentow -> uzycie, bez wykonania
+    [OK] /ustaw pole bez wartosci -> uzycie
+    [OK] echo bez < > (HTML)
+    [OK] znaki HTML usuniete z pola/wartosci
+    [OK] przycisk WYL -> ustaw trybRegSerw 0
+    [OK] przycisk WL -> ustaw trybRegSerw 1
+    [OK] /nastawy: wszystkie pola z nazwami do /ustaw
+    [OK] /nastawy bez '<pole>' (HTML)
+    [OK] /status: linia Regulator po Tryb serw
+    [OK] menu Tryb Serwa: stan regulatora w tekscie
+    0 bledow
+    [ASan+UBSan] 0 bledow
+
+=== A2. g++: regulator zdarzeniowy 3.58.30 na tym pliku (regresja) ===
+    zapisano /tmp/centrala_35831_test/regulator_wycinek.h (278 linii)
+      WYNIK: 42 OK, 0 bledow
+
+=== B. WWW (node --check), znaczniki 3.58.31 ===
+    wyciete: <script> (416343 B)
+    [OK] node --check: caly <script> WWW bez bledow skladni
+    [OK] FIRMWARE_VERSION = "v3.58.31"
+    [OK] naglowek i historia zmian 3.58.31
+    [OK] enum + case TG_USTAW
+    [OK] enum + case TG_NASTAWY
+    [OK] enum + case TG_REG_ZD_WL
+    [OK] enum + case TG_REG_ZD_WYL
+    [OK] komenda /ustaw -> kolejka TG_USTAW
+    [OK] komendy /nastawy, /regulator, /regulator 1|0
+    [OK] callbacki przyciskow reg_zd_wl / reg_zd_wyl / nastawy
+    [OK] przyciski w podmenu Tryb Serwa
+    [OK] bufor tgQueuedUstaw
+    [OK] /ustaw wykonuje wykonajKomendePanelu("ustaw ...") = ta sama sciezka co Firebase
+    [OK] buildTelegramNastawyReport: prototyp + definicja
+    [OK] /status: linia Regulator
+    [OK] wykonajKomendePanelu zdefiniowana przed tgTaskFn
+    [OK] tgQueuedUstaw przed pollTelegramCommands
+    [OK] servo()/servoKrokAuto()/regulatorZdarzeniowy()/JSON identyczne z 3.58.30
+    [OK] WWW identyczne z 3.58.30
+    [OK] ustawParametrPieca identyczna z 3.58.30
+
+=== B2. generator, patch, SHA ===
+    [OK] zastosuj_zmiany.py(3.58.30) == src/main_centrala.cpp (bajt w bajt)
+    [OK] 3.58.30 + patch == src/main_centrala.cpp (bajt w bajt)
+    [OK] SHA256SUMS.txt
+
+WSZYSTKO OK

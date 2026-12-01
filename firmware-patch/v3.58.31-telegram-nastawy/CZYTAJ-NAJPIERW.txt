@@ -1,0 +1,47 @@
+FIRMWARE CENTRALI 3.58.31 - co zrobic w 3 krokach (TELEGRAM: nastawy zdalnie - /ustaw, /nastawy, /regulator, przyciski)
+=========================================================================================================================
+Zmienia sie JEDEN plik: src/main_centrala.cpp (= 3.58.30 + patch). Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h.
+platformio.ini: ten sam co dla 3.58.30 (z flaga -mtext-section-literals w build_flags - bez niej linker pada
+na "l32r: literal target out of range"). Biblioteki: BEZ ZMIAN.
+
+DLACZEGO (01.12)
+----------------
+  Uzytkownik jest 100 km od pieca. Regulator zdarzeniowy (3.58.30) trzeba wlaczyc i sprawdzic zdalnie, a Telegram
+  mial dotad tylko komendy odczytowe/serwisowe; linia "Regulator" byla tylko w raporcie Serwa (nie w /status).
+
+CO SIE ZMIENIA (tylko Telegram; regulator, serwa, pompa, WWW, Firebase, LAN API, alarmy - identyczne z 3.58.30)
+-------------------------------------------------------------------------------------------------------------
+  /status            - nowa linia " * Regulator: ..." (zdarzeniowy: skorygowana T, trend, przewidywanie, poprawka,
+                       liczba ruchow | "przy zmianie fazy pompy (jak dawniej)").
+  /ustaw pole wartosc - nastawa DOKLADNIE ta sama sciezka co komenda Firebase "ustaw ..." z aplikacji
+                       (wspolna walidacja zakresow + zapis NVS). Odpowiedz: "Ustawiono pole = w" + linia regulatora
+                       albo "Odrzucone: powod". Np.  /ustaw trybRegSerw 1
+  /nastawy           - wszystkie nastawy serw/regulatora/pompy/alarmu z nazwami pol do /ustaw.
+  /regulator         - sam stan regulatora;  /regulator 1  = wlacz zdarzeniowy;  /regulator 0  = jak dawniej.
+  /menu -> "Tryb Serwa" - nowe przyciski: "Regulator: ... (wlacz/wylacz ZDARZENIOWY)" i "Nastawy serw i regulatora".
+  Log: kazda nastawa z Telegrama = "tag=TG akcja=ustaw pole=... wartosc=... wynik=ok|odrzucone".
+
+KROK 1 - WGRANIE
+----------------
+  1. Kopia: src\main_centrala.cpp -> main_centrala-3.58.30.cpp.bak
+  2. Podmien src\main_centrala.cpp na plik z paczki (SHA-256 w SHA256SUMS.txt). platformio.ini zostaje (3.58.30).
+  3. PlatformIO: Build + Upload (env esp32-s3-n16r8) albo OTA.  Telegram /version -> "Obecna wersja: v3.58.31"
+
+KROK 2 - Z TELEFONU, PRZEZ TELEGRAM (bez WWW, bez LAN)
+----------------------------------------------------
+  /nastawy                       <- zobacz, co centrala ma teraz
+  /ustaw wyprzedzenieServo 30
+  /ustaw minOdstepServo 15
+  /ustaw trybRegSerw 1           <- albo: /regulator 1   albo przycisk w /menu -> Tryb Serwa
+  (nastawy K3 z 3.58.29, jesli jeszcze nie sa: /ustaw tempZadServo 55, histerServo 1, katMaxKlapy 36,
+   katMinSyberka 45, skokKlapy 33, skokSyberka 10, odchylTemp 3, mnoznik 2; zalecane /ustaw progAlarmTemp 70)
+  /status  -> linia "Regulator: zdarzeniowy - ..." potwierdza.
+
+KROK 3 - OBSERWACJA (pierwsza doba)
+-----------------------------------
+  /regulator co kilka godzin: "poprawka" powinna ustawic sie 2-5 K po pierwszych cyklach pompy, "ruchow" rosnie
+  o 1-3 na godzine, kociol 53-57 C. Powrot do starego: /regulator 0.
+
+TESTY PC (tests/uruchom_testy.sh, WYNIKI/testy-pc.txt): fragmenty Telegram 1:1 (/ustaw ok/odrzucone/uzycie/HTML,
+przyciski, /nastawy, /status), ASan+UBSan; regresja regulatora 3.58.30 (42 OK); WWW/regulator/ustawParametrPieca
+identyczne z 3.58.30; plik = 3.58.30 + patch = generator. WSZYSTKO OK.
