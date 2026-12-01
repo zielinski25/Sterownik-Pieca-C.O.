@@ -107,3 +107,55 @@ może dojść do wrzenia.
 - Tryb pompy: TROCINIAK, Czas ON **2**, Czas OFF **8**, Temp MIN cyklu **40** (ew. 42, jeśli powrót ma być cieplejszy).
 - Jeśli Kopciuch: **START 50 / STOP 47** (dziś 56/54 — nigdy nie zadziała przy trociniaku).
 - Obserwować przez 2 h: cel = powrót ≥ 36 °C, piec ≥ 42 °C, pokój zaczyna rosnąć. Jeśli piec < 40 → OFF 12 min.
+
+---
+
+# Noc 30.11 → 1.12 (eksporty `…-30-export (2).json` + `…-01-export.json`, 18:13–06:18, 725 próbek)
+
+**Korekta:** impuls pompy 18:14 to nie było ręczne włączenie — to ON-first po przełączeniu na TROCINIAK ok. 18:13
+(po zrzucie dziennika nastaw). Od tej chwili **35 cykli pompy co dokładnie 21,0 min** (1 min ON / 20 min OFF),
+**ani jednej blokady zimnej** (kocioł cały czas ≥ 45 °C > 40), **zero restartów** przez 12,5 h (jedna 2-min luka
+telemetrii 19:26). 3.58.28 pracuje stabilnie.
+
+## Godzinowo
+
+| godz. | kocioł (ogrz) min/śr/max | powrót śr | płaszcz trocin | bojler | pokój | zewn | klapa | syberka | pompa | dym śr |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 18 | 45,3/48,7/52,5 | 38,8 | 65,0 | 46,1 | 11,3 | 0,3 | 176–180 | 90 | 13 % | 407 |
+| 19 | 46,8/49,6/53,5 | 38,2 | 64,3 | 44,8 | 11,3 | −0,3 | 180 | 90 | 8 % | 379 |
+| 20 | 52,5/56,0/59,5 | 41,6 | 69,0 | 44,9 | 11,4 | −0,8 | 180→126 | 90 | 8 % | 386 |
+| 21 | 55,0/57,9/62,0 | 44,4 | 74,8 | 47,1 | 11,4 | −1,6 | 126→18→0 | 90→63 | 10 % | 312 |
+| 22 | 48,8/52,7/56,5 | 42,9 | 74,7 | 48,0 | 11,6 | −2,9 | 0 | 63→90 | 10 % | 291 |
+| 23 | 49,3/52,7/56,0 | 41,4 | 72,8 | 47,3 | 11,6 | −3,1 | 0→54 | 90 | 10 % | 362 |
+| 00 | 53,0/58,1/65,0 | 42,9 | 73,4 | 47,2 | 11,8 | −2,8 | 54→0 | 90→36 | 10 % | 328 |
+| 01 | 51,8/54,7/60,3 | 43,7 | 76,2 | 48,9 | 11,9 | −3,6 | 0 | 36 | 10 % | 283 |
+| 02 | 49,5/50,8/52,0 | 41,2 | 71,5 | 48,1 | 11,9 | −3,7 | 0 | 36→63→90 | 8 % | 285 |
+| 03 | 50,5/53,0/55,8 | 41,1 | 69,3 | 47,1 | 11,9 | −3,5 | 54 | 90 | 8 % | 272 |
+| 04 | 52,3/55,3/59,0 | 42,4 | 71,3 | 47,1 | 11,9 | −4,0 | 54→0 | 90 | 10 % | 345 |
+| 05 | 52,5/54,7/57,0 | 42,8 | 72,7 | 47,6 | 12,0 | −4,7 | 0 | 90 | 10 % | 337 |
+| 06 | 52,0/52,5/53,3 | 41,9 | 73,6 | 47,5 | 12,0 | −5,0 | 0 | 90 | 11 % | 285 |
+
+(pompa % = próbki z bitem 0; przy zatrzasku 1 min ON daje 2 próbki, więc 10 % ≈ 5 % rzeczywistego czasu).
+
+## Co z tego wynika
+
+1. **Kocioł przez noc 50–60 °C (max 65 @00:53), powrót 38–49, pokój 11,3 → 12,0 °C przy −5 °C na dworze.**
+   Trociniak sam utrzymał dom przez 12 h bez dokładania w piecu — ale dom grzeje się 0,06 °C/h.
+2. **Pompa jest wąskim gardłem, nie palenisko.** Każdy 1-min impuls podnosi powrót o 5,5–9 °C (śr. +7,8),
+   a kocioł po nim nie spada (śr. +0,3 °C) — ciepła jest nadmiar. Od 20:00 kocioł rósł do 60–65 mimo pompy, więc
+   **regulator klapy (zadana 55, hist. 3) zaczął zamykać powietrze**: klapa 180 → 126 (20:21) → 18 (21:03) → 0
+   (21:24), syberka 90 → 63 → 36. Czyli trociniak był dławiony, żeby kocioł nie przekroczył 55 — zamiast oddać to
+   ciepło do grzejników. Płaszcz trocin doszedł do **77,3 °C (01:29)** przy zamkniętej klapie.
+3. **Wniosek nastawczy:** zwiększyć odbiór — **TROCINIAK 2 min ON / 8 min OFF** (albo 3/10). Kocioł osiądzie na
+   ~48–52, klapa zostanie otwarta, moc pójdzie do domu. Jeśli zasyp ma starczyć dłużej niż 12 h, zostawić 1/20 i
+   zaakceptować, że dom stoi na 12 °C.
+4. Klapa zmienia pozycję tylko na granicy cyklu pompy (co 21 min, `servo()` przy przejściu ON→OFF) — przy cyklu
+   2/8 regulacja będzie co 10 min, szybsza.
+5. **Płaszcz trocin 65–77 °C nie reaguje na pompę** (jak po południu) — obieg płaszcza nie jest pompowany.
+   Przy zamkniętej klapie nadal rósł (74 → 77). Zapas do wrzenia ~20 K; przy większym zasypie/cięgu warto
+   sprawdzić zawór na pionie przystawki.
+6. Mieszadło: 48 załączeń, co 15 min po 1 min — zgodnie z nastawą 1/15 (trociny > 35 °C cały czas).
+7. Bojler: 44,3 → 49,0 (01:14) → 47,5 — rośnie tylko gdy kocioł > 55; przy 2/8 kocioł będzie niżej, więc CWU
+   z trociniaka nie będzie. Jeśli CWU ważne — Kopciuch 55/50 zamiast 2/8 (pompa chodzi tylko gdy kocioł > 55,
+   bojler dostaje gorętszą wodę, a dom mniej).
+8. Dym 250–475 ADC, czujnik aktywny 95 % czasu (kocioł > 50), alarm 900 nieprzekroczony.
