@@ -56,11 +56,11 @@ class OutdoorDiagnosticTemperatureTest {
             cache.write("2026-11-15", listOf(row(0.0)))
             assertEquals(0.0, cache.read("2026-11-15")!!.rows.single().t_zewn_2!!, 0.0)
             java.io.File(dir, "2026-11-14.json").writeText(
-                """{"v":1,"saved":1,"rows":[["old",1,1700000000,0,[60],0,0,0,0,0,0,1]]}"""
+                """{"v":2,"saved":1,"rows":[["old",1,1700000000,0,[60],0,0,0,0,0,0,1]]}"""
             )
             assertNull(cache.read("2026-11-14")!!.rows.single().t_zewn_2)
             java.io.File(dir, "2026-11-13.json").writeText(
-                """{"v":1,"saved":1,"rows":[["previous",1,1700000000,0,[60],0,0,0,0,0,0,1,2.5,-12.3]]}"""
+                """{"v":2,"saved":1,"rows":[["previous",1,1700000000,0,[60],0,0,0,0,0,0,1,2.5,-12.3]]}"""
             )
             assertEquals(2.5, cache.read("2026-11-13")!!.rows.single().t_zewn_2!!, 0.0)
         } finally { dir.deleteRecursively() }

@@ -55,7 +55,8 @@
     [OK] Telegram (raporty, menu, parser, pollTelemetryCommands) identyczny z 3.58.32
     [OK] TelemetrySample (ABI spoola) identyczna z 3.58.32
     [OK] ring/spool telemetrii (encodeTempDiag..historiaZapiszProbke, spoolR252..) identyczne z 3.58.32
-    [OK] wysylka Firebase / batch / tgTaskFn identyczne z 3.58.32
+    [OK] wysylka Firebase / batch / tgTaskFn identyczne z 3.58.32 (poza 1 linia "zd" w statusie)
+    [OK] status Firebase (zbudujJsonStatusPelny): obiekt "zd" (prototyp regulatorZdarzeniowyJson wczesniej)
 
 === B2. generator, patch, SHA ===
     [OK] zastosuj_zmiany.py(3.58.32) == src/main_centrala.cpp (bajt w bajt)

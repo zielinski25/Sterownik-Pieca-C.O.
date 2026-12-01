@@ -480,6 +480,21 @@ fun SerwoSheet(m: AppModel) {
     NumRow("Minimalny odstęp ruchów", "min — po ruchu serwa regulator czeka co najmniej tyle (zalecane 15)", S.minOdstepServo, 1, 60, known = S.hasData("minOdstepServo")) { v ->
         m.commitNum("Minimalny odstęp ruchów", "minOdstepServo", 1, 60, v)
     }
+    // [0.31.120] Diagnostyka regulatora ze statusu "zd" (centrala ≥ 3.58.33 wysyła ją do Firebase; wcześniej tylko LAN /api/status).
+    if (S.hasData("zd")) {
+        val ogrz = if (S.hasData("t_ogrz")) S.fmt1(S.t_ogrz) else "—"
+        val trend = if (S.zdV.isFinite()) String.format(java.util.Locale.US, "%+.2f", S.zdV) else "—"
+        val popr = if (S.zdD.isFinite()) String.format(java.util.Locale.US, "%+.1f", S.zdD) else "—"
+        val ost = if (S.zdOstRuchMin >= 0) "${S.zdOstRuchMin} min temu" else "jeszcze nie było"
+        DiagCard(
+            lbl = "REGULATOR TERAZ" + (if (S.trybRegSerw != 1) " (WYŁ — tylko podgląd)" else ""),
+            value = "czujnik ${ogrz} °C · wg regulatora ${S.fmt1(S.zdTkor)} °C · za ${S.wyprzedzenieServo} min: ${S.fmt1(S.zdPred)} °C",
+            sub = "trend ${trend} K/min · poprawka czujnika ${popr} K · ruchów od startu: ${S.zdRuchy} · ostatni ${ost}. " +
+                "Te same wartości są na wykresie temperatur: „Kocioł wg reg.” (kreskowana), „Oczekiwana” (kropkowana), „Ruchy reg.” (pionowe kreski)."
+        )
+    } else {
+        Note("Podgląd „jak regulator widzi piec” (kocioł wg regulatora, oczekiwana temperatura, ruchy) pojawi się po wgraniu centrali 3.58.33.")
+    }
 }
 
 /** `MENUS.mieszadlo` — załączenie, override ręczny, cykl pracy. */

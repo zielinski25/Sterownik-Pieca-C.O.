@@ -120,6 +120,14 @@ class PiecState {
     var trybRegSerw = 0        // [0.31.119] 0 = ruch przy zmianie fazy pompy (jak dawniej), 1 = regulator zdarzeniowy (centrala 3.58.30)
     var wyprzedzenieServo = 0  // [0.31.119] min — o ile do przodu regulator przewiduje temperaturę (0–120)
     var minOdstepServo = 0     // [0.31.119] min — minimalna przerwa między ruchami serw (1–60)
+    // [0.31.120] Diagnostyka regulatora zdarzeniowego z obiektu "zd" statusu (centrala ≥ 3.58.33 w Firebase; hasData("zd")).
+    var zdTkor = Double.NaN    // kocioł wg regulatora (odczyt + poprawka artefaktu), °C
+    var zdTf = Double.NaN      // po filtrze EMA, °C
+    var zdPred = Double.NaN    // przewidywanie za wyprzedzenieServo min, °C
+    var zdV = Double.NaN       // trend, K/min
+    var zdD = Double.NaN       // bieżąca poprawka artefaktu, K
+    var zdRuchy = 0            // licznik ruchów serw od startu centrali
+    var zdOstRuchMin = -1      // minuty od ostatniego ruchu (-1 = jeszcze nie było)
     var progAlarmTemp = 0
     var progAlarmDym = 0
     var dymCzasOn = 0
@@ -247,6 +255,8 @@ class PiecState {
         mieszadloCzasOn = 0; mieszadloCzasOff = 0; tempZadServo = 0; histerServo = 0
         skokKlapy = 0; skokSyberka = 0; odchylTemp = 0; mnoznik = 0; katMaxKlapy = 0; katMinSyberka = 0
         trybRegSerw = 0; wyprzedzenieServo = 0; minOdstepServo = 0
+        zdTkor = Double.NaN; zdTf = Double.NaN; zdPred = Double.NaN; zdV = Double.NaN; zdD = Double.NaN; zdRuchy = 0; zdOstRuchMin = -1
+        receivedFields.remove("zd")
         progAlarmTemp = 0; progAlarmDym = 0; dymCzasOn = 0; dymCzasOff = 0
         dymCzasStabilizacji = 0; dymProgTemp = 0; dymTrybPracy = 0
         dzien = 0; miesiac = 0; rok = 0; uptime = Double.NaN
@@ -404,6 +414,19 @@ class PiecState {
         intField("trybRegSerw", 0, 1) { trybRegSerw = it }              // [0.31.119] centrala 3.58.30
         intField("wyprzedzenieServo", 0, 120) { wyprzedzenieServo = it } // [0.31.119]
         intField("minOdstepServo", 1, 60) { minOdstepServo = it }        // [0.31.119]
+        // [0.31.120] "zd":{tryb,tkor,tf,v,pred,d,tau,n,ruchy,ost_ruch_min} — pola null, gdy regulator nie ma jeszcze estymaty.
+        d.optJSONObject("zd")?.let { zd ->
+            fun num(key: String, min: Double, max: Double): Double? =
+                (zd.opt(key) as? Number)?.toDouble()?.takeIf { it.isFinite() && it >= min && it <= max }
+            zdTkor = num("tkor", REG_TEMP_RANGE.start, REG_TEMP_RANGE.endInclusive) ?: Double.NaN
+            zdTf = num("tf", REG_TEMP_RANGE.start, REG_TEMP_RANGE.endInclusive) ?: Double.NaN
+            zdPred = num("pred", REG_TEMP_RANGE.start, REG_TEMP_RANGE.endInclusive) ?: Double.NaN
+            zdV = num("v", -10.0, 10.0) ?: Double.NaN
+            zdD = num("d", -50.0, 50.0) ?: Double.NaN
+            zdRuchy = num("ruchy", 0.0, 1e9)?.toInt() ?: 0
+            zdOstRuchMin = num("ost_ruch_min", 0.0, 1e7)?.toInt() ?: -1
+            receivedFields.add("zd")
+        }
         intField("progAlarmTemp", 0, 100) { progAlarmTemp = it }
         intField("progAlarmDym", 0, 4095) { progAlarmDym = it }
         intField("dymCzasOn", 20, 600) { dymCzasOn = it }

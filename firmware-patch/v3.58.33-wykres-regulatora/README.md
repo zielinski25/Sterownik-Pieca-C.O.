@@ -1,6 +1,6 @@
 # Centrala 3.58.33 — wykres regulatora: `zd_tkor` / `zd_tf` / `zd_pred` / `zd_ruch` w rekordzie telemetrii 1 min
 
-**Baza:** 3.58.32 (`../v3.58.32-telegram-przyciski`). Zmiana tylko w `src/main_centrala.cpp` (patch 128 linii). Regulator (poza jedną linią
+**Baza:** 3.58.32 (`../v3.58.32-telegram-przyciski`). Zmiana tylko w `src/main_centrala.cpp` (patch 139 linii). Regulator (poza jedną linią
 ustawiającą flagę ruchu), serwa, pompa, Telegram, WWW, spool, `TelemetrySample`, `ustawParametrPieca()` — bajt w bajt jak 3.58.32
 (sprawdza `tests/uruchom_testy.sh`). Para: **Android 0.31.120** (`android/ZMIANY-0.31.120.md`).
 
@@ -23,6 +23,8 @@ Zakres kodowania `int16 ×10` (−200…200 °C; poza = pole pominięte). Brak p
   zaraz po `zd.ruchy++`, a `zdBocznyZapisz` zeruje).
 * `telemetryAppendPathForSample()` → `zdBocznyOdczyt(sessionNonce, sampleSeq)`: pola tylko gdy `g_telemetrySessionNonceReady`,
   nonce próbki == nonce bieżącej sesji i slot ringu ma ten sam `seq` (próbki ze spoola po restarcie lub starsze niż 64 min → bez pól).
+* Status Firebase `/piec/status` (`zbudujJsonStatusPelny`) dostaje obiekt `"zd":{tryb,tkor,tf,v,pred,d,tau,n,ruchy,ost_ruch_min}`
+  (= `regulatorZdarzeniowyJson()`, dotąd tylko w LAN `/api/status`) — aplikacja czyta z niego punkt „na żywo” i diagnostykę w arkuszu Serwa.
 * **80‑bajtowa `TelemetrySample` i format spoola nietknięte** (świadoma decyzja: zero ryzyka dla odtwarzania spoola i R143/R170).
 * Bufor JSON partii: 10 rekordów × (+≈60 B) mieści się w `TELEMETRY_JSON_BUFFER_BYTES = 8192` z dużym zapasem (test „za mały bufor” → `false`, bez przepełnienia).
 

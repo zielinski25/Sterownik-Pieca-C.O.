@@ -536,7 +536,8 @@ object Rtdb {
         return uniqueSort(rows)
     }
 
-    private fun parseRecord(id: String, obj: JSONObject?): TelemRow? {
+    /** Parser jednego rekordu `1m` (internal: test kontraktu rekordu centrali 3.58.33 w `RegulatorChartSeriesTest`). */
+    internal fun parseRecord(id: String, obj: JSONObject?): TelemRow? {
         if (obj == null) return null
         val arr = obj.optJSONArray("a") ?: JSONArray()
         val a = ArrayList<Double>(arr.length())
@@ -563,7 +564,12 @@ object Rtdb {
             state = state, q = obj.optLong("q", 0), sim = simMask, simulated = rowSimulated,
             stateKnown = stateKnown,
             // Opcjonalne pola w °C; stare rekordy ich nie mają.
-            t_zewn_2 = (obj.opt("t_zewn_2") as? Number)?.toDouble()?.takeIf { it.isFinite() && it in -40.0..80.0 }
+            t_zewn_2 = (obj.opt("t_zewn_2") as? Number)?.toDouble()?.takeIf { it.isFinite() && it in -40.0..80.0 },
+            // [0.31.120] regulator zdarzeniowy (centrala ≥ 3.58.33) — pola opcjonalne, starsze rekordy ich nie mają.
+            zd_tkor = (obj.opt("zd_tkor") as? Number)?.toDouble()?.takeIf { it.isFinite() && it in REG_TEMP_RANGE },
+            zd_tf = (obj.opt("zd_tf") as? Number)?.toDouble()?.takeIf { it.isFinite() && it in REG_TEMP_RANGE },
+            zd_pred = (obj.opt("zd_pred") as? Number)?.toDouble()?.takeIf { it.isFinite() && it in REG_TEMP_RANGE },
+            zd_ruch = (obj.opt("zd_ruch") as? Number)?.toInt() == 1
         )
     }
 

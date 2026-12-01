@@ -16,6 +16,9 @@
 //     telemetryAppendPathForSample() po (sessionNonce, sampleSeq). Próbki odtwarzane ze spoola po
 //     restarcie albo starsze niż 64 min nie mają tych pól (świadomie — bez zmiany formatu spoola).
 //   - dostęp do ringu pod portMUX (zapis w zadaniu historii, odczyt w zadaniu wysyłki).
+//   - status Firebase /piec/status (zbudujJsonStatusPelny) dostaje obiekt "zd" = regulatorZdarzeniowyJson()
+//     (dotąd był tylko w LAN /api/status) — aplikacja dorysowuje z niego punkt „na żywo” i pokazuje
+//     diagnostykę regulatora w arkuszu Serwa bez LAN-u.
 // Bez zmian: regulator (poza ustawieniem flagi g_zdRuchOdProbki przy ruchu), serwa, Telegram, WWW,
 // /api/history (CSV), format spoola, ustawParametrPieca().
 //
@@ -47353,6 +47356,7 @@ static void zbudujJsonStatusPelny(const std::function<void(const String&)>& ja) 
   ja("\"trybRegSerw\":" + String(trybRegSerw) + ",");             // [v3.58.30]
   ja("\"wyprzedzenieServo\":" + String(wyprzedzenieServo) + ",");  // [v3.58.30]
   ja("\"minOdstepServo\":" + String(minOdstepServo) + ",");        // [v3.58.30]
+  ja("\"zd\":" + regulatorZdarzeniowyJson() + ",");                   // [v3.58.33] diagnostyka regulatora dla aplikacji (dotad tylko /api/status)
   ja("\"odchylTemp\":" + String(Odchyl_Temp) + ",");
   ja("\"mnoznik\":" + String(Mnoznik) + ",");
   ja("\"progAlarmTemp\":" + String(progAlarmowyTemperatury) + ",");

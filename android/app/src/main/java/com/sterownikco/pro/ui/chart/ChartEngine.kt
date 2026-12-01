@@ -275,6 +275,8 @@ fun ChartCanvas(
     areaBand: Boolean = true,
     alarmLines: Boolean = false,
     alarmLevels: Map<String, Double> = emptyMap(),
+    /** [0.31.120] Pasmo „zadana ± histereza” regulatora serw (°C, dolna..górna) na wspólnej osi temperatur; null = nie rysuj. */
+    regBand: Pair<Double, Double>? = null,
     mode: String = "COMMON",
     lineStyle: String = "SMOOTH",
     crossIdx: Int? = null,
@@ -378,6 +380,23 @@ fun ChartCanvas(
                 drawText(tp, topLeft = Offset(w - padRight + 5.dp.toPx(), yPos - tp.size.height / 2f))
             }
         }
+        // [0.31.120] Pasmo regulatora serw: zadana ± histereza (np. 54..56 °C) jako półprzezroczysty pas
+        // z cienką linią środkową — widać, czy „Kocioł wg reg.” siedzi w paśmie i kiedy regulator ma prawo ruszyć.
+        if (regBand != null && mode == "COMMON" && view.axisUnit == "°C" && view.max > view.min) {
+            fun yOf(v: Double) = padTop + plotH * (1 - ((v - view.min) / (view.max - view.min))).toFloat()
+            val lo = regBand.first; val hi = regBand.second
+            if (hi >= view.min && lo <= view.max) {
+                val yTop = yOf(min(hi, view.max)); val yBot = yOf(max(lo, view.min))
+                clipRect(padLeft, padTop, w - padRight, padTop + plotH) {
+                    drawRect(Pal.rgba(255, 255, 255, .07f), topLeft = Offset(padLeft, yTop), size = Size(plotW, max(1f, yBot - yTop)))
+                    val yMid = yOf((lo + hi) / 2.0)
+                    if (yMid in padTop..(padTop + plotH)) {
+                        drawLine(Pal.rgba(255, 255, 255, .35f), Offset(padLeft, yMid), Offset(w - padRight, yMid), 0.8.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())))
+                    }
+                }
+            }
+        }
         // Wszystkie cztery poziomy odniesienia dla serii temperatur na wspólnej osi °C.
         if (alarmLines && mode == "COMMON" && view.axisUnit == "°C") {
             listOf(
@@ -434,6 +453,11 @@ fun ChartCanvas(
         val dashFx = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
         val strokeSolid = Stroke(width = 2.dp.toPx())
         val strokeDash = Stroke(width = 2.dp.toPx(), pathEffect = dashFx)
+        // [0.31.120] Serie regulatora: własny styl (SeriesDef.dash) — kreskowana (Kocioł wg reg.) / kropkowana (Oczekiwana),
+        // cieńsze niż czujniki, żeby nie zasłaniały prawdziwej temperatury.
+        val strokeRegDash = Stroke(width = 1.6.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 5.dp.toPx())))
+        val strokeRegDot = Stroke(width = 1.8.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(1.5.dp.toPx(), 3.5.dp.toPx())))
+        val regMoveFx = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx()))
         view.cat.forEach { s ->
             // [0.31.91] Pompa: linia schodkowa. Pozioma kreska na gorze
             // oznacza PRACE, na dole STOP. Bez zielonego wypelnienia.
@@ -442,6 +466,27 @@ fun ChartCanvas(
             // linii schodkowej rysujemy PIONOWA KRESKE w kazdej minucie z praca
             // (od dolu do poziomu MIXER_ON_LEVEL) — bez poziomej linii STOP.
             // Sasiednie minuty z praca lacza sie w jeden slupek.
+            // [0.31.120] Ruchy regulatora zdarzeniowego (3.58.33, "zd_ruch"): pionowa kreskowana linia przez caly
+            // wykres w minucie ruchu — widac, po ktorym ruchu krzywa kotla zawraca. Bez slupkow, bez linii STOP.
+            if (s.ch == "reg_ruch") {
+                val accent = hexColor(s.accent).copy(alpha = .8f)
+                var lastX = Float.NEGATIVE_INFINITY
+                clipRect(padLeft, padTop, w - padRight, padTop + plotH) {
+                    view.rows.forEachIndexed { idx, r ->
+                        val v = vals.getOrNull(idx) ?: return@forEachIndexed
+                        if (!v.isFinite() || v < 50.0) return@forEachIndexed
+                        val x = timeAxis.xOf(r.ts)
+                        if (x - lastX < 1.5f) return@forEachIndexed   // dwa ruchy w tym samym pikselu = jedna kreska
+                        lastX = x
+                        drawLine(accent, Offset(x, padTop), Offset(x, padTop + plotH), 1.2.dp.toPx(), pathEffect = regMoveFx)
+                        // mala strzalka u dolu, zeby kreska byla rozpoznawalna takze na gestym wykresie
+                        val tri = Path()
+                        tri.moveTo(x, padTop + plotH - 7.dp.toPx()); tri.lineTo(x - 3.5.dp.toPx(), padTop + plotH); tri.lineTo(x + 3.5.dp.toPx(), padTop + plotH); tri.close()
+                        drawPath(tri, accent)
+                    }
+                }
+                return@forEach
+            }
             if (s.ch == "mieszadlo") {
                 val accent = hexColor(s.accent)
                 val half = 1.25.dp.toPx()
@@ -562,7 +607,7 @@ fun ChartCanvas(
             // i przy KAZDYM odrysowaniu — przy 6 seriach i kilkudziesieciu odcinkach
             // to setki alokacji shaderow i obiektow Paint na klatke.
             val accent = hexColor(s.accent)
-            val fillBrush = if (areaBand && s.group != "pump" && mode != "NORMALIZED")
+            val fillBrush = if (areaBand && s.group != "pump" && s.dash.isEmpty() && mode != "NORMALIZED")
                 Brush.verticalGradient(
                     listOf(accent.copy(alpha = .22f), accent.copy(alpha = 0f)),
                     startY = padTop, endY = padTop + plotH
@@ -609,7 +654,12 @@ fun ChartCanvas(
                     // genuine-to-genuine edges retain the series' ordinary stroke.
                     // [0.31.49] PathEffect i Stroke sa gotowe (patrz dashFx/strokeSolid
                     // wyzej) — tutaj tylko wybor, zero alokacji.
-                    val style = if (isSimulated) strokeDash else strokeSolid
+                    val style = when {
+                        isSimulated -> strokeDash
+                        s.dash == "dash" -> strokeRegDash
+                        s.dash == "dot" -> strokeRegDot
+                        else -> strokeSolid
+                    }
                     // Catmull–Rom bezier tangents can overshoot the mapped y-range.
                     clipRect(padLeft, padTop, w - padRight, padTop + plotH) {
                         drawPath(line, accent, style = style)
@@ -660,6 +710,7 @@ fun ChartCanvas(
                     view.cat.forEach { s ->
                         val vals = view.values[s.id] ?: return@forEach
                         val v = vals.getOrNull(idx)
+                        if (s.ch == "reg_ruch") return@forEach   // [0.31.120] znacznik ruchu nie ma punktu na osi
                         if (v != null && v.isFinite()) {
                             // [0.31.47] To samo co przy rysowaniu serii: min/max trybu
                             // NORMALIZED liczone raz, nie przy kazdym ruchu palca.

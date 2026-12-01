@@ -35,6 +35,9 @@ zamien('// FIRMWARE_VERSION v3.58.31 -> v3.58.32 (2026-12-01) — TELEGRAM: nast
 //     telemetryAppendPathForSample() po (sessionNonce, sampleSeq). Próbki odtwarzane ze spoola po
 //     restarcie albo starsze niż 64 min nie mają tych pól (świadomie — bez zmiany formatu spoola).
 //   - dostęp do ringu pod portMUX (zapis w zadaniu historii, odczyt w zadaniu wysyłki).
+//   - status Firebase /piec/status (zbudujJsonStatusPelny) dostaje obiekt "zd" = regulatorZdarzeniowyJson()
+//     (dotąd był tylko w LAN /api/status) — aplikacja dorysowuje z niego punkt „na żywo” i pokazuje
+//     diagnostykę regulatora w arkuszu Serwa bez LAN-u.
 // Bez zmian: regulator (poza ustawieniem flagi g_zdRuchOdProbki przy ruchu), serwa, Telegram, WWW,
 // /api/history (CSV), format spoola, ustawParametrPieca().
 //
@@ -136,6 +139,12 @@ zamien('''      if (kod == 0) dodajTemp("dht_surowa", s.tempDiagReserved, -32767
     }
   }
   telemetryJsonAppend(buf, cap, used, "\\"age\\":[");
+''')
+
+# ---------------------------------------------------------------- 7. "zd" w statusie Firebase (/piec/status)
+zamien(r'''  ja("\"minOdstepServo\":" + String(minOdstepServo) + ",");        // [v3.58.30]
+''', r'''  ja("\"minOdstepServo\":" + String(minOdstepServo) + ",");        // [v3.58.30]
+  ja("\"zd\":" + regulatorZdarzeniowyJson() + ",");                   // [v3.58.33] diagnostyka regulatora dla aplikacji (dotad tylko /api/status)
 ''')
 
 open(dst, 'w', encoding='utf-8').write(s)

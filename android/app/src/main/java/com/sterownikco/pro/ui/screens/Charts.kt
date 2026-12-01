@@ -212,6 +212,7 @@ fun ChartsPage(m: AppModel) {
                     areaBand = m.chartAreaBand,
                     alarmLines = m.chartAlarmLines && hasTemperatureSeries,
                     alarmLevels = m.alarmLevels,
+                    regBand = if (hasTemperatureSeries) m.regulatorBand() else null,
                     mode = m.chartMode,
                     lineStyle = m.chartStyle,
                     crossIdx = cross,
@@ -275,6 +276,7 @@ fun ChartsPage(m: AppModel) {
                         ChartCanvas(
                             view = view, modifier = Modifier.fillMaxSize(),
                             areaBand = m.chartAreaBand, alarmLines = m.chartAlarmLines && hasTemperatureSeries, alarmLevels = m.alarmLevels,
+                            regBand = if (hasTemperatureSeries) m.regulatorBand() else null,
                             mode = m.chartMode, lineStyle = m.chartStyle, crossIdx = cross, onCross = { cross = it },
                             onPan = { m.panChart(it) }, onPinch = { f, x -> m.pinchChart(f, x) },
                             onResetView = { m.resetChartView() }
@@ -396,6 +398,10 @@ fun ChartSeriesSheet(m: AppModel) {
                     when {
                         s.servo -> "Pozycja serwomechanizmu (%)"
                         s.ch == "mieszadlo" -> "Mieszadło: pionowa kreska = pracowało w tej minucie (centrala ≥ 3.58.24)"
+                        s.ch == "zd_tkor" -> "Regulator zdarzeniowy: kocioł „jak widzi go soft” = czujnik Ogrz. + poprawka artefaktu (kreskowana; centrala ≥ 3.58.33, regulator WŁ)"
+                        s.ch == "zd_tf" -> "Regulator zdarzeniowy: temperatura po filtrze — z niej liczony trend (kropkowana; centrala ≥ 3.58.33)"
+                        s.ch == "zd_pred" -> "Regulator zdarzeniowy: oczekiwana temperatura za „wyprzedzenie” min (kropkowana; centrala ≥ 3.58.33)"
+                        s.ch == "reg_ruch" -> "Regulator zdarzeniowy: pionowa kreska = ruch serw w tej minucie (centrala ≥ 3.58.33)"
                         s.group == "pump" -> "Stan pompy: PRACA / STOP"
                         else -> "Kanał telemetryczny (${s.unit})"
                     },
@@ -444,6 +450,7 @@ fun ChartToolsSheet(m: AppModel) {
     CheckRow("Wypełnienie gradientowe (Area Band)", null, m.chartAreaBand) { v -> m.setChartAreaBand(v) }
     CheckRow("Gładkie linie Bezier (odznacz: schodkowe)", null, m.chartStyle == "SMOOTH") { v -> m.setChartStyle(if (v) "SMOOTH" else "STEPPED") }
     CheckRow("Poziome linie progów temperatury", null, m.chartAlarmLines) { v -> m.setChartAlarmLines(v) }
+    CheckRow("Pasmo regulatora: zadana ± histereza (ze statusu centrali)", null, m.chartRegBand) { v -> m.setChartRegBand(v) }
     SectionHeader("Poziomy odniesienia · wykres temperatur")
     Note("Dla wszystkich widocznych serii temperatur na wspólnej osi (°C). Linie odniesienia, nie alarmy sterownika; zapis po puszczeniu suwaka.")
     listOf(
@@ -487,6 +494,19 @@ fun ChartAnalysisSheet(m: AppModel) {
     m.catalogOn().forEach { s ->
         val vals = dataset.mapNotNull { com.sterownikco.pro.core.ChartSeries.value(it, s.ch) }.filter { it.isFinite() }
         if (vals.isEmpty()) return@forEach
+        if (s.ch == "reg_ruch") {
+            // [0.31.120] ruchy regulatora: liczba minut z ruchem w zakresie + odstęp między ruchami
+            val moves = dataset.filter { (com.sterownikco.pro.core.ChartSeries.value(it, "reg_ruch") ?: 0.0) >= 50.0 }
+            val gaps = moves.map { it.ts }.zipWithNext { a, b -> (b - a) / 60_000.0 }
+            val spanH = (dataset.last().ts - dataset.first().ts) / 3_600_000.0
+            DiagCard(
+                lbl = "● RUCHY REGULATORA",
+                value = "${moves.size} ruchów serw" + (if (spanH >= 1.0) " · ${fmt1(moves.size / spanH)} / h" else ""),
+                sub = if (gaps.isEmpty()) "Za mało ruchów na odstępy (centrala ≥ 3.58.33, regulator WŁ)"
+                    else "Odstęp między ruchami: min ${fmt1(gaps.min())} min · średnio ${fmt1(gaps.sum() / gaps.size)} min · max ${fmt1(gaps.max())} min"
+            )
+            return@forEach
+        }
         if (s.group == "pump") {
             val onSamples = vals.count { it >= 50.0 }
             val transitions = vals.zipWithNext().count { (a, b) -> (a >= 50.0) != (b >= 50.0) }
@@ -624,6 +644,7 @@ private fun ChartHoverTooltip(
         view.cat.forEach { s ->
             val x = view.values[s.id]?.getOrNull(index)
             val value = when {
+                s.ch == "reg_ruch" && x != null && x.isFinite() -> if (x >= 50.0) "RUCH SERW" else "—"
                 s.group == "pump" && x != null && x.isFinite() -> if (x >= 50.0) "PRACUJE" else "STOI"
                 s.group == "pump" -> "—"
                 x != null && x.isFinite() -> (if (row.isSimulated(s.ch)) "~" else "") + fmt1(x) + " " + s.unit

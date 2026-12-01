@@ -19,7 +19,13 @@ data class TelemRow(
     /** Czy pole `state` było obecne i poprawne; starsze rekordy bez stanu pozostają nieznane. */
     val stateKnown: Boolean = false,
     /** Opcjonalne diagnostyczne temperatury w °C, tylko z nowego formatu. */
-    val t_zewn_2: Double? = null
+    val t_zewn_2: Double? = null,
+    /** [0.31.120] Regulator zdarzeniowy (centrala ≥ 3.58.33): kocioł wg regulatora, po filtrze, przewidywanie (°C). */
+    val zd_tkor: Double? = null,
+    val zd_tf: Double? = null,
+    val zd_pred: Double? = null,
+    /** [0.31.120] `"zd_ruch":1` — regulator ruszył serwami od poprzedniej próbki. */
+    val zd_ruch: Boolean = false
 )
 
 /** Rekord po mapowaniu kanałów; bitmapa zachowuje odczyty z aktywnych symulacji. */
@@ -41,11 +47,18 @@ data class TelemPoint(
     val mixerOn: Boolean? = null,
     /** Id rekordu RTDB, używane do deduplikacji nakładających się odczytów archiwum. */
     val sourceId: String = "",
-    val t_zewn_2: Double? = null
+    val t_zewn_2: Double? = null,
+    /** [0.31.120] Regulator zdarzeniowy (centrala ≥ 3.58.33): „jak soft widzi piec” — kocioł wg regulatora (odczyt + poprawka
+     *  artefaktu), po filtrze EMA i przewidywanie za `wyprzedzenieServo` min. null = centrala bez tych pól / regulator WYŁ. */
+    val zd_tkor: Double? = null,
+    val zd_tf: Double? = null,
+    val zd_pred: Double? = null,
+    /** [0.31.120] true = regulator ruszył serwami od poprzedniej próbki; false = rekord 3.58.33 bez ruchu; null = brak informacji. */
+    val regMoveOn: Boolean? = null
 ) {
-    fun hasValues(): Boolean = pumpOn != null || mixerOn != null || listOf(
+    fun hasValues(): Boolean = pumpOn != null || mixerOn != null || regMoveOn != null || listOf(
         t_zewn, t_bojler, t_ogrz, t_ogrz_sr, t_powrot, t_panel, t_pokoj, t_trociny,
-        wilgotnosc, cisnienie, dym, klapa, syberka, t_zewn_2
+        wilgotnosc, cisnienie, dym, klapa, syberka, t_zewn_2, zd_tkor, zd_tf, zd_pred
     ).any { it != null && it.isFinite() }
 
     fun isSimulated(key: String): Boolean {
@@ -213,9 +226,26 @@ fun TelemRow.toPoint(): TelemPoint {
         mixerOn = if (stateKnown) (state and MIXER_ON_STATE_BIT) != 0L else null,
         sourceId = id,
         // Diagnostyka ma osobne opcjonalne pola, nie przepisuje kanałów V1.
-        t_zewn_2 = t_zewn_2?.takeIf { !simulated && it.isFinite() && it in -40.0..80.0 }
+        t_zewn_2 = t_zewn_2?.takeIf { !simulated && it.isFinite() && it in -40.0..80.0 },
+        // [0.31.120] Pola regulatora (3.58.33) — również poza kanałami V1; zakres jak kocioł z zapasem na przewidywanie.
+        zd_tkor = zd_tkor?.takeIf { !simulated && it.isFinite() && it in REG_TEMP_RANGE },
+        zd_tf = zd_tf?.takeIf { !simulated && it.isFinite() && it in REG_TEMP_RANGE },
+        zd_pred = zd_pred?.takeIf { !simulated && it.isFinite() && it in REG_TEMP_RANGE },
+        // Rekord 3.58.33 z wartościami regulatora mówi też „bez ruchu”; rekord bez pól zd_* nic nie mówi (null).
+        regMoveOn = when {
+            simulated -> null
+            zd_ruch -> true
+            zd_tkor != null || zd_tf != null || zd_pred != null -> false
+            else -> null
+        }
     )
 }
+
+/** [0.31.120] Dopuszczalny zakres temperatur regulatora zdarzeniowego (`zd_tkor`/`zd_tf`/`zd_pred`) w rekordzie i statusie. */
+val REG_TEMP_RANGE = -20.0..150.0
+
+/** [0.31.120] Wartość serii `reg_ruch` w minucie z ruchem serw (ChartEngine rysuje pionową kreskę przez cały wykres, nie słupek). */
+const val REG_MOVE_LEVEL = 100.0
 
 /** Bit 0 pola `state` oznacza, że pompa C.O. pracuje. */
 const val PUMP_ON_STATE_BIT = 1L
@@ -239,7 +269,9 @@ fun parseTelemetryState(rawState: Any?): Long? {
 data class SeriesDef(
     val id: String, val label: String, val ch: String, val idx: Int, val qCh: Int,
     val unit: String, val group: String, val accent: String, val rgb: String,
-    var on: Boolean, val servo: Boolean = false
+    var on: Boolean, val servo: Boolean = false,
+    /** [0.31.120] Styl linii: "" = ciągła, "dash" = kreskowana, "dot" = kropkowana (serie regulatora). */
+    val dash: String = ""
 )
 
 object ChartSeries {
@@ -249,6 +281,13 @@ object ChartSeries {
         SeriesDef("bojler", "Bojler", "t_bojler", 1, 1, "°C", "temp", "#ffb04a", "255,176,74", true),
         SeriesDef("zewn", "Zew 1", "t_zewn", 0, 0, "°C", "temp", "#55d7ff", "85,215,255", true),
         SeriesDef("zewn_2", "Zew 2", "t_zewn_2", -1, -1, "°C", "temp", "#69e6ad", "105,230,173", false),
+        // [0.31.120] Regulator zdarzeniowy (centrala ≥ 3.58.33): „jak soft widzi piec” vs czujnik Ogrz.
+        SeriesDef("reg_tkor", "Kocioł wg reg.", "zd_tkor", -1, -1, "°C", "temp", "#ffffff", "255,255,255", true, dash = "dash"),
+        SeriesDef("reg_pred", "Oczekiwana", "zd_pred", -1, -1, "°C", "temp", "#e879f9", "232,121,249", true, dash = "dot"),
+        SeriesDef("reg_tf", "Kocioł filtr.", "zd_tf", -1, -1, "°C", "temp", "#94a3b8", "148,163,184", false, dash = "dot"),
+        // Znaczniki ruchów regulatora: grupa "pump" (pionowe kreski przez cały wykres), ale w katalogu temperatur,
+        // żeby były widoczne razem z liniami regulatora bez włączania grupy POMPA.
+        SeriesDef("reg_ruch", "Ruchy reg.", "reg_ruch", -1, -1, "STAN", "pump", "#60a5fa", "96,165,250", true),
         SeriesDef("powrot", "Powrót", "t_powrot", 4, 4, "°C", "temp", "#a879ff", "168,121,255", false),
         SeriesDef("panel", "Panel", "t_panel", 5, 5, "°C", "temp", "#ffd32a", "255,211,42", false),
         SeriesDef("pokoj", "Pokój", "t_pokoj", 6, 6, "°C", "temp", "#c084fc", "192,132,252", false),
@@ -273,7 +312,9 @@ object ChartSeries {
         "t_powrot" to (0.0 to 95.0), "t_panel" to (-10.0 to 140.0), "t_trociny" to (0.0 to 90.0),
         "t_pokoj" to (8.0 to 45.0), "t_zewn" to (-25.0 to 45.0), "t_zewn_2" to (-40.0 to 80.0), "wilgotnosc" to (10.0 to 100.0),
         "cisnienie" to (900.0 to 1100.0), "dym" to (0.0 to 4095.0), "klapa" to (0.0 to 100.0),
-        "syberka" to (0.0 to 100.0), "pompa" to (0.0 to 100.0), "mieszadlo" to (0.0 to 100.0)
+        "syberka" to (0.0 to 100.0), "pompa" to (0.0 to 100.0), "mieszadlo" to (0.0 to 100.0),
+        "zd_tkor" to (REG_TEMP_RANGE.start to REG_TEMP_RANGE.endInclusive), "zd_tf" to (REG_TEMP_RANGE.start to REG_TEMP_RANGE.endInclusive),
+        "zd_pred" to (REG_TEMP_RANGE.start to REG_TEMP_RANGE.endInclusive), "reg_ruch" to (0.0 to 100.0)
     )
 
     fun value(p: TelemPoint, key: String): Double? = when (key) {
@@ -283,6 +324,8 @@ object ChartSeries {
         "klapa" -> p.klapa; "syberka" -> p.syberka
         "pompa" -> p.pumpOn?.let { if (it) 100.0 else 0.0 }
         "mieszadlo" -> p.mixerOn?.let { if (it) MIXER_ON_LEVEL else 0.0 }
+        "zd_tkor" -> p.zd_tkor; "zd_tf" -> p.zd_tf; "zd_pred" -> p.zd_pred
+        "reg_ruch" -> p.regMoveOn?.let { if (it) REG_MOVE_LEVEL else 0.0 }
         else -> null
     }
 

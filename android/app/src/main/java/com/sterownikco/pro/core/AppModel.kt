@@ -277,6 +277,8 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
     var chartStyle by mutableStateOf("SMOOTH")
     var chartAreaBand by mutableStateOf(true)
     var chartAlarmLines by mutableStateOf(false)
+    /** [0.31.120] Pasmo zadana ± histereza regulatora serw (tempZadServo/histerServo ze statusu) na wykresie temperatur. */
+    var chartRegBand by mutableStateOf(true)
     var chartGlitch by mutableStateOf(true)
     var chartZoom by mutableFloatStateOf(1f)
     var chartOffset by mutableFloatStateOf(1f)
@@ -1597,11 +1599,20 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
             if (S.symAktywna(simKey)) simMask = simMask or (1L shl channel)
             return degrees * 100.0 / maxDegrees
         }
+        val regLive = S.hasData("zd") && S.trybRegSerw == 1
+        val regMoved = S.hasData("zd") && liveZdRuchy >= 0 && S.zdRuchy > liveZdRuchy
+        if (S.hasData("zd")) liveZdRuchy = S.zdRuchy
         val p = TelemPoint(
             ts = lastFetchTs, seq = chartLive.size.toLong() + 1,
             t_zewn = value("t_zewn", "zewn", 0, S.t_zewn),
             // Dodatkowe temperatury są niezależne od symulacji Zew 1.
             t_zewn_2 = S.t_zewn_2.takeIf { S.hasData("t_zewn_2") && it.isFinite() },
+            // [0.31.120] Regulator zdarzeniowy ze statusu "zd" (centrala ≥ 3.58.33): wartości tylko przy regulatorze WŁ,
+            // ruch = licznik ruchów wzrósł od poprzedniego punktu live.
+            zd_tkor = S.zdTkor.takeIf { regLive && it.isFinite() },
+            zd_tf = S.zdTf.takeIf { regLive && it.isFinite() },
+            zd_pred = S.zdPred.takeIf { regLive && it.isFinite() },
+            regMoveOn = if (S.hasData("zd")) regMoved else null,
             t_bojler = value("t_bojler", "bojler", 1, S.t_bojler),
             t_ogrz = value("t_ogrz", "ogrz", 2, S.t_ogrz),
             t_ogrz_sr = value("t_ogrz_sr", "ogrz", 3, S.t_ogrz_sr),
@@ -1620,6 +1631,20 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
             mixerOn = S.mieszadlo.takeIf { S.hasData("mieszadlo") }
         )
         if (p.hasValues()) chartLive = (chartLive + p).takeLast(240)
+    }
+
+    /** [0.31.120] Licznik ruchów regulatora przy poprzednim punkcie live (-1 = jeszcze nie widziano statusu "zd"). */
+    private var liveZdRuchy = -1
+
+    /**
+     * [0.31.120] Pasmo „zadana ± histereza” regulatora serw do narysowania na wykresie temperatur
+     * (ChartCanvas `regBand`); null, gdy status nie podał nastaw albo pasmo wyłączone w narzędziach wykresu.
+     */
+    fun regulatorBand(): Pair<Double, Double>? {
+        if (!chartRegBand || !S.hasAllData("tempZadServo", "histerServo")) return null
+        val zad = S.tempZadServo.toDouble(); val h = S.histerServo.toDouble()
+        if (zad <= 0.0) return null
+        return (zad - h) to (zad + h)
     }
 
     fun rangeLabel(): String = if (rangeSec <= 24 * 3600) "${rangeSec / 3600} h" else "${rangeSec / 86400} dni"
@@ -1698,6 +1723,8 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
     // Wlasciwosc o tej samej nazwie generuje JVM-owy setChartAlarmLines — stqd "Platform declaration clash".
     @JvmName("hmiSetChartAlarmLines")
     fun setChartAlarmLines(v: Boolean) { chartAlarmLines = v; saveChartPrefs() }
+    @JvmName("hmiSetChartRegBand")
+    fun setChartRegBand(v: Boolean) { chartRegBand = v; saveChartPrefs() }
     fun setAlarmLevel(k: String, v: Double) { alarmLevels = alarmLevels + (k to v); saveChartPrefs() }
 
     /** `chartZoom` 1…16 (zoom +/-1.3× w arkuszu narzędzi). */
@@ -1825,7 +1852,7 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
             val t = JSONObject(); ChartSeries.TEMP.forEach { t.put(it.id, seriesOn[it.id] ?: it.on) }
             val s = JSONObject(); ChartSeries.SERVO.forEach { s.put(it.id, seriesOn[it.id] ?: it.on) }
             val p = JSONObject(); ChartSeries.PUMP.forEach { p.put(it.id, seriesOn[it.id] ?: it.on) }
-            o.put("tempOn", t).put("servoOn", s).put("pumpOn", p)
+            o.put("tempOn", t).put("servoOn", s).put("pumpOn", p).put("regBand", chartRegBand)
             prefs.set(Prefs.K_CHART_PREFS, o.toString())
         } catch (e: Exception) { /* ignore */ }
     }
@@ -1850,6 +1877,7 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
             p.optJSONObject("tempOn")?.let { o -> for (k in o.keys()) seriesOn[k] = o.getBoolean(k) }
             p.optJSONObject("servoOn")?.let { o -> for (k in o.keys()) seriesOn[k] = o.getBoolean(k) }
             p.optJSONObject("pumpOn")?.let { o -> for (k in o.keys()) seriesOn[k] = o.getBoolean(k) }
+            chartRegBand = p.optBoolean("regBand", true)
         } catch (e: Exception) { /* ignore */ }
     }
 

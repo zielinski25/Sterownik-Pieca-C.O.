@@ -162,6 +162,11 @@ class TelemetryDayCache(private val root: File) {
         out.put(if (r.simulated) 1 else 0)
         out.put(if (r.stateKnown) 1 else 0)
         out.put(r.t_zewn_2?.takeIf { it.isFinite() } ?: JSONObject.NULL)
+        // [0.31.120] indeksy 13–16: regulator zdarzeniowy (3.58.33); starsze pliki (v1) są krótsze -> pola null.
+        out.put(r.zd_tkor?.takeIf { it.isFinite() } ?: JSONObject.NULL)
+        out.put(r.zd_tf?.takeIf { it.isFinite() } ?: JSONObject.NULL)
+        out.put(r.zd_pred?.takeIf { it.isFinite() } ?: JSONObject.NULL)
+        out.put(if (r.zd_ruch) 1 else 0)
         return out
     }
 
@@ -190,12 +195,18 @@ class TelemetryDayCache(private val root: File) {
             sim = arr.optLong(9, 0L),
             simulated = arr.optInt(10, 0) != 0,
             stateKnown = arr.optInt(11, 0) != 0,
-            t_zewn_2 = (arr.opt(12) as? Number)?.toDouble()?.takeIf { it.isFinite() && it in -40.0..80.0 }
+            t_zewn_2 = (arr.opt(12) as? Number)?.toDouble()?.takeIf { it.isFinite() && it in -40.0..80.0 },
+            zd_tkor = (arr.opt(13) as? Number)?.toDouble()?.takeIf { it.isFinite() && it in REG_TEMP_RANGE },
+            zd_tf = (arr.opt(14) as? Number)?.toDouble()?.takeIf { it.isFinite() && it in REG_TEMP_RANGE },
+            zd_pred = (arr.opt(15) as? Number)?.toDouble()?.takeIf { it.isFinite() && it in REG_TEMP_RANGE },
+            zd_ruch = arr.optInt(16, 0) != 0
         )
     }
 
     companion object {
-        private const val CACHE_VERSION = 1
+        // [0.31.120] v2: rekordy zapisane przez 0.31.119 nie miały pól regulatora (zd_*) — stare pliki są
+        // odrzucane w read() i dzień pobiera się ponownie z chmury (jednorazowo po aktualizacji).
+        private const val CACHE_VERSION = 2
         private const val CACHE_DIR = "telemetry/v1"
 
         /** 45 dni zapasu — wykres 30-dniowy i raporty mieszczą się z nadwyżką. */

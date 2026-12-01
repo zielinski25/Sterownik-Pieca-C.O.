@@ -1,6 +1,6 @@
 FIRMWARE CENTRALI 3.58.33 - co zrobic w 3 krokach (WYKRES REGULATORA w aplikacji: "jak soft widzi piec, a jak jest")
 ====================================================================================================================
-Zmienia sie JEDEN plik: src/main_centrala.cpp (= 3.58.32 + patch 128 linii). Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h.
+Zmienia sie JEDEN plik: src/main_centrala.cpp (= 3.58.32 + patch 139 linii). Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h.
 platformio.ini: ten sam co dla 3.58.30/31/32 (z flaga -mtext-section-literals w build_flags). Biblioteki: BEZ ZMIAN.
 3.58.33 ZAWIERA 3.58.32 (przyciski -/+ w Telegramie) - wgrywasz ta jedna zamiast 3.58.32.
 
@@ -20,6 +20,8 @@ CO SIE ZMIENIA (tylko rekord historii 1 min do Firebase; regulator, serwa, pompa
      "zd_ruch":1 : regulator ruszyl serwami od poprzedniej probki
   Pola sa tylko, gdy regulator ZDARZENIOWY jest WL i ma juz estymate. Wartosci trzyma boczny bufor 64 minut
   w RAM (768 B) - 80-bajtowa probka historii i spool na flashu sa NIETKNIETE (bez ryzyka dla starych danych).
+  Do statusu Firebase /piec/status dochodzi obiekt "zd" (to samo co w /regulator: tkor, tf, pred, trend, ruchy) -
+  aplikacja pokazuje go w Serwa -> Automatyka -> Regulator zdarzeniowy i dorysowuje z niego punkt "na zywo".
   Skutek: probki, ktore centrala dosle "z opoznieniem" (spool po utracie internetu > 64 min albo po restarcie)
   nie maja tych pol - na wykresie beda wtedy dziury w liniach regulatora. Czujniki - bez zmian, komplet.
 
