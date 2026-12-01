@@ -467,7 +467,7 @@ fun SerwoSheet(m: AppModel) {
     }
     // [0.31.119] regulator zdarzeniowy (centrala 3.58.30): co minutę trend + przewidywanie, korekta czujnika na pionie,
     // jeden krok i przerwa. Starsza centrala nie zgłasza pól -> wiersze "brak odczytu" / kwadracik "?".
-    SectionHeader("Regulator zdarzeniowy (centrala 3.58.30)")
+    SectionHeader("Regulator zdarzeniowy (centrala ≥ 3.58.30)")
     CheckRowEcho(
         "Regulator zdarzeniowy",
         "WŁ: co minutę trend + przewidywanie, jeden krok, potem przerwa. WYŁ: ruch tylko przy zmianie fazy pompy (jak dawniej)",
@@ -489,7 +489,8 @@ fun SerwoSheet(m: AppModel) {
         DiagCard(
             lbl = "REGULATOR TERAZ" + (if (S.trybRegSerw != 1) " (WYŁ — tylko podgląd)" else ""),
             value = "czujnik ${ogrz} °C · wg regulatora ${S.fmt1(S.zdTkor)} °C · za ${S.wyprzedzenieServo} min: ${S.fmt1(S.zdPred)} °C",
-            sub = "trend ${trend} K/min · poprawka czujnika ${popr} K · ruchów od startu: ${S.zdRuchy} · ostatni ${ost}. " +
+            sub = "trend ${trend} K/h · poprawka czujnika D (maks. po postoju pompy) ${popr} K · ruchów od startu: ${S.zdRuchy} · ostatni ${ost}. " +
+                "„Czujnik” to odczyt na żywo, „wg regulatora” i „za N min” — z ostatniego kroku regulatora (co 60 s). " +
                 "Te same wartości są na wykresie temperatur: „Kocioł wg reg.” (kreskowana), „Oczekiwana” (kropkowana), „Ruchy reg.” (pionowe kreski)."
         )
     } else {
