@@ -1,0 +1,50 @@
+FIRMWARE CENTRALI 3.58.33 - co zrobic w 3 krokach (WYKRES REGULATORA w aplikacji: "jak soft widzi piec, a jak jest")
+====================================================================================================================
+Zmienia sie JEDEN plik: src/main_centrala.cpp (= 3.58.32 + patch 128 linii). Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h.
+platformio.ini: ten sam co dla 3.58.30/31/32 (z flaga -mtext-section-literals w build_flags). Biblioteki: BEZ ZMIAN.
+3.58.33 ZAWIERA 3.58.32 (przyciski -/+ w Telegramie) - wgrywasz ta jedna zamiast 3.58.32.
+
+DLACZEGO (01.12)
+----------------
+  "Chce na wykresie widziec, jak soft widzi temperature, a jak jest na piecu." Regulator zdarzeniowy (3.58.30) liczy sobie
+  wlasna, skorygowana i przefiltrowana temperature kotla i przewidywanie na 30 min do przodu - do tej pory bylo to widac
+  tylko w /regulator (chwila obecna). Teraz te liczby trafiaja do minutowej historii i aplikacja 0.31.120 rysuje je
+  na wykresie temperatur obok prawdziwego czujnika kotla, plus kreski w miejscach ruchow serw.
+
+CO SIE ZMIENIA (tylko rekord historii 1 min do Firebase; regulator, serwa, pompa, Telegram, WWW, alarmy - jak 3.58.32)
+---------------------------------------------------------------------------------------------------------------------
+  Do rekordu piec/telemetry/1m dochodza pola OPCJONALNE (stare aplikacje je ignoruja):
+     "zd_tkor" : kociol wg regulatora (odczyt + poprawka artefaktu czujnika), C z 1 miejscem
+     "zd_tf"   : po filtrze (z tego regulator liczy trend)
+     "zd_pred" : oczekiwana temperatura za `wyprzedzenie` min (dzis 30)
+     "zd_ruch":1 : regulator ruszyl serwami od poprzedniej probki
+  Pola sa tylko, gdy regulator ZDARZENIOWY jest WL i ma juz estymate. Wartosci trzyma boczny bufor 64 minut
+  w RAM (768 B) - 80-bajtowa probka historii i spool na flashu sa NIETKNIETE (bez ryzyka dla starych danych).
+  Skutek: probki, ktore centrala dosle "z opoznieniem" (spool po utracie internetu > 64 min albo po restarcie)
+  nie maja tych pol - na wykresie beda wtedy dziury w liniach regulatora. Czujniki - bez zmian, komplet.
+
+KROK 1 - WGRANIE (OTA, jak 3.58.31)
+-----------------------------------
+  Najlepiej gdy kociol NIE rosnie (trend <= 0 w /regulator, albo kociol < 60 C) - restart kasuje poprawke/trend regulatora
+  (nastawy zostaja w NVS), odbudowa trwa ~10-15 min.
+  1. Kopia: src\main_centrala.cpp -> main_centrala-3.58.32.cpp.bak (albo 3.58.31, jesli 3.58.32 nie bylo wgrane)
+  2. Podmien src\main_centrala.cpp na plik z paczki (SHA-256 w SHA256SUMS.txt). platformio.ini zostaje.
+  3. PlatformIO: Build + Upload (env esp32-s3-ota).  Telegram /version -> "Obecna wersja: v3.58.33"
+  4. Telegram: /nastawy -> strona 1 -> "-5" przy "prog alarmu" 4 razy (90 -> 70).  NIE uzywaj /update ani "Aktualizacja OTA".
+
+KROK 2 - APLIKACJA 0.31.120
+---------------------------
+  Zbuduj i zainstaluj 0.31.120 (android/ZMIANY-0.31.120.md). Wykres temperatur -> wlacz serie
+  "Kocioł wg regulatora" (kreskowana) i "Oczekiwana za 30 min" (kropkowana) + w grupie pomp "Ruchy regulatora" (pionowe kreski).
+  Historia tych linii zaczyna sie od chwili wgrania 3.58.33 (wczesniejsze minuty ich nie maja).
+
+KROK 3 - CO CZYTAC Z WYKRESU
+----------------------------
+  "Kocioł wg regulatora" powyzej czujnika o 2-5 K = poprawka artefaktu dziala (czujnik na rurze pokazuje mniej niz kociol).
+  "Oczekiwana za 30 min" wyprzedza prawdziwa krzywa: jesli stale za wysoko/za nisko -> "wyprzedzenie -5/+5" w /nastawy.
+  Kreski ruchow: po kazdej kresce krzywa powinna po 10-20 min zawracac; jesli ruchy sa co 15 min bez efektu -> "odstep ruchow +5".
+
+TESTY PC (tests/uruchom_testy.sh, WYNIKI/testy-pc.txt): serializator rekordu wyciety 1:1 (12 przypadkow: bez wpisu = format
+3.58.32, ta sama/inna sesja, nadpisany slot ringu, INT16_MIN, ujemne, maly bufor; JSON walidowany pythonem; ASan+UBSan),
+regulator + zdBocznyZapisz (49 OK), Telegram 3.58.32 regresja, WWW node --check, TelemetrySample 80 B, bloki
+Telegram/WWW/spool/ustawParametrPieca bajt w bajt jak 3.58.32, plik = 3.58.32 + patch = generator. WSZYSTKO OK.

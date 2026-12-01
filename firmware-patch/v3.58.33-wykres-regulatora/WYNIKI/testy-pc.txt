@@ -1,0 +1,65 @@
+=== A. g++: rekord telemetrii 3.58.33 (wycinek z /home/user/Sterownik-Pieca-C.O./firmware-patch/v3.58.33-wykres-regulatora/src/main_centrala.cpp) ===
+    wyciete: TelemetryChannel, TelemetrySample, ZdProbkaBoczna/zdBocznyOdczyt, telemetryJsonAppend, telemetryFormatRecordId, telemetryAppendPathForSample (171 linii)
+    [OK] bez wpisu w ringu: rekord bez pol zd_* (format 3.58.32)
+    [OK] wpis z ruchem: zd_tkor 62.2, zd_tf 61.8, zd_pred 65.2, zd_ruch 1 — przed "age"
+        "2026/12/06/1122334455667788-0000000B":{"seq":11,"ts":1796556660,"mono":660000,"a":[0,485,612,0,0,0,0,0,0,0,0],"k":0,"s":74,"state":0,"q":0,"sim":0,"zd_tkor":62.2,"zd_tf":61.8,"zd_pred":65.2,"zd_ruch":1,"age":[5,5,5,5,5,5,5,5,5,5,5]}
+    [OK] wpis bez ruchu: brak zd_ruch
+    [OK] tylko bit ruchu: zd_ruch bez wartosci
+    [OK] flagi 0: brak pol
+    [OK] inna sesja: brak pol; ta sama sesja: pola sa
+    [OK] ring 64: stary seq nadpisany -> brak pol; nowy seq ma pola
+    [OK] INT16_MIN pominiety; -0.1 i 0.0 poprawnie
+    [OK] nonce niegotowy: brak pol
+    [OK] za maly bufor: false, used == cap (bez przepelnienia)
+    [OK] portENTER/EXIT_CRITICAL sparowane
+    [OK] TelemetrySample 80 B (ABI nietkniete); ZdProbkaBoczna <= 12 B (ring 64 -> <= 768 B RAM)
+    0 bledow
+    [ASan+UBSan] 0 bledow
+    [OK] rekord_zd.json: poprawny JSON, klucz 2026/12/06/1122334455667788-0000000B, pola zd_* = {'zd_tkor': 62.2, 'zd_tf': 61.8, 'zd_pred': 65.2, 'zd_ruch': 1}, "age" ostatnie
+    [OK] rekord_bez.json: poprawny JSON, klucz 2026/12/06/1122334455667788-0000000A, pola zd_* = {}, "age" ostatnie
+
+=== A2. g++: regulator zdarzeniowy + zdBocznyZapisz() ===
+    zapisano /tmp/centrala_35833_test/regulator_wycinek.h (298 linii)
+        [OK] JSON diagnostyki poprawny (bez nan)
+        [OK] po ruchu regulatora g_zdRuchOdProbki = true
+        [OK] zdBocznyZapisz: seq, wartosci x10 (tkor/tf/pred) i bit ruchu
+        [OK] zdBocznyZapisz zeruje flage ruchu
+        [OK] nastepna probka bez ruchu: tylko bit wartosci
+        [OK] trybRegSerw=0: brak wartosci (flagi 0)
+        [OK] pred NaN -> INT16_MIN (pole pominiete w JSON)
+        [OK] portENTER/EXIT_CRITICAL sparowane
+      WYNIK: 49 OK, 0 bledow
+
+=== A3. g++: Telegram 3.58.32 na tym pliku (regresja) ===
+    wyciete: buildTelegramNastawyReport, sendTelegramTrybMenu, tgWierszPM, tgMenuNastawDlaPola, sendTelegramNastawyMenu, tgParsujUstawPrzycisk, buildTelegramStatusReport, case TG_USTAW..TG_NAST_MENU_KAT (219 linii)
+    0 bledow
+
+=== B. WWW (node --check), znaczniki 3.58.33 ===
+    wyciete: <script> (416343 B)
+    [OK] node --check: caly <script> WWW bez bledow skladni
+    [OK] FIRMWARE_VERSION = "v3.58.33"
+    [OK] naglowek i historia zmian 3.58.33
+    [OK] boczny ring g_zdBoczny[64] (TelemetrySample nietknieta)
+    [OK] zdBocznyZapisz (prototyp + definicja) i zdBocznyOdczyt
+    [OK] kolejnosc definicji: nonce < ring < historiaZapiszProbke < RegulatorZdStan < zdBocznyZapisz < serializator
+    [OK] historiaZapiszProbke: zapis do ringu po zbudowaniu probki, przed push do ringu telemetrii
+    [OK] flaga ruchu ustawiana tuz po zd.ruchy++
+    [OK] serializator: pola zd_* po dht_*, przed "age"
+    [OK] static_assert TelemetrySample == 80 B zachowany
+    [OK] portMUX: 2 pary ENTER/EXIT
+    [OK] servo()/servoKrokAuto() identyczne z 3.58.32
+    [OK] regulatorZdarzeniowyJson/Telegram i kod za nimi identyczne z 3.58.32
+    [OK] regulatorZdarzeniowyKrok identyczny z 3.58.32 poza 1 linia flagi ruchu
+    [OK] WWW identyczne z 3.58.32
+    [OK] ustawParametrPieca identyczna z 3.58.32
+    [OK] Telegram (raporty, menu, parser, pollTelemetryCommands) identyczny z 3.58.32
+    [OK] TelemetrySample (ABI spoola) identyczna z 3.58.32
+    [OK] ring/spool telemetrii (encodeTempDiag..historiaZapiszProbke, spoolR252..) identyczne z 3.58.32
+    [OK] wysylka Firebase / batch / tgTaskFn identyczne z 3.58.32
+
+=== B2. generator, patch, SHA ===
+    [OK] zastosuj_zmiany.py(3.58.32) == src/main_centrala.cpp (bajt w bajt)
+    [OK] 3.58.32 + patch == src/main_centrala.cpp (bajt w bajt)
+    [OK] SHA256SUMS.txt
+
+WSZYSTKO OK
