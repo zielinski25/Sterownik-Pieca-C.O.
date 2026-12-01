@@ -214,11 +214,11 @@ function analiza(vis, H, W) {
   const wrong = moves.filter(d => (d.ruch < 0 && d.Tsur < ZAD - H) || (d.ruch > 0 && d.Tsur > ZAD + H)).length;
   const k1 = $('k1'), k2 = $('k2'), k3 = $('k3');
   k1.querySelector('b').textContent = inBand.toFixed(0) + ' %'; k1.className = 'kpi ' + (inBand >= 60 ? 'ok' : inBand >= 30 ? 'warn' : 'bad');
-  k2.querySelector('b').textContent = isNaN(err) ? '—' : '±' + err.toFixed(1) + ' K'; k2.className = 'kpi ' + (err <= 1.5 ? 'ok' : err <= 3 ? 'warn' : 'bad');
+  k2.querySelector('b').textContent = isNaN(err) ? '—' : '±' + err.toFixed(1) + ' °C'; k2.className = 'kpi ' + (err <= 1.5 ? 'ok' : err <= 3 ? 'warn' : 'bad');
   k3.querySelector('b').textContent = moves.length + ' · ' + wrong; k3.className = 'kpi ' + (wrong === 0 ? 'ok' : wrong <= 1 ? 'warn' : 'bad');
   let v;
   if (inBand >= 60 && wrong === 0) v = 'Regulator trzyma pasmo. Nic nie zmieniaj.';
-  else if (err > 3 && wrong >= 2) v = 'Prognoza przesadza (błąd > 3 K) i są ruchy pod prąd — skróć wyprzedzenie (teraz ' + W + ' min).';
+  else if (err > 3 && wrong >= 2) v = 'Prognoza przesadza (błąd > 3 °C) i są ruchy pod prąd — skróć wyprzedzenie (teraz ' + W + ' min).';
   else if (moves.length >= 5 && inBand < 40) v = 'Dużo ruchów, mało czasu w paśmie — wydłuż odstęp między ruchami.';
   else if (inBand < 30) v = 'Temperatura poza pasmem przez większość czasu — sprawdź poprawkę czujnika (odstęp białej od czerwonej przy załączeniach pompy).';
   else v = 'Umiarkowanie. Obserwuj kolejny cykl, zanim coś zmienisz.';
@@ -230,7 +230,7 @@ $('c').addEventListener('mousemove', ev => {
   const m = Math.round(x0 + (ev.clientX - r.left - pad.l) / (r.width - pad.l - pad.r) * (xMax - x0));
   const tip = $('tip'); if (m < x0 || m > xMax) { tip.style.display = 'none'; return; }
   let s = hhmm(m) + (m >= now ? '  (przyszłość)' : '') + '\n';
-  if (m < now) { const d = data[m]; s += `czujnik ${d.Tsur.toFixed(1)}°  ·  wg reg. ${d.Tk.toFixed(1)}°\nprognoza na ${hhmm(m + d.W)}: ${d.pred.toFixed(1)}°  ·  trend ${(d.v >= 0 ? '+' : '') + d.v.toFixed(1)} K/h` + (d.ruch ? `\nRUCH: ${d.ruch > 0 ? '▲ otwarcie' : '▼ domknięcie'}` : '') + (d.pompa ? '\npompa: czujnik odświeżony' : ''); }
+  if (m < now) { const d = data[m]; s += `czujnik ${d.Tsur.toFixed(1)}°  ·  wg reg. ${d.Tk.toFixed(1)}°\nprognoza na ${hhmm(m + d.W)}: ${d.pred.toFixed(1)}°  ·  trend ${(d.v >= 0 ? '+' : '') + d.v.toFixed(1)} °C/h` + (d.ruch ? `\nRUCH: ${d.ruch > 0 ? '▲ otwarcie' : '▼ domknięcie'}` : '') + (d.pompa ? '\npompa: czujnik odświeżony' : ''); }
   const src = data.slice(0, now).find(q => q.m + q.W === m);
   if (src) s += `\nprognoza z ${hhmm(src.m)} na tę chwilę: ${src.pred.toFixed(1)}°` + (m < now ? `  → było ${data[m].Tsur.toFixed(1)}°` : '');
   tip.textContent = s; tip.style.display = 'block'; tip.style.left = Math.min(window.innerWidth - 330, ev.clientX + 14) + 'px'; tip.style.top = (ev.clientY + 14) + 'px';

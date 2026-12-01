@@ -68,7 +68,7 @@
     <label class="chk"><input type="checkbox" id="showTf"> pokaż Tf (wygładzona)</label>
     <label class="chk"><input type="checkbox" id="showTrue"> pokaż prawdziwą temp. wody (tylko symulacja)</label>
     <label class="row" id="arrowRow">Strzałki co… <select id="arrowStep"><option value="1">1 min</option><option value="5" selected>5 min</option><option value="10">10 min</option><option value="ruch">tylko przy ruchach</option></select></label>
-    <div class="mini">Pompa: 1 min ON / 20 min OFF. Poprawka czujnika D = 3,0 K (centrala) vs. prawdziwy artefakt 2,6 K. Zadana 55 °C.</div>
+    <div class="mini">Pompa: 1 min ON / 20 min OFF. Poprawka czujnika D = 3,0 °C (centrala) vs. prawdziwy artefakt 2,6 °C. Zadana 55 °C.</div>
   </div>
 
   <div class="card">
@@ -91,7 +91,7 @@ const OPISY = {
   B: '<b>B — prognoza przesunięta w prawo o wyprzedzenie.</b> Ten sam punkt „60°” ląduje o 14:57 — dokładnie tam, gdzie czerwona pokazuje, co było naprawdę. Różnica fioletowa − czerwona w tym samym miejscu = błąd prognozy. Ogon za linią „teraz” to prognoza na najbliższe W minut. Ruchy są o W min <i>na lewo</i> od prognozy, która je wywołała.',
   C: '<b>C — strzałki „skąd dokąd”.</b> Każda strzałka zaczyna się tam, gdzie regulator widzi kocioł (Tf, teraz) i celuje tam, gdzie go przewiduje (pred, za W min). Grube strzałki = w tej minucie był ruch serw. Widać jednocześnie <b>dlaczego</b> (kierunek strzałki) i <b>czy trafił</b> (grot vs. czerwona).',
   AB: '<b>A + B razem.</b> Blada fioletowa = jak teraz (chwila decyzji), pełna fioletowa = przesunięta (chwila, której dotyczy). Para tych samych punktów połączona jest poziomym przesunięciem o W min. Czytelne tylko przy małej liczbie serii.',
-  E: '<b>E — błąd prognozy.</b> Główny wykres jak A, a pod spodem słupki: prognoza sprzed W minut minus to, co faktycznie było. Słupek do góry = regulator spodziewał się więcej, niż wyszło (za mocno domykał); w dół = spodziewał się mniej. Słupki powyżej ±2 K to prognoza, która „przesadza”.'
+  E: '<b>E — błąd prognozy.</b> Główny wykres jak A, a pod spodem słupki: prognoza sprzed W minut minus to, co faktycznie było. Słupek do góry = regulator spodziewał się więcej, niż wyszło (za mocno domykał); w dół = spodziewał się mniej. Słupki powyżej ±2 °C to prognoza, która „przesadza”.'
 };
 
 function run() {
@@ -232,10 +232,10 @@ function drawErr(shiftOf) {
   const Yr = e => p.t + (1 - (e + 8) / 16) * (h - p.t - p.b);
   g.clearRect(0, 0, w, h);
   g.font = '12px system-ui'; g.textBaseline = 'middle'; g.textAlign = 'right';
-  for (const e of [-6, -4, -2, 0, 2, 4, 6]) { g.strokeStyle = e === 0 ? '#44506a' : '#111b2e'; g.beginPath(); g.moveTo(p.l, Yr(e)); g.lineTo(w - p.r, Yr(e)); g.stroke(); g.fillStyle = '#6b7c97'; g.fillText((e > 0 ? '+' : '') + e + ' K', p.l - 6, Yr(e)); }
+  for (const e of [-6, -4, -2, 0, 2, 4, 6]) { g.strokeStyle = e === 0 ? '#44506a' : '#111b2e'; g.beginPath(); g.moveTo(p.l, Yr(e)); g.lineTo(w - p.r, Yr(e)); g.stroke(); g.fillStyle = '#6b7c97'; g.fillText((e > 0 ? '+' : '') + e + ' °C', p.l - 6, Yr(e)); }
   g.fillStyle = 'rgba(148,163,184,0.10)'; g.fillRect(p.l, Yr(2), w - p.l - p.r, Yr(-2) - Yr(2));
   g.fillStyle = '#8ea0bb'; g.textAlign = 'left'; g.textBaseline = 'top'; g.font = '11px system-ui';
-  g.fillText('BŁĄD PROGNOZY = prognoza sprzed W min − czujnik teraz   (szare: ±2 K = w porządku)', p.l, 2);
+  g.fillText('BŁĄD PROGNOZY = prognoza sprzed W min − czujnik teraz   (szare: ±2 °C = w porządku)', p.l, 2);
   const bw = Math.max(1.5, (X(1) - X(0)) * 0.8);
   for (const d of data.slice(0, now)) {
     const x = d.m + shiftOf(d); if (x > now - 1 || d.m < 31) continue;
@@ -256,10 +256,10 @@ $('c').addEventListener('mousemove', ev => {
   const d = data[Math.min(m, now - 1)];
   let s = hhmm(m) + (m >= now ? '  (przyszłość)' : '') + '\n';
   if (m < now) s += `czujnik ${d.Tsur.toFixed(1)}°  ·  wg reg. ${d.Tk.toFixed(1)}°  ·  Tf ${d.Tf.toFixed(1)}°\n` +
-    `trend ${(d.v >= 0 ? '+' : '') + d.v.toFixed(1)} K/h  ·  prognoza na ${hhmm(m + d.W)}: ${d.pred.toFixed(1)}°\n` +
-    `poprawka +${d.pop.toFixed(1)} K (tau ${d.tau} min)  ·  otwarcie ${(d.u * 100).toFixed(0)} %` + (d.ruch ? `\nRUCH: ${d.ruch > 0 ? 'OTWÓRZ' : 'ZAMKNIJ'}` : '');
+    `trend ${(d.v >= 0 ? '+' : '') + d.v.toFixed(1)} °C/h  ·  prognoza na ${hhmm(m + d.W)}: ${d.pred.toFixed(1)}°\n` +
+    `poprawka +${d.pop.toFixed(1)} °C (tau ${d.tau} min)  ·  otwarcie ${(d.u * 100).toFixed(0)} %` + (d.ruch ? `\nRUCH: ${d.ruch > 0 ? 'OTWÓRZ' : 'ZAMKNIJ'}` : '');
   const src = data.slice(0, now).filter(q => q.m + q.W === m);
-  if (src.length && variant !== 'A') { const q = src[0]; s += `\nprognoza z ${hhmm(q.m)} na tę chwilę: ${q.pred.toFixed(1)}°` + (m < now ? `  → było ${data[m].Tsur.toFixed(1)}°  (błąd ${(q.pred - data[m].Tsur >= 0 ? '+' : '') + (q.pred - data[m].Tsur).toFixed(1)} K)` : ''); }
+  if (src.length && variant !== 'A') { const q = src[0]; s += `\nprognoza z ${hhmm(q.m)} na tę chwilę: ${q.pred.toFixed(1)}°` + (m < now ? `  → było ${data[m].Tsur.toFixed(1)}°  (błąd ${(q.pred - data[m].Tsur >= 0 ? '+' : '') + (q.pred - data[m].Tsur).toFixed(1)} °C)` : ''); }
   tip.textContent = s; tip.style.display = 'block';
   tip.style.left = Math.min(window.innerWidth - 360, ev.clientX + 14) + 'px'; tip.style.top = (ev.clientY + 14) + 'px';
 });
