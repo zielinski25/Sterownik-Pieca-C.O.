@@ -164,3 +164,22 @@ nastawach K3 w 10 przypadkach odporności + 4 „ogień poza kontrolą”. Wynik
 (średni RMS 1,71 we wszystkich wariantach; max temperatury identyczne). W realistycznych przypadkach syberek nie
 dochodzi nawet do 45°; przegrzania biorą się z opóźnienia ognia, nie z braku „siły domykania”. Skrajne przegrzania
 obsługuje alarm (`progAlarmTemp`, oba serwa do 0 + pompa), nie regulator.
+
+## Eksploracja pomysłów (`eksploracja.py`, 01.12) – 37 000 symulacji, 12 rodzin pomysłów
+
+Każdy pomysł ma własną siatkę nastaw (etap 1, ocena nominalna 12 dób), top każdej rodziny + kombinacje idą do
+12 przypadków odporności (etap 2). Baza: 3.58.29 z K3. Wynik: `eksploracja-wynik.txt`, wykres `eksploracja-predykcja.png`.
+
+| pomysł | nominalnie RMS | odporność RMS (12 przyp.) | ruchy/12 h | uwagi |
+|---|---|---|---|---|
+| 3.58.29 K3 (baza) | 1,16 | 1,56 | 15 | |
+| **predykcja 30 min** (decyzja na T + nachylenie·30 min) | **0,71** | **1,00** | 17 | jedna linijka w `servo()`, bez timera; max 60,3→58,5 |
+| blokada trendu + hist 0 | 0,78 | 1,16 | 19 | gorzej przy szumie/tau 30 |
+| timer 5 min + hist 0 | 0,83 | 1,21 | ~100 | serwa chodzą co 5 min |
+| timer 7 min + trend + predykcja 10 + krok prop. | 0,60 | 0,86 | 73 | = PI, ale 5× więcej ruchów |
+| PI + predykcja (3.58.30) | 0,70 | 0,89 | 30 | |
+| asym. histereza / asym. kroki / debounce / min. uchylenie / kolejność serw / „powrót do równowagi” / krok proporcjonalny | 1,04–1,50 | 1,31–1,87 | — | bez istotnego zysku lub gorzej |
+
+Wniosek: **predykcja** to jedyna pojedyncza cecha, która daje duży zysk (−40 % błędu nominalnie, −36 % w odporności,
+niższe maksima w każdym przypadku poza szumem 1 K) kosztem ~2 ruchów serw więcej na dobę i jednej zmiennej
+(poprzednia temperatura) w firmware. Reszta pomysłów albo nic nie daje, albo wymaga timera i mnoży ruchy serw.
