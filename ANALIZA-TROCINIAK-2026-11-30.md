@@ -303,3 +303,46 @@ w większości idzie w komin i w płaszcz, nie do mieszkania).
 
 Opcja firmware 3.58.29 (tylko na wyraźną decyzję): `servo()` z własnego timera co 5–10 min niezależnie od pompy.
 Wtedy można zostać przy kroku 5 % i mieć 2–4× szybszą reakcję bez dotykania pompy.
+
+### Geometria serw – od użytkownika (01.12 rano)
+
+**Klapa:** mała prostokątna klapa żelazna na zawiasie przy palenisku trociniaka, bez uszczelek – po opadnięciu
+w miarę zatyka otwór, ale nie jest w 100 % szczelna. Wymiary (szer. × wys., zawias, realny kąt otwarcia przy
+serwie 180°, bezpośrednio czy przez cięgno) – **do uzupełnienia**.
+
+Przekrój szczeliny klapy na zawiasie (krawędź *w*, wysokość *h*, uchylenie θ): `A = (w·h + h²)·sin θ`, ale nie
+więcej niż otwór `w·h`. Udział wolnego przekroju:
+
+| θ klapy | w = h | w = 2h | h = 2w |
+|---|---|---|---|
+| 5° | 17 % | 13 % | 26 % |
+| 10° | 35 % | 26 % | 52 % |
+| 15° | 52 % | 39 % | 78 % |
+| 20° | 68 % | 51 % | 100 % |
+| 30° | 100 % | 75 % | 100 % |
+| 40° | 100 % | 96 % | 100 % |
+| 50–180° | 100 % | 100 % | 100 % |
+
+Wniosek już bez wymiarów: mała klapa **kończy regulację po ~20–40° uchylenia**; powyżej jest „pełny otwór”.
+Zgadza się z nocą: k54 +3,9…5,6 K/h, k126 +2,9, k180 +3,0 – brak różnicy między 54° a 180°. Cała regulacja mocy
+klapą siedzi w pierwszych kilkunastu stopniach, a regulator wchodził tam skokiem 54°.
+
+**Syberek:** półtarcza na osi przez środek okrągłej rury spalin (pół-motylek, szkic użytkownika). Serwo 0° =
+w poprzek (zasłania **połowę** rury), 90° = wzdłuż (rura wolna). Wolny przekrój `= 1 − ½·cos(kąt)`:
+
+| serwo | wolny przekrój |
+|---|---|
+| 90° | 100 % |
+| 81° | 93 % |
+| 72° | 85 % |
+| 63° | 77 % |
+| 45° | 65 % |
+| 36° | 60 % |
+| 18° | 52 % |
+| 0° | 50 % |
+
+Wnioski: (1) syberek nigdy nie dusi do zera – minimum połowa rury, stąd ogień tli się przy k0/s36 zamiast gasnąć;
+(2) prawie cały efekt mieści się w 90° → 45° (100 → 65 %), poniżej 45° kolejne 45° daje tylko 65 → 50 % – nocny
+×2 z 63° do 36° prawie nic nie dołożył (−8,2 → −9,6 K/h), a wydłużył powrót o 21 min; (3) opór ∝ 1/A², więc już
+77 % przekroju (s63) ścięło moc z −4 do −8 K/h. **Krok 10 % (9°) ≈ −7…−8 % przekroju** – zostaje jako krok
+syberka; w ewentualnym 3.58.29 warto ograniczyć dolny zakres regulatora do ~45°.
