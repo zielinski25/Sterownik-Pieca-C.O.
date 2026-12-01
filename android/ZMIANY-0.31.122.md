@@ -26,7 +26,7 @@ prognoza vs rzeczywistość (WYŁ).
 ## Arkusz Analiza
 Sekcja „Regulator — czy ma rację” (gdy w zakresie są próbki 3.58.33 i status podał zadaną/histerezę):
 - **czas w paśmie** — % minut z Ogrz. w zadana ± histereza (≥ 60 % dobrze, < 30 % źle),
-- **błąd prognozy po W min** — średni |Oczekiwana(t) − Ogrz.(t+W)|, dopasowanie ±90 s (≤ 1,5 K dobrze, > 3 K przesadza),
+- **błąd prognozy po W min** — średni |Oczekiwana(t) − Ogrz.(t+W)|, dopasowanie ±90 s (≤ 1,5 °C dobrze, > 3 °C przesadza),
 - **ruchy · pod prąd** — liczba ruchów, ▲/▼, ile „pod prąd” (domknięcie przy czujniku pod pasmem lub otwarcie nad),
 - jedno zdanie werdyktu (trzyma pasmo / skróć wyprzedzenie / wydłuż odstęp / sprawdź poprawkę / obserwuj).
 Logika w `core/RegulatorAnalysis.kt` (czyste funkcje), test `RegulatorAnalysisTest`.
@@ -34,3 +34,11 @@ Logika w `core/RegulatorAnalysis.kt` (czyste funkcje), test `RegulatorAnalysisTe
 ## Budowa
 `cd C:\SterownikCO-git\android; git pull; .\gradlew assembleDebug` → `app\build\outputs\apk\debug\app-debug.apk`.
 Testy: `.\gradlew testDebugUnitTest`.
+
+## Poprawki po pierwszym uruchomieniu (16:30)
+- **Błąd: po restarcie aplikacji historia traciła dane regulatora.** Pamięć telefonu `TelemetryCache`
+  (`historia.tsv.gz`) nie zapisywała pól `zd_*`/`zd_ruch` (0.31.120 zaktualizowało tylko `TelemetryDayCache`).
+  Teraz kolumny 19–22 = kocioł wg reg., po filtrze, prognoza, ruch. Nagłówek pliku `-3` — stary plik jest
+  odrzucany w całości (jak przy 0.31.90), dane wracają z chmury / dziennego cache rekordów przy pierwszym
+  wejściu w wykresy (chwila dłużej, jednorazowo).
+- **Jednostki: wszędzie °C, nigdy K** (karta „Regulator teraz”, Analiza, werdykt, makiety HTML) — zasada użytkownika.

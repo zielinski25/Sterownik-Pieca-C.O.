@@ -36,7 +36,7 @@ data class RegAnalysis(
     /** % minut (próbek z Ogrz.), w których czujnik był w paśmie zadana ± histereza. */
     val inBandPct: Double,
     val samples: Int,
-    /** Średni |prognoza sprzed W min − Ogrz. teraz| w K; NaN, gdy brak par. */
+    /** Średni |prognoza sprzed W min − Ogrz. teraz| w °C; NaN, gdy brak par. */
     val meanAbsErr: Double,
     val errPairs: Int,
     val moves: Int,
@@ -92,7 +92,7 @@ fun analyzeRegulator(rows: List<TelemPoint>, zad: Double, hist: Double, wMin: In
     val verdict = when {
         inBandPct >= 60.0 && against == 0 -> "Regulator trzyma pasmo. Nic nie zmieniaj."
         meanAbsErr.isFinite() && meanAbsErr > 3.0 && against >= 2 ->
-            "Prognoza przesadza (błąd > 3 K) i są ruchy pod prąd — skróć wyprzedzenie (teraz $wMin min)."
+            "Prognoza przesadza (błąd > 3 °C) i są ruchy pod prąd — skróć wyprzedzenie (teraz $wMin min)."
         moves >= 5 && inBandPct < 40.0 -> "Dużo ruchów, mało czasu w paśmie — wydłuż minimalny odstęp między ruchami."
         inBandPct < 30.0 -> "Czujnik poza pasmem przez większość czasu — sprawdź poprawkę czujnika (odstęp „Kocioł wg reg.” od Ogrz. przy załączeniach pompy)."
         else -> "Umiarkowanie. Obserwuj kolejny cykl, zanim coś zmienisz."

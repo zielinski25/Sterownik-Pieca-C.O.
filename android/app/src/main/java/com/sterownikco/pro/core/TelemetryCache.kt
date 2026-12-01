@@ -37,7 +37,10 @@ class TelemetryCache(ctx: Context) {
 
     companion object {
         /** Nagłówek pliku — pozwala w przyszłości zmienić format bez crasha. */
-        private const val MAGIC = "#sterownikco-telemetria-2"
+        // [0.31.122] "-3": kolumny 19-22 = regulator (zd_tkor, zd_tf, zd_pred, zd_ruch). Plik "-2" nie ma tych pol,
+        // wiec po restarcie aplikacji wykres tracil dane regulatora (0.31.120 zaktualizowal tylko TelemetryDayCache).
+        // Jak przy 0.31.90: stary plik odrzucamy w calosci, dane wracaja z chmury / dziennego cache rekordow.
+        private const val MAGIC = "#sterownikco-telemetria-3"
 
         /** Ile dni historii trzymamy. 30 dni to najdłuższy zakres + 5 dni zapasu. */
         private const val RETENTION_MS = 35L * 86_400_000L
@@ -365,6 +368,17 @@ class TelemetryCache(ctx: Context) {
             false -> sb.append('0')
             null -> Unit
         }
+        // [0.31.122] kolumny 19-21: regulator (kocioł wg reg., po filtrze, prognoza), 22: ruch serw (1/0/puste)
+        listOf(p.zd_tkor, p.zd_tf, p.zd_pred).forEach { v ->
+            sb.append(';')
+            if (v != null && v.isFinite()) sb.append(v)
+        }
+        sb.append(';')
+        when (p.regMoveOn) {
+            true -> sb.append('1')
+            false -> sb.append('0')
+            null -> Unit
+        }
         return sb.toString()
     }
 
@@ -404,7 +418,15 @@ class TelemetryCache(ctx: Context) {
                 "0" -> false
                 else -> null
             },
-            t_zewn_2 = num(17)?.takeIf { it in -40.0..80.0 }
+            t_zewn_2 = num(17)?.takeIf { it in -40.0..80.0 },
+            zd_tkor = num(19)?.takeIf { it in REG_TEMP_RANGE },
+            zd_tf = num(20)?.takeIf { it in REG_TEMP_RANGE },
+            zd_pred = num(21)?.takeIf { it in REG_TEMP_RANGE },
+            regMoveOn = when (c.getOrNull(22)?.trim()) {
+                "1" -> true
+                "0" -> false
+                else -> null
+            }
         )
     }
 }

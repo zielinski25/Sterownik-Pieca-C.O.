@@ -509,7 +509,7 @@ fun ChartAnalysisSheet(m: AppModel) {
         }
         if (ra != null) {
             SectionHeader("Regulator — czy ma rację (zakres ${m.rangeLabel()})")
-            val errTxt = if (ra.meanAbsErr.isFinite()) "±${fmt1(ra.meanAbsErr)} K (${ra.errPairs} par)" else "— (za mało danych)"
+            val errTxt = if (ra.meanAbsErr.isFinite()) "±${fmt1(ra.meanAbsErr)} °C (${ra.errPairs} par)" else "— (za mało danych)"
             val dirTxt = buildString {
                 if (ra.opens > 0) append("${ra.opens} ▲ otwarć")
                 if (ra.closes > 0) { if (isNotEmpty()) append(" · "); append("${ra.closes} ▼ domknięć") }
@@ -524,7 +524,7 @@ fun ChartAnalysisSheet(m: AppModel) {
             DiagCard(
                 lbl = "BŁĄD PROGNOZY PO ${m.regulatorAheadMin()} MIN",
                 value = errTxt,
-                sub = "Średnio o tyle „Oczekiwana” sprzed W minut rozminęła się z Ogrz. w chwili, której dotyczyła. ≤ 1,5 K dobrze · > 3 K prognoza przesadza."
+                sub = "Średnio o tyle „Oczekiwana” sprzed W minut rozminęła się z Ogrz. w chwili, której dotyczyła. ≤ 1,5 °C dobrze · > 3 °C prognoza przesadza."
             )
             DiagCard(
                 lbl = "RUCHY SERW · POD PRĄD",

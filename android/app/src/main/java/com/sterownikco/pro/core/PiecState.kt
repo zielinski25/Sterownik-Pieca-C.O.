@@ -124,8 +124,8 @@ class PiecState {
     var zdTkor = Double.NaN    // kocioł wg regulatora (odczyt + poprawka artefaktu), °C
     var zdTf = Double.NaN      // po filtrze EMA, °C
     var zdPred = Double.NaN    // przewidywanie za wyprzedzenieServo min, °C
-    var zdV = Double.NaN       // trend, K/h (centrala: nachylenie K/min × 60)
-    var zdD = Double.NaN       // D — nauczona amplituda poprawki artefaktu (maks. po postoju pompy), K; bieżąca poprawka = Tkor − surowa
+    var zdV = Double.NaN       // trend, °C/h (centrala: nachylenie °C/min × 60)
+    var zdD = Double.NaN       // D — nauczona amplituda poprawki artefaktu (maks. po postoju pompy), °C; bieżąca poprawka = Tkor − surowa
     var zdRuchy = 0            // licznik ruchów serw od startu centrali
     var zdOstRuchMin = -1      // minuty od ostatniego ruchu (-1 = jeszcze nie było)
     var progAlarmTemp = 0

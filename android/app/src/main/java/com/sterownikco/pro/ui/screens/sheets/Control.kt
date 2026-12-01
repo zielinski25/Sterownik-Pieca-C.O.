@@ -489,7 +489,7 @@ fun SerwoSheet(m: AppModel) {
         DiagCard(
             lbl = "REGULATOR TERAZ" + (if (S.trybRegSerw != 1) " (WYŁ — tylko podgląd)" else ""),
             value = "czujnik ${ogrz} °C · wg regulatora ${S.fmt1(S.zdTkor)} °C · za ${S.wyprzedzenieServo} min: ${S.fmt1(S.zdPred)} °C",
-            sub = "trend ${trend} K/h · poprawka czujnika D (maks. po postoju pompy) ${popr} K · ruchów od startu: ${S.zdRuchy} · ostatni ${ost}. " +
+            sub = "trend ${trend} °C/h · poprawka czujnika D (maks. po postoju pompy) ${popr} °C · ruchów od startu: ${S.zdRuchy} · ostatni ${ost}. " +
                 "„Czujnik” to odczyt na żywo, „wg regulatora” i „za N min” — z ostatniego kroku regulatora (co 60 s). " +
                 "Te same wartości są na wykresie temperatur: „Kocioł wg reg.” (kreskowana), „Oczekiwana” (kropkowana), „Ruchy reg.” (pionowe kreski)."
         )
