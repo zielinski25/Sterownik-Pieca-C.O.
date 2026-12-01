@@ -391,3 +391,25 @@ odchyleniu > 4 K daje 18° klapy / 18° syberka – nadal w granicach rozsądku.
 Sprawdzenie założenia „kąt klapy = kąt serwa” (do zrobienia przy piecu, 1 minuta): ustawić ręcznie `klapa 20` –
 dolna krawędź powinna być ~2,5 cm od ramki; `klapa 45` – ~5 cm i klapa stoi pod 45°. Jeśli szczelina jest
 wyraźnie inna, trzeba przeskalować tabelę (podać zmierzoną szczelinę przy 20° i 45°).
+
+## Symulator i nowy algorytm (01.12, `narzedzia/symulator-serw/`)
+
+Model kotła dopasowany do 34 cykli pompy z nocy (geometria klapy/syberka → „powietrze” u → ogień z opóźnieniem
+10 min → kocioł z odbiorem; szczegóły i wyniki w `narzedzia/symulator-serw/README.md`). Pięć regulatorów na tym
+samym kotle, tej samej pompie 1/20 i tych samych zakłóceniach (±15/±30 % mocy, skok +30 % po 6 h, szum 0,3/0,7 K):
+
+| wariant | w ±2 K | RMS | zakres | ruchy/noc |
+|---|---|---|---|---|
+| A obecny, nastawy nocne | 47–57 % | 2,4–2,5 K | 49–61 | 10 |
+| B2 obecny, nastawy 01.12 (5 %/10 %), start z 27° | 65–69 % | 1,8–2,1 K | 51–60 | 12–15 |
+| B obecny, nastawy 01.12, start ze 180° | 43–48 % | 3,4–4,1 K | 50–66 | 20 |
+| C obecny + kroki po powierzchni + blokada trendu | 55–72 % | 1,7–2,1 K | 52–60 | 7–10 |
+| **D PI w dziedzinie powierzchni + predykcja 30 min, co cykl pompy** | **88–100 %** | **0,7–1,1 K** | **52–58** | 28–31 |
+| E jak D, co 5 min (timer) | 62–93 % | 0,8–2,2 K | 49–57 | 135 |
+
+Wnioski: (1) obecny dwustawny algorytm na opóźnionym obiekcie zawsze daje cykl graniczny – nastawy tylko go
+zwężają; (2) **przy nastawach 5 %/10 % klapę trzeba najpierw ręcznie ustawić na ~25°**, bo ze 180° regulator
+schodzi 5 h i przegrzewa gorzej niż przy 30 %; (3) **timer co 5 min jest zbędny, a przy szumie szkodliwy** –
+wiarygodny pomiar jest tylko przy impulsie pompy, a cykl 21 min wystarcza; (4) zysk daje regulator PI sterujący
+*powierzchnią* (klapa 0–45°, syberek 90–45°) z predykcją – odporny na błąd modelu (τ ×3, moc ±40 %: RMS ≤ 1 K).
+Gotowy szkic C++ do 3.58.29 jest w README symulatora. Decyzja o wdrożeniu – Twoja.
