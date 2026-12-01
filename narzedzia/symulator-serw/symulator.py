@@ -64,8 +64,9 @@ class Kociol:
 class ServoObecny:
     """Wierna kopia servo() z main_centrala.cpp (tryb AUTO)."""
     def __init__(self, zad=55, hist=3, skokK=30, skokS=30, odchyl=5, mnoznik=2, k=180, s=90,
-                 po_powierzchni=False, blokada_trendu=False):
+                 po_powierzchni=False, blokada_trendu=False, k_max=180, s_min=0):
         self.zad, self.hist, self.skokK, self.skokS, self.odchyl, self.mn = zad, hist, skokK, skokS, odchyl, mnoznik
+        self.k_max, self.s_min = k_max, (45 if po_powierzchni else s_min)   # limity zakresu AUTO
         self.k, self.s = k, s; self.po_pow = po_powierzchni; self.trend = blokada_trendu; self.Tprev = None
         self.ruchy = 0
     def decyzja(self, T, dt_min):
@@ -78,18 +79,18 @@ class ServoObecny:
             if self.k > 0:
                 self.k = self._krok_klapy(-1, kK)
             elif self.s > 0:
-                self.s = max(self.s - kS, 45 if self.po_pow else 0)
+                self.s = max(self.s - kS, self.s_min)
             self.ruchy += 1
         elif T < self.zad - self.hist:                    # otwieraj: syberek, potem klapa
             if self.trend and nach > 1.0: return          # już rośnie - nie dokładaj
             if self.s < 90:
                 self.s = min(self.s + kS, 90)
-            elif self.k < 180:
+            elif self.k < self.k_max:
                 self.k = self._krok_klapy(+1, kK)
             self.ruchy += 1
     def _krok_klapy(self, kier, kK):
         if not self.po_pow:
-            return max(0, min(180, self.k + kier * kK))
+            return max(0, min(self.k_max, self.k + kier * kK))
         # krok po powierzchni: skokK % powierzchni otworu, w strefie 0..45°
         A = a_klapy(self.k) + kier * self.skokK / 100.0 * (self.mn if abs(0) else 1)
         A = max(0.0, min(1.0, A))
@@ -149,6 +150,8 @@ WARIANTY = {
     'A2 obecny, nastawy nocne (start 27°)': lambda: (ServoObecny(hist=3, skokK=30, skokS=30, odchyl=5, mnoznik=2, k=27), 21),
     'B obecny, nastawy 01.12 (start 180°)': lambda: (ServoObecny(hist=2, skokK=5, skokS=10, odchyl=4, mnoznik=2, k=180), 21),
     'B2 obecny, nastawy 01.12 (start 27°)': lambda: (ServoObecny(hist=2, skokK=5, skokS=10, odchyl=4, mnoznik=2, k=27), 21),
+    'B3 obecny 5/10, limity k≤45 s≥45':      lambda: (ServoObecny(hist=2, skokK=5, skokS=10, odchyl=4, mnoznik=2, k=180,
+                                                                k_max=45, s_min=45), 21),
     'C obecny + powierzchnia + trend':      lambda: (ServoObecny(hist=2, skokK=10, skokS=10, odchyl=4, mnoznik=2, k=27,
                                                                 po_powierzchni=True, blokada_trendu=True), 21),
     'D PI+predykcja, co cykl pompy (21)':   lambda: (RegulatorPI(), 21),

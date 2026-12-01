@@ -31,6 +31,7 @@ regulator ma sens **raz na cykl pompy**, a nie co 5 min na surowym `ogrz`.
 |---|---|---|
 | A | obecny `servo()`, nastawy nocne 30 %/30 %, odchył 5, ×2, hist 3 | co cykl pompy (21 min) |
 | B | obecny `servo()`, nastawy 01.12: 5 %/10 %, odchył 4, ×2, hist 2 | 21 min |
+| B3 | obecny `servo()`, nastawy 01.12 + **limity zakresu AUTO: klapa ≤ 45°, syberek ≥ 45°** (start ze 180°) | 21 min |
 | C | obecny `servo()` + kroki po **powierzchni** (10 % otworu) + **blokada trendu** (nie otwieraj gdy T rośnie > 1 K/h, nie zamykaj gdy spada) + syberek nie niżej 45° | 21 min |
 | D | **PI w dziedzinie powierzchni z predykcją** (T + nachylenie·30 min), odwrotna geometria → (k, s) | 21 min |
 | E | jak D | co 5 min (timer) |
@@ -44,6 +45,7 @@ A obecny, nastawy nocne (start 180°)           47    2.43   50.0   60.7   55.3 
 A2 obecny, nastawy nocne (start 27°)           54    2.26   50.8   60.3   55.3      9
 B obecny, nastawy 01.12 (start 180°)           43    3.42   50.0   63.9   56.8     20
 B2 obecny, nastawy 01.12 (start 27°)           69    1.78   51.3   59.6   55.3     12
+B3 obecny 5/10, limity k≤45 s≥45               72    1.67   51.9   59.3   55.3     11
 C obecny + powierzchnia + trend                72    1.72   52.5   58.8   56.1      7
 D PI+predykcja, co cykl pompy (21)            100    0.66   53.0   56.5   55.1     28
 E PI+predykcja, co 5 min (timer)               93    0.78   51.8   56.2   54.9    133
@@ -53,6 +55,7 @@ A obecny, nastawy nocne (start 180°)           57    2.52   49.3   61.2   55.2 
 A2 obecny, nastawy nocne (start 27°)           58    2.43   49.2   61.2   55.2     10
 B obecny, nastawy 01.12 (start 180°)           48    4.07   49.6   66.1   56.9     20
 B2 obecny, nastawy 01.12 (start 27°)           65    2.14   50.5   60.2   55.3     15
+B3 obecny 5/10, limity k≤45 s≥45               68    1.94   50.6   59.7   55.1     14
 C obecny + powierzchnia + trend                55    2.14   52.0   59.7   55.6     10
 D PI+predykcja, co cykl pompy (21)             88    1.07   51.8   57.6   54.7     31
 E PI+predykcja, co 5 min (timer)               62    2.20   49.0   57.4   53.4    138
@@ -72,7 +75,11 @@ nie zależy od dokładnych parametrów, bo człon całkujący sam znajduje punkt
 3. **Zysk daje struktura regulatora, nie częstotliwość**: (a) sterowanie *powierzchnią*, nie kątem (klapa jest
    liniowa tylko w 0–45°, syberek tylko w 45–90°), (b) predykcja o 30 min kasuje opóźnienie, (c) całka znajduje
    równowagę i trzyma ją przy zmianie paliwa (skok +30 % po 6 h: D wraca w ≤ 1 h bez przestrzału).
-4. Koszt: ~30 ruchów serw na noc zamiast 10 – ale ruchy po 2–5°, nie po 54°.
+4. **Limity zakresu (B3)** – klapa nie wyżej niż 45°, syberek nie niżej niż 45° – to najtańsza zmiana firmware
+   (2 stałe + 2 parametry): ze startu 180° daje wynik jak B2 ze startu 27°, usuwa 5‑godzinne schodzenie ze 180°
+   i ×2 nie dusi już syberkiem do 36°. Nie zmienia natury regulatora (dalej huśtawka 51–60), ale usuwa jej
+   najgorsze przypadki. Syberek przy limicie klapy 45° rusza się po 5 wywołaniach (105 min) zamiast po 20.
+5. Koszt: ~30 ruchów serw na noc zamiast 10 – ale ruchy po 2–5°, nie po 54°.
 
 ## Propozycja do firmware 3.58.29 (TrybSerwa = 1, AUTO)
 
