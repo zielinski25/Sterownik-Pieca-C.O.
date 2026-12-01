@@ -275,6 +275,27 @@ data class SeriesDef(
 )
 
 object ChartSeries {
+    /**
+     * [0.31.123] Zakres roboczy serw (centrala 3.58.29): klapa 0..katMaxKlapy°, syberek katMinSyberka..90°.
+     * `TelemPoint.klapa/syberka` trzymają % PEŁNEGO zakresu serwa (0..180° / 0..90°) — tak są zapisane w pamięci
+     * telefonu i w archiwum — a na wykresie pokazujemy % zakresu ROBOCZEGO, jak Dashboard i arkusz Serwo.
+     * Ustawia AppModel przy każdym statusie. 01.12: klapa 36/36° (100 % w Serwo) rysowała się jako 20 %.
+     */
+    @Volatile var klapaMaxDeg: Int = 180
+    @Volatile var syberekMinDeg: Int = 0
+
+    fun klapaWorkPct(fullPct: Double?): Double? {
+        if (fullPct == null || !fullPct.isFinite()) return null
+        val maxDeg = klapaMaxDeg.coerceIn(10, 180)
+        return (fullPct * 1.8 / maxDeg * 100.0).coerceIn(0.0, 100.0)
+    }
+
+    fun syberekWorkPct(fullPct: Double?): Double? {
+        if (fullPct == null || !fullPct.isFinite()) return null
+        val minDeg = syberekMinDeg.coerceIn(0, 80)
+        return ((fullPct * 0.9 - minDeg) / (90.0 - minDeg) * 100.0).coerceIn(0.0, 100.0)
+    }
+
     val TEMP = listOf(
         SeriesDef("ogrz", "Ogrz.", "t_ogrz", 2, 2, "°C", "temp", "#ff5f78", "255,95,120", true),
         SeriesDef("ogrzsr", "Ogrz. śr.", "t_ogrz_sr", 3, 3, "°C", "temp", "#ffd166", "255,209,102", true),
@@ -321,7 +342,7 @@ object ChartSeries {
         "t_zewn" -> p.t_zewn; "t_zewn_2" -> p.t_zewn_2; "t_bojler" -> p.t_bojler; "t_ogrz" -> p.t_ogrz; "t_ogrz_sr" -> p.t_ogrz_sr
         "t_powrot" -> p.t_powrot; "t_panel" -> p.t_panel; "t_pokoj" -> p.t_pokoj; "t_trociny" -> p.t_trociny
         "wilgotnosc" -> p.wilgotnosc; "cisnienie" -> p.cisnienie; "dym" -> p.dym
-        "klapa" -> p.klapa; "syberka" -> p.syberka
+        "klapa" -> klapaWorkPct(p.klapa); "syberka" -> syberekWorkPct(p.syberka)
         "pompa" -> p.pumpOn?.let { if (it) 100.0 else 0.0 }
         "mieszadlo" -> p.mixerOn?.let { if (it) MIXER_ON_LEVEL else 0.0 }
         "zd_tkor" -> p.zd_tkor; "zd_tf" -> p.zd_tf; "zd_pred" -> p.zd_pred

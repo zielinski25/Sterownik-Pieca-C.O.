@@ -447,7 +447,7 @@ fun SerwoSheet(m: AppModel) {
         m.commitNum("Histereza", "histerServo", 0, 50, v)
     }
     // [0.31.118] zakres roboczy serw (centrala 3.58.29); starsza centrala nie zgłasza pól -> wiersze "brak odczytu"
-    NumRow("Kąt klapy = 100 %", "° serwa — koniec zakresu roboczego klapy (180 = jak dawniej; 36–45 = pełny otwór małej klapy)", S.katMaxKlapy, 10, 180, known = S.hasData("katMaxKlapy")) { v ->
+    NumRow("Kąt klapy = 100 %", "° serwa — koniec zakresu roboczego klapy (180 = jak dawniej). Klapa 16×7 cm na sznurku: 36 ≈ połowa powietrza, 72 ≈ 90 %, 81 = pełny otwór — pilnuj luzu sznurka", S.katMaxKlapy, 10, 180, known = S.hasData("katMaxKlapy")) { v ->
         m.commitNum("Kąt klapy = 100 %", "katMaxKlapy", 10, 180, v)
     }
     NumRow("Kąt syberka = 0 %", "° serwa — dolna granica syberka w Auto (0 = jak dawniej; 45 = pół-motylek niżej nie dusi)", S.katMinSyberka, 0, 80, known = S.hasData("katMinSyberka")) { v ->

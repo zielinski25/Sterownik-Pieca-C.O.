@@ -14,3 +14,13 @@ a celownik na wykresie dalej pisał „celuje za nisko → otworzy”.
 
 ## Build
 `cd C:\SterownikCO-git\android; git pull; .\gradlew assembleDebug` → `app\build\outputs\apk\debug\app-debug.apk`.
+
+## Dopisek 21:55 — procenty serw na wykresie
+- **Błąd:** wykres rysował klapę jako % pełnego zakresu serwa (0–180°), więc klapa 36/36° (100 % w Dashboardzie
+  i arkuszu Serwo) wyglądała jak **20 %**, a po zmianie katMaxKlapy na 72 — jak 40 %. Syberek analogicznie
+  (ale przy katMinSyberka 45 i pozycji 90° wychodziło 100 %, więc nie rzucało się w oczy).
+- **Teraz:** `ChartSeries.value()` przelicza na % **zakresu roboczego** (0..katMaxKlapy / katMinSyberka..90) —
+  te same liczby co na Dashboardzie. Pamięć telefonu i archiwum bez zmian (trzymają % pełnego zakresu),
+  przeliczenie jest tylko przy rysowaniu, wg **bieżących** nastaw — dlatego historia sprzed zmiany katMaxKlapy
+  36 → 72 pokaże dawne „100 %” jako 50 % (co fizycznie jest prawdą: połowa powietrza).
+- Podpis przy „Kąt klapy = 100 %” poprawiony (36 ≈ połowa powietrza, 72 ≈ 90 %, 81 = pełny otwór).

@@ -1684,7 +1684,12 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
 
     // ── UI wykresów: etykiety i sterowanie (port funkcji renderujących) ─────
     /** Historia + próbki live w kolejności czasu, jak w wykresie WWW. */
-    fun chartDataset(): List<TelemPoint> = mergeChartPoints(telemetry, chartLive)
+    fun chartDataset(): List<TelemPoint> {
+        // [0.31.123] % serw na wykresie = % zakresu roboczego (katMaxKlapy / katMinSyberka), jak w Dashboardzie.
+        ChartSeries.klapaMaxDeg = S.klapaMaxDeg()
+        ChartSeries.syberekMinDeg = S.syberekMinDeg()
+        return mergeChartPoints(telemetry, chartLive)
+    }
 
     private fun chartGroupBit(group: String): Int = when (group) {
         "temp" -> CHART_GROUP_TEMPERATURE
