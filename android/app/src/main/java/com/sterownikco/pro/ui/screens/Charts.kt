@@ -214,6 +214,7 @@ fun ChartsPage(m: AppModel) {
                     alarmLevels = m.alarmLevels,
                     regBand = if (hasTemperatureSeries) m.regulatorBand() else null,
                     regAimW = if (hasTemperatureSeries && m.chartRegAim) m.regulatorAheadMin() else 0,
+                    regRoom = m.regulatorRoom(),
                     pumpTicks = m.chartPumpTicks,
                     predShiftW = if (hasTemperatureSeries && m.chartPredShift) m.regulatorAheadMin() else 0,
                     mode = m.chartMode,
@@ -281,6 +282,7 @@ fun ChartsPage(m: AppModel) {
                             areaBand = m.chartAreaBand, alarmLines = m.chartAlarmLines && hasTemperatureSeries, alarmLevels = m.alarmLevels,
                             regBand = if (hasTemperatureSeries) m.regulatorBand() else null,
                             regAimW = if (hasTemperatureSeries && m.chartRegAim) m.regulatorAheadMin() else 0,
+                            regRoom = m.regulatorRoom(),
                             pumpTicks = m.chartPumpTicks,
                             predShiftW = if (hasTemperatureSeries && m.chartPredShift) m.regulatorAheadMin() else 0,
                             mode = m.chartMode, lineStyle = m.chartStyle, crossIdx = cross, onCross = { cross = it },
@@ -589,12 +591,20 @@ fun ChartAnalysisSheet(m: AppModel) {
         .filter { it.on }
     if (temperatureSeries.size >= 2 && m.chartGroupSelected("temp")) {
         val s1 = temperatureSeries[0]; val s2 = temperatureSeries[1]
-        val nowDelta = m.S.valOf(s1.id, s1.ch) - m.S.valOf(s2.id, s2.ch)
+        // [0.31.123] Serie regulatora (zd_*) nie mają pola w /piec/status → bierzemy ostatnią próbkę wykresu,
+        // inaczej karta pokazywała „— °C”.
+        fun lastOf(ch: String, id: String): Double {
+            val live = m.S.valOf(id, ch)
+            if (live.isFinite()) return live
+            return dataset.asReversed().firstNotNullOfOrNull { com.sterownikco.pro.core.ChartSeries.value(it, ch)?.takeIf { v -> v.isFinite() } } ?: Double.NaN
+        }
+        val v1 = lastOf(s1.ch, s1.id); val v2 = lastOf(s2.ch, s2.id)
+        val nowDelta = v1 - v2
         SectionHeader("Różnica temperatur A − B")
         DiagCard(
             lbl = s1.label + " − " + s2.label,
             value = "Aktualna różnica: ${fmt1(nowDelta)} °C",
-            sub = "Różnica liczona na bieżąco ze strumienia /piec/status"
+            sub = "${fmt1(v1)} − ${fmt1(v2)} °C · z ostatniej próbki wykresu (serie regulatora) lub ze strumienia /piec/status"
         )
     }
     if (m.chartGroupSelected("temp")) {

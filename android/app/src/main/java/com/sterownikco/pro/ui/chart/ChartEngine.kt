@@ -280,6 +280,7 @@ fun ChartCanvas(
     regBand: Pair<Double, Double>? = null,
     /** [0.31.122] Celownik: wyprzedzenie regulatora w minutach (strzałka od ostatniej próbki do prognozy, oś wydłużona); 0 = wyłączony. */
     regAimW: Int = 0,
+    regRoom: Int = 0,
     /** [0.31.122] Kreseczki u dołu w minutach z pracą pompy (gdy seria Pompa nie jest rysowana). */
     pumpTicks: Boolean = false,
     /** [0.31.122] „Prognoza vs rzeczywistość”: seria `zd_pred` przesunięta w prawo o tyle minut; 0 = bez przesunięcia. */
@@ -782,7 +783,12 @@ fun ChartCanvas(
             val ty = if (above) y2 + 6.dp.toPx() else y2 - 6.dp.toPx() - valTxt.size.height
             drawText(valTxt, topLeft = Offset((x2 - valTxt.size.width - 2.dp.toPx()).coerceAtLeast(padLeft), ty.coerceIn(padTop, padTop + plotH - valTxt.size.height)))
             if (verdict != null) {
-                val cap = when (verdict) { 0 -> "celuje w pasmo — bez ruchu"; 1 -> "celuje za wysoko → domknie"; else -> "celuje za nisko → otworzy" }
+                // [0.31.123] Gdy serwa stoją na granicy zakresu, „→ otworzy / domknie” kłamie — regulator nie ma już czym.
+                val cap = when (verdict) {
+                    0 -> "celuje w pasmo — bez ruchu"
+                    1 -> if (regRoom < 0) "celuje za wysoko — wszystko już domknięte" else "celuje za wysoko → domknie"
+                    else -> if (regRoom > 0) "celuje za nisko — wszystko już otwarte (100 %)" else "celuje za nisko → otworzy"
+                }
                 val capTxt = measure(cap, TextStyle(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold, color = col))
                 drawText(capTxt, topLeft = Offset(w - padRight - capTxt.size.width - 3.dp.toPx(), padTop + 12.dp.toPx()))
             }

@@ -1744,6 +1744,24 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
      */
     fun regulatorAheadMin(): Int =
         if (S.hasData("wyprzedzenieServo") && S.wyprzedzenieServo > 0) S.wyprzedzenieServo else 0
+
+    /**
+     * [0.31.123] Czy regulator ma jeszcze czym ruszyć: +1 = klapa i syberek na GÓRNEJ granicy zakresu
+     * roboczego (nie da się już otworzyć), -1 = oba na DOLNEJ (nie da się domknąć), 0 = ma zapas lub brak odczytu.
+     * Z pozycji serw w statusie (°) i zakresu roboczego centrali 3.58.29 (katMaxKlapy / katMinSyberka).
+     * 01.12: od 16:32 klapa 36/36° i syberek 90/90°, a celownik dalej pisał „→ otworzy”.
+     */
+    fun regulatorRoom(): Int {
+        if (!S.hasAllData("klapa", "syberka")) return 0
+        val k = S.klapa; val s = S.syberka
+        if (k !in 0..180 || s !in 0..90) return 0
+        val kMax = S.klapaMaxDeg(); val sMin = S.syberekMinDeg()
+        return when {
+            k >= kMax - 1 && s >= 89 -> 1
+            k <= 1 && s <= sMin + 1 -> -1
+            else -> 0
+        }
+    }
     fun setAlarmLevel(k: String, v: Double) { alarmLevels = alarmLevels + (k to v); saveChartPrefs() }
 
     /** `chartZoom` 1…16 (zoom +/-1.3× w arkuszu narzędzi). */
