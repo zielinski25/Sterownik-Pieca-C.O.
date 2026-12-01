@@ -21,9 +21,13 @@ import math, sys, json, datetime
 import numpy as np
 
 # ------------------------------------------------------------------ geometria
-def a_klapy(k):
+K_SAT = math.degrees(math.asin(112.0 / 161.0))   # ≈44° – kąt, przy którym szczelina = cały otwór
+
+def a_klapy(k, k_sat=None):
+    """Wolny przekrój klapy 0..1. k_sat pozwala testować inną geometrię (nasycenie przy innym kącie)."""
     k = max(0.0, min(float(k), 90.0))
-    return min(1.0, 161.0 * math.sin(math.radians(k)) / 112.0)
+    sat = K_SAT if k_sat is None else k_sat
+    return min(1.0, math.sin(math.radians(k)) / math.sin(math.radians(sat)))
 
 def k_z_powierzchni(A):          # odwrotność a_klapy, wynik 0..45°
     A = max(0.0, min(A, 1.0))
@@ -40,11 +44,11 @@ def s_z_przekroju(D):            # odwrotność d_syberka, wynik 0..90°
 PAR = dict(a=10.9, b=0.55, Tref=42.0, tau=10.0, leak=0.45, q=3.0)
 
 def u_of(k, s, p=PAR):
-    return (p['leak'] + (1 - p['leak']) * a_klapy(k)) * d_syberka(s) ** p['q']
+    return (p['leak'] + (1 - p['leak']) * a_klapy(k, p.get('k_sat'))) * d_syberka(s) ** p['q']
 
 class Kociol:
-    def __init__(self, T0=50.0, k0=180, s0=90, p=PAR, seed=0, zakl=0.15, skok_paliwa=None):
-        self.p = p; self.T = T0; self.F = u_of(k0, s0, p); self.rng = np.random.default_rng(seed)
+    def __init__(self, T0=50.0, k0=180, s0=90, p=None, seed=0, zakl=0.15, skok_paliwa=None):
+        self.p = p = dict(PAR, **(p or {})); self.T = T0; self.F = u_of(k0, s0, p); self.rng = np.random.default_rng(seed)
         self.zakl_sigma = zakl; self.z = 0.0; self.t = 0; self.skok_paliwa = skok_paliwa or {}
     def krok(self, k, s):
         p = self.p
@@ -127,9 +131,9 @@ class RegulatorPI:
         return 0, round(max(self.s_min, s_z_przekroju(D)))
 
 # ------------------------------------------------------------------ przebieg
-def uruchom(reg, okres_decyzji=21, godzin=12, seed=0, T0=50.0, zakl=0.15, skok_paliwa=None, szum=0.3):
+def uruchom(reg, okres_decyzji=21, godzin=12, seed=0, T0=50.0, zakl=0.15, skok_paliwa=None, szum=0.3, model=None):
     k0, s0 = reg.k, reg.s
-    kociol = Kociol(T0=T0, k0=k0, s0=s0, seed=seed, zakl=zakl, skok_paliwa=skok_paliwa)
+    kociol = Kociol(T0=T0, k0=k0, s0=s0, p=model, seed=seed, zakl=zakl, skok_paliwa=skok_paliwa)
     rng = np.random.default_rng(seed + 1000)
     T_hist, k_hist, s_hist = [], [], []
     for t in range(godzin * 60):

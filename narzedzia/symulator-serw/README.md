@@ -107,3 +107,50 @@ void servoPI(float T /* temperaturaOgrzewaniaSrednia */) {
 ```
 Wywołanie: w tym samym miejscu co dziś `servo()` (przejście pompy ON→OFF), żadnych nowych timerów.
 Tryb ręczny i zakres 0–180° bez zmian. Ochrona: przy T > 70 °C natychmiast k = 0, s = syberekMinAuto, reset całki.
+
+## Strojenie nastaw pod 3.58.29 „zakres roboczy serw” (`strojenie.py`, 01.12)
+
+Zmiana w firmware: 100 % klapy = `katMaxKlapy` (zamiast 180°), 0 % syberka = `katMinSyberka` (zamiast 0°).
+Skoki w % liczą się od nowego zakresu, AUTO nie wychodzi poza zakres, klapa stojąca powyżej `katMaxKlapy`
+(np. 180° po rozpalaniu) wraca jednym ruchem na `katMaxKlapy`. `ServoSkalowany` w `strojenie.py` = ta logika 1:1.
+
+Siatka: katMax {18…180} × katMin {0…60} × skokKlapy {5…100 %} × skokSyberka {5…33 %} × hist {1,2,3} ×
+odchył {3…6} × mnożnik {1,2} – ok. 2000 konfiguracji, każda 8 losowań × 2 scenariusze (łagodny/ostry), start ze 180°.
+
+Co wyszło (RMS = odchylenie od 55 °C po 2 h rozruchu, uśrednione po scenariuszach):
+
+| | katMax | katMin | skok klapy | skok syberka | hist | odchył | ×  | RMS | w ±2 K | max |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **K3 – rekomendacja** | **36** | **45** | **33 % (11°)** | **10 % (4°)** | **1** | **3** | 2 | 1,18 | 88 % | 58,0 |
+| K1 | 45 | 45 | 50 % (22°) | 20 % (9°) | 1 | 3 | 1 | 1,09 | 93 % | 58,2 |
+| K2 | 45 | 45 | 33 % (14°) | 10 % (4°) | 1 | 4 | 2 | 1,21 | 90 % | 58,5 |
+| K5 „ostrożny” | 45 | 45 | 20 % (9°) | 10 % (4°) | 2 | 4 | 2 | 1,67 | 73 % | 59,2 |
+| K0 dzisiejsze skalowanie, 5 %/10 %, hist 2 | 180 | 0 | 5 % (9°) | 10 % (9°) | 2 | 4 | 2 | 3,74 | 44 % | 66,1 |
+
+Odporność (11 przypadków: klapa nasyca się przy 35° lub 60° zamiast 44°, moc +40 %/−25 %, ogień τ 30 min,
+przeciek 0,30/0,60, szum czujnika 1,2 K, start przegrzany 62 °C ze 180°, start zimny 45 °C z 0°):
+
+| | średni RMS | najgorszy max | średnio w ±2 K |
+|---|---|---|---|
+| K3 | 1,44 | **59,7** | 81 % |
+| K1 | 1,43 | 60,9 | 82 % |
+| K2 | 1,49 | 60,4 | 80 % |
+| K5 | 1,79 | 61,1 | 69 % |
+| K0 (dziś) | 3,70 | 70,8 | 44 % |
+
+Wnioski ze strojenia – wbrew intuicji „małe kroki = stabilniej”:
+1. **Histereza 1 K i odchył 3** wygrywają zawsze – regulator ma reagować od razu, bo i tak działa raz na 21 min
+   i kocioł ma 20 min opóźnienia; czekanie, aż odjedzie o 2–3 K, tylko powiększa huśtawkę. Szum czujnika
+   (nawet 1,2 K) nie szkodzi, bo decyzja idzie ze średniej przy pracującej pompie.
+2. **Krok klapy ~1/3 zakresu roboczego** (11–14°) jest lepszy niż 9° i dużo lepszy niż 2–5°: przy decyzji co 21 min
+   regulator musi w 1–2 ruchach przejść przez punkt równowagi (≈15–20°), inaczej goni kocioł z opóźnieniem.
+   Skok 5 % w nowym skalowaniu (2°) byłby za drobny.
+3. **Mnożnik ×2 nie ma znaczenia** (×1 ≈ ×2) – przy odchyle 3 i zakresie 36° i tak nie ma czego podwajać. Zostaje 2.
+4. **Syberek prawie nie pracuje** (klapa 0…36° pokrywa równowagę), więc jego skok i dolny kąt mało ważą;
+   45° / 10 % trzyma go w strefie, gdzie coś zmienia, i nie pozwala ×2 zdusić do 36°.
+5. Zakres klapy 36 vs 45 – różnica w granicach szumu; 36 ma najmniejszy najgorszy przypadek. Jeśli przy piecu
+   `klapa 36` nie jest jeszcze pełnym otworem – ustawić 45 (K2) bez innych zmian.
+6. Przy mocy −25…−40 % (mało paliwa) żaden regulator nie trzyma 55 – kocioł nie dociąga; to nie jest problem nastaw.
+
+**Nastawy po wgraniu 3.58.29:** `katMaxKlapy 36`, `katMinSyberka 45`, `skokKlapy 33`, `skokSyberka 10`,
+`histerServo 1`, `odchylTemp 3`, `mnoznik 2`, `tempZadServo 55`, pompa 1/20 bez zmian.
