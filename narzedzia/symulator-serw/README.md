@@ -183,3 +183,28 @@ Każdy pomysł ma własną siatkę nastaw (etap 1, ocena nominalna 12 dób), top
 Wniosek: **predykcja** to jedyna pojedyncza cecha, która daje duży zysk (−40 % błędu nominalnie, −36 % w odporności,
 niższe maksima w każdym przypadku poza szumem 1 K) kosztem ~2 ruchów serw więcej na dobę i jednej zmiennej
 (poprzednia temperatura) w firmware. Reszta pomysłów albo nic nie daje, albo wymaga timera i mnoży ruchy serw.
+
+## Eksploracja 2 – struktury regulatora, timer, sprzęt (`eksploracja2.py`, 01.12) – 40 000 symulacji
+
+Wspólny język „otwarcie” o = 0…100 (0–50 syberek 45→90°, 50–100 klapa 0→36°) pozwala porównać 12 STRUKTUR:
+dwustan (+predykcja, +min. odstęp, +regresja 3 próbek, +timer 5/7/10 min), asymetryczne wyprzedzenie, 3-progowy,
+momentum, tablica rozmyta, PI/PID na otwarciu, regulator modelowy (moc ognia z nachylenia → potrzebne otwarcie),
+MPC-lite, PWM klapy, oraz sprzęt: czujnik spalin (kaskada) i wentylator nadmuchu. Każda struktura ma siatkę nastaw,
+4 najlepsze dostraja Nelder–Mead, finaliści idą do 12 przypadków odporności + dodatek z błędnym modelem w regulatorze.
+Pełny wynik: `eksploracja2-wynik.txt`. Ruchy = ruchy obu serw razem na 12 h.
+
+| budżet ruchów serw | najlepszy wariant | RMS odporność | najgorsze max | ruchy/12 h |
+|---|---|---|---|---|
+| jak dziś (15) | 3.58.29 K3 | 1,56 | 60,9 | 15 |
+| ~17 | **K3 + predykcja 30 min** (jedna linijka w `servo()`) | 0,99 | 58,5 | 17 |
+| ~25 | **regulator modelowy przy cyklu pompy** (Kc 0,08, Ki 0,003, lead 20, min. ruch 8) | 0,85 | 58,4 | 26 |
+| ~25 | PI na otwarciu (Kp 2, Ki 0,4, lead 20, min. ruch 8) | 0,88 | 57,1 | 24 |
+| ~70 | modelowy co 10 min (timer) | 0,79 | 57,3 | 66 |
+| ~120 | PI co 5 min | 0,77 | 56,6 | 126 |
+| sprzęt | czujnik spalin, kaskada (co 2 min) | 0,66 (0,79 przy 126 ruchach) | 56,8 | 126–274 |
+| sprzęt | wentylator nadmuchu | 0,80 – **jedyny, który trzyma 55 °C przy słabym paliwie** (moc −40 %: 1,0 zamiast 2,1) | 59,3 | 49 |
+
+Nie opłaca się: PWM klapy (1,38, max 65), momentum (1,1–1,2), tablica rozmyta (≈1,0), 3-progowy (≈1,0), MPC-lite
+(0,94–1,02 – nie lepszy od prostego modelowego), sam timer bez dodatkowych ruchów (min. odstęp 15 min → 0,98 = tyle,
+co predykcja przy cyklu pompy). Regulator modelowy jest odporny na błędny model (b ×0,6/×1,5, Tref 36/48, a i b ×0,6,
+tau 5, q 2 – dodatek na końcu wyniku), bo człon całkujący koryguje punkt równowagi.

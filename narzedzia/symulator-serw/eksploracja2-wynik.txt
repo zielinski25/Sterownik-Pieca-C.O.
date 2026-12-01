@@ -1,0 +1,175 @@
+ETAP 1 – 2960 konfiguracji w 12 strukturach × 12 dób = 35520 symulacji
+(120 s)
+
+== DW – dwustan 3.58.29 (960 konfiguracji)
+   nastawy                                                                          RMS  w±2K%   min   max ruchy
+   hist=1, krok=10, lead=20, n_regr=3, co 5 min                                    0.61     97  52.1  56.8    70
+   hist=1, krok=15, lead=20, n_regr=3, co 5 min                                    0.62     96  52.0  56.5    67
+   hist=1, krok=5, lead=30, n_regr=3, co 5 min                                     0.62     97  52.2  56.7    85
+   hist=1, krok=10, lead=30, n_regr=3, co 7 min                                    0.62     96  52.3  56.4    54
+
+== AS – dwustan, asym. wyprzedzenie (56 konfiguracji)
+   nastawy                                                                          RMS  w±2K%   min   max ruchy
+   hist=1, krok=15, lead_g=20, lead_d=30                                           0.71     98  52.4  57.2    15
+   hist=1, krok=15, lead_g=20, lead_d=30, co 10 min                                0.72     97  52.3  57.0    39
+   hist=1, krok=15, lead_g=30, lead_d=20, co 10 min                                0.76     95  52.1  56.4    41
+   hist=1, krok=15, lead_g=30, lead_d=20                                           0.78     97  52.2  57.2    15
+
+== GS – dwustan 3-progowy (72 konfiguracji)
+   nastawy                                                                          RMS  w±2K%   min   max ruchy
+   hist=1, krok=10, odchyl=4, lead=30, co 10 min                                   0.64     97  52.2  56.5    43
+   hist=1, krok=15, odchyl=4, lead=30, co 10 min                                   0.67     96  52.1  56.7    43
+   hist=1, krok=15, odchyl=2, lead=30                                              0.69     98  52.3  57.0    17
+   hist=1, krok=10, odchyl=3, lead=30, co 10 min                                   0.72     95  51.7  56.7    42
+
+== MO – dwustan momentum (64 konfiguracji)
+   nastawy                                                                          RMS  w±2K%   min   max ruchy
+   hist=1, krok=10, wsp=1.5, maks=6, lead=30, co 10 min                            0.80     96  52.2  57.1    42
+   hist=1, krok=10, wsp=1.5, maks=3, lead=30, co 10 min                            0.80     96  52.2  57.1    42
+   hist=1, krok=10, wsp=2.0, maks=3, lead=30, co 10 min                            0.85     94  52.1  57.3    43
+   hist=1, krok=10, wsp=2.0, maks=3, lead=30                                       0.91     94  52.1  58.7    18
+
+== FZ – tablica rozmyta (324 konfiguracji)
+   nastawy                                                                          RMS  w±2K%   min   max ruchy
+   hist=1, odchyl=3, krok=10, r=2.0, tab=A, lead=20, co 10 min                     0.74     95  52.0  56.7    46
+   hist=0, odchyl=3, krok=15, r=2.0, tab=B, co 5 min                               0.75     98  52.3  56.6    76
+   hist=1, odchyl=3, krok=15, r=2.0, tab=A, lead=20, co 10 min                     0.77     95  51.9  57.0    47
+   hist=1, odchyl=3, krok=15, r=2.0, tab=B, co 10 min                              0.77     97  52.2  56.5    40
+
+== PI – PI na otwarciu (540 konfiguracji)
+   nastawy                                                                          RMS  w±2K%   min   max ruchy
+   Kp=12, Ki=0.4, min_ruch=2, co 5 min                                             0.60     96  52.0  56.1   117
+   Kp=12, Ki=0.4, min_ruch=4, co 5 min                                             0.60     96  52.1  56.1    93
+   Kp=12, Ki=0.4, min_ruch=2, co 10 min                                            0.61     97  52.2  56.6    61
+   Kp=1, Ki=0.4, min_ruch=4, lead=30, co 10 min                                    0.62     96  52.1  56.3    56
+
+== PD – PID na otwarciu (216 konfiguracji)
+   nastawy                                                                          RMS  w±2K%   min   max ruchy
+   Kp=8, Ki=0.4, Kd=1, min_ruch=2                                                  0.67     98  52.3  56.8    30
+   Kp=8, Ki=0.4, Kd=1, min_ruch=4                                                  0.67     98  52.3  56.8    26
+   Kp=8, Ki=0.4, Kd=1, min_ruch=4, co 10 min                                       0.68     96  52.1  56.6    57
+   Kp=8, Ki=0.4, Kd=1, min_ruch=2, co 10 min                                       0.69     96  52.1  56.5    66
+
+== MD – modelowy (432 konfiguracji)
+   nastawy                                                                          RMS  w±2K%   min   max ruchy
+   Kc=0.08, Ki=0.003, min_ruch=2, lead=20, n_regr=3, co 10 min                     0.62     98  52.4  56.7    66
+   Kc=0.08, Ki=0.003, min_ruch=8, lead=20, n_regr=3, co 10 min                     0.62     98  52.4  56.8    45
+   Kc=0.08, Ki=0.003, min_ruch=4, lead=20, n_regr=3, co 10 min                     0.62     98  52.4  56.7    59
+   Kc=0.08, Ki=0.003, min_ruch=8, lead=20, n_regr=3, co 5 min                      0.63     97  52.2  56.6   105
+
+== MP – MPC-lite (48 konfiguracji)
+   nastawy                                                                          RMS  w±2K%   min   max ruchy
+   H=30, lam=0.002, min_ruch=3, co 10 min                                          0.67     97  52.2  56.4    54
+   H=30, lam=0.0005, min_ruch=6, co 10 min                                         0.68     96  52.1  56.6    56
+   H=30, lam=0.0005, min_ruch=3, co 10 min                                         0.68     96  52.1  56.5    68
+   H=30, lam=0.002, min_ruch=6, co 10 min                                          0.68     97  52.2  56.7    30
+
+== PW – PWM klapy (54 konfiguracji)
+   nastawy                                                                          RMS  w±2K%   min   max ruchy
+   P=30, Kp=0.16, Ki=0.008                                                         0.75     97  52.3  57.2    36
+   P=10, Kp=0.16, Ki=0.008                                                         0.75     97  52.4  57.0   108
+   P=30, Kp=0.04, Ki=0.008, lead=20                                                0.76     97  52.4  57.2    38
+   P=20, Kp=0.16, Ki=0.008                                                         0.76     97  52.4  57.3    53
+
+== SP – [sprzęt] czujnik spalin (162 konfiguracji)
+   nastawy                                                                          RMS  w±2K%   min   max ruchy
+   Kp=0.04, Ki=0.0005, Kin=40, okres_zew=21, min_ruch=2                            0.50     98  52.3  56.6   121
+   Kp=0.04, Ki=0.0005, Kin=40, okres_zew=21, min_ruch=4                            0.55     98  52.3  56.7    47
+   Kp=0.04, Ki=0.0005, Kin=40, okres_zew=10, min_ruch=2                            0.56     98  52.2  56.9   128
+   Kp=0.04, Ki=0.0005, Kin=40, okres_zew=5, min_ruch=2                             0.56     98  52.1  56.7   131
+
+== WN – [sprzęt] nadmuch (32 konfiguracji)
+   nastawy                                                                          RMS  w±2K%   min   max ruchy
+   hist=1, krok=15, lead=30, boost=0.3, krok_n=0.5, co 10 min                      0.66     99  53.0  57.4    49
+   hist=1, krok=15, lead=30, boost=0.6, krok_n=0.5, co 10 min                      0.72     97  52.6  58.5    49
+   hist=1, krok=15, lead=30, boost=0.6, krok_n=0.25, co 10 min                     0.74     97  53.1  57.9    49
+   hist=1, krok=15, lead=30, boost=0.3, krok_n=0.25, co 10 min                     0.76     97  52.8  58.7    50
+
+ETAP 1b – Nelder–Mead (5 przypadków × 3 ziarna × 2 scenariusze na ewaluację)
+   [sprzęt] czujnik spalin | Kp=0.04, Ki=0.0005, Kin=40, okres_ → {'Kp': np.float64(0.0812), 'Ki': np.float64(0.0013), 'Kin': np.float64(254.2085), 'okres_zew': 21, 'min_ruch': 2}  (cel 0.483, 126 s)
+   PI na otwarciu | Kp=12, Ki=0.4, min_ruch=2, co 5 min → {'Kp': np.float64(16.6487), 'Ki': np.float64(0.6741), 'min_ruch': np.float64(2.1333), 'lead': 0.0}  (cel 0.701, 131 s)
+   dwustan 3.58.29 | hist=1, krok=10, lead=20, n_regr=3, co 5 m → {'hist': 1, 'krok': np.float64(10.8203), 'lead': np.float64(21.2969), 'min_odstep': 0, 'n_regr': 3}  (cel 0.775, 136 s)
+   modelowy | Kc=0.08, Ki=0.003, min_ruch=2, lead=20, n_regr=3, → {'Kc': np.float64(0.1452), 'Ki': np.float64(0.0058), 'min_ruch': 0.5, 'lead': np.float64(16.732), 'n_regr': 3}  (cel 0.664, 161 s)
+
+ETAP 2 – odporność: 28 finalistów × 12 przypadków × 12 dób = 4032 symulacji
+
+RANKING ODPORNOŚCI (12 przypadków; RMS* = bez przypadku 'moc −40 %', którego żaden regulator bez nadmuchu nie utrzyma)
+lp   RMS   RMS*  max   min   w±2K%  ruchy szum  −40%   wariant
+1    0.66  0.45  56.8  48.5  92     274   0.53  2.96   #25 [sprzęt] czujnik spalin | Ki=0.0012865597623888014, Kin=254.20854125520373, Kp=0.08124092661670566, min_ruch=2, okres_zew=21
+2    0.75  0.62  57.4  49.0  94     70    0.80  2.16   #28 modelowy | Kc=0.14515395301121178, Ki=0.005794273398431561, lead=16.73196723336671, min_ruch=0.5, n_regr=3, co 10 min
+3    0.77  0.59  56.6  48.4  92     126   0.77  2.65   #26 PI na otwarciu | Ki=0.6741177247560908, Kp=16.648711956262943, min_ruch=2.133332039758229, co 5 min
+4    0.79  0.59  57.6  48.4  92     126   0.55  3.00   #21 [sprzęt] czujnik spalin | Ki=0.0005, Kin=40, Kp=0.04, min_ruch=2, okres_zew=21
+5    0.79  0.67  57.3  49.0  95     66    0.77  2.15   #16 modelowy | Kc=0.08, Ki=0.003, lead=20, min_ruch=2, n_regr=3, co 10 min
+6    0.80  0.78  59.3  51.0  96     49    1.21  1.01   #23 [sprzęt] nadmuch | boost=0.3, hist=1, krok=15, krok_n=0.5, lead=30, co 10 min
+7    0.82  0.65  56.8  48.4  92     118   0.72  2.69   #12 PI na otwarciu | Ki=0.4, Kp=12, min_ruch=2, co 5 min
+8    0.82  0.69  57.5  48.9  93     70    0.84  2.32   #27 dwustan 3.58.29 | hist=1, krok=10.820312499999996, lead=21.296874999999993, n_regr=3, co 5 min
+9    0.83  0.70  57.4  48.9  93     69    0.86  2.27   #01 dwustan 3.58.29 | hist=1, krok=10, lead=20, n_regr=3, co 5 min
+10   0.85  0.74  58.4  49.1  94     26    0.92  2.12   #17 modelowy | Kc=0.08, Ki=0.003, lead=20, min_ruch=8, n_regr=3
+11   0.88  0.76  57.1  48.9  94     24    0.91  2.20   #13 PI na otwarciu | Ki=0.4, Kp=2, lead=20, min_ruch=8
+12   0.90  0.78  57.2  48.9  93     31    0.90  2.26   #14 PID na otwarciu | Kd=1, Ki=0.4, Kp=8, min_ruch=2
+13   0.93  0.80  57.8  48.5  92     43    1.14  2.40   #06 dwustan 3-progowy | hist=1, krok=10, lead=30, odchyl=4, co 10 min
+14   0.94  0.81  57.8  48.6  93     55    0.78  2.36   #18 MPC-lite | H=30, lam=0.002, min_ruch=3, co 10 min
+15   0.98  0.84  58.2  48.5  90     47    1.03  2.59   #10 tablica rozmyta | hist=1, krok=10, lead=20, odchyl=3, r=2.0, tab=A, co 10 min
+16   0.98  0.88  59.1  49.1  93     19    0.98  2.12   #02 dwustan 3.58.29 | hist=1, krok=15, lead=20, min_odstep=15, n_regr=3, co 10 min
+17   0.99  0.88  58.5  48.9  93     17    1.12  2.20   #04 dwustan 3.58.29 | hist=1, krok=15, lead=30
+18   1.00  0.89  58.7  48.9  92     17    1.19  2.21   #07 dwustan 3-progowy | hist=1, krok=15, lead=30, odchyl=2
+19   1.01  1.00  60.7  51.0  93     21    1.27  1.10   #24 [sprzęt] nadmuch | boost=0.3, hist=1, krok=15, krok_n=0.5, lead=30
+20   1.01  0.91  58.7  49.1  93     16    1.07  2.12   #05 dwustan, asym. wyprzedzenie | hist=1, krok=15, lead_d=30, lead_g=20
+21   1.02  0.90  58.2  49.0  92     26    0.88  2.29   #19 MPC-lite | H=30, lam=0.002, min_ruch=3
+22   1.06  0.95  57.9  49.0  91     25    0.95  2.18   #15 PID na otwarciu | Kd=1, Ki=0.4, Kp=4, min_ruch=4
+23   1.08  0.97  61.1  49.0  91     21    1.05  2.25   #11 tablica rozmyta | hist=1, krok=10, odchyl=3, r=1.0, tab=B
+24   1.11  0.99  59.2  48.5  89     43    1.22  2.40   #08 dwustan momentum | hist=1, krok=10, lead=30, maks=6, wsp=1.5, co 10 min
+25   1.20  1.11  60.5  49.0  87     18    1.26  2.20   #09 dwustan momentum | hist=1, krok=10, lead=30, maks=3, wsp=2.0
+26   1.23  1.07  58.7  48.4  87     21    0.95  3.06   #22 [sprzęt] czujnik spalin | Ki=0.0005, Kin=20, Kp=0.04, min_ruch=4, okres_zew=21
+27   1.38  1.30  65.4  49.0  84     27    1.04  2.16   #20 PWM klapy | Ki=0.008, Kp=0.16, P=30
+28   1.56  1.51  60.9  49.1  77     15    1.29  2.12   #03 dwustan 3.58.29 | hist=1, krok=15
+
+PARETO – najlepszy wariant przy budżecie ruchów serw na dobę (12 h symulacji ×2):
+   ≤   45 ruchów/dobę: RMS 0.98  max 59.1  #02 dwustan 3.58.29 | hist=1, krok=15, lead=20, min_odstep=15, n_regr=3, co 10 min
+   ≤   70 ruchów/dobę: RMS 0.85  max 58.4  #17 modelowy | Kc=0.08, Ki=0.003, lead=20, min_ruch=8, n_regr=3
+   ≤  120 ruchów/dobę: RMS 0.80  max 59.3  #23 [sprzęt] nadmuch | boost=0.3, hist=1, krok=15, krok_n=0.5, lead=30, co 10 min
+   ≤    ∞ ruchów/dobę: RMS 0.66  max 56.8  #25 [sprzęt] czujnik spalin | Ki=0.0012865597623888014, Kin=254.20854125520373, Kp=0.08124092661670566, min_ruch=2, okres_zew=21
+
+SZCZEGÓŁY – 10 najlepszych + baza K3
+przypadek                       #25    #28    #26    #21    #16    #23    #12    #27    #01    #17    #02    #04    #03
+nominalnie                     0.41   0.56   0.55   0.50   0.62   0.66   0.60   0.62   0.61   0.63   0.69   0.74   1.16
+klapa nasyca się przy 35°      0.31   0.50   0.46   0.39   0.54   0.66   0.50   0.53   0.55   0.63   0.72   0.75   1.27
+klapa nasyca się przy 60°      0.61   0.67   0.70   0.68   0.74   0.65   0.76   0.72   0.73   0.73   0.84   0.84   1.14
+moc +40 %                      0.28   0.47   0.36   0.50   0.46   0.65   0.40   0.47   0.51   0.66   0.74   0.80   1.63
+moc +80 %                      0.33   0.64   0.35   0.75   0.63   0.63   0.38   0.52   0.50   0.85   0.97   0.95   2.15
+moc −40 %                      2.96   2.16   2.65   3.00   2.15   1.01   2.69   2.32   2.27   2.12   2.12   2.20   2.12
+ogień wolniejszy (tau 30)      0.47   0.61   0.71   0.58   0.70   1.01   0.79   0.87   0.90   0.73   1.04   0.93   1.80
+przeciek klapy 0,60            0.39   0.56   0.54   0.46   0.67   0.72   0.64   0.61   0.62   0.68   0.84   0.89   1.34
+start przegrzany 62 °C         0.38   0.55   0.58   0.48   0.61   0.76   0.67   0.76   0.79   0.66   0.95   0.84   1.92
+start 45 °C                    0.51   0.58   0.61   0.73   0.66   0.73   0.65   0.67   0.65   0.68   0.77   0.73   1.34
+czujnik szumi 1,0 K            0.53   0.80   0.77   0.55   0.77   1.21   0.72   0.84   0.86   0.92   0.98   1.12   1.29
+zakłócenia ±45 %               0.74   0.86   0.91   0.85   0.96   0.89   0.99   0.92   0.91   0.97   1.14   1.13   1.56
+najgorsze max                  56.8   57.4   56.6   57.6   57.3   59.3   56.8   57.5   57.4   58.4   59.1   58.5   60.9
+ruchy / 12 h                    274     70    126    126     66     49    118     70     69     26     19     17     15
+  #25 [sprzęt] czujnik spalin | Ki=0.0012865597623888014, Kin=254.20854125520373, Kp=0.08124092661670566, min_ruch=2, okres_zew=21
+  #28 modelowy | Kc=0.14515395301121178, Ki=0.005794273398431561, lead=16.73196723336671, min_ruch=0.5, n_regr=3, co 10 min
+  #26 PI na otwarciu | Ki=0.6741177247560908, Kp=16.648711956262943, min_ruch=2.133332039758229, co 5 min
+  #21 [sprzęt] czujnik spalin | Ki=0.0005, Kin=40, Kp=0.04, min_ruch=2, okres_zew=21
+  #16 modelowy | Kc=0.08, Ki=0.003, lead=20, min_ruch=2, n_regr=3, co 10 min
+  #23 [sprzęt] nadmuch | boost=0.3, hist=1, krok=15, krok_n=0.5, lead=30, co 10 min
+  #12 PI na otwarciu | Ki=0.4, Kp=12, min_ruch=2, co 5 min
+  #27 dwustan 3.58.29 | hist=1, krok=10.820312499999996, lead=21.296874999999993, n_regr=3, co 5 min
+  #01 dwustan 3.58.29 | hist=1, krok=10, lead=20, n_regr=3, co 5 min
+  #17 modelowy | Kc=0.08, Ki=0.003, lead=20, min_ruch=8, n_regr=3
+  #02 dwustan 3.58.29 | hist=1, krok=15, lead=20, min_odstep=15, n_regr=3, co 10 min
+  #04 dwustan 3.58.29 | hist=1, krok=15, lead=30
+  #03 dwustan 3.58.29 | hist=1, krok=15
+
+razem 174 s
+
+
+DODATEK – odporność kandydatów na BŁĘDNY MODEL w regulatorze (modelowy/MPC znają a=10.9, b=0.55, Tref=42; kocioł ma inne)
+przypadek                      K3 (3.58.29)             K3 + predykcja 30        modelowy, cykl pompy (#1 modelowy co 10 min (#16) PI Kp2 Ki0.4 lead20 (#13 PID Kp8 Ki0.4 Kd1 (#14) 
+nominalnie                      RMS 1.16 max 57.6 r 12    RMS 0.74 max 57.2 r 17    RMS 0.63 max 56.8 r 25    RMS 0.62 max 56.7 r 66    RMS 0.66 max 56.6 r 22    RMS 0.67 max 56.8 r 30  
+odbiór ciepła ×1,5 (b 0,83)     RMS 1.61 max 56.7 r  4    RMS 1.67 max 56.2 r  8    RMS 1.57 max 56.6 r  9    RMS 1.59 max 56.2 r 26    RMS 1.67 max 56.6 r 11    RMS 1.69 max 56.5 r 16  
+odbiór ×0,6 (b 0,33)            RMS 1.77 max 59.4 r 21    RMS 0.92 max 57.5 r 20    RMS 0.61 max 57.3 r 31    RMS 0.56 max 56.6 r 82    RMS 0.55 max 56.9 r 28    RMS 0.61 max 57.1 r 37  
+Tref 36 (zimny dom)             RMS 2.03 max 57.2 r  6    RMS 2.04 max 56.7 r  8    RMS 1.92 max 56.9 r  9    RMS 1.86 max 56.2 r 27    RMS 2.02 max 56.7 r 10    RMS 2.02 max 56.6 r 15  
+Tref 48 (ciepły dom)            RMS 1.31 max 59.2 r 17    RMS 0.75 max 57.4 r 19    RMS 0.64 max 57.3 r 29    RMS 0.57 max 56.7 r 81    RMS 0.47 max 56.4 r 26    RMS 0.50 max 56.5 r 36  
+a ×0,6 i b ×0,6                 RMS 1.10 max 57.7 r 11    RMS 0.68 max 56.5 r 14    RMS 0.61 max 56.8 r 20    RMS 0.63 max 56.6 r 60    RMS 0.66 max 56.5 r 19    RMS 0.68 max 56.6 r 30  
+tau 5 (szybki ogień)            RMS 1.11 max 57.4 r 13    RMS 0.71 max 56.7 r 16    RMS 0.62 max 56.9 r 26    RMS 0.61 max 56.8 r 66    RMS 0.64 max 56.7 r 23    RMS 0.64 max 56.8 r 31  
+q 2 (syberek słabszy)           RMS 1.14 max 57.6 r 12    RMS 0.74 max 57.2 r 17    RMS 0.64 max 56.7 r 25    RMS 0.62 max 56.7 r 66    RMS 0.66 max 56.6 r 21    RMS 0.67 max 56.8 r 30  
