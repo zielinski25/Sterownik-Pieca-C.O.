@@ -279,6 +279,12 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
     var chartAlarmLines by mutableStateOf(false)
     /** [0.31.120] Pasmo zadana ± histereza regulatora serw (tempZadServo/histerServo ze statusu) na wykresie temperatur. */
     var chartRegBand by mutableStateOf(true)
+    /** [0.31.122] „Celownik”: strzałka od ostatniej próbki do prognozy za wyprzedzenieServo min, oś wydłużona o te minuty. */
+    var chartRegAim by mutableStateOf(true)
+    /** [0.31.122] Kreseczki u dołu wykresu w minutach z pracą pompy (czujnik „mówi prawdę”). */
+    var chartPumpTicks by mutableStateOf(true)
+    /** [0.31.122] „Prognoza vs rzeczywistość”: seria Oczekiwana przesunięta w prawo o wyprzedzenie (z ogonem w przyszłość). */
+    var chartPredShift by mutableStateOf(false)
     var chartGlitch by mutableStateOf(true)
     var chartZoom by mutableFloatStateOf(1f)
     var chartOffset by mutableFloatStateOf(1f)
@@ -1725,6 +1731,19 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
     fun setChartAlarmLines(v: Boolean) { chartAlarmLines = v; saveChartPrefs() }
     @JvmName("hmiSetChartRegBand")
     fun setChartRegBand(v: Boolean) { chartRegBand = v; saveChartPrefs() }
+    @JvmName("hmiSetChartRegAim")
+    fun setChartRegAim(v: Boolean) { chartRegAim = v; saveChartPrefs() }
+    @JvmName("hmiSetChartPumpTicks")
+    fun setChartPumpTicks(v: Boolean) { chartPumpTicks = v; saveChartPrefs() }
+    @JvmName("hmiSetChartPredShift")
+    fun setChartPredShift(v: Boolean) { chartPredShift = v; saveChartPrefs() }
+
+    /**
+     * [0.31.122] Wyprzedzenie regulatora (min) do celownika i przesunięcia prognozy; 0 = brak danych / regulator WYŁ
+     * (wtedy ChartCanvas niczego nie wydłuża). Pasmo nie jest wymagane — strzałka bez pasma ma kolor serii.
+     */
+    fun regulatorAheadMin(): Int =
+        if (S.hasData("wyprzedzenieServo") && S.wyprzedzenieServo > 0) S.wyprzedzenieServo else 0
     fun setAlarmLevel(k: String, v: Double) { alarmLevels = alarmLevels + (k to v); saveChartPrefs() }
 
     /** `chartZoom` 1…16 (zoom +/-1.3× w arkuszu narzędzi). */
@@ -1853,6 +1872,7 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
             val s = JSONObject(); ChartSeries.SERVO.forEach { s.put(it.id, seriesOn[it.id] ?: it.on) }
             val p = JSONObject(); ChartSeries.PUMP.forEach { p.put(it.id, seriesOn[it.id] ?: it.on) }
             o.put("tempOn", t).put("servoOn", s).put("pumpOn", p).put("regBand", chartRegBand)
+            o.put("regAim", chartRegAim).put("pumpTicks", chartPumpTicks).put("predShift", chartPredShift)
             prefs.set(Prefs.K_CHART_PREFS, o.toString())
         } catch (e: Exception) { /* ignore */ }
     }
@@ -1878,6 +1898,9 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
             p.optJSONObject("servoOn")?.let { o -> for (k in o.keys()) seriesOn[k] = o.getBoolean(k) }
             p.optJSONObject("pumpOn")?.let { o -> for (k in o.keys()) seriesOn[k] = o.getBoolean(k) }
             chartRegBand = p.optBoolean("regBand", true)
+            chartRegAim = p.optBoolean("regAim", true)
+            chartPumpTicks = p.optBoolean("pumpTicks", true)
+            chartPredShift = p.optBoolean("predShift", false)
         } catch (e: Exception) { /* ignore */ }
     }
 

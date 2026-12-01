@@ -30,6 +30,7 @@ import com.sterownikco.pro.core.SeriesDef
 import com.sterownikco.pro.core.TelemPoint
 import com.sterownikco.pro.core.chartTimestampFraction
 import com.sterownikco.pro.core.nearestChartTimestampIndex
+import com.sterownikco.pro.core.regMoveDirection
 import com.sterownikco.pro.ui.theme.Pal
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -277,6 +278,12 @@ fun ChartCanvas(
     alarmLevels: Map<String, Double> = emptyMap(),
     /** [0.31.120] Pasmo „zadana ± histereza” regulatora serw (°C, dolna..górna) na wspólnej osi temperatur; null = nie rysuj. */
     regBand: Pair<Double, Double>? = null,
+    /** [0.31.122] Celownik: wyprzedzenie regulatora w minutach (strzałka od ostatniej próbki do prognozy, oś wydłużona); 0 = wyłączony. */
+    regAimW: Int = 0,
+    /** [0.31.122] Kreseczki u dołu w minutach z pracą pompy (gdy seria Pompa nie jest rysowana). */
+    pumpTicks: Boolean = false,
+    /** [0.31.122] „Prognoza vs rzeczywistość”: seria `zd_pred` przesunięta w prawo o tyle minut; 0 = bez przesunięcia. */
+    predShiftW: Int = 0,
     mode: String = "COMMON",
     lineStyle: String = "SMOOTH",
     crossIdx: Int? = null,
@@ -297,6 +304,18 @@ fun ChartCanvas(
     val onResetViewState = rememberUpdatedState(onResetView)
     val padLKey = view.padLeft
     val padRKey = view.padRight
+    // [0.31.122] Wydłużenie osi czasu o wyprzedzenie regulatora (celownik / przesunięta prognoza) — tylko na wspólnej osi °C.
+    val lastRowForAim = view.rows.lastOrNull()
+    val regOverlayOk = mode == "COMMON" && view.axisUnit == "°C" && view.rows.size >= 2
+    val aimActive = regOverlayOk && regAimW > 0 && lastRowForAim?.zd_pred != null && lastRowForAim.zd_tf != null &&
+        view.cat.any { it.ch == "zd_pred" }
+    val shiftActive = regOverlayOk && predShiftW > 0 && view.cat.any { it.ch == "zd_pred" } && view.rows.any { it.zd_pred != null }
+    val extendMs = max(if (aimActive) regAimW else 0, if (shiftActive) predShiftW else 0) * 60_000L
+    val dataFrac = if (extendMs > 0L) {
+        val span = (view.rows.last().ts - view.rows.first().ts).coerceAtLeast(1L)
+        span.toFloat() / (span + extendMs).toFloat()
+    } else 1f
+    val dataFracState = rememberUpdatedState(dataFrac)
     Canvas(
         modifier = modifier.clipToBounds().pointerInput(padLKey, padRKey) {
             val padL = padLKey.dp.toPx()
@@ -308,13 +327,13 @@ fun ChartCanvas(
                     // [v0.31.33 TIMELINE] Trafiamy w probke po CZASIE jej znacznika,
                     // a nie po numerze w tabeli — inaczej po przerwie w danych
                     // kursor pokazywal wartosc z zupelnie innej godziny.
-                    chartSampleIndexAtTimeX(pos.x, pl, pw, viewState.value.rows)?.let { onCrossState.value(it) }
+                    chartSampleIndexAtTimeX(pos.x, pl, pw * dataFracState.value, viewState.value.rows)?.let { onCrossState.value(it) }
                 },
                 onDoubleTap = { onCrossState.value(null); onResetViewState.value() },
                 onHorizontalDrag = { x, dx ->
                     if (inspectorActiveState.value) {
                         // Gdy inspektor jest otwarty, przesuwamy próbkę pod palcem zamiast panoramować wykres.
-                        chartSampleIndexAtTimeX(x, padL, plotW, viewState.value.rows)?.let { onCrossState.value(it) }
+                        chartSampleIndexAtTimeX(x, padL, plotW * dataFracState.value, viewState.value.rows)?.let { onCrossState.value(it) }
                     } else if (plotW > 0f && dx != 0f) {
                         onPanState.value(dx / plotW)
                     }
@@ -416,14 +435,16 @@ fun ChartCanvas(
         // [v0.31.33 TIMELINE] Oś X w CZASIE: podziałki co równe minuty/godziny,
         // niezależnie od tego, ile próbek akurat jest w oknie. Dzięki temu
         // przerwa w danych jest widoczna jako odstęp, a nie znika.
-        val timeAxis = ChartTimeAxis(view.rows.first().ts, view.rows.last().ts, padLeft, plotW)
+        val lastDataTs = view.rows.last().ts
+        val timeAxis = ChartTimeAxis(view.rows.first().ts, lastDataTs + extendMs, padLeft, plotW)
+        val axisFuture = TextStyle(fontSize = 8.5.sp, color = Pal.AxisText.copy(alpha = .45f))
         val xSteps = 4
         var previousLabelTs: Long? = null
         for (i in 0..xSteps) {
             val ts = timeAxis.tsAtFraction(i.toDouble() / xSteps)
             val xPos = timeAxis.xOfFraction(i.toDouble() / xSteps)
             val lbl = fmtXLabel(ts, timeAxis.spanMs, previousLabelTs)
-            val tp = measure(lbl, axis)
+            val tp = measure(lbl, if (ts > lastDataTs) axisFuture else axis)
             // Etykieta skrajna nie może wyjechać poza pole wykresu (wcześniej
             // pierwsza i ostatnia były ucinane przy krawędzi).
             val labelX = (xPos - tp.size.width / 2f)
@@ -437,6 +458,32 @@ fun ChartCanvas(
         // 0.31.40 zostawilo same kreski. Uzytkownik: kreski tez sa zbedne.
         // Przerwa w danych jest widoczna sama z siebie — jako puste miejsce
         // miedzy probkami (tak samo jak w widoku HTML). Nic nie rysujemy.
+
+        // [0.31.122] Strefa przyszłości (za ostatnią próbką) — przyciemniona, z podpisem „za N min”.
+        if (extendMs > 0L) {
+            val xNow = timeAxis.xOf(lastDataTs)
+            clipRect(padLeft, padTop, w - padRight, padTop + plotH) {
+                drawRect(Pal.rgba(0, 0, 0, .30f), topLeft = Offset(xNow, padTop), size = Size((w - padRight - xNow).coerceAtLeast(0f), plotH))
+                drawLine(Pal.rgba(0, 212, 245, .55f), Offset(xNow, padTop), Offset(xNow, padTop + plotH), 1f.dp.toPx(),
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())))
+            }
+            val tp = measure("za ${(extendMs / 60_000L)} min", TextStyle(fontSize = 7.5.sp, color = Pal.rgba(0, 212, 245, .85f)))
+            drawText(tp, topLeft = Offset(min(xNow + 4.dp.toPx(), w - padRight - tp.size.width), padTop + 1.dp.toPx()))
+        }
+        // [0.31.122] Kreseczki załączeń pompy u dołu — momenty, w których czujnik kotła jest „świeży” (po nich ocenia się
+        // poprawkę regulatora). Tylko gdy sama seria Pompa nie jest rysowana i okno nie jest dłuższe niż 2 doby.
+        if (pumpTicks && !pumpOnly && regOverlayOk && view.cat.none { it.ch == "pompa" } && timeAxis.spanMs <= 48L * 3_600_000L) {
+            val tickColor = Pal.rgba(56, 189, 248, .6f)
+            var lastX = Float.NEGATIVE_INFINITY
+            val yBot = padTop + plotH
+            view.rows.forEach { r ->
+                if (r.pumpOn != true) return@forEach
+                val x = timeAxis.xOf(r.ts)
+                if (x - lastX < 1.5f) return@forEach
+                lastX = x
+                drawLine(tickColor, Offset(x, yBot), Offset(x, yBot - 6.dp.toPx()), 1.5.dp.toPx())
+            }
+        }
 
         // serie
         // [0.31.47] POWOD ZACINANIA: kazda probka tworzyla osobny SegPoint i osobny
@@ -479,9 +526,16 @@ fun ChartCanvas(
                         if (x - lastX < 1.5f) return@forEachIndexed   // dwa ruchy w tym samym pikselu = jedna kreska
                         lastX = x
                         drawLine(accent, Offset(x, padTop), Offset(x, padTop + plotH), 1.2.dp.toPx(), pathEffect = regMoveFx)
-                        // mala strzalka u dolu, zeby kreska byla rozpoznawalna takze na gestym wykresie
+                        // [0.31.122] Trójkąt z kierunkiem: ▲ otwarcie (z pozycji serw rośnie), ▼ domknięcie; bez kierunku = jak dawniej (▲).
+                        val dir = regMoveDirection(view.rows, idx)
                         val tri = Path()
-                        tri.moveTo(x, padTop + plotH - 7.dp.toPx()); tri.lineTo(x - 3.5.dp.toPx(), padTop + plotH); tri.lineTo(x + 3.5.dp.toPx(), padTop + plotH); tri.close()
+                        val yBase = padTop + plotH - 8.dp.toPx()
+                        val yTip = padTop + plotH - 1.dp.toPx()
+                        if (dir < 0) {
+                            tri.moveTo(x - 4.dp.toPx(), yBase); tri.lineTo(x + 4.dp.toPx(), yBase); tri.lineTo(x, yTip); tri.close()
+                        } else {
+                            tri.moveTo(x, yBase); tri.lineTo(x - 4.dp.toPx(), yTip); tri.lineTo(x + 4.dp.toPx(), yTip); tri.close()
+                        }
                         drawPath(tri, accent)
                     }
                 }
@@ -544,9 +598,11 @@ fun ChartCanvas(
             var maxIdx = -1
             var maxY = 0f
 
+            // [0.31.122] „Prognoza vs rzeczywistość”: Oczekiwana rysowana w chwili, KTÓREJ dotyczy (t + wyprzedzenie).
+            val shiftMs = if (shiftActive && s.ch == "zd_pred") predShiftW * 60_000L else 0L
             fun dodajPunkt(i: Int, y: Float) {
                 val row = view.rows[i]
-                cur.add(SegPoint(timeAxis.xOf(row.ts), y, vals[i] ?: 0.0, row.ts, i, row.isSimulated(s.ch)))
+                cur.add(SegPoint(timeAxis.xOf(row.ts + shiftMs), y, vals[i] ?: 0.0, row.ts, i, row.isSimulated(s.ch)))
             }
 
             fun zamknijKoszyk() {
@@ -698,6 +754,40 @@ fun ChartCanvas(
             }
         }
 
+        // [0.31.122] CELOWNIK — jedna strzałka: od ostatniej próbki (Tf, czyli to, z czego regulator liczy trend)
+        // do prognozy za wyprzedzenie min. Kolor = werdykt względem pasma: zielony w paśmie, pomarańczowy za wysoko
+        // (regulator domknie), niebieski za nisko (otworzy); bez pasma — kolor serii Oczekiwana.
+        if (aimActive && lastRowForAim != null && view.max > view.min) {
+            val tf = lastRowForAim.zd_tf!!; val pred = lastRowForAim.zd_pred!!
+            fun yOf(v: Double) = padTop + plotH * (1 - ((v - view.min) / (view.max - view.min))).toFloat()
+            val x1 = timeAxis.xOf(lastRowForAim.ts); val y1 = yOf(tf)
+            val x2 = timeAxis.xOf(lastRowForAim.ts + regAimW * 60_000L); val y2 = yOf(pred)
+            val predAccent = view.cat.firstOrNull { it.ch == "zd_pred" }?.let { hexColor(it.accent) } ?: Pal.Cyan
+            val verdict = regBand?.let { b -> when { pred > b.second -> 1; pred < b.first -> -1; else -> 0 } }
+            val col = when (verdict) { 0 -> Color(0xFF4ADE80); 1 -> Color(0xFFFB923C); -1 -> Color(0xFF38BDF8); else -> predAccent }
+            clipRect(padLeft, padTop, w - padRight, padTop + plotH) {
+                drawLine(col, Offset(x1, y1), Offset(x2, y2), 2.4.dp.toPx())
+                val ang = kotlin.math.atan2(y2 - y1, x2 - x1)
+                val sz = 9.dp.toPx()
+                val head = Path()
+                head.moveTo(x2, y2)
+                head.lineTo(x2 - sz * kotlin.math.cos(ang - 0.45f), y2 - sz * kotlin.math.sin(ang - 0.45f))
+                head.lineTo(x2 - sz * kotlin.math.cos(ang + 0.45f), y2 - sz * kotlin.math.sin(ang + 0.45f))
+                head.close()
+                drawPath(head, col)
+                drawCircle(col, 3.5.dp.toPx(), center = Offset(x1, y1))
+            }
+            val valTxt = measure(String.format(java.util.Locale.US, "%.1f°", pred), TextStyle(fontSize = 9.5.sp, fontWeight = FontWeight.Bold, color = col))
+            val above = y2 <= padTop + plotH / 2f
+            val ty = if (above) y2 + 6.dp.toPx() else y2 - 6.dp.toPx() - valTxt.size.height
+            drawText(valTxt, topLeft = Offset((x2 - valTxt.size.width - 2.dp.toPx()).coerceAtLeast(padLeft), ty.coerceIn(padTop, padTop + plotH - valTxt.size.height)))
+            if (verdict != null) {
+                val cap = when (verdict) { 0 -> "celuje w pasmo — bez ruchu"; 1 -> "celuje za wysoko → domknie"; else -> "celuje za nisko → otworzy" }
+                val capTxt = measure(cap, TextStyle(fontSize = 7.5.sp, fontWeight = FontWeight.SemiBold, color = col))
+                drawText(capTxt, topLeft = Offset(w - padRight - capTxt.size.width - 3.dp.toPx(), padTop + 12.dp.toPx()))
+            }
+        }
+
         // kursor z dymkiem (`chartCrosshairIdx`)
         run {
             val idx = crossIdx
@@ -732,8 +822,9 @@ fun ChartCanvas(
                                 }
                                 else -> padTop + plotH * (1 - ((v - view.min) / max(1e-9, view.max - view.min)).toFloat())
                             }
-                            drawCircle(Color.White, 4.dp.toPx(), center = Offset(x, y))
-                            drawCircle(hexColor(s.accent), 3.dp.toPx(), center = Offset(x, y))
+                            val xs = if (shiftActive && s.ch == "zd_pred") timeAxis.xOf(view.rows[idx].ts + predShiftW * 60_000L) else x
+                            drawCircle(Color.White, 4.dp.toPx(), center = Offset(xs, y))
+                            drawCircle(hexColor(s.accent), 3.dp.toPx(), center = Offset(xs, y))
                         }
                     }
                 }

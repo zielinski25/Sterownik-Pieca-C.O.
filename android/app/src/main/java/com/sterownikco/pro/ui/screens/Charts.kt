@@ -213,6 +213,9 @@ fun ChartsPage(m: AppModel) {
                     alarmLines = m.chartAlarmLines && hasTemperatureSeries,
                     alarmLevels = m.alarmLevels,
                     regBand = if (hasTemperatureSeries) m.regulatorBand() else null,
+                    regAimW = if (hasTemperatureSeries && m.chartRegAim) m.regulatorAheadMin() else 0,
+                    pumpTicks = m.chartPumpTicks,
+                    predShiftW = if (hasTemperatureSeries && m.chartPredShift) m.regulatorAheadMin() else 0,
                     mode = m.chartMode,
                     lineStyle = m.chartStyle,
                     crossIdx = cross,
@@ -277,6 +280,9 @@ fun ChartsPage(m: AppModel) {
                             view = view, modifier = Modifier.fillMaxSize(),
                             areaBand = m.chartAreaBand, alarmLines = m.chartAlarmLines && hasTemperatureSeries, alarmLevels = m.alarmLevels,
                             regBand = if (hasTemperatureSeries) m.regulatorBand() else null,
+                            regAimW = if (hasTemperatureSeries && m.chartRegAim) m.regulatorAheadMin() else 0,
+                            pumpTicks = m.chartPumpTicks,
+                            predShiftW = if (hasTemperatureSeries && m.chartPredShift) m.regulatorAheadMin() else 0,
                             mode = m.chartMode, lineStyle = m.chartStyle, crossIdx = cross, onCross = { cross = it },
                             onPan = { m.panChart(it) }, onPinch = { f, x -> m.pinchChart(f, x) },
                             onResetView = { m.resetChartView() }
@@ -451,6 +457,11 @@ fun ChartToolsSheet(m: AppModel) {
     CheckRow("Gładkie linie Bezier (odznacz: schodkowe)", null, m.chartStyle == "SMOOTH") { v -> m.setChartStyle(if (v) "SMOOTH" else "STEPPED") }
     CheckRow("Poziome linie progów temperatury", null, m.chartAlarmLines) { v -> m.setChartAlarmLines(v) }
     CheckRow("Pasmo regulatora: zadana ± histereza (ze statusu centrali)", null, m.chartRegBand) { v -> m.setChartRegBand(v) }
+    SectionHeader("Regulator na wykresie (centrala ≥ 3.58.33)")
+    Note("Oczekiwana to prognoza regulatora: „za W min będzie X°” rysowana w chwili, gdy regulator tak pomyślał (dlatego ruchy serw są w jednej linii z nią). Poniżej: dodatki, które pokazują, DOKĄD to zmierza i CZY się sprawdza.")
+    CheckRow("Celownik „dokąd zmierza”: strzałka do prognozy, oś wydłużona o wyprzedzenie", "zielona = celuje w pasmo, pomarańczowa = za wysoko (domknie), niebieska = za nisko (otworzy)", m.chartRegAim) { v -> m.setChartRegAim(v) }
+    CheckRow("Kreseczki załączeń pompy u dołu wykresu", "po nich czujnik jest „świeży” — tu ocenia się poprawkę regulatora (odstęp Kocioł wg reg. − Ogrz.)", m.chartPumpTicks) { v -> m.setChartPumpTicks(v) }
+    CheckRow("Prognoza vs rzeczywistość: Oczekiwana przesunięta o wyprzedzenie w prawo", "punkt ląduje w chwili, której dotyczy — różnica do Ogrz. w tym samym miejscu = błąd prognozy; ogon za „teraz” to prognoza na najbliższe minuty. Przesunięcie o AKTUALNE wyprzedzenie (po zmianie nastawy starsze punkty są przesunięte o nową wartość).", m.chartPredShift) { v -> m.setChartPredShift(v) }
     SectionHeader("Poziomy odniesienia · wykres temperatur")
     Note("Dla wszystkich widocznych serii temperatur na wspólnej osi (°C). Linie odniesienia, nie alarmy sterownika; zapis po puszczeniu suwaka.")
     listOf(
@@ -491,6 +502,38 @@ fun ChartAnalysisSheet(m: AppModel) {
         if (m.chartGroupSelected("pump")) "Stan pompy z bitu 0, mieszadła z bitu 3 pola telemetrycznego state; brakujące stany są pomijane, a nie liczone jako STOP. Mieszadło: bit obejmuje całą minutę (pracowało w chwili próbki lub od poprzedniej)."
         else "Analiza liczona z pobranych próbek telemetrycznych. Statystyki min/max, średnie, cykle grzania i różnice A−B."
     )
+    // [0.31.122] „Czy regulator ma rację” — trzy liczby zamiast drugiego wykresu (błąd prognozy liczony po aktualnym wyprzedzeniu).
+    if (m.chartGroupSelected("temp") && m.S.hasAllData("tempZadServo", "histerServo") && dataset.any { it.zd_pred != null || it.regMoveOn == true }) {
+        val ra = remember(dataset) {
+            com.sterownikco.pro.core.analyzeRegulator(dataset, m.S.tempZadServo.toDouble(), m.S.histerServo.toDouble(), m.regulatorAheadMin())
+        }
+        if (ra != null) {
+            SectionHeader("Regulator — czy ma rację (zakres ${m.rangeLabel()})")
+            val errTxt = if (ra.meanAbsErr.isFinite()) "±${fmt1(ra.meanAbsErr)} K (${ra.errPairs} par)" else "— (za mało danych)"
+            val dirTxt = buildString {
+                if (ra.opens > 0) append("${ra.opens} ▲ otwarć")
+                if (ra.closes > 0) { if (isNotEmpty()) append(" · "); append("${ra.closes} ▼ domknięć") }
+                val unknown = ra.moves - ra.opens - ra.closes
+                if (unknown > 0) { if (isNotEmpty()) append(" · "); append("$unknown bez kierunku") }
+            }
+            DiagCard(
+                lbl = "CZAS W PAŚMIE ${m.S.tempZadServo - m.S.histerServo}–${m.S.tempZadServo + m.S.histerServo} °C",
+                value = "${ra.inBandPct.toInt()} % z ${ra.samples} minut",
+                sub = "Najważniejsza liczba: ile czasu Ogrz. (czujnik) siedziała w paśmie zadana ± histereza. ≥ 60 % = dobrze, < 30 % = źle."
+            )
+            DiagCard(
+                lbl = "BŁĄD PROGNOZY PO ${m.regulatorAheadMin()} MIN",
+                value = errTxt,
+                sub = "Średnio o tyle „Oczekiwana” sprzed W minut rozminęła się z Ogrz. w chwili, której dotyczyła. ≤ 1,5 K dobrze · > 3 K prognoza przesadza."
+            )
+            DiagCard(
+                lbl = "RUCHY SERW · POD PRĄD",
+                value = "${ra.moves} ruchów · ${ra.movesAgainst} pod prąd",
+                sub = (if (dirTxt.isNotEmpty()) "$dirTxt. " else "") + "Pod prąd = domknięcie, gdy czujnik był pod pasmem, albo otwarcie, gdy był nad nim."
+            )
+            Note(ra.verdict)
+        }
+    }
     m.catalogOn().forEach { s ->
         val vals = dataset.mapNotNull { com.sterownikco.pro.core.ChartSeries.value(it, s.ch) }.filter { it.isFinite() }
         if (vals.isEmpty()) return@forEach
@@ -563,6 +606,13 @@ fun ChartAnalysisSheet(m: AppModel) {
 }
 
 private fun fmt1(v: Double): String = if (v.isFinite()) String.format(java.util.Locale.US, "%.1f", v) else "—"
+
+/** [0.31.122] „GG:MM” dla podpisu prognozy w dymku. */
+private fun chartHhMm(ts: Long): String {
+    val c = java.util.Calendar.getInstance().apply { timeInMillis = ts }
+    fun p(v: Int) = if (v < 10) "0$v" else "$v"
+    return p(c.get(java.util.Calendar.HOUR_OF_DAY)) + ":" + p(c.get(java.util.Calendar.MINUTE))
+}
 
 private fun chartTimeLabel(m: AppModel, ts: Long): String {
     val c = java.util.Calendar.getInstance().apply { timeInMillis = ts }
@@ -644,7 +694,10 @@ private fun ChartHoverTooltip(
         view.cat.forEach { s ->
             val x = view.values[s.id]?.getOrNull(index)
             val value = when {
-                s.ch == "reg_ruch" && x != null && x.isFinite() -> if (x >= 50.0) "RUCH SERW" else "—"
+                s.ch == "reg_ruch" && x != null && x.isFinite() -> if (x >= 50.0) {
+                    // [0.31.122] kierunek z pozycji serw (▲ otwarcie / ▼ domknięcie)
+                    when (com.sterownikco.pro.core.regMoveDirection(view.rows, index)) { 1 -> "▲ OTWARCIE"; -1 -> "▼ DOMKNIĘCIE"; else -> "RUCH SERW" }
+                } else "—"
                 s.group == "pump" && x != null && x.isFinite() -> if (x >= 50.0) "PRACUJE" else "STOI"
                 s.group == "pump" -> "—"
                 x != null && x.isFinite() -> (if (row.isSimulated(s.ch)) "~" else "") + fmt1(x) + " " + s.unit
@@ -652,7 +705,11 @@ private fun ChartHoverTooltip(
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("●", fontSize = 7.sp, color = hexColor(s.accent))
-                Text("${s.label}: ", fontSize = 8.sp, color = hexColor(s.accent), fontWeight = FontWeight.SemiBold)
+                // [0.31.122] Oczekiwana = prognoza NA chwilę t + wyprzedzenie — w dymku podajemy, której godziny dotyczy.
+                val label = if (s.ch == "zd_pred" && m.regulatorAheadMin() > 0 && x != null && x.isFinite())
+                    "${s.label} (na ${chartHhMm(row.ts + m.regulatorAheadMin() * 60_000L)}): "
+                else "${s.label}: "
+                Text(label, fontSize = 8.sp, color = hexColor(s.accent), fontWeight = FontWeight.SemiBold)
                 Text(value, fontSize = 8.sp, color = Color.White, fontWeight = FontWeight.Bold)
             }
         }
