@@ -2953,4 +2953,53 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
     fun commitBool(name: String, key: String, v: Boolean) {
         send("ustaw $key ${if (v) 1 else 0}")
     }
+
+    // ── [0.31.126] Dziennik nastaw z Firebase (centrala 3.58.36: /piec/ustawienia_log/<RRRR-MM-DD>/<GG-MM-SS>-<pole>) ──
+    /** Jeden wpis dziennika: data (klucz dnia), godzina z klucza, pole, wartość, źródło (app/tg/www/lan), firmware. */
+    data class UstLogWpis(val data: String, val godzina: String, val pole: String, val wartosc: Long, val zrodlo: String, val fw: String, val ts: Long)
+
+    val ustLog = mutableStateListOf<UstLogWpis>()
+    var ustLogStatus by mutableStateOf("")
+    var ustLogLoading by mutableStateOf(false)
+    var ustLogDni by mutableIntStateOf(7)
+
+    /** Pobiera ostatnie `dni` dni dziennika (klucze dni są datami, więc `orderBy=$key` + `limitToLast` wystarczy, bez indeksu). */
+    fun loadUstLog(dni: Int = ustLogDni) = scope.launch {
+        if (ustLogLoading) return@launch
+        ustLogLoading = true
+        ustLogDni = dni
+        ustLogStatus = "Pobieram…"
+        try {
+            val r = Rtdb.get("/piec/ustawienia_log.json", mapOf("orderBy" to "\"\$key\"", "limitToLast" to dni.toString()))
+            if (!r.ok) {
+                ustLogStatus = "Nie udało się pobrać dziennika (${r.error ?: "HTTP error"})."
+                return@launch
+            }
+            val root = if (r.body.isBlank() || r.body == "null") JSONObject() else JSONObject(r.body)
+            val lista = ArrayList<UstLogWpis>()
+            for (dzien in root.keys()) {
+                val wpisy = root.optJSONObject(dzien) ?: continue
+                for (klucz in wpisy.keys()) {
+                    val o = wpisy.optJSONObject(klucz) ?: continue
+                    // klucz "GG-MM-SS-pole" albo "<millis>-pole" (dzien "bez-czasu")
+                    val godz = if (klucz.length >= 8 && klucz[2] == '-' && klucz[5] == '-') klucz.substring(0, 8).replace('-', ':') else klucz.substringBefore('-')
+                    lista += UstLogWpis(
+                        data = dzien, godzina = godz,
+                        pole = o.optString("pole", klucz.substringAfterLast('-')),
+                        wartosc = o.optLong("wartosc", Long.MIN_VALUE),
+                        zrodlo = o.optString("zrodlo", "?"), fw = o.optString("fw", ""), ts = o.optLong("ts", 0)
+                    )
+                }
+            }
+            // najnowsze na górze: dzień malejąco, potem godzina/klucz malejąco
+            lista.sortWith(compareByDescending<UstLogWpis> { it.data }.thenByDescending { it.godzina })
+            ustLog.clear(); ustLog.addAll(lista)
+            ustLogStatus = if (lista.isEmpty()) "Brak wpisów. Dziennik zapisuje centrala od wersji 3.58.36 — pojawi się po pierwszej zmianie nastawy."
+                else "Wpisów: ${lista.size} (ostatnie $dni dni z zapisami)."
+        } catch (e: Exception) {
+            ustLogStatus = "Błąd odczytu dziennika: ${e.message ?: e.javaClass.simpleName}"
+        } finally {
+            ustLogLoading = false
+        }
+    }
 }

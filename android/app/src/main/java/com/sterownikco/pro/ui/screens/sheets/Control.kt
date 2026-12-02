@@ -20,7 +20,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -30,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.sterownikco.pro.core.AppModel
 import com.sterownikco.pro.core.MixerRules
 import com.sterownikco.pro.core.ServoPositionAxis
@@ -43,6 +47,7 @@ import com.sterownikco.pro.ui.components.RowLabel
 import com.sterownikco.pro.ui.components.SectionHeader
 import com.sterownikco.pro.ui.components.Seg
 import com.sterownikco.pro.ui.components.SliderRow
+import com.sterownikco.pro.ui.components.UstBtn
 import com.sterownikco.pro.ui.theme.Pal
 import com.sterownikco.pro.ui.theme.Txt
 
@@ -460,8 +465,18 @@ fun SerwoSheet(m: AppModel) {
                 else -> "Jak dawniej: ruch tylko przy zmianie fazy pompy."
             }
         ) { if (!S.hasData("trybRegSerw")) Pill("?", Pal.TextDim, Pal.Surface2) }
+        // [0.31.126] zmiana trybu regulatora TYLKO po potwierdzeniu (centrala 3.58.36 robi to samo w Telegramie).
+        // Powód: 02.12 05:21 regulator został wyłączony przypadkowym kliknięciem i przez 4 h nikt o tym nie wiedział.
+        var pendingTryb by remember { mutableStateOf<Int?>(null) }
         Seg(listOf(0 to "Jak dawniej", 1 to "Zdarzeniowy", 2 to "PI powietrze"), current = tryb) { v ->
-            m.commitNum("Tryb regulatora", "trybRegSerw", 0, 2, v)
+            if (v != tryb) pendingTryb = v
+        }
+        pendingTryb?.let { nowy ->
+            RegTrybConfirmDialog(
+                obecny = tryb, nowy = nowy,
+                onDismiss = { pendingTryb = null },
+                onConfirm = { m.commitNum("Tryb regulatora", "trybRegSerw", 0, 2, nowy); pendingTryb = null }
+            )
         }
         val schowane = REG_NASTAWY_OPIS.filter { !uzywana(it.first) }.map { it.second }
         if (schowane.isNotEmpty()) {
@@ -700,6 +715,50 @@ internal fun regNastawaUzywana(pole: String, tryb: Int): Boolean {
         "histerServo", "skokKlapy", "skokSyberka", "odchylTemp", "mnoznik" -> tryb <= 1
         else -> true
     }
+}
+
+// [0.31.126] Pytanie przed zmianą trybu regulatora. Wyłączenie (0) jest czerwone — po nim serwa ruszają tylko przy zmianie
+// fazy pompy, bez trendu i przewidywania; łatwo to przeoczyć.
+@Composable
+private fun RegTrybConfirmDialog(obecny: Int, nowy: Int, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    val wylaczenie = nowy == 0
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.fillMaxWidth()
+                .background(Pal.Surface2, RoundedCornerShape(16.dp))
+                .border(1.dp, if (wylaczenie) Pal.Err else Pal.BorderStrong, RoundedCornerShape(16.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(if (wylaczenie) "Wyłączyć regulator serw?" else "Zmienić tryb regulatora?", style = Txt.sheetTitle,
+                color = if (wylaczenie) Pal.Err else Pal.Text)
+            Text(
+                "Obecnie: ${regTrybNazwa(obecny)}\nPo zmianie: ${regTrybNazwa(nowy)}",
+                style = Txt.note.copy(fontSize = 12.sp), color = Pal.Text
+            )
+            Text(
+                when (nowy) {
+                    0 -> "Serwa będą ruszać tylko przy zmianie fazy pompy (jak dawniej) — bez trendu, przewidywania i sterowania powietrzem. " +
+                        "Centrala (≥ 3.58.36) wyśle o tym ostrzeżenie na Telegram i zapisze zmianę w dzienniku nastaw."
+                    1 -> "Co minutę trend + przewidywanie, jeden krok klapy/syberka, potem przerwa „minimalny odstęp”. Zmiana trafi do dziennika nastaw."
+                    else -> "Regulator PI będzie płynnie prowadził „ile powietrza” (centrala ≥ 3.58.34). Zmiana trafi do dziennika nastaw."
+                },
+                style = Txt.note.copy(fontSize = 10.5.sp), color = Pal.TextDim
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                UstBtn("Anuluj", onClick = onDismiss, modifier = Modifier.weight(1f))
+                UstBtn(if (wylaczenie) "Tak, wyłącz" else "Zmień", onClick = onConfirm, modifier = Modifier.weight(1f),
+                    variant = if (wylaczenie) "danger" else "primary")
+            }
+        }
+    }
+}
+
+internal fun regTrybNazwa(tryb: Int): String = when (tryb) {
+    0 -> "jak dawniej (regulator wyłączony)"
+    1 -> "zdarzeniowy"
+    2 -> "PI na powietrzu"
+    else -> "nieznany"
 }
 
 // nazwy do napisu "schowane: ..." (kolejność jak na ekranie)

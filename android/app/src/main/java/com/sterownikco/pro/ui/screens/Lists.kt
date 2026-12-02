@@ -99,6 +99,8 @@ fun MorePage(m: AppModel) {
             "Remote LIVE streaming, wybór sesji, filtry 21 kategorii DLOG, poziomy TRACE-ERR i komendy /piec/cmd")
         MenuCard(m, "logi", "logs", Slonce, "Logi telemetryczne",
             "Podgląd zdarzeń sterownika na żywo · filtracja · eksport")
+        MenuCard(m, "ustlog", "logs", Pal.Warn, "Dziennik nastaw",
+            "Kto, kiedy i co zmienił w nastawach (aplikacja / Telegram / WWW / LAN) · centrala 3.58.36+")
         MenuCard(m, "ota", "upload", Pal.Live, "Aktualizacja firmware (OTA & GitHub)",
             "Weryfikacja wersji GitHub Releases, aktualizacja Centrali (.bin) i Panelu")
         MenuCard(m, "sesja", "session", Pal.Violet, "Sesja operatora & Firebase",

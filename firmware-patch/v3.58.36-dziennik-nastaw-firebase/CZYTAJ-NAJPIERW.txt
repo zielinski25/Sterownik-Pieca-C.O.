@@ -1,0 +1,44 @@
+FIRMWARE CENTRALI 3.58.36 - dziennik nastaw w Firebase + potwierdzenie zmiany trybu regulatora (Telegram)
+=======================================================================================================
+Zmienia sie JEDEN plik: src/main_centrala.cpp (= 3.58.35 + patch 21 kawalkow). Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h.
+platformio.ini: ten sam co dla 3.58.30-35 (z flaga -mtext-section-literals). Biblioteki: BEZ ZMIAN.
+3.58.36 ZAWIERA 3.58.34 (regulator PI) i 3.58.35 (nastawy wg trybu). Regulacja, serwa, pompa, alarmy, WWW, zapis historii -
+bajt w bajt jak 3.58.35.
+
+DLACZEGO
+--------
+  02.12 o 05:21 regulator zostal WYLACZONY przypadkowym kliknieciem w Telegramie (/nastawy: przycisk "Regulator" pod wierszem
+  "mnoznik -/+" przelaczal tryb bez pytania). Nikt tego nie zauwazyl przez 4 godziny, a w Firebase nie bylo zadnej historii nastaw.
+
+CO SIE ZMIENIA
+--------------
+  1. Kazda udana zmiana nastawy (z aplikacji, WWW, Telegramu, LAN) trafia do Firebase:
+       /piec/ustawienia_log/<data>/<godzina>-<pole> = {ts, pole, wartosc, zrodlo (app/tg/www/lan), fw}
+     Aplikacja 0.31.126 pokazuje to jako "Dziennik nastaw" (Wiecej). Log na centrali /log_ustawien.txt zostaje jak byl.
+     Bez sieci wpisy czekaja w kolejce (16) i ida po powrocie sieci.
+  2. Telegram: w /nastawy i w menu "Tryb Serwa" zamiast przycisku, ktory od razu przelaczal tryb, jest
+     "Regulator: <tryb> - zmien tryb..." -> osobne menu wyboru 0/1/2 (+ Anuluj). Wylaczenie (0) pyta jeszcze TAK/NIE.
+     Stare przyciski ze starych wiadomosci tez przechodza przez to menu. /ustaw trybRegSerw N dziala jak dotad.
+  3. Telegram: przy KAZDEJ zmianie trybu regulatora (skadkolwiek) przychodzi osobna wiadomosc:
+     "!!! REGULATOR SERW WYLACZONY ..." przy 0, "Regulator serw: ZDARZENIOWY / PI NA POWIETRZU" przy 1/2,
+     z informacja "Bylo: X -> jest: Y, zrodlo: ...".
+
+FIREBASE (jednorazowo, jesli reguly bazy sa zawezone per wezel)
+--------------------------------------------------------------
+  Wezel /piec/ustawienia_log musi byc zapisywalny dla centrali i czytelny dla aplikacji - tak samo jak /piec/status.
+  Jesli reguly sa "piec: .read/.write dla zalogowanych" - nic nie trzeba robic.
+
+WGRANIE (OTA, jak 3.58.35)
+--------------------------
+  Najlepiej gdy kociol NIE rosnie (restart kasuje poprawke/trend regulatora; nastawy i tryb zostaja w NVS).
+  1. Kopia: src\main_centrala.cpp -> main_centrala-3.58.35.cpp.bak (albo .33, jesli wgrana jest 3.58.33)
+  2. Podmien src\main_centrala.cpp na plik z paczki (SHA-256 w SHA256SUMS.txt). platformio.ini zostaje.
+  3. PlatformIO: Build + Upload (env esp32-s3-ota).  Telegram /version -> "Obecna wersja: v3.58.36"
+     NIE uzywaj /update ani "Aktualizacja OTA".
+  Po wgraniu: /nastawy -> przycisk "Regulator: ... - zmien tryb..." -> menu wyboru. Zmien cokolwiek (np. zadana +1/-1) i sprawdz
+  w aplikacji Wiecej -> Dziennik nastaw (albo w konsoli Firebase /piec/ustawienia_log/<dzisiejsza data>).
+
+APLIKACJA
+---------
+  Android 0.31.126: potwierdzenie przed zmiana trybu regulatora (dialog) + lista "Dziennik nastaw" w "Wiecej".
+  Dziala tez ze starsza centrala (dziennik bedzie pusty do czasu wgrania 3.58.36).
