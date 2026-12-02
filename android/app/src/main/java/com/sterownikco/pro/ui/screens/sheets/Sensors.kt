@@ -288,10 +288,10 @@ fun SensorModal(m: AppModel, sen: SensorDef) {
 fun BoilerSetpointSection(m: AppModel) {
     val S = m.S
     SectionHeader("Temperatura zadana pieca")
-    NumRow("Temperatura zadana pieca", "°C — do tej temperatury serwa regulują klapę i syberek", S.tempZadServo, 0, 100, known = S.hasData("tempZadServo")) { v ->
+    NumRow("Temperatura zadana pieca", "°C — do tej temperatury serwa regulują klapę i syberek", S.tempZadServo, 0, 100, unit = "°C", known = S.hasData("tempZadServo")) { v ->
         m.commitNum("Temperatura zadana pieca", "tempZadServo", 0, 100, v)
     }
-    NumRow("Histereza", "°C — pasmo bez reakcji wokół zadanej", S.histerServo, 0, 50, known = S.hasData("histerServo")) { v ->
+    NumRow("Histereza", "°C — pasmo bez reakcji wokół zadanej", S.histerServo, 0, 50, unit = "°C", known = S.hasData("histerServo")) { v ->
         m.commitNum("Histereza", "histerServo", 0, 50, v)
     }
     val mode = m.servoModePresentation().mode
@@ -405,7 +405,7 @@ fun DymSheet(m: AppModel) {
         m.commitNum("Próg alarmu", "progAlarmDym", 0, 4095, v)
     }
     SectionHeader("Aktywacja od temperatury pieca")
-    NumRow("Próg temperatury", "°C — poniżej tej temp. pieca czujnik jest wyłączony (histereza 3°C)", S.dymProgTemp, 0, 200, known = S.hasData("dymProgTemp")) { v ->
+    NumRow("Próg temperatury", "°C — poniżej tej temp. pieca czujnik jest wyłączony (histereza 3°C)", S.dymProgTemp, 0, 200, unit = "°C", known = S.hasData("dymProgTemp")) { v ->
         m.commitNum("Próg temperatury", "dymProgTemp", 0, 200, v)
     }
     Row(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
@@ -419,9 +419,9 @@ fun DymSheet(m: AppModel) {
         Note("Sterownik potwierdził zmianę trybu; oczekuję na świeży odczyt centrali.")
     }
     SectionHeader("Cykl pracy czujnika (tryb Impulsowo)")
-    NumRow("Czas WŁ.", "s — rozgrzewanie + pomiar", S.dymCzasOn, 20, 600, known = S.hasData("dymCzasOn")) { v -> m.commitNum("Czas WŁ.", "dymCzasOn", 20, 600, v) }
-    NumRow("Czas WYŁ.", "s — między pomiarami", S.dymCzasOff, 10, 600, known = S.hasData("dymCzasOff")) { v -> m.commitNum("Czas WYŁ.", "dymCzasOff", 10, 600, v) }
-    NumRow("Czas stabilizacji", "s — część Czasu WŁ. zanim odczyt zaufany (dotyczy obu trybów)", S.dymCzasStabilizacji, 5, 590, known = S.hasData("dymCzasStabilizacji")) { v ->
+    NumRow("Czas WŁ.", "s — rozgrzewanie + pomiar", S.dymCzasOn, 20, 600, unit = "s", known = S.hasData("dymCzasOn")) { v -> m.commitNum("Czas WŁ.", "dymCzasOn", 20, 600, v) }
+    NumRow("Czas WYŁ.", "s — między pomiarami", S.dymCzasOff, 10, 600, unit = "s", known = S.hasData("dymCzasOff")) { v -> m.commitNum("Czas WYŁ.", "dymCzasOff", 10, 600, v) }
+    NumRow("Czas stabilizacji", "s — część Czasu WŁ. zanim odczyt zaufany (dotyczy obu trybów)", S.dymCzasStabilizacji, 5, 590, unit = "s", known = S.hasData("dymCzasStabilizacji")) { v ->
         m.commitNum("Czas stabilizacji", "dymCzasStabilizacji", 5, 590, v)
     }
     SymUnit(m, "dym", "Dym", "ADC", 0.0, 4095.0, 1.0)
@@ -434,7 +434,7 @@ fun OverheatSheet(m: AppModel, panel: Boolean) {
     if (panel) SolarMetricsCard(m)
     SectionHeader("Zabezpieczenie przed przegrzaniem")
     Note("Wspólny próg dla pieca C.O. i panelu słonecznego — histereza: piec -10°C, panel -4°C.")
-    NumRow("Próg alarmu przegrzania", "°C", S.progAlarmTemp, 0, 100, known = S.hasData("progAlarmTemp")) { v ->
+    NumRow("Próg alarmu przegrzania", "°C", S.progAlarmTemp, 0, 100, unit = "°C", known = S.hasData("progAlarmTemp")) { v ->
         m.commitNum("Próg alarmu przegrzania", "progAlarmTemp", 0, 100, v)
     }
     if (panel) SymUnit(m, "panel", "Panel słoneczny", "°C", -30.0, 160.0, 0.5)

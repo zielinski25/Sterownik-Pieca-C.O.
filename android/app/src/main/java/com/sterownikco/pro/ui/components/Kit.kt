@@ -17,12 +17,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
@@ -39,15 +36,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import kotlinx.coroutines.delay
 import com.sterownikco.pro.ui.icons.AppIcon
 import com.sterownikco.pro.ui.theme.Dimens
@@ -183,7 +178,16 @@ fun RowLabel(name: String, desc: String?, trailing: @Composable () -> Unit) {
     }
 }
 
-/** `.inp` + przycisk „Ustaw” (numInput w panelu). */
+/**
+ * [0.31.127] Nastawa liczbowa BEZ wpisywania i BEZ przycisku „Ustaw”: wiersz [−] [wartość] [+].
+ *  - „−” / „+” wysyłają od razu `ustaw <pole> <wartość±krok>`;
+ *  - dotknięcie wartości otwiera listę do wyboru (zakres min–max), wybór = natychmiastowa wysyłka;
+ *  - po wysłaniu wiersz pokazuje wartość DOCELOWĄ (echo) z podpisem „Wysyłanie…”, aż świeży status
+ *    centrali ją potwierdzi (albo po 15 s echo znika i wraca wartość z centrali — czyli uczciwie widać,
+ *    że się nie udało). Bez tego pole wracało do starej wartości na 8–30 s i wyglądało na niezapisane,
+ *    dopóki karty nie zamknęło się i nie otworzyło ponownie.
+ * Krok: 1 dla zakresów do 300, 5 do 1000, 10 powyżej (np. próg ADC 0–4095).
+ */
 @Composable
 fun NumRow(
     name: String,
@@ -192,50 +196,125 @@ fun NumRow(
     min: Int,
     max: Int,
     known: Boolean = true,
+    unit: String = "",
     onCommit: (Int) -> Unit
 ) {
-    var text by remember(value, known) { mutableStateOf(if (known) value.toString() else "") }
-    fun commit() {
-        val v = text.toIntOrNull()
-        if (v == null || v < min || v > max) {
-            onCommit(-1)
-        } else {
-            onCommit(v)
-            // The field reflects the last value read back from the controller,
-            // not an unacknowledged command draft.
-            text = if (known) value.toString() else ""
+    var pending by remember { mutableStateOf<Int?>(null) }
+    var open by remember { mutableStateOf(false) }
+    // Status dogonił echo — zdejmij echo, dalej pokazujemy prawdę z centrali.
+    LaunchedEffect(pending, value) { if (pending != null && value == pending) pending = null }
+    // Brak potwierdzenia w 15 s — zdejmij echo (UI wróci do stanu z centrali).
+    LaunchedEffect(pending) {
+        val cel = pending ?: return@LaunchedEffect
+        delay(15_000)
+        if (pending == cel) pending = null
+    }
+    val shown = pending ?: value
+    val step = numStep(min, max)
+    val unitSp = if (unit.isEmpty()) "" else (if (unit == "°" || unit == "%") unit else " $unit")
+    fun wyslij(v: Int) {
+        val c = v.coerceIn(min, max)
+        if (c == shown && pending == null) return
+        pending = c
+        onCommit(c)
+    }
+    RowLabel(name, if (pending != null) "Wysyłanie $pending$unitSp… czekam na potwierdzenie centrali" else desc) {
+        NumMiniBtn("−", enabled = known && shown > min) { wyslij(shown - step) }
+        Box(
+            Modifier.width(64.dp).height(38.dp)
+                .background(if (pending != null) Pal.rgba(0, 212, 245, .16f) else Pal.Surface2, RoundedCornerShape(9.dp))
+                .border(BorderStroke(1.dp, if (pending != null) Pal.Cyan else Pal.BorderStrong), RoundedCornerShape(9.dp))
+                .clickable(enabled = known) { open = true },
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                if (known) "$shown$unitSp" else "—",
+                style = Txt.inp.copy(fontSize = 13.sp, textAlign = TextAlign.Center),
+                color = if (!known) Pal.TextDim else if (pending != null) Pal.Cyan else Pal.White
+            )
+        }
+        NumMiniBtn("+", enabled = known && shown < max) { wyslij(shown + step) }
+    }
+    if (open) {
+        NumPickerDialog(name, desc, shown, min, max, step, unitSp, onDismiss = { open = false }) { v ->
+            open = false
+            wyslij(v)
         }
     }
-    RowLabel(name, desc) {
-        // OutlinedTextField ma minimalna wysokosc kontenera 56 dp — przy 38 dp
-        // ucinal cyfry od gory (Serwo/Pompa). BasicTextField z wlasna ramka.
-        val inter = remember { MutableInteractionSource() }
-        val focused by inter.collectIsFocusedAsState()
-        BasicTextField(
-            value = text,
-            onValueChange = { t -> text = t.filter { it.isDigit() || it == '-' } },
-            modifier = Modifier.width(76.dp).height(38.dp),
-            singleLine = true,
-            textStyle = Txt.inp.copy(fontSize = 13.sp, textAlign = TextAlign.Center),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-            keyboardActions = KeyboardActions(onDone = { commit() }),
-            interactionSource = inter,
-            cursorBrush = SolidColor(Pal.Cyan),
-            decorationBox = { inner ->
-                Box(
-                    Modifier.background(Pal.Surface2, RoundedCornerShape(9.dp))
-                        .border(BorderStroke(1.dp, if (focused) Pal.Cyan else Pal.BorderStrong), RoundedCornerShape(9.dp))
-                        .padding(horizontal = 6.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (!known && text.isEmpty()) {
-                        Text("—", style = Txt.inp.copy(fontSize = 13.sp), color = Pal.TextDim)
+}
+
+/** Krok dla „−/+” i listy wyboru: 1 (zakres ≤ 300), 5 (≤ 1000), 10 (np. ADC 0–4095). */
+internal fun numStep(min: Int, max: Int): Int {
+    val zakres = max - min
+    return when {
+        zakres <= 300 -> 1
+        zakres <= 1000 -> 5
+        else -> 10
+    }
+}
+
+@Composable
+private fun NumMiniBtn(label: String, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier.size(38.dp)
+            .background(if (enabled) Pal.Surface2 else Pal.Surface2.copy(alpha = .4f), RoundedCornerShape(9.dp))
+            .border(BorderStroke(1.dp, if (enabled) Pal.BorderStrong else Pal.Border), RoundedCornerShape(9.dp))
+            .clickable(enabled = enabled) { onClick() },
+        contentAlignment = Alignment.Center
+    ) { Text(label, style = Txt.btn.copy(fontSize = 16.sp), color = if (enabled) Pal.Text else Pal.TextDim) }
+}
+
+/** Lista wartości min..max (co `step`, zawsze z wartością bieżącą); dotknięcie = wybór i wysyłka. */
+@Composable
+fun NumPickerDialog(
+    name: String,
+    desc: String?,
+    current: Int,
+    min: Int,
+    max: Int,
+    step: Int,
+    unitSp: String,
+    onDismiss: () -> Unit,
+    onPick: (Int) -> Unit
+) {
+    val values = remember(min, max, step, current) {
+        val l = ArrayList<Int>()
+        var v = min
+        while (v <= max) { l += v; v += step }
+        if (l.last() != max) l += max
+        if (current in min..max && current !in l) { l += current; l.sort() }
+        l
+    }
+    val idx = values.indexOf(current).coerceAtLeast(0)
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (idx - 3).coerceAtLeast(0))
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.fillMaxWidth()
+                .background(Pal.Surface2, RoundedCornerShape(16.dp))
+                .border(1.dp, Pal.BorderStrong, RoundedCornerShape(16.dp))
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(name, style = Txt.sheetTitle)
+            if (!desc.isNullOrEmpty()) Text(desc, style = Txt.rowDesc)
+            Text("Zakres $min–$max$unitSp · dotknij wartość — zostanie wysłana od razu", style = Txt.note.copy(fontSize = 9.5.sp), color = Pal.TextDim)
+            LazyColumn(state = listState, modifier = Modifier.fillMaxWidth().height(300.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                items(values.size) { i ->
+                    val v = values[i]
+                    val on = v == current
+                    Box(
+                        Modifier.fillMaxWidth().height(40.dp)
+                            .background(if (on) Pal.Cyan else Color(0xFF040911), RoundedCornerShape(9.dp))
+                            .border(BorderStroke(1.dp, if (on) Pal.Cyan else Pal.Border), RoundedCornerShape(9.dp))
+                            .clickable { onPick(v) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("$v$unitSp" + (if (on) "  ✓" else ""), style = Txt.inp.copy(fontSize = 14.sp), color = if (on) Color(0xFF00131F) else Pal.White)
                     }
-                    inner()
                 }
             }
-        )
-        UstBtn("Ustaw", onClick = { commit() }, variant = "plain")
+            UstBtn("Anuluj", onClick = onDismiss, modifier = Modifier.fillMaxWidth())
+        }
     }
 }
 

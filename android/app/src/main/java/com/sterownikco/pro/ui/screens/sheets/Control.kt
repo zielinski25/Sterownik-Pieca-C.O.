@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,6 +51,7 @@ import com.sterownikco.pro.ui.components.SliderRow
 import com.sterownikco.pro.ui.components.UstBtn
 import com.sterownikco.pro.ui.theme.Pal
 import com.sterownikco.pro.ui.theme.Txt
+import kotlinx.coroutines.delay
 
 /* ══════════════════════════════════════════════════════════════════════════
    Arkusze sterowania: `MENUS.pompa` / `serwo` / `mieszadlo` / `czas`
@@ -237,27 +239,27 @@ fun PompaSheet(m: AppModel) {
         )
     }
     SectionHeader("Parametry trybu Czasowego (Trociniak)")
-    NumRow("Czas ON (Praca)", "Minuty załączenia pompy w cyklu", S.czasOn, 1, 180, known = S.hasData("czasOn")) { v ->
+    NumRow("Czas ON (Praca)", "Minuty załączenia pompy w cyklu", S.czasOn, 1, 180, unit = "min", known = S.hasData("czasOn")) { v ->
         m.commitNum("Czas ON (Praca)", "czasOn", 1, 180, v)
     }
-    NumRow("Czas OFF (Postój)", "Minuty wyłączenia pompy w cyklu", S.czasOff, 1, 180, known = S.hasData("czasOff")) { v ->
+    NumRow("Czas OFF (Postój)", "Minuty wyłączenia pompy w cyklu", S.czasOff, 1, 180, unit = "min", known = S.hasData("czasOff")) { v ->
         m.commitNum("Czas OFF (Postój)", "czasOff", 1, 180, v)
     }
-    NumRow("Temp MIN cyklu", "°C pieca — poniżej pompa stoi, cykl wraca przy +2 °C (centrala 3.58.27+)", S.tempMinTrociniak, 20, 60, known = S.hasData("tempMinTrociniak")) { v ->
+    NumRow("Temp MIN cyklu", "°C pieca — poniżej pompa stoi, cykl wraca przy +2 °C (centrala 3.58.27+)", S.tempMinTrociniak, 20, 60, unit = "°C", known = S.hasData("tempMinTrociniak")) { v ->
         m.commitNum("Temp MIN cyklu", "tempMinTrociniak", 20, 60, v)
     }
     SectionHeader("Parametry trybu Temperaturowego (Kopciuch)")
-    NumRow("Temp START (ON)", "°C pieca — uruchomienie pompy", S.tempOn, 0, 100, known = S.hasData("tempOn")) { v ->
+    NumRow("Temp START (ON)", "°C pieca — uruchomienie pompy", S.tempOn, 0, 100, unit = "°C", known = S.hasData("tempOn")) { v ->
         m.commitNum("Temp START (ON)", "tempOn", 0, 100, v)
     }
-    NumRow("Temp STOP (OFF)", "°C pieca — wyłączenie pompy (histereza)", S.tempOff, 0, 100, known = S.hasData("tempOff")) { v ->
+    NumRow("Temp STOP (OFF)", "°C pieca — wyłączenie pompy (histereza)", S.tempOff, 0, 100, unit = "°C", known = S.hasData("tempOff")) { v ->
         m.commitNum("Temp STOP (OFF)", "tempOff", 0, 100, v)
     }
     SectionHeader("Zabezpieczenie Antystop")
     CheckRowEcho("Włączony antystop", null, S.antystopWlaczony, known = S.hasData("antystopWlaczony")) { v ->
         m.commitBool("Antystop", "antystopWlaczony", v)
     }
-    NumRow("Dni bez ruchu", "Wymuszony puls 45s po X dniach bezczynności", S.antystopDni, 1, 45, known = S.hasData("antystopDni")) { v ->
+    NumRow("Dni bez ruchu", "Wymuszony puls 45s po X dniach bezczynności", S.antystopDni, 1, 45, unit = "dni", known = S.hasData("antystopDni")) { v ->
         m.commitNum("Dni bez ruchu", "antystopDni", 1, 45, v)
     }
 }
@@ -468,14 +470,19 @@ fun SerwoSheet(m: AppModel) {
         // [0.31.126] zmiana trybu regulatora TYLKO po potwierdzeniu (centrala 3.58.36 robi to samo w Telegramie).
         // Powód: 02.12 05:21 regulator został wyłączony przypadkowym kliknięciem i przez 4 h nikt o tym nie wiedział.
         var pendingTryb by remember { mutableStateOf<Int?>(null) }
-        Seg(listOf(0 to "Jak dawniej", 1 to "Zdarzeniowy", 2 to "PI powietrze"), current = tryb) { v ->
-            if (v != tryb) pendingTryb = v
+        // [0.31.127] echo: po potwierdzeniu segment od razu pokazuje nowy tryb, aż status centrali go potwierdzi (max 15 s)
+        var wyslanyTryb by remember { mutableStateOf<Int?>(null) }
+        LaunchedEffect(wyslanyTryb, tryb) { if (wyslanyTryb != null && tryb == wyslanyTryb) wyslanyTryb = null }
+        LaunchedEffect(wyslanyTryb) { val c = wyslanyTryb ?: return@LaunchedEffect; delay(15_000); if (wyslanyTryb == c) wyslanyTryb = null }
+        Seg(listOf(0 to "Jak dawniej", 1 to "Zdarzeniowy", 2 to "PI powietrze"), current = wyslanyTryb ?: tryb) { v ->
+            if (v != (wyslanyTryb ?: tryb)) pendingTryb = v
         }
+        if (wyslanyTryb != null) Text("Wysyłanie trybu ${regTrybNazwa(wyslanyTryb!!)}… czekam na potwierdzenie centrali", style = Txt.note.copy(fontSize = 9.5.sp), color = Pal.Cyan)
         pendingTryb?.let { nowy ->
             RegTrybConfirmDialog(
                 obecny = tryb, nowy = nowy,
                 onDismiss = { pendingTryb = null },
-                onConfirm = { m.commitNum("Tryb regulatora", "trybRegSerw", 0, 2, nowy); pendingTryb = null }
+                onConfirm = { m.commitNum("Tryb regulatora", "trybRegSerw", 0, 2, nowy); wyslanyTryb = nowy; pendingTryb = null }
             )
         }
         val schowane = REG_NASTAWY_OPIS.filter { !uzywana(it.first) }.map { it.second }
@@ -486,32 +493,32 @@ fun SerwoSheet(m: AppModel) {
             )
         }
     }
-    NumRow("Temperatura zadana pieca", "°C — punkt odniesienia serwa", S.tempZadServo, 0, 100, known = S.hasData("tempZadServo")) { v ->
+    NumRow("Temperatura zadana pieca", "°C — punkt odniesienia serwa", S.tempZadServo, 0, 100, unit = "°C", known = S.hasData("tempZadServo")) { v ->
         m.commitNum("Temperatura zadana pieca", "tempZadServo", 0, 100, v)
     }
-    if (uzywana("histerServo")) NumRow("Histereza", "°C — pasmo bez reakcji", S.histerServo, 0, 50, known = S.hasData("histerServo")) { v ->
+    if (uzywana("histerServo")) NumRow("Histereza", "°C — pasmo bez reakcji", S.histerServo, 0, 50, unit = "°C", known = S.hasData("histerServo")) { v ->
         m.commitNum("Histereza", "histerServo", 0, 50, v)
     }
-    if (uzywana("wyprzedzenieServo")) NumRow("Wyprzedzenie", if (tryb == 2) "min — o ile do przodu przewidywać temperaturę (przy PI zalecane 10)" else "min — o ile do przodu przewidywać temperaturę (0 = bez przewidywania; zalecane 30)", S.wyprzedzenieServo, 0, 120, known = S.hasData("wyprzedzenieServo")) { v ->
+    if (uzywana("wyprzedzenieServo")) NumRow("Wyprzedzenie", if (tryb == 2) "min — o ile do przodu przewidywać temperaturę (przy PI zalecane 10)" else "min — o ile do przodu przewidywać temperaturę (0 = bez przewidywania; zalecane 30)", S.wyprzedzenieServo, 0, 120, unit = "min", known = S.hasData("wyprzedzenieServo")) { v ->
         m.commitNum("Wyprzedzenie", "wyprzedzenieServo", 0, 120, v)
     }
-    if (uzywana("minOdstepServo")) NumRow("Minimalny odstęp ruchów", "min — po ruchu serwa regulator czeka co najmniej tyle (zalecane 15)", S.minOdstepServo, 1, 60, known = S.hasData("minOdstepServo")) { v ->
+    if (uzywana("minOdstepServo")) NumRow("Minimalny odstęp ruchów", "min — po ruchu serwa regulator czeka co najmniej tyle (zalecane 15)", S.minOdstepServo, 1, 60, unit = "min", known = S.hasData("minOdstepServo")) { v ->
         m.commitNum("Minimalny odstęp ruchów", "minOdstepServo", 1, 60, v)
     }
     // [0.31.118] zakres roboczy serw (centrala 3.58.29); starsza centrala nie zgłasza pól -> wiersze "brak odczytu"
-    NumRow("Kąt klapy = 100 %", "° serwa — koniec zakresu roboczego klapy (180 = jak dawniej). Klapa 16×7 cm na sznurku: 36 ≈ połowa powietrza, 72 ≈ 90 %, 81 = pełny otwór — pilnuj luzu sznurka", S.katMaxKlapy, 10, 180, known = S.hasData("katMaxKlapy")) { v ->
+    NumRow("Kąt klapy = 100 %", "° serwa — koniec zakresu roboczego klapy (180 = jak dawniej). Klapa 16×7 cm na sznurku: 36 ≈ połowa powietrza, 72 ≈ 90 %, 81 = pełny otwór — pilnuj luzu sznurka", S.katMaxKlapy, 10, 180, unit = "°", known = S.hasData("katMaxKlapy")) { v ->
         m.commitNum("Kąt klapy = 100 %", "katMaxKlapy", 10, 180, v)
     }
-    NumRow("Kąt syberka = 0 %", "° serwa — dolna granica syberka w Auto (0 = jak dawniej; 45 = pół-motylek niżej nie dusi)", S.katMinSyberka, 0, 80, known = S.hasData("katMinSyberka")) { v ->
+    NumRow("Kąt syberka = 0 %", "° serwa — dolna granica syberka w Auto (0 = jak dawniej; 45 = pół-motylek niżej nie dusi)", S.katMinSyberka, 0, 80, unit = "°", known = S.hasData("katMinSyberka")) { v ->
         m.commitNum("Kąt syberka = 0 %", "katMinSyberka", 0, 80, v)
     }
-    if (uzywana("skokKlapy")) NumRow("Skok klapy", "% zakresu roboczego na jedno wywołanie", S.skokKlapy, 1, 100, known = S.hasData("skokKlapy")) { v ->
+    if (uzywana("skokKlapy")) NumRow("Skok klapy", "% zakresu roboczego na jedno wywołanie", S.skokKlapy, 1, 100, unit = "%", known = S.hasData("skokKlapy")) { v ->
         m.commitNum("Skok klapy", "skokKlapy", 1, 100, v)
     }
-    if (uzywana("skokSyberka")) NumRow("Skok syberka", "% zakresu roboczego na jedno wywołanie", S.skokSyberka, 1, 100, known = S.hasData("skokSyberka")) { v ->
+    if (uzywana("skokSyberka")) NumRow("Skok syberka", "% zakresu roboczego na jedno wywołanie", S.skokSyberka, 1, 100, unit = "%", known = S.hasData("skokSyberka")) { v ->
         m.commitNum("Skok syberka", "skokSyberka", 1, 100, v)
     }
-    if (uzywana("odchylTemp")) NumRow("Odchylenie przyspieszające", "°C — powyżej: krok × mnożnik", S.odchylTemp, 1, 50, known = S.hasData("odchylTemp")) { v ->
+    if (uzywana("odchylTemp")) NumRow("Odchylenie przyspieszające", "°C — powyżej: krok × mnożnik", S.odchylTemp, 1, 50, unit = "°C", known = S.hasData("odchylTemp")) { v ->
         m.commitNum("Odchylenie przyspieszające", "odchylTemp", 1, 50, v)
     }
     if (uzywana("mnoznik")) NumRow("Mnożnik korekty", "Mnożnik kroku przy dużym odchyleniu", S.mnoznik, 1, 10, known = S.hasData("mnoznik")) { v ->
@@ -605,10 +612,10 @@ fun MieszadloSheet(m: AppModel) {
     }
     MixerConditionsCard(m)
     SectionHeader("Cykl pracy")
-    NumRow("Czas ON", "s — jak długo przekaźnik załączony", S.mieszadloCzasOn, 1, 255, known = S.hasData("mieszadloCzasOn")) { v ->
+    NumRow("Czas ON", "s — jak długo przekaźnik załączony", S.mieszadloCzasOn, 1, 255, unit = "s", known = S.hasData("mieszadloCzasOn")) { v ->
         m.commitNum("Czas ON", "mieszadloCzasOn", 1, 255, v)
     }
-    NumRow("Czas OFF", "min — przerwa między cyklami", S.mieszadloCzasOff, 1, 180, known = S.hasData("mieszadloCzasOff")) { v ->
+    NumRow("Czas OFF", "min — przerwa między cyklami", S.mieszadloCzasOff, 1, 180, unit = "min", known = S.hasData("mieszadloCzasOff")) { v ->
         m.commitNum("Czas OFF", "mieszadloCzasOff", 1, 180, v)
     }
 }
