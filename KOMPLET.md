@@ -1,30 +1,32 @@
-# SterownikCO — KOMPLET (stan na 1.12.2026, wyd. 13)
+# SterownikCO — KOMPLET (stan na 2.12.2026, wyd. 14)
 
 Jedno miejsce z wszystkim, co potrzebne do odtworzenia każdego elementu systemu.
 Źródłem prawdy jest **to repozytorium** (`zielinski25/Sterownik-Pieca-C.O.`, gałąź
-`arena/f170eab1-sterownik-pieca-c-o`, PR #22). Kopia offline:
-`SterownikCO-KOMPLET-2026-12-01.zip` na Google Drive → `01-Aktualne`.
+`arena/f170eab1-sterownik-pieca-c-o`, PR #22). **Pełne pakiety (ZIP) są też w repo — folder `pakiety/`** — i na
+Google Drive → `01-Aktualne` (`SterownikCO-KOMPLET-2026-12-02.zip`). Żadnych samych łatek: każda wersja centrali
+to kompletny `src/main_centrala.cpp` + README + CZYTAJ-NAJPIERW + testy (patch jest tylko dodatkiem do przeglądu zmian),
+każda wersja aplikacji to pełny projekt Gradle.
 
 | element | wersja | gdzie w repo | gdzie w ZIP-ie KOMPLET | stan na sprzęcie |
 |---|---|---|---|---|
-| Aplikacja Android | **0.31.120** (`com.sterownikco.pro`) | `android/` | `android-0.31.120/` | 0.31.119 zbudowana 1.12 na PC (debug); zbuduj i zainstaluj 0.31.120 (wykres: „Kocioł wg reg.” kreskowana, „Oczekiwana” kropkowana, „Ruchy reg.” pionowe kreski, pasmo zadana ± histereza; Serwa → karta „REGULATOR TERAZ”) — pełne dane dopiero z centralą 3.58.33; zawiera 0.31.103–119 |
-| Centrala ESP32-S3 | **v3.58.33** (`main_centrala.cpp`) | `firmware-patch/v3.58.33-wykres-regulatora/` | `centrala-3.58.33/` | **WGRANA 1.12 ~14:04 OTA** — potwierdzona eksportem telemetrii (pola `zd_*` w rekordach od 14:06); (rekord telemetrii 1 min: `zd_tkor`/`zd_tf`/`zd_pred`/`zd_ruch` z bocznego ringu 64 min, próbka 80 B nietknięta; obiekt `zd` w statusie Firebase; zawiera 3.58.32 — przyciski − / + w Telegramie — i 3.58.24–31); `platformio.ini` bez zmian (`-mtext-section-literals`) |
-| Centrala — 3.58.32 | v3.58.32 | `firmware-patch/v3.58.32-telegram-przyciski/` | — | niewgrana (zastąpiona przez 3.58.33); baza 3.58.33 |
-| Centrala — 3.58.31 | v3.58.31 | `firmware-patch/v3.58.31-telegram-nastawy/` | — | **wgrana 1.12 ~12:35 OTA** (Telegram `/ustaw`, `/nastawy`, `/regulator`, linia Regulator w `/status`); regulator zdarzeniowy WŁĄCZONY (wyprzedzenie 30, odstęp 15); baza 3.58.32 |
-| Centrala — 3.58.30 | v3.58.30 | `firmware-patch/v3.58.30-regulator-zdarzeniowy/` | — | wgrana 1.12 ~11:30 (regulator zdarzeniowy); baza 3.58.31 |
-| Centrala — 3.58.29 | v3.58.29 | `firmware-patch/v3.58.29-zakres-serw/` | — | baza 3.58.30 (zakres roboczy serw); ZIP zastąpiony przez 3.58.30 |
-| Centrala — poprzednia | v3.58.23 | `firmware-patch/v3.58.23-dht22-u2/` | `centrala-3.58.23-WGRANA/` | **wgrana** (potwierdzona telemetrią 28.11) |
+| Aplikacja Android | **0.31.125** (`com.sterownikco.pro`) | `android/` (+ `pakiety/SterownikCO-Android-0.31.125-PELNY-PROJEKT.zip`) | `android-0.31.125/` | do zbudowania (`assembleDebug`, JDK 21); zakładka Serwa: nastawy pokazywane wg trybu regulatora; zawiera 0.31.121–124 (tryb PI, wykres %, karta REGULATOR TERAZ) |
+| Centrala ESP32-S3 | **v3.58.35** (`main_centrala.cpp`) | `firmware-patch/v3.58.35-nastawy-wg-trybu/` (+ `pakiety/SterownikCO-Centrala-3.58.35-PELNY-PAKIET.zip`) | `centrala-3.58.35/` | dostarczona 2.12 — nastawy wg trybu w Telegramie/WWW/PWA; zawiera 3.58.34 (regulator PI, `trybRegSerw 2`); **nie wgrana** (po wgraniu nic się samo nie zmienia — regulator zostaje w trybie 1); `platformio.ini` bez zmian |
+| Centrala — 3.58.34 | v3.58.34 | `firmware-patch/v3.58.34-regulator-pi/` | `centrala-3.58.34/` | regulator PI na powietrzu; wgranie niepotwierdzone (zastąpiona przez 3.58.35, która ją zawiera) |
+| Centrala — 3.58.33 | v3.58.33 | `firmware-patch/v3.58.33-wykres-regulatora/` | `centrala-3.58.33-WGRANA/` | **WGRANA 1.12 ~14:04 OTA** — potwierdzona telemetrią (pola `zd_*`); zawiera 3.58.24–32 |
+| Centrala — 3.58.30–32 | — | `firmware-patch/v3.58.3x-*/` | — | wgrane 1.12 kolejno (regulator zdarzeniowy, Telegram `/nastawy`, przyciski − / +) |
+| Centrala — poprzednia | v3.58.23 | `firmware-patch/v3.58.23-dht22-u2/` | — | wgrana 28.11, zastąpiona |
 | Panel LCD (ESP32 + ILI9341) | **v1.5.20** | `LCD-Centrali/` (pełny projekt PlatformIO) | `panel-lcd-1.5.20/` | wgrana v1.5.20 (test dźwięku — czeka na raport) |
 | Strona WWW centrali | wbudowana w firmware; kopia robocza | `Piec.html` | `www/Piec.html` | — |
+| Analizy i symulatory | — | `analizy/`, `narzedzia/symulator-serw/`, `narzedzia/symulator-wykresu-regulatora/` | `dokumenty/` | — |
 | Mapa czujników | — | `MAPA_CZUJNIKOW.md` | `dokumenty/` | — |
 
 ## Jak zbudować
 
-**Android** — w folderze projektu: `powershell -NoProfile -ExecutionPolicy Bypass -File .\BUDUJ-ANDROID.ps1`
-(APK trafia do `Downloads\SterownikCO-<wersja>-debug.apk`). Potrzebne: Android Studio (SDK 35) + jego JDK.
+**Android** — `cd C:\SterownikCO-git\android; git pull; .\gradlew assembleDebug` (JDK 21 w `JAVA_HOME`), APK:
+`app\build\outputs\apk\debug\app-debug.apk` (albo `BUDUJ-ANDROID.ps1`). Potrzebne: Android Studio (SDK 35).
 
 **Centrala** — skopiuj `src/main_centrala.cpp` do projektu PlatformIO
-`Documents\PlatformIO\sterownik-co-esp32\src\` (środowisko `esp32-s3-n16r8`), Upload.
+`Documents\PlatformIO\sterownik-co-esp32\src\`, Build + Upload w środowisku `esp32-s3-ota` (zdalnie); NIE używaj `/update` z Telegrama.
 Przed wgraniem przeczytaj `CZYTAJ-NAJPIERW.txt` danej wersji.
 
 **Panel LCD** — folder `LCD-Centrali/` jest kompletnym projektem PlatformIO:
@@ -38,7 +40,10 @@ Odtworzono je 28.11 (patrz `android/REKONSTRUKCJA-0.31.101.md`). **Od teraz każ
 wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych łatek.**
 
 ## Linki Google Drive (folder projektu `12mi44TeZFlcVOc8qw1NPBOH5nSP0mHgz`)
-- `01-Aktualne/SterownikCO-KOMPLET-2026-12-01.zip` — ten komplet
+- `01-Aktualne/SterownikCO-KOMPLET-2026-12-02.zip` — ten komplet (wyd. 14; w repo: `pakiety/`)
+- centrala 3.58.35 (nastawy wg trybu; zawiera 3.58.34 PI) — https://drive.google.com/file/d/1RPtRIw5nFs8LxtMCZxYTP8ycnbeDnisj/view
+- centrala 3.58.34 (regulator PI) — https://drive.google.com/file/d/1yN2beWQ_ChR8J0LTQi9CCMnHQZIv2ZBh/view
+- `01-Aktualne/SterownikCO-KOMPLET-2026-12-01.zip` — poprzedni komplet (wyd. 13)
 - `01-Aktualne/SterownikCO-Android-0.31.120-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1Q8PMBNkMhRAqpqDax7_nqo-mmdfobi7C/view
 - `03-Android/SterownikCO-Android-0.31.119-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1YDwvuG_hm5LP5iilAhYKC4KFszU2fEyH/view
 - `03-Android/SterownikCO-Android-0.31.118-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1713ymAvgzYAflMa_6CsD571mh6txqpif/view
