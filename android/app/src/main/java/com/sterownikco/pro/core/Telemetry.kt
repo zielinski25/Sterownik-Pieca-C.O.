@@ -25,7 +25,9 @@ data class TelemRow(
     val zd_tf: Double? = null,
     val zd_pred: Double? = null,
     /** [0.31.120] `"zd_ruch":1` — regulator ruszył serwami od poprzedniej próbki. */
-    val zd_ruch: Boolean = false
+    val zd_ruch: Boolean = false,
+    /** [0.31.128] `"zd_u"` — powietrze regulatora PI 0..100 % (centrala ≥ 3.58.37, tylko tryb Ciągły PI); null = brak. */
+    val zd_u: Double? = null
 )
 
 /** Rekord po mapowaniu kanałów; bitmapa zachowuje odczyty z aktywnych symulacji. */
@@ -54,11 +56,13 @@ data class TelemPoint(
     val zd_tf: Double? = null,
     val zd_pred: Double? = null,
     /** [0.31.120] true = regulator ruszył serwami od poprzedniej próbki; false = rekord 3.58.33 bez ruchu; null = brak informacji. */
-    val regMoveOn: Boolean? = null
+    val regMoveOn: Boolean? = null,
+    /** [0.31.128] Powietrze regulatora PI 0..100 % (centrala ≥ 3.58.37); null = tryb Podstawowy/Trend lub starsza centrala. */
+    val zd_u: Double? = null
 ) {
     fun hasValues(): Boolean = pumpOn != null || mixerOn != null || regMoveOn != null || listOf(
         t_zewn, t_bojler, t_ogrz, t_ogrz_sr, t_powrot, t_panel, t_pokoj, t_trociny,
-        wilgotnosc, cisnienie, dym, klapa, syberka, t_zewn_2, zd_tkor, zd_tf, zd_pred
+        wilgotnosc, cisnienie, dym, klapa, syberka, t_zewn_2, zd_tkor, zd_tf, zd_pred, zd_u
     ).any { it != null && it.isFinite() }
 
     fun isSimulated(key: String): Boolean {
@@ -237,7 +241,9 @@ fun TelemRow.toPoint(): TelemPoint {
             zd_ruch -> true
             zd_tkor != null || zd_tf != null || zd_pred != null -> false
             else -> null
-        }
+        },
+        // [0.31.128] powietrze PI (3.58.37) — 0..100 %, tylko w trybie Ciągły PI
+        zd_u = zd_u?.takeIf { !simulated && it.isFinite() && it in 0.0..100.0 }
     )
 }
 
@@ -319,7 +325,10 @@ object ChartSeries {
     )
     val SERVO = listOf(
         SeriesDef("servo_flap", "Klapa", "klapa", -1, -1, "%", "position", "#ff6fc7", "255,111,199", true, servo = true),
-        SeriesDef("servo_damper", "Syberek", "syberka", -1, -1, "%", "position", "#45d98b", "69,217,139", true, servo = true)
+        SeriesDef("servo_damper", "Syberek", "syberka", -1, -1, "%", "position", "#45d98b", "69,217,139", true, servo = true),
+        // [0.31.128] Powietrze regulatora PI (centrala ≥ 3.58.37): ile powietrza „chce” regulator, zanim serwa ruszą (próg 10°).
+        // Ta sama oś % co serwa; w trybie Podstawowy/Trend linia pusta.
+        SeriesDef("reg_u", "Powietrze PI", "zd_u", -1, -1, "%", "position", "#38bdf8", "56,189,248", true, dash = "dash")
     )
     val PUMP = listOf(
         SeriesDef("pompa", "Pompa CO", "pompa", -1, -1, "STAN", "pump", "#4ade80", "74,222,128", true),
@@ -335,7 +344,8 @@ object ChartSeries {
         "cisnienie" to (900.0 to 1100.0), "dym" to (0.0 to 4095.0), "klapa" to (0.0 to 100.0),
         "syberka" to (0.0 to 100.0), "pompa" to (0.0 to 100.0), "mieszadlo" to (0.0 to 100.0),
         "zd_tkor" to (REG_TEMP_RANGE.start to REG_TEMP_RANGE.endInclusive), "zd_tf" to (REG_TEMP_RANGE.start to REG_TEMP_RANGE.endInclusive),
-        "zd_pred" to (REG_TEMP_RANGE.start to REG_TEMP_RANGE.endInclusive), "reg_ruch" to (0.0 to 100.0)
+        "zd_pred" to (REG_TEMP_RANGE.start to REG_TEMP_RANGE.endInclusive), "reg_ruch" to (0.0 to 100.0),
+        "zd_u" to (0.0 to 100.0)
     )
 
     fun value(p: TelemPoint, key: String): Double? = when (key) {
@@ -346,6 +356,7 @@ object ChartSeries {
         "pompa" -> p.pumpOn?.let { if (it) 100.0 else 0.0 }
         "mieszadlo" -> p.mixerOn?.let { if (it) MIXER_ON_LEVEL else 0.0 }
         "zd_tkor" -> p.zd_tkor; "zd_tf" -> p.zd_tf; "zd_pred" -> p.zd_pred
+        "zd_u" -> p.zd_u   // [0.31.128]
         "reg_ruch" -> p.regMoveOn?.let { if (it) REG_MOVE_LEVEL else 0.0 }
         else -> null
     }
@@ -361,7 +372,8 @@ object ChartSeries {
     /** `filterSeriesGlitches(rows, key, group)` — granice fizyczne + Hampel. */
     fun filterGlitches(rows: List<TelemPoint>, key: String, group: String, enabled: Boolean = true): List<Double?> {
         val rawAll = rows.map { value(it, key) }
-        if (group == "pump" || !enabled || rows.size < 3) return rawAll
+        // [0.31.128] zd_u to wartość policzona przez regulator (nie czujnik) — skoki 0→100 % są prawdziwe, bez Hampela.
+        if (group == "pump" || key == "zd_u" || !enabled || rows.size < 3) return rawAll
         val b = BOUNDS[key]
         val jump = when (group) {
             "temp" -> 12.0; "rh" -> 20.0; "pressure" -> 4.0; "position" -> 15.0; else -> 400.0

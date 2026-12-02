@@ -1619,6 +1619,8 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
             zd_tf = S.zdTf.takeIf { regLive && it.isFinite() },
             zd_pred = S.zdPred.takeIf { regLive && it.isFinite() },
             regMoveOn = if (S.hasData("zd")) regMoved else null,
+            // [0.31.128] powietrze PI ze statusu "zd":{"u":..} (3.58.34) — tylko w trybie Ciągły PI
+            zd_u = if (regLive && S.trybRegSerw == 2 && S.zdU in 0..100) S.zdU.toDouble() else null,
             t_bojler = value("t_bojler", "bojler", 1, S.t_bojler),
             t_ogrz = value("t_ogrz", "ogrz", 2, S.t_ogrz),
             t_ogrz_sr = value("t_ogrz_sr", "ogrz", 3, S.t_ogrz_sr),

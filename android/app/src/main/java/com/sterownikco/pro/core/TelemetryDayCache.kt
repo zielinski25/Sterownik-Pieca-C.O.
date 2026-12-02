@@ -167,6 +167,9 @@ class TelemetryDayCache(private val root: File) {
         out.put(r.zd_tf?.takeIf { it.isFinite() } ?: JSONObject.NULL)
         out.put(r.zd_pred?.takeIf { it.isFinite() } ?: JSONObject.NULL)
         out.put(if (r.zd_ruch) 1 else 0)
+        // [0.31.128] indeks 17: powietrze PI (3.58.37); pliki zapisane przez ≤ 0.31.127 są krótsze -> null (bez zmiany wersji cache,
+        // bo takie rekordy i tak nie mialy zd_u w chmurze).
+        out.put(r.zd_u?.takeIf { it.isFinite() } ?: JSONObject.NULL)
         return out
     }
 
@@ -199,7 +202,8 @@ class TelemetryDayCache(private val root: File) {
             zd_tkor = (arr.opt(13) as? Number)?.toDouble()?.takeIf { it.isFinite() && it in REG_TEMP_RANGE },
             zd_tf = (arr.opt(14) as? Number)?.toDouble()?.takeIf { it.isFinite() && it in REG_TEMP_RANGE },
             zd_pred = (arr.opt(15) as? Number)?.toDouble()?.takeIf { it.isFinite() && it in REG_TEMP_RANGE },
-            zd_ruch = arr.optInt(16, 0) != 0
+            zd_ruch = arr.optInt(16, 0) != 0,
+            zd_u = (arr.opt(17) as? Number)?.toDouble()?.takeIf { it.isFinite() && it in 0.0..100.0 }
         )
     }
 

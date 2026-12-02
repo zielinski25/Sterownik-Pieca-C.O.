@@ -405,6 +405,7 @@ fun ChartSeriesSheet(m: AppModel) {
                 Text(
                     when {
                         s.servo -> "Pozycja serwomechanizmu (%)"
+                        s.ch == "zd_u" -> "Regulator Ciągły PI: ile powietrza zadał (0–100 %, kreskowana; centrala ≥ 3.58.37). Serwa ruszają dopiero, gdy wynikający z tego kąt różni się o ≥ 10°. W trybie Podstawowy/Trend linia pusta."
                         s.ch == "mieszadlo" -> "Mieszadło: pionowa kreska = pracowało w tej minucie (centrala ≥ 3.58.24)"
                         s.ch == "zd_tkor" -> "Regulator (Trend / Ciągły PI): kocioł „jak widzi go soft” = czujnik Ogrz. + poprawka artefaktu (kreskowana; centrala ≥ 3.58.33). W trybie Podstawowy linia pusta."
                         s.ch == "zd_tf" -> "Regulator (Trend / Ciągły PI): temperatura po filtrze — z niej liczony trend (kropkowana; centrala ≥ 3.58.33)"

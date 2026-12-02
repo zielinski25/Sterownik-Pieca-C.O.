@@ -569,7 +569,8 @@ object Rtdb {
             zd_tkor = (obj.opt("zd_tkor") as? Number)?.toDouble()?.takeIf { it.isFinite() && it in REG_TEMP_RANGE },
             zd_tf = (obj.opt("zd_tf") as? Number)?.toDouble()?.takeIf { it.isFinite() && it in REG_TEMP_RANGE },
             zd_pred = (obj.opt("zd_pred") as? Number)?.toDouble()?.takeIf { it.isFinite() && it in REG_TEMP_RANGE },
-            zd_ruch = (obj.opt("zd_ruch") as? Number)?.toInt() == 1
+            zd_ruch = (obj.opt("zd_ruch") as? Number)?.toInt() == 1,
+            zd_u = (obj.opt("zd_u") as? Number)?.toDouble()?.takeIf { it.isFinite() && it in 0.0..100.0 }   // [0.31.128] 3.58.37
         )
     }
 

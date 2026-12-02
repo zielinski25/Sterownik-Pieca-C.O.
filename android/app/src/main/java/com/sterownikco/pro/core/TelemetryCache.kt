@@ -379,6 +379,9 @@ class TelemetryCache(ctx: Context) {
             false -> sb.append('0')
             null -> Unit
         }
+        // [0.31.128] kolumna 23: powietrze PI 0..100 (puste = brak); stare wiersze bez kolumny -> null
+        sb.append(';')
+        p.zd_u?.takeIf { it.isFinite() }?.let { sb.append(it) }
         return sb.toString()
     }
 
@@ -426,7 +429,8 @@ class TelemetryCache(ctx: Context) {
                 "1" -> true
                 "0" -> false
                 else -> null
-            }
+            },
+            zd_u = num(23)?.takeIf { it in 0.0..100.0 }
         )
     }
 }
