@@ -1,0 +1,102 @@
+=== A. g++: regulator PI 3.58.34 na tym pliku — regresja (wycinek z /home/user/Sterownik-Pieca-C.O./firmware-patch/v3.58.35-nastawy-wg-trybu/src/main_centrala.cpp) ===
+    zapisano /tmp/centrala_35835_test/regulator_wycinek.h (374 linii)
+    A. geometria: zdPiMapuj odwrotna do zdPiUzPozycji, zakres roboczy
+      [OK] klapa 0..72 przy syberku 90: u -> klapa z bledem <= 1 stopien (maks 0)
+      [OK] syberek 45..90 przy klapie 0: u -> syberek z bledem <= 1 stopien
+      [OK] u = 0 -> klapa 0, syberek 45 (podloga katMinSyberka)
+      [OK] u = 1 -> klapa 72 (sufit katMaxKlapy), syberek 90
+      [OK] u = przeciek 0,30 -> klapa 0, syberek 90 (granica klapa/syberek)
+      [OK] u = 0,60 -> klapa posrednia, syberek 90
+      [OK] u = 0,20 -> klapa 0, syberek posredni
+      [OK] u przy klapie 180 (po Rozpalaniu) = 1.00 -> obciete do u(katMax) = 0.95
+      [OK] zdPiUmin/zdPiUmax = u skrajnych pozycji
+    B. tryb 2 — start, progi, odstep, jedno serwo na minute, bramki (sygnal syntetyczny)
+      [OK] po 1. minucie u startuje z pozycji serw: u = 0.681 (= u(40, 90) 0.681)
+      [OK] 55 C stale (e = 0): u stoi, brak ruchow
+      [OK] 58 C stale 90 min: 5 ruchow w dol (pierwszy pozKlapa 40 -> 29), klapa na koncu 0, syberek 45
+      [OK] odstepy miedzy ruchami >= 5 min (ZD_PI_ODSTEP_MIN)
+      [OK] kazdy ruch >= 5 stopni klapy / 8 stopni syberka (albo do granicy)
+      [OK] domykanie: najpierw klapa do 0, dopiero potem syberek
+      [OK] 58 C przez kolejne 5 h: u zatrzymane na dole 0.081 = u(0,45) 0.081 (anty-windup, nie ucieka ponizej)
+      [OK] po przejsciu na 52 C: pierwszy ruch w gore po 0 min (bez windupu), pozSyberek 45 -> 72
+      [OK] 52 C 4 h: otwarte do konca (syberek 90, klapa 72 = katMaxKlapy), u = u(72,90)
+      [OK] alarm: brak ruchow
+      [OK] Rozpalanie: brak ruchow
+      [OK] RECZNY: brak ruchow
+      [OK] zadana 0: brak ruchow
+      [OK] czujnik -1: brak pomiarow i ruchow
+      [OK] blokada dymu po Rozpalaniu: otwieranie zablokowane
+      [OK] blokada dymu: domykanie dozwolone
+      [OK] serwo w ruchu (ruchKlapy.aktywny): nie zleca nowego
+      [OK] trybRegSerw=2: servo() nie rusza serwami
+      [OK] przelaczenie 2 -> 1: u skasowane, tor pomiarowy (n) zachowany
+      [OK] przelaczenie 1 -> 2: u znow z biezacych pozycji serw
+      [OK] trybRegSerw=0: stan czysty (n 0, u -1)
+        JSON: {"tryb":2,"tkor":55.0,"tf":55.0,"v":0.00,"pred":55.0,"d":3.00,"tau":0,"n":5,"ruchy":0,"ost_ruch_min":null,"u":68}
+      [OK] JSON: tryb 2 i pole "u" (powietrze %), bez nan
+        Telegram: 🧭 <b>Regulator:</b> PI na powietrzu 68 % — skoryg. 55.0°C, trend +0.0 K/h, za 10 min 55.0°C, poprawka 3.0 K, ruchów 0
+      [OK] Telegram /status: 'PI na powietrzu NN %'
+      [OK] tryb 1: JSON bez pola "u" (jak 3.58.33)
+      [OK] zdBocznyZapisz w trybie 2: wartosci zd_* do wykresu
+      [OK] portENTER/EXIT_CRITICAL sparowane
+    C. model kotla z eksploracji 5: PI (tryb 2) vs zdarzeniowy (tryb 1), 8 h, 6 losowan x 2 scenariusze
+      [OK] PI: w ±2 °C 95 %, RMS 1.04, max 56.8, 29 ruchow/8 h | ZDARZENIOWY: 84 %, RMS 1.43, max 57.2, 12 ruchow
+      [OK] PI: srednio 29 ruchow / 8 h (<= 40)
+      [OK] najmniejszy odstep miedzy ruchami: 5.0 min (>= 5)
+      [OK] wszystkie cele w zakresie roboczym: klapa 0..katMaxKlapy, syberek katMinSyberka..90
+      [OK] interlock: klapa rusza tylko przy syberku 90, syberek tylko przy klapie 0
+      [OK] najwyzej jedno zlecenie ruchu na minute
+      [OK] moc -30 % (paliwo na wyczerpaniu): PI otwiera do konca, min 49.6, klapa 72 syberek 90
+      [OK] moc +50 %: PI trzyma, RMS 0.76, max 56.7
+      [OK] piec o INNEJ geometrii niz zalozona (klapa nasyca sie przy 44 stopniach serwa, przeciek 0,4): RMS 1.20, max 57.7, w ±2 °C 88 % — PI dalej lepszy niz 1,6
+      [OK] log ruchu: tag=SERWO-PI ... u= cel_k= cel_s=
+        przyklad logu: tag=SERWO-PI lvl=INFO zdarzenie=ruch u=0.920 cel_k=68 cel_s=90 ogrz=52.3 tkor=52.9 tf=53.2 v=1.78 pred=53.5 zad=55 klapa=68 syberek=90 ruchy=41
+    WYNIK: 45 OK, 0 bledow
+    [ASan+UBSan]   WYNIK: 45 OK, 0 bledow
+
+=== A2. g++: regulator zdarzeniowy 3.58.33 (tryb 1) — regresja ===
+      WYNIK: 49 OK, 0 bledow
+
+=== A3. g++: Telegram — nastawy wg trybu (raport + menu) ===
+    wyciete: buildTelegramNastawyReport, sendTelegramTrybMenu, tgWierszPM, tgMenuNastawDlaPola, sendTelegramNastawyMenu, tgParsujUstawPrzycisk, buildTelegramStatusReport, case TG_USTAW..TG_NAST_MENU_KAT (253 linii)
+    [OK] menu 1 PI: schowane histereza/odstep/odchylenie/mnoznik, sa zadana/wyprzedzenie/prog [3.58.35]
+    [OK] menu 1 PI: 13 przyciskow (25 - 4 wiersze po 3) [3.58.35]
+    [OK] raport PI: tylko uzywane + linia 'bez znaczenia w tym trybie: histerServo, minOdstepServo, skokKlapy, skokSyberka, odchylTemp, mnoznik' [3.58.35]
+    [OK] menu 2 PI: bez skokow, sa katy i pompa [3.58.35]
+    [OK] menu 1 tryb 0: bez wyprzedzenia/odstepu, reszta jest [3.58.35]
+    [OK] menu 2 tryb 0: skoki sa [3.58.35]
+    [OK] raport tryb 1: wszystkie nastawy, bez linii 'bez znaczenia' [3.58.35]
+    [OK] tabela nastawaRegUzywana: zadana/katy/prog zawsze, wyprzedzenie 1+2, odstep tylko 1 [3.58.35]
+    0 bledow
+
+=== A4. g++: rekord telemetrii 3.58.33 — regresja ===
+    wyciete: TelemetryChannel, TelemetrySample, ZdProbkaBoczna/zdBocznyOdczyt, telemetryJsonAppend, telemetryFormatRecordId, telemetryAppendPathForSample (171 linii)
+    0 bledow
+
+=== B. WWW (node --check), znaczniki 3.58.35, bloki nietkniete = 3.58.34 ===
+    wyciete: <script> PWA (417872 B), <script> strona WWW (137622 B, 1 blokow)
+    [OK] node --check: <script> panelu PWA bez bledow skladni
+    [OK] node --check: <script> strony WWW (dialogi + Ustawienia) bez bledow skladni
+    [OK] PWA: regNastawaUzywana = tabela C++ (0: bez wyprzedzenia/odstepu; 1: wszystko; 2: tylko zadana/wyprzedzenie/katy; nieznany tryb -> wszystko)
+    [OK] strona WWW: regNastawaUzywana = tabela C++ (0: bez wyprzedzenia/odstepu; 1: wszystko; 2: tylko zadana/wyprzedzenie/katy; nieznany tryb -> wszystko)
+    [OK] FIRMWARE_VERSION = "v3.58.35"
+    [OK] naglowek i historia zmian 3.58.35
+    [OK] nastawaRegUzywana/nastawyRegNieuzywane raz, po deklaracjach nastaw, przed Telegramem
+    [OK] WWW: 2 kopie tabeli JS, ustRegWidocznosc wolane przy wczytaniu (u-, dp-) i po zapisie trybRegSerw
+    [OK] PWA: 7 wierszy przez regRow (zadana i katy zawsze widoczne)
+    [OK] Telegram: 14 uzyc nastawaRegUzywana (raport 7 + menu 7)
+    [OK] WWW: info o schowanych nastawach (u-regInfo, dp-regInfo)
+    [OK] servo()/servoKrokAuto()/regulatory 0-1-2/JSON/Telegram status/alarmy identyczne z 3.58.34
+    [OK] ustawParametrPieca identyczna z 3.58.34 (kazde pole nadal przyjmowane)
+    [OK] encodeTempDiag .. deklaracje nastaw identyczne z 3.58.34
+    [OK] spool / Telegram do sendTelegramNastawyMenu identyczne z 3.58.34
+    [OK] parser przyciskow / serializator / wysylka Firebase identyczne z 3.58.34
+    [OK] TelemetrySample (ABI spoola) identyczna z 3.58.34
+    [OK] patch: 14 kawalkow, kazdy oznaczony 3.58.35 (ok)
+
+=== B2. generator, patch, SHA ===
+    [OK] zastosuj_zmiany.py(3.58.34) == src/main_centrala.cpp (bajt w bajt)
+    [OK] 3.58.34 + patch == src/main_centrala.cpp (bajt w bajt)
+    [OK] SHA256SUMS.txt
+
+WSZYSTKO OK

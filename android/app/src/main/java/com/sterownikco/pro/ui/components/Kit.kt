@@ -201,14 +201,17 @@ fun NumRow(
 ) {
     var pending by remember { mutableStateOf<Int?>(null) }
     var open by remember { mutableStateOf(false) }
+    // [0.31.128] gdy centrala w 15 s nie potwierdzi — mówimy to wprost (czerwono), zamiast po cichu wracać do starej wartości
+    var nieprzyjete by remember { mutableStateOf<Int?>(null) }
     // Status dogonił echo — zdejmij echo, dalej pokazujemy prawdę z centrali.
-    LaunchedEffect(pending, value) { if (pending != null && value == pending) pending = null }
-    // Brak potwierdzenia w 15 s — zdejmij echo (UI wróci do stanu z centrali).
+    LaunchedEffect(pending, value) { if (pending != null && value == pending) { pending = null; nieprzyjete = null } }
+    // Brak potwierdzenia w 15 s — zdejmij echo (UI wróci do stanu z centrali) i pokaż, że się nie udało.
     LaunchedEffect(pending) {
         val cel = pending ?: return@LaunchedEffect
         delay(15_000)
-        if (pending == cel) pending = null
+        if (pending == cel) { pending = null; nieprzyjete = cel }
     }
+    LaunchedEffect(nieprzyjete) { if (nieprzyjete != null) { delay(20_000); nieprzyjete = null } }
     val shown = pending ?: value
     val step = numStep(min, max)
     val unitSp = if (unit.isEmpty()) "" else (if (unit == "°" || unit == "%") unit else " $unit")
@@ -218,7 +221,14 @@ fun NumRow(
         pending = c
         onCommit(c)
     }
-    RowLabel(name, if (pending != null) "Wysyłanie $pending$unitSp… czekam na potwierdzenie centrali" else desc) {
+    RowLabel(
+        name,
+        when {
+            pending != null -> "Wysyłanie $pending$unitSp… czekam na potwierdzenie centrali"
+            nieprzyjete != null -> "Centrala NIE potwierdziła $nieprzyjete$unitSp w 15 s — zostaje $value$unitSp. Sprawdź powiadomienie (ACK/odrzucone) i Dziennik nastaw."
+            else -> desc
+        }
+    ) {
         // [0.31.128] bez „−/+” — tylko dotknięcie wartości otwiera listę wyboru (życzenie użytkownika 02.12)
         Box(
             Modifier.width(88.dp).height(38.dp)

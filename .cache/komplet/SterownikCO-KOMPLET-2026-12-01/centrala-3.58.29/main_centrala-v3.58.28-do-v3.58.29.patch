@@ -1,0 +1,399 @@
+--- a/src/main_centrala.cpp
++++ b/src/main_centrala.cpp
+@@ -1,3 +1,35 @@
++// FIRMWARE_VERSION v3.58.28 -> v3.58.29 (2026-12-01) — SERWA: ZAKRES ROBOCZY (100 % klapy = katMaxKlapy, 0 % syberka = katMinSyberka).
++//
++// [v3.58.29 ZAKRES-SERW] — 2026-12-01
++// Z geometrii klapy (16×7 cm na zawiasie) wynika, że otwór jest w pełni wolny już
++// przy ~45° — 45…180° to martwy ruch serwa, a syberek (pół-motylek) poniżej ~45°
++// prawie nic już nie dusi. Regulator AUTO (servo()) schodził ze 180° po 9°/21 min
++// godzinami, a syberek mógł ruszyć dopiero przy klapie 0. Decyzja użytkownika
++// 01.12: „zmienić skalowanie — 0–100 % to nie 0–180°, tylko inna wartość”.
++//   - nowe parametry: katMaxKlapy (°, 10–180, domyślnie 180 = jak dotąd, NVS
++//     "katMaxKlapy") i katMinSyberka (°, 0–80, domyślnie 0 = jak dotąd, NVS
++//     "katMinSyberka"); ustawiane jak reszta nastaw serw (WWW pulpit/Ustawienia,
++//     /api/ustawienia-set, Firebase "ustaw katMaxKlapy 36", Android 0.31.118),
++//     widoczne w /api/ustawienia-get, /api/status, /piec/status i logu nastaw;
++//   - procent -> kąt: klapa 0–100 % = 0…katMaxKlapy, syberek 0–100 % =
++//     katMinSyberka…90 — dotyczy komend ręcznych ("klapa 50" = pół zakresu
++//     roboczego) ORAZ kroków AUTO (skokKlapy % liczony od katMaxKlapy,
++//     skokSyberka % od 90−katMinSyberka; krok min. 1°);
++//   - servo() AUTO nie wychodzi poza zakres: zamykanie klapa -> 0, potem syberek
++//     -> katMinSyberka; otwieranie syberek -> 90, potem klapa -> katMaxKlapy.
++//     Klapa stojąca POWYŻEJ katMaxKlapy (np. 180° po Rozpalaniu) przy pierwszym
++//     zamykaniu wraca od razu na katMaxKlapy − krok (bez wielogodzinnego
++//     schodzenia); syberek PONIŻEJ katMinSyberka przy otwieraniu startuje od
++//     katMinSyberka;
++//   - Rozpalanie (klapa 180 / syberek 90), pozycja bezpieczna (klapa 0 / syberek
++//     90), alarmy i tryb ręczny w stopniach — BEZ ZMIAN; telemetria/historia nadal
++//     w stopniach;
++//   - panel WWW: pasek % pozycji i suwaki ręczne liczą % względem zakresu roboczego.
++//   Nastawy dobrane symulatorem (narzedzia/symulator-serw/strojenie.py, K3):
++//   katMaxKlapy 36, katMinSyberka 45, skokKlapy 33, skokSyberka 10, histerServo 1,
++//   odchylTemp 3, mnoznik 2 — przy nich kocioł 52–58 °C zamiast 50–66 w symulacji.
++// Bez zmian: pompa (3.58.27/28), mieszadło, DHT22, LCD.
++//
+ // FIRMWARE_VERSION v3.58.27 -> v3.58.28 (2026-11-30) — Trociniak: domyślny próg cyklu 40 °C (zamiast 30 °C).
+ //
+ // [v3.58.28 TROCINIAK-PROG-40] — 2026-11-30
+@@ -7094,7 +7126,7 @@
+ // falszywie; tutaj celowo stala kompilacyjna, zeby tego uniknac).
+ // v1.1.0: system logow FS (log_krytyczny.txt, logCircularTrimA, priorytet
+ // log_a/log_b) + interlock AUTO — pelny opis w CHANGELOG na samej gorze pliku.
+-static const char* FIRMWARE_VERSION = "v3.58.28";
++static const char* FIRMWARE_VERSION = "v3.58.29";
+ 
+ // ════════════════════════════════════════════════════════
+ // [PUNKT 6 — Telegram] Bot statusu/sterowania, wzorowany na architekturze
+@@ -12773,6 +12805,7 @@
+     tempMinTrociniak: NaN, // [v3.58.27] próg °C pieca dla cyklu Trociniaka
+     mieszadloWlaczony: false, mieszadloCzasOn: NaN, mieszadloCzasOff: NaN,
+     tempZadServo: NaN, histerServo: NaN, skokKlapy: NaN, skokSyberka: NaN, odchylTemp: NaN, mnoznik: NaN,
++    katMaxKlapy: NaN, katMinSyberka: NaN, // [v3.58.29] zakres roboczy serw
+     progAlarmTemp: NaN, progAlarmDym: NaN, dymCzasOn: NaN, dymCzasOff: NaN,
+     dymCzasStabilizacji: NaN, dymProgTemp: NaN, dymTrybPracy: NaN,
+     sym: {} // aktywne symulacje z /piec/status; demo oznaczone source: demo
+@@ -13495,6 +13528,7 @@
+       tempOn: [0, 100], tempOff: [0, 100], tempMinTrociniak: [20, 60], antystopDni: [1, 45], mieszadloCzasOn: [1, 255],
+       mieszadloCzasOff: [1, 180], tempZadServo: [0, 100], histerServo: [0, 50],
+       skokKlapy: [1, 100], skokSyberka: [1, 100], odchylTemp: [1, 50], mnoznik: [1, 10],
++      katMaxKlapy: [10, 180], katMinSyberka: [0, 80], // [v3.58.29]
+       progAlarmTemp: [0, 100], progAlarmDym: [0, 4095], dymCzasOn: [20, 600],
+       dymCzasOff: [10, 600], dymCzasStabilizacji: [5, 590], dymProgTemp: [0, 200],
+       dymTrybPracy: [0, 1], pompa_override_min: [0, 1440], mieszadlo_override_min: [0, 1440],
+@@ -13506,6 +13540,7 @@
+       'tryb_serwa', 'trybSerwa', 'klapa', 'syberka', 'wybor', 'czasOn', 'czasOff',
+       'antystopDni', 'mieszadloCzasOn', 'mieszadloCzasOff', 'skokKlapy', 'skokSyberka',
+       'tempMinTrociniak', // [v3.58.27]
++      'katMaxKlapy', 'katMinSyberka', // [v3.58.29]
+       'odchylTemp', 'mnoznik', 'progAlarmDym', 'dymCzasOn', 'dymCzasOff',
+       'dymCzasStabilizacji', 'dymTrybPracy', 'pompa_override_min', 'mieszadlo_override_min',
+       'serwo_override_min', 'dzien', 'miesiac', 'rok', 'wifi_quality', 'ping_ms', 'rozpalanie_pozostalo_s',
+@@ -13875,6 +13910,7 @@
+       czasOn: 10, czasOff: 30, tempOn: 60, tempOff: 50, tempMinTrociniak: 40, antystopWlaczony: true, antystopDni: 10,
+       mieszadloWlaczony: true, mieszadloCzasOn: 30, mieszadloCzasOff: 5,
+       tempZadServo: 60, histerServo: 2, skokKlapy: 10, skokSyberka: 10, odchylTemp: 5, mnoznik: 2,
++      katMaxKlapy: 180, katMinSyberka: 0,
+       progAlarmTemp: 80, progAlarmDym: 1000, dymCzasOn: 30, dymCzasOff: 120,
+       dymCzasStabilizacji: 10, dymProgTemp: 40, dymTrybPracy: 0
+     });
+@@ -15009,10 +15045,12 @@
+           state.textContent = !anyPosition ? 'BRAK ODCZYTU' : _isDemoMode ? 'SYMULACJA' : freshPosition ? 'NA ŻYWO' : 'NIEAKTUALNE';
+           state.className = 'servo-position-state ' + (!anyPosition ? 'unknown' : freshPosition && !_isDemoMode ? 'live' : 'stale');
+         }
+-        const updatePosition = (key, known, angle, maximum) => {
++        const updatePosition = (key, known, angle, maximum, minimum) => {
+           const item = $('.servo-position-item[data-position="' + key + '"]', el);
+           if (!item) return;
+-          const percent = known ? Math.round(angle * 100 / maximum) : null;
++          // [v3.58.29] % liczony wzgledem zakresu roboczego (katMaxKlapy / katMinSyberka)
++          const lo = Number.isFinite(minimum) ? minimum : 0;
++          const percent = known ? Math.max(0, Math.min(100, Math.round((angle - lo) * 100 / Math.max(1, maximum - lo)))) : null;
+           item.classList.toggle('unknown', !known);
+           item.classList.toggle('stale', known && !_isDemoMode && !freshPosition);
+           const angleEl = $('.angle', item);
+@@ -15022,8 +15060,8 @@
+           if (percentEl) percentEl.textContent = known ? percent + '%' : 'brak odczytu';
+           if (progressEl) progressEl.style.width = known ? percent + '%' : '0%';
+         };
+-        updatePosition('klapa', flapKnown, S.klapa, 180);
+-        updatePosition('syberka', damperKnown, S.syberka, 90);
++        updatePosition('klapa', flapKnown, S.klapa, servoFlapMax(), 0);
++        updatePosition('syberka', damperKnown, S.syberka, 90, servoDamperMin());
+       }));
+       b.appendChild(note('Tryb pracy klapy i syberka'));
+ 
+@@ -15046,20 +15084,25 @@
+         el.textContent = !modeKnown ? 'Tryb serwa nieznany — odczytaj stan sterownika.' : S.tryb_serwa !== 2 ? 'Ręczna nastawa dostępna po potwierdzeniu trybu Ręczny.' :
+           !flapKnown || !damperKnown ? 'Brak prawidłowego odczytu pozycji serwa.' : 'Suwaki ustawiają wartość do wysłania; pozycja rzeczywista zmienia się dopiero po potwierdzeniu.';
+       }));
+-      const readFlapPercent = () => hasData('klapa') && Number.isInteger(S.klapa) && S.klapa >= 0 && S.klapa <= 180 ? Math.round(S.klapa / 1.8) : NaN;
+-      const readDamperPercent = () => hasData('syberka') && Number.isInteger(S.syberka) && S.syberka >= 0 && S.syberka <= 90 ? Math.round(S.syberka / .9) : NaN;
++      // [v3.58.29] % wzgledem zakresu roboczego: klapa 0..katMaxKlapy, syberek katMinSyberka..90
++      const flapPct = deg => Math.max(0, Math.min(100, Math.round(deg * 100 / servoFlapMax())));
++      const damperPct = deg => Math.max(0, Math.min(100, Math.round((deg - servoDamperMin()) * 100 / Math.max(1, 90 - servoDamperMin()))));
++      const readFlapPercent = () => hasData('klapa') && Number.isInteger(S.klapa) && S.klapa >= 0 && S.klapa <= 180 ? flapPct(S.klapa) : NaN;
++      const readDamperPercent = () => hasData('syberka') && Number.isInteger(S.syberka) && S.syberka >= 0 && S.syberka <= 90 ? damperPct(S.syberka) : NaN;
+       const canMoveServos = readActual => hasData('tryb_serwa') && S.tryb_serwa === 2 && Number.isFinite(readActual());
+-      manual.appendChild(slider('Klapa', 0, 100, 1, flapPositionKnown ? Math.round(S.klapa / 1.8) : 0, v => v + '%', null,
++      manual.appendChild(slider('Klapa', 0, 100, 1, flapPositionKnown ? flapPct(S.klapa) : 0, v => v + '% (' + Math.round(v * servoFlapMax() / 100) + '°)', null,
+         v => sendCommand('klapa ' + v), () => canMoveServos(readFlapPercent), readFlapPercent));
+-      manual.appendChild(slider('Syberek', 0, 100, 1, damperPositionKnown ? Math.round(S.syberka / .9) : 0, v => v + '%', null,
++      manual.appendChild(slider('Syberek', 0, 100, 1, damperPositionKnown ? damperPct(S.syberka) : 0, v => v + '% (' + Math.round(servoDamperMin() + v * (90 - servoDamperMin()) / 100) + '°)', null,
+         v => sendCommand('syberek ' + v), () => canMoveServos(readDamperPercent), readDamperPercent));
+       manual.appendChild(live$(h('div', 'sym-info'), el => el.textContent = S.serwo_override_min > 0 ? 'Ręczna pozycja jeszcze ok. ' + S.serwo_override_min + ' min, potem powrót do Auto' : ''));
+       b.appendChild(live$(manual, el => el.classList.toggle('on', hasData('tryb_serwa') && S.tryb_serwa === 2)));
+       b.appendChild(sectionHeader('Automatyka (tryb Auto)'));
+       b.appendChild(numInput('Temperatura zadana', '°C — punkt odniesienia', 'tempZadServo', 0, 100));
+       b.appendChild(numInput('Histereza', '°C — pasmo bez reakcji', 'histerServo', 0, 50));
+-      b.appendChild(numInput('Skok klapy', '% na jedno wywołanie', 'skokKlapy', 1, 100));
+-      b.appendChild(numInput('Skok syberka', '% na jedno wywołanie', 'skokSyberka', 1, 100));
++      b.appendChild(numInput('Kąt klapy = 100 %', '° serwa — koniec zakresu roboczego klapy (180 = jak dawniej, 36–45 = pełny otwór małej klapy)', 'katMaxKlapy', 10, 180));
++      b.appendChild(numInput('Kąt syberka = 0 %', '° serwa — dolna granica syberka w Auto (0 = jak dawniej, 45 = pół-motylek niżej nie dusi)', 'katMinSyberka', 0, 80));
++      b.appendChild(numInput('Skok klapy', '% zakresu roboczego na jedno wywołanie', 'skokKlapy', 1, 100));
++      b.appendChild(numInput('Skok syberka', '% zakresu roboczego na jedno wywołanie', 'skokSyberka', 1, 100));
+       b.appendChild(numInput('Odchylenie przyspieszające', '°C — powyżej: krok × mnożnik', 'odchylTemp', 1, 50));
+       b.appendChild(numInput('Mnożnik korekty', 'Mnożnik kroku przy dużym odchyleniu', 'mnoznik', 1, 10));
+       return b;
+@@ -15509,8 +15552,9 @@
+       : `Auto (start: ${hasData('tempOn') ? deg('tempOn', S.tempOn) : '—'})`;
+     const servoModeKnown = hasData('tryb_serwa') && Number.isInteger(S.tryb_serwa) && S.tryb_serwa >= 1 && S.tryb_serwa <= 3;
+     const servoMode = servoModeKnown ? trybNazwa[S.tryb_serwa] : '—';
+-    const flapPct = hasData('klapa') && Number.isInteger(S.klapa) && S.klapa >= 0 && S.klapa <= 180 ? Math.round(S.klapa / 1.8) : null;
+-    const damperPct = hasData('syberka') && Number.isInteger(S.syberka) && S.syberka >= 0 && S.syberka <= 90 ? Math.round(S.syberka / 0.9) : null;
++    // [v3.58.29] % wzgledem zakresu roboczego (katMaxKlapy / katMinSyberka)
++    const flapPct = hasData('klapa') && Number.isInteger(S.klapa) && S.klapa >= 0 && S.klapa <= 180 ? Math.max(0, Math.min(100, Math.round(S.klapa * 100 / servoFlapMax()))) : null;
++    const damperPct = hasData('syberka') && Number.isInteger(S.syberka) && S.syberka >= 0 && S.syberka <= 90 ? Math.max(0, Math.min(100, Math.round((S.syberka - servoDamperMin()) * 100 / Math.max(1, 90 - servoDamperMin())))) : null;
+     const alarmKnown = hasData('dym_alarm') && hasData('alarm_ogrzewanie') && hasData('alarm_panel');
+     const alarmState = hasData('dym_alarm') && S.dym_alarm ? '🚨 ALARM DYMU' :
+       hasData('alarm_ogrzewanie') && S.alarm_ogrzewanie ? '🚨 ALARM PRZEGRZANIA' :
+@@ -16713,6 +16757,10 @@
+     return Number.isFinite(value) ? value : null;
+   }
+ 
++  // [v3.58.29] zakres roboczy serw z /api/status (domyslnie 180 / 0 = jak przed 3.58.29)
++  function servoFlapMax() { return Number.isFinite(S.katMaxKlapy) && S.katMaxKlapy >= 10 && S.katMaxKlapy <= 180 ? S.katMaxKlapy : 180; }
++  function servoDamperMin() { return Number.isFinite(S.katMinSyberka) && S.katMinSyberka >= 0 && S.katMinSyberka <= 80 ? S.katMinSyberka : 0; }
++
+   function localServoPercent(degrees, maxDegrees) {
+     return Number.isFinite(degrees) && degrees >= 0 && degrees <= maxDegrees
+       ? degrees * 100 / maxDegrees : null;
+@@ -17530,7 +17578,7 @@
+           hasData('t_ogrz') && Number.isFinite(S.t_ogrz) ? 'piec ' + fmt1(S.t_ogrz) + '°C' : 'piec —';
+       } else {
+         nowStat.textContent = hasData('klapa') && Number.isInteger(S.klapa) && S.klapa >= 0 && S.klapa <= 180 ?
+-          'klapa ' + Math.round(S.klapa / 1.8) + '%' : 'klapa —';
++          'klapa ' + Math.max(0, Math.min(100, Math.round(S.klapa * 100 / servoFlapMax()))) + '%' : 'klapa —';   // [v3.58.29]
+       }
+     }
+ 
+@@ -21402,7 +21450,13 @@
+     + "<div class='row'><div><div class='row-label'>Histereza</div><div class='row-desc'>°C — pasmo bez reakcji</div></div>"
+       + "<div style='display:flex;gap:8px'><input class='ust-inp' type='number' min='0' max='50' id='dp-histerServo'>"
+       + "<button class='ust-btn' onclick=\"ustSet('histerServo','dp-histerServo')\">Ustaw</button></div></div>"
+-    + "<div class='row'><div><div class='row-label'>Skok klapy</div><div class='row-desc'>% na jedno wywołanie</div></div>"
++    + "<div class='row'><div><div class='row-label'>Kąt klapy = 100 %</div><div class='row-desc'>° serwa — koniec zakresu roboczego (180 = jak dawniej)</div></div>"
++      + "<div style='display:flex;gap:8px'><input class='ust-inp' type='number' min='10' max='180' id='dp-katMaxKlapy'>"
++      + "<button class='ust-btn' onclick=\"ustSet('katMaxKlapy','dp-katMaxKlapy')\">Ustaw</button></div></div>"
++    + "<div class='row'><div><div class='row-label'>Kąt syberka = 0 %</div><div class='row-desc'>° serwa — dolna granica w Auto (0 = jak dawniej)</div></div>"
++      + "<div style='display:flex;gap:8px'><input class='ust-inp' type='number' min='0' max='80' id='dp-katMinSyberka'>"
++      + "<button class='ust-btn' onclick=\"ustSet('katMinSyberka','dp-katMinSyberka')\">Ustaw</button></div></div>"
++    + "<div class='row'><div><div class='row-label'>Skok klapy</div><div class='row-desc'>% zakresu roboczego na jedno wywołanie</div></div>"
+       + "<div style='display:flex;gap:8px'><input class='ust-inp' type='number' min='1' max='100' id='dp-skokKlapy'>"
+       + "<button class='ust-btn' onclick=\"ustSet('skokKlapy','dp-skokKlapy')\">Ustaw</button></div></div>"
+     + "<div class='row'><div><div class='row-label'>Skok syberka</div><div class='row-desc'>% na jedno wywołanie</div></div>"
+@@ -21417,7 +21471,7 @@
+     'Serwo'
+   );
+   fetch('/api/ustawienia-get').then(function(r){ return r.json(); }).then(function(d){
+-    dpUstawWartosci(d, ['tempZadServo','histerServo','skokKlapy','skokSyberka','odchylTemp','mnoznik']);
++    dpUstawWartosci(d, ['tempZadServo','histerServo','katMaxKlapy','katMinSyberka','skokKlapy','skokSyberka','odchylTemp','mnoznik']);
+     ustSegAktywny('dp-seg-trybserwa', d.trybSerwa);
+     var panel = document.getElementById('dp-manualServoPanel');
+     if (panel) panel.style.display = (Number(d.trybSerwa) === 2) ? 'block' : 'none';
+@@ -22786,7 +22840,7 @@
+   wifiLoadList(); // [CZ-WIFI-TG.2] niezalezne od fetch ponizej -- blad jednego nie blokuje drugiego
+   fetch('/api/ustawienia-get').then(function(r){ return r.json(); }).then(function(d){
+     ['czasOn','czasOff','tempMinTrociniak','tempOn','tempOff','antystopDni','mieszadloCzasOn','mieszadloCzasOff',
+-     'tempZadServo','histerServo','skokKlapy','skokSyberka','odchylTemp','mnoznik',
++     'tempZadServo','histerServo','katMaxKlapy','katMinSyberka','skokKlapy','skokSyberka','odchylTemp','mnoznik',
+      'progAlarmTemp','progAlarmDym','dymProgTemp','dymCzasOn','dymCzasOff','dymCzasStabilizacji'
+     ].forEach(function(k){
+       var el = document.getElementById('u-' + k);
+@@ -24468,12 +24522,32 @@
+ //=========================
+ // SERWA I POZYCJE
+ //=========================
++int procentNaKat(int procent, int zakresMin, int zakresMax);   // [v3.58.29] prototyp dla krokKlapyStopnie()
+ int pozycjaKlapa = 0;
+ int poprzedniaPozycjaSyberka = 0;
+ int poprzedniaPozycjaKlapa = 0;
+ int pozycjaSyberek = 0;
+ byte Skok_Klapy = 5;
+ byte Skok_Syberka = 5;
++// [v3.58.29 ZAKRES-SERW] zakres roboczy serw w trybie AUTO i dla komend w %:
++// 100 % klapy = katMaxKlapy (°), 0 % syberka = katMinSyberka (°). Domyślne
++// 180 / 0 = zachowanie sprzed 3.58.29. Pozycje (pozycjaKlapa/pozycjaSyberek)
++// pozostają fizycznymi kątami serw.
++byte katMaxKlapy = 180;                               // °, 10-180, NVS "katMaxKlapy"
++byte katMinSyberka = 0;                               // °, 0-80,   NVS "katMinSyberka"
++static const byte KAT_MAX_KLAPY_MIN = 10, KAT_MAX_KLAPY_MAX = 180, KAT_MAX_KLAPY_DOMYSLNY = 180;
++static const byte KAT_MIN_SYBERKA_MIN = 0, KAT_MIN_SYBERKA_MAX = 80, KAT_MIN_SYBERKA_DOMYSLNY = 0;
++// Krok serwa w stopniach z % zakresu roboczego, co najmniej 1° (zeby maly
++// zakres + maly skok nie dal kroku 0 = regulator martwy).
++static inline int krokKlapyStopnie(int skokProcent, int mnoznik) {
++  int k = max(1, procentNaKat(skokProcent, 0, (int)katMaxKlapy));
++  return constrain(k * mnoznik, 1, (int)katMaxKlapy);
++}
++static inline int krokSyberkaStopnie(int skokProcent, int mnoznik) {
++  int zakres = 90 - (int)katMinSyberka;
++  int k = max(1, procentNaKat(skokProcent, 0, zakres));
++  return constrain(k * mnoznik, 1, zakres);
++}
+ byte temperatura_zadana_serwo = 0;
+ byte Histereza_Serwo = 0;
+ int licznikRuchuSerwa = 0;
+@@ -25107,6 +25181,12 @@
+   } else if (pole == "skokSyberka") {
+     if (w < 1 || w > 100) { err = "skokSyberka poza zakresem 1-100"; return false; }
+     Skok_Syberka = w; config.putUChar("skokSyberka", Skok_Syberka);
++  } else if (pole == "katMaxKlapy") {   // [v3.58.29 ZAKRES-SERW]
++    if (w < KAT_MAX_KLAPY_MIN || w > KAT_MAX_KLAPY_MAX) { err = "katMaxKlapy poza zakresem 10-180"; return false; }
++    katMaxKlapy = w; config.putUChar("katMaxKlapy", katMaxKlapy);
++  } else if (pole == "katMinSyberka") { // [v3.58.29 ZAKRES-SERW]
++    if (w < KAT_MIN_SYBERKA_MIN || w > KAT_MIN_SYBERKA_MAX) { err = "katMinSyberka poza zakresem 0-80"; return false; }
++    katMinSyberka = w; config.putUChar("katMinSyberka", katMinSyberka);
+   } else if (pole == "odchylTemp") {
+     if (w < 1 || w > 50) { err = "odchylTemp poza zakresem 1-50"; return false; }
+     Odchyl_Temp = w; config.putUChar("odchylTemp", Odchyl_Temp);
+@@ -30253,6 +30333,8 @@
+   linia += " histerServo=" + String(Histereza_Serwo);
+   linia += " skokKlapy=" + String(Skok_Klapy);
+   linia += " skokSyberka=" + String(Skok_Syberka);
++  linia += " katMaxKlapy=" + String(katMaxKlapy);       // [v3.58.29]
++  linia += " katMinSyberka=" + String(katMinSyberka);   // [v3.58.29]
+   linia += " odchylTemp=" + String(Odchyl_Temp);
+   linia += " mnoznik=" + String(Mnoznik);
+   linia += " progAlarmTemp=" + String(progAlarmowyTemperatury);
+@@ -31199,7 +31281,13 @@
+     "<div class='row'><div><div class='row-label'>Histereza serwa</div><div class='row-desc'>&deg;C — pasmo bez reakcji wokol zadanej</div></div>"
+       "<div style='display:flex;gap:8px'><input class='ust-inp' type='number' min='0' max='50' id='u-histerServo'>"
+       "<button class='ust-btn' onclick=\"ustSet('histerServo','u-histerServo')\">Ustaw</button></div></div>"
+-    "<div class='row'><div><div class='row-label'>Skok klapy</div><div class='row-desc'>Krok ruchu klapy (%) na jedno wywolanie</div></div>"
++    "<div class='row'><div><div class='row-label'>Kat klapy = 100 %</div><div class='row-desc'>&deg; serwa — koniec zakresu roboczego klapy (180 = jak dawniej)</div></div>"
++      "<div style='display:flex;gap:8px'><input class='ust-inp' type='number' min='10' max='180' id='u-katMaxKlapy'>"
++      "<button class='ust-btn' onclick=\"ustSet('katMaxKlapy','u-katMaxKlapy')\">Ustaw</button></div></div>"
++    "<div class='row'><div><div class='row-label'>Kat syberka = 0 %</div><div class='row-desc'>&deg; serwa — dolna granica syberka w Auto (0 = jak dawniej)</div></div>"
++      "<div style='display:flex;gap:8px'><input class='ust-inp' type='number' min='0' max='80' id='u-katMinSyberka'>"
++      "<button class='ust-btn' onclick=\"ustSet('katMinSyberka','u-katMinSyberka')\">Ustaw</button></div></div>"
++    "<div class='row'><div><div class='row-label'>Skok klapy</div><div class='row-desc'>Krok ruchu klapy (% zakresu roboczego) na jedno wywolanie</div></div>"
+       "<div style='display:flex;gap:8px'><input class='ust-inp' type='number' min='1' max='100' id='u-skokKlapy'>"
+       "<button class='ust-btn' onclick=\"ustSet('skokKlapy','u-skokKlapy')\">Ustaw</button></div></div>"
+     "<div class='row'><div><div class='row-label'>Skok syberka</div><div class='row-desc'>Krok ruchu syberka (%) na jedno wywolanie</div></div>"
+@@ -33375,6 +33463,8 @@
+     json += ",\"histerServo\":" + String(Histereza_Serwo);
+     json += ",\"skokKlapy\":" + String(Skok_Klapy);
+     json += ",\"skokSyberka\":" + String(Skok_Syberka);
++    json += ",\"katMaxKlapy\":" + String(katMaxKlapy);       // [v3.58.29]
++    json += ",\"katMinSyberka\":" + String(katMinSyberka);   // [v3.58.29]
+     json += ",\"odchylTemp\":" + String(Odchyl_Temp);
+     json += ",\"mnoznik\":" + String(Mnoznik);
+     json += ",\"progAlarmTemp\":" + String(progAlarmowyTemperatury);
+@@ -35567,12 +35657,12 @@
+     // to jedyne miejsce w kodzie, ktore modyfikuje te zmienne w trybie
+     // recznym.
+     if (docelowaSyberekProcent != -1) {
+-      int docelowyKat = procentNaKat(docelowaSyberekProcent, 0, 90);
++      int docelowyKat = procentNaKat(docelowaSyberekProcent, katMinSyberka, 90);   // [v3.58.29] 0 % = katMinSyberka
+       docelowaSyberekProcent = -1;              // zadanie odebrane, kasujemy zanim zlecimy ruch
+       zlecServoRuch(ruchSyberka, serwoSyberek, pozycjaSyberek, docelowyKat, 0, 90, "pozSyberek");
+     }
+     if (docelowaKlapaProcent != -1) {
+-      int docelowyKat = procentNaKat(docelowaKlapaProcent, 0, 180);
++      int docelowyKat = procentNaKat(docelowaKlapaProcent, 0, katMaxKlapy);        // [v3.58.29] 100 % = katMaxKlapy
+       docelowaKlapaProcent = -1;
+       zlecServoRuch(ruchKlapy, serwoKlapa, pozycjaKlapa, docelowyKat, 0, 180, "pozKlapa");
+     }
+@@ -35643,14 +35733,14 @@
+   // najblizszym ticku serwoTick() (do 20ms pozniej), zanim jakikolwiek
+   // servo.write() rzeczywiscie sie wykona.
+ 
+-  int SkokSyberkaStopien = procentNaKat(Skok_Syberka, 0, 90);
+-  int SkokKlapyStopien = procentNaKat(Skok_Klapy, 0, 180);
+-
++  // [v3.58.29 ZAKRES-SERW] kroki liczone od zakresu roboczego (katMaxKlapy,
++  // 90-katMinSyberka), co najmniej 1°; mnoznik przy duzym odchyleniu.
+   float odchylenie = abs(temperaturaOgrzewaniaSrednia - temperatura_zadana_serwo);
+-  if (odchylenie > Odchyl_Temp) {
+-    SkokSyberkaStopien = constrain(SkokSyberkaStopien * Mnoznik, 0, 90);
+-    SkokKlapyStopien = constrain(SkokKlapyStopien * Mnoznik, 0, 180);
+-  }
++  int mn = (odchylenie > Odchyl_Temp) ? (int)Mnoznik : 1;
++  int SkokSyberkaStopien = krokSyberkaStopnie(Skok_Syberka, mn);
++  int SkokKlapyStopien = krokKlapyStopnie(Skok_Klapy, mn);
++  const int kMax = katMaxKlapy;      // sufit klapy w AUTO
++  const int sMin = katMinSyberka;    // podloga syberka w AUTO
+   // Skok przeliczany raz na kazde wywolanie servo() — bez zmian wzgledem
+   // oryginalu. To wciaz aktualne, bo (patrz nizej) kazde wywolanie zleca
+   // najwyzej JEDEN pojedynczy krok — nie ma tu wieloetapowego manewru "w
+@@ -35661,7 +35751,10 @@
+   if (czyZamykac) {
+     if (pozycjaKlapa > 0 && !ruchKlapy.aktywny) {
+       sprawdzInterlockPrzedRuchem(true);
+-      int nowaPozycja = max(pozycjaKlapa - SkokKlapyStopien, 0);
++      // [v3.58.29] klapa powyzej zakresu roboczego (np. 180 po Rozpalaniu) nie
++      // schodzi krok po kroku przez martwa strefe — pierwszy krok liczy sie od kMax.
++      int baza = min(pozycjaKlapa, kMax);
++      int nowaPozycja = max(baza - SkokKlapyStopien, 0);
+       zlecServoRuch(ruchKlapy, serwoKlapa, pozycjaKlapa, nowaPozycja, 0, 180, "pozKlapa");
+     }
+     // [ETAP 21.4 — ZMIANA SEMANTYKI, SWIADOMA] W oryginale (blokujacym) to
+@@ -35682,23 +35775,25 @@
+     // jest wolane rzadko (przy zmianach fazy pompy), wiec to opoznienie
+     // moze byc realnie odczuwalne (do dlugosci calego cyklu pompy), nie
+     // pomijalne jak przy czestym pollingu.
+-    else if (pozycjaKlapa <= 0 && pozycjaSyberek > 0 && !ruchSyberka.aktywny) {
++    else if (pozycjaKlapa <= 0 && pozycjaSyberek > sMin && !ruchSyberka.aktywny) {   // [v3.58.29] podloga sMin
+       sprawdzInterlockPrzedRuchem(false);
+-      int nowaPozycja = max(pozycjaSyberek - SkokSyberkaStopien, 0);
++      int nowaPozycja = max(pozycjaSyberek - SkokSyberkaStopien, sMin);
+       zlecServoRuch(ruchSyberka, serwoSyberek, pozycjaSyberek, nowaPozycja, 0, 90, "pozSyberek");
+     }
+   } else if (czyOtwierac) {
+     if (pozycjaSyberek < 90 && !ruchSyberka.aktywny) {
+       sprawdzInterlockPrzedRuchem(false);
+-      int nowaPozycja = min(pozycjaSyberek + SkokSyberkaStopien, 90);
++      // [v3.58.29] syberek ponizej podlogi (stara nastawa) startuje od sMin
++      int baza = max(pozycjaSyberek, sMin);
++      int nowaPozycja = min(baza + SkokSyberkaStopien, 90);
+       zlecServoRuch(ruchSyberka, serwoSyberek, pozycjaSyberek, nowaPozycja, 0, 90, "pozSyberek");
+     }
+     // [ETAP 21.4] Ta sama zmiana "if" -> "else if" i to samo uzasadnienie,
+     // co przy zamykaniu wyzej — syberek musi FAKTYCZNIE dojsc do 90 (nie
+     // tylko "zaraz dojdzie"), zanim klapa zacznie sie ruszac.
+-    else if (pozycjaSyberek >= 90 && pozycjaKlapa < 180 && !ruchKlapy.aktywny) {
++    else if (pozycjaSyberek >= 90 && pozycjaKlapa < kMax && !ruchKlapy.aktywny) {   // [v3.58.29] sufit kMax
+       sprawdzInterlockPrzedRuchem(true);
+-      int nowaPozycja = min(pozycjaKlapa + SkokKlapyStopien, 180);
++      int nowaPozycja = min(pozycjaKlapa + SkokKlapyStopien, kMax);
+       zlecServoRuch(ruchKlapy, serwoKlapa, pozycjaKlapa, nowaPozycja, 0, 180, "pozKlapa");
+     }
+   }
+@@ -38821,8 +38916,8 @@
+   s.reserve(400);
+   s += F("📐 <b>POZYCJE SERWOMECHANIZMÓW</b>\n");
+   s += F("━━━━━━━━━━━━━━━━━━━━\n");
+-  s += F("🚪 <b>Klapa dolna (dolot):</b> <b>"); s += String(pozycjaKlapa); s += F("°</b>\n");
+-  s += F("💨 <b>Syberek (komin):</b> <b>"); s += String(pozycjaSyberek); s += F("°</b>\n");
++  s += F("🚪 <b>Klapa dolna (dolot):</b> <b>"); s += String(pozycjaKlapa); s += F("°</b> (100 % = "); s += String(katMaxKlapy); s += F("°)\n");   // [v3.58.29]
++  s += F("💨 <b>Syberek (komin):</b> <b>"); s += String(pozycjaSyberek); s += F("°</b> (0 % = "); s += String(katMinSyberka); s += F("°)\n");     // [v3.58.29]
+   s += F("🎛️ <b>Tryb pracy:</b> <b>"); s += trybSerwaTekst(TrybSerwa); s += F("</b>\n");
+   s += F("🚰 <b>Pompa C.O.:</b> ");
+   s += pompaJestWlaczona() ? F("<b>🟢 ZALACZONA</b>") : F("<b>⚪ WYLACZONA</b>");
+@@ -46724,6 +46819,8 @@
+   ja("\"histerServo\":" + String(Histereza_Serwo) + ",");
+   ja("\"skokKlapy\":" + String(Skok_Klapy) + ",");
+   ja("\"skokSyberka\":" + String(Skok_Syberka) + ",");
++  ja("\"katMaxKlapy\":" + String(katMaxKlapy) + ",");       // [v3.58.29]
++  ja("\"katMinSyberka\":" + String(katMinSyberka) + ",");   // [v3.58.29]
+   ja("\"odchylTemp\":" + String(Odchyl_Temp) + ",");
+   ja("\"mnoznik\":" + String(Mnoznik) + ",");
+   ja("\"progAlarmTemp\":" + String(progAlarmowyTemperatury) + ",");
+@@ -51172,6 +51269,8 @@
+   Histereza_Serwo          = config.getUChar("histerServo", 0);
+   Skok_Klapy               = config.getUChar("skokKlapy", 5);
+   Skok_Syberka             = config.getUChar("skokSyberka", 5);
++  katMaxKlapy              = config.getUChar("katMaxKlapy", KAT_MAX_KLAPY_DOMYSLNY);     // [v3.58.29]
++  katMinSyberka            = config.getUChar("katMinSyberka", KAT_MIN_SYBERKA_DOMYSLNY); // [v3.58.29]
+   pozycjaKlapa             = config.getUChar("pozKlapa", 0);
+   pozycjaSyberek           = config.getUChar("pozSyberek", 0);
+   // Wspolne Rozpalanie jest ograniczone czasowo tylko w RAM. Po restarcie
+@@ -51233,6 +51332,8 @@
+   if (TrybSerwa == 0 || TrybSerwa > 3 || TrybSerwa == 255) TrybSerwa = 1;
+   if (Skok_Klapy == 255 || Skok_Klapy > 100) Skok_Klapy = 5;
+   if (Skok_Syberka == 255 || Skok_Syberka > 100) Skok_Syberka = 5;
++  if (katMaxKlapy < KAT_MAX_KLAPY_MIN || katMaxKlapy > KAT_MAX_KLAPY_MAX) katMaxKlapy = KAT_MAX_KLAPY_DOMYSLNY;             // [v3.58.29]
++  if (katMinSyberka > KAT_MIN_SYBERKA_MAX) katMinSyberka = KAT_MIN_SYBERKA_DOMYSLNY;                                           // [v3.58.29]
+   // [v3.31.24 SERVO-UNITS] pozycjaKlapa/pozycjaSyberek to FIZYCZNE KATY
+   // serwa, bo sa przekazywane bezposrednio do Servo.write(). Komendy z panelu
+   // nadal przychodza jako procent 0-100, ale servo_manual() konwertuje je raz

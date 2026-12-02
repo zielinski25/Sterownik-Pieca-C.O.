@@ -1,0 +1,169 @@
+=== A. g++: regulator PI 3.58.34 na tym pliku — regresja (wycinek z /home/user/Sterownik-Pieca-C.O./firmware-patch/v3.58.38-zgubiona-komenda-tryb-po-restarcie/src/main_centrala.cpp) ===
+    zapisano /tmp/centrala_35838_test/regulator_wycinek.h (378 linii)
+    A. geometria: zdPiMapuj odwrotna do zdPiUzPozycji, zakres roboczy
+      [OK] klapa 0..72 przy syberku 90: u -> klapa z bledem <= 1 stopien (maks 0)
+      [OK] syberek 45..90 przy klapie 0: u -> syberek z bledem <= 1 stopien
+      [OK] u = 0 -> klapa 0, syberek 45 (podloga katMinSyberka)
+      [OK] u = 1 -> klapa 72 (sufit katMaxKlapy), syberek 90
+      [OK] u = przeciek 0,30 -> klapa 0, syberek 90 (granica klapa/syberek)
+      [OK] u = 0,60 -> klapa posrednia, syberek 90
+      [OK] u = 0,20 -> klapa 0, syberek posredni
+      [OK] u przy klapie 180 (po Rozpalaniu) = 1.00 -> obciete do u(katMax) = 0.95
+      [OK] zdPiUmin/zdPiUmax = u skrajnych pozycji
+    B. tryb 2 — start, progi, odstep, jedno serwo na minute, bramki (sygnal syntetyczny)
+      [OK] po 1. minucie u startuje z pozycji serw: u = 0.681 (= u(40, 90) 0.681)
+      [OK] 55 C stale (e = 0): u stoi, brak ruchow
+      [OK] 58 C stale 90 min: 5 ruchow w dol (pierwszy pozKlapa 40 -> 29), klapa na koncu 0, syberek 45
+      [OK] odstepy miedzy ruchami >= 5 min (ZD_PI_ODSTEP_MIN)
+      [OK] kazdy ruch >= 5 stopni klapy / 8 stopni syberka (albo do granicy)
+      [OK] domykanie: najpierw klapa do 0, dopiero potem syberek
+      [OK] 58 C przez kolejne 5 h: u zatrzymane na dole 0.081 = u(0,45) 0.081 (anty-windup, nie ucieka ponizej)
+      [OK] po przejsciu na 52 C: pierwszy ruch w gore po 0 min (bez windupu), pozSyberek 45 -> 72
+      [OK] 52 C 4 h: otwarte do konca (syberek 90, klapa 72 = katMaxKlapy), u = u(72,90)
+      [OK] alarm: brak ruchow
+      [OK] Rozpalanie: brak ruchow
+      [OK] RECZNY: brak ruchow
+      [OK] zadana 0: brak ruchow
+      [OK] czujnik -1: brak pomiarow i ruchow
+      [OK] blokada dymu po Rozpalaniu: otwieranie zablokowane
+      [OK] blokada dymu: domykanie dozwolone
+      [OK] serwo w ruchu (ruchKlapy.aktywny): nie zleca nowego
+      [OK] trybRegSerw=2: servo() nie rusza serwami
+      [OK] przelaczenie 2 -> 1: u skasowane, tor pomiarowy (n) zachowany
+      [OK] przelaczenie 1 -> 2: u znow z biezacych pozycji serw
+      [OK] trybRegSerw=0: stan czysty (n 0, u -1)
+        JSON: {"tryb":2,"tkor":55.0,"tf":55.0,"v":0.00,"pred":55.0,"d":3.00,"tau":0,"n":5,"ruchy":0,"ost_ruch_min":null,"u":68}
+      [OK] JSON: tryb 2 i pole "u" (powietrze %), bez nan
+        Telegram: 🧭 <b>Regulator:</b> PI na powietrzu 68 % — skoryg. 55.0°C, trend +0.0 K/h, za 10 min 55.0°C, poprawka 3.0 K, ruchów 0
+      [OK] Telegram /status: 'PI na powietrzu NN %'
+      [OK] tryb 1: JSON bez pola "u" (jak 3.58.33)
+      [OK] zdBocznyZapisz w trybie 2: wartosci zd_* do wykresu
+      [OK] [3.58.37] zdBocznyZapisz w trybie 2: bit2 + uProc = round(u*100)
+      [OK] [3.58.37] u=1.0 -> uProc 100
+      [OK] [3.58.37] u=0.0 -> uProc 0 (bit ustawiony, zero to tez wartosc)
+      [OK] [3.58.37] u=-1 (niezainicjowane) -> bez bitu, uProc 255
+      [OK] [3.58.37] tryb 1: bez bitu u (pole zd_u tylko w PI)
+      [OK] portENTER/EXIT_CRITICAL sparowane
+    C. model kotla z eksploracji 5: PI (tryb 2) vs zdarzeniowy (tryb 1), 8 h, 6 losowan x 2 scenariusze
+      [OK] PI: w ±2 °C 95 %, RMS 1.04, max 56.8, 29 ruchow/8 h | ZDARZENIOWY: 84 %, RMS 1.43, max 57.2, 12 ruchow
+      [OK] PI: srednio 29 ruchow / 8 h (<= 40)
+      [OK] najmniejszy odstep miedzy ruchami: 5.0 min (>= 5)
+      [OK] wszystkie cele w zakresie roboczym: klapa 0..katMaxKlapy, syberek katMinSyberka..90
+      [OK] interlock: klapa rusza tylko przy syberku 90, syberek tylko przy klapie 0
+      [OK] najwyzej jedno zlecenie ruchu na minute
+      [OK] moc -30 % (paliwo na wyczerpaniu): PI otwiera do konca, min 49.6, klapa 72 syberek 90
+      [OK] moc +50 %: PI trzyma, RMS 0.76, max 56.7
+      [OK] piec o INNEJ geometrii niz zalozona (klapa nasyca sie przy 44 stopniach serwa, przeciek 0,4): RMS 1.20, max 57.7, w ±2 °C 88 % — PI dalej lepszy niz 1,6
+      [OK] log ruchu: tag=SERWO-PI ... u= cel_k= cel_s=
+        przyklad logu: tag=SERWO-PI lvl=INFO zdarzenie=ruch u=0.920 cel_k=68 cel_s=90 ogrz=52.3 tkor=52.9 tf=53.2 v=1.78 pred=53.5 zad=55 klapa=68 syberek=90 ruchy=41
+    WYNIK: 50 OK, 0 bledow
+    [ASan+UBSan]   WYNIK: 50 OK, 0 bledow
+
+=== A2. g++: regulator zdarzeniowy 3.58.33 (tryb 1) — regresja ===
+      WYNIK: 50 OK, 0 bledow
+
+=== A3. g++: Telegram — menu wyboru trybu regulatora + regresja nastaw/przyciskow ===
+    wyciete: buildTelegramNastawyReport, sendTelegramTrybMenu, tgWierszPM, tgMenuNastawDlaPola, sendTelegramNastawyMenu, tgParsujUstawPrzycisk, buildTelegramStatusReport, case TG_USTAW..TG_NAST_MENU_KAT (312 linii)
+    [OK] menu 1: regulator 1 -> JEDEN przycisk „zmień tryb…” (reg_menu), zadnego ust_trybRegSerw_N [3.58.36]
+    [OK] menu 1: regulator 2 (PI) -> przycisk „zmień tryb…”, bez ust_trybRegSerw_0 [3.58.36]
+    [OK] reg_wyl_tak (TG_USTAW_BTN trybRegSerw 0) -> menu z „zmień tryb…”, zrodlo=tg [3.58.36]
+    [OK] menu Tryb Serwa: Nastawy -/+ i JEDEN przycisk „zmień tryb…” (bez reg_zd_wl/wyl, bez PI) [3.58.36]
+    [OK] reg_menu: tekst z obecnym trybem i opisem 0/1/2, NIC nie zmienia [3.58.36]
+    [OK] reg_menu tryb 1: biezacy ✅ nieaktywny, reg_wyb_2, reg_wyb_0 (⛔), Anuluj -> nast_reg; 4 przyciski [3.58.36]
+    [OK] reg_menu tryb 0: 0 nieaktywne, 1 i 2 aktywne [3.58.36]
+    [OK] reg_menu tryb 2: 2 nieaktywne [3.58.36]
+    [OK] reg_wyb_0 -> pytanie TAK/NIE, regulator NIE zmieniony [3.58.36]
+    [OK] reg_wyb_2 (TG_USTAW_BTN trybRegSerw 2) -> PI, menu odswiezone [3.58.36]
+    [OK] /ustaw trybRegSerw 2 (tekst): opis trybu 2 poprawny (bylo: „jak dawniej”) [3.58.36]
+    [OK] /ustaw trybRegSerw 0 (tekst): opis „jak dawniej” [3.58.36]
+    0 bledow
+    [OK] kb_reg.json: poprawny JSON, 10 wierszy, callback_data <= 64 B
+    [OK] kb_kat.json: poprawny JSON, 8 wierszy, callback_data <= 64 B
+    [OK] kb_regmenu.json: poprawny JSON, 4 wierszy, callback_data <= 64 B
+    [OK] kb_regwyl.json: poprawny JSON, 1 wierszy, callback_data <= 64 B
+
+=== A4. g++: rekord telemetrii 3.58.33 — regresja ===
+    wyciete: TelemetryChannel, TelemetrySample, ZdProbkaBoczna/zdBocznyOdczyt, telemetryJsonAppend, telemetryFormatRecordId, telemetryAppendPathForSample (173 linii)
+    [OK] [3.58.37] bity 1|2|4: zd_u 37 za zd_ruch, przed age
+    [OK] [3.58.37] bity 1|4 bez ruchu: zd_u 100 bez zd_ruch
+    [OK] [3.58.37] tylko bit 4: zd_u 0 (zero to wartosc, nie brak)
+    [OK] [3.58.37] bez bitu 4: zd_u pominiete mimo uProc 55 (tryb 1)
+    [OK] [3.58.37] bit 4 ale uProc 255 (brak) -> pominiete
+    [OK] [3.58.37] uProc > 100 (smiec) -> pominiete
+    0 bledow
+    [OK] rekord_u.json: poprawny JSON, zd_u=37 (liczba calkowita 0..100), zd_pred=65.2
+
+=== A5. g++: dziennik nastaw -> Firebase (kolejka + wysylka) ===
+    wyciete: kolejka dziennika nastaw (67 linii) + fbWyslijLogUstawien (50 linii)
+    [OK] start: pusta kolejka, domyslne zrodlo www
+    [OK] dodaj: pole/wartosc/zrodlo
+    [OK] dodaj: data 2026-12-02, godz 05-21-00, ts = 1796185260 (04:21:00 UTC)
+    [OK] sekcje krytyczne domkniete
+    [OK] wyslij: sciezka /piec/ustawienia_log/2026-12-02/05-21-00-trybRegSerw
+    [OK] wyslij: JSON {ts,pole,wartosc,zrodlo,fw}
+        /piec/ustawienia_log/2026-12-02/05-21-00-trybRegSerw
+        {"ts":1796185260,"pole":"trybRegSerw","wartosc":0,"zrodlo":"tg","fw":"v3.58.36"}
+    [OK] wyslij OK: zdjete z kolejki, FB_NET_SUCCESS
+    [OK] pusta kolejka: true bez wysylki
+    [OK] blad: wpis ZOSTAJE, fbAppReady=false, FB_NET_FAIL, log FB-USTLOG error
+    [OK] timeout: fbInitialize() + wpis zostaje, log timeout
+    [OK] po powrocie sieci: ten sam wpis wyslany (180, app)
+    [OK] czas nieznany: /bez-czasu/777-mnoznik, ts=0
+    [OK] przepelnienie: 16 w kolejce, 4 pominiete, pierwszy = 44 (10:00:04)
+    [OK] FIFO: 16 wpisow rosnaco 44..59, kolejka pusta
+    [OK] zdejmij z pustej: nic sie nie dzieje
+    [OK] obciecie: pole 24 znaki, zrodlo 5 (bez przepelnienia bufora)
+    [OK] sekcje krytyczne domkniete (koniec)
+    0 bledow
+    [ASan+UBSan] 0 bledow
+
+=== A6. g++: [3.58.38] checkFirebaseCommands — DELETE przed ACK, zalegly ACK, straznik trybu po restarcie ===
+    OK: checkFirebaseCommands() 12701 B (259 linii) + strazniki wczytajUstawienia -> /tmp/centrala_35838_test/komendy_fb_wycinek.h
+    [OK] cykl 1: cmd1 wykonana i potwierdzona
+    [OK] cykl 1: cmd2 wpisana przez aplikacje zaraz po ACK NIE zostala skasowana (DELETE byl przed ACK)
+    [OK] cykl 1: status wymuszony od razu (fbLastSendMillis = 0)
+    [OK] cykl 2: cmd2 wykonana, potwierdzona, gniazdo puste
+    [OK] po udanych cyklach brak zaleglego ACK
+    [OK] DELETE nieudany: komenda wykonana, ACK wyslany, gniazdo nadal pelne, bez flagi zaleglego ACK
+    [OK] duplicate: ponowny ACK + DELETE, komenda NIE wykonana drugi raz
+    [OK] ACK nieudany: komenda wykonana, gniazdo skasowane, g_fbAckZalegly = true
+    [OK] ACK nieudany: return przed wymuszeniem statusu (jak w 3.58.37 przy bledzie ACK)
+    [OK] pusty cykl: zalegly ACK wyslany, flaga zdjeta, komenda NIE wykonana drugi raz
+    [OK] kolejny pusty cykl: nic sie nie dzieje
+    [OK] ACK+DELETE nieudane: flaga zaleglego nieustawiona (gniazdo pelne, duplicate zalatwi)
+    [OK] nastepny cykl: duplicate -> DELETE + ACK, bez ponownego wykonania
+    [OK] zly token: nic nie wykonano, brak ACK
+    [OK] komenda odrzucona: NACK (ok=false, error) i gniazdo skasowane
+    [OK] puste gniazdo bez zaleglego ACK: nic
+    [OK] wczytajUstawienia: tryb 2 (Ciagly PI) i wyprzedzenie 10 przezywaja restart
+    [OK] wczytajUstawienia: tryb 1 zostaje 1
+    [OK] wczytajUstawienia: smieci w NVS (tryb 3, wyprzedzenie 121) -> domyslne 0 / 30
+    test_komendy_fb 3.58.38: bledow 0
+    [ASan+UBSan] test_komendy_fb 3.58.38: bledow 0
+
+=== B. WWW (node --check), znaczniki 3.58.38, bloki nietkniete = 3.58.37 ===
+    wyciete: <script> PWA (417872 B), <script> strona WWW (137622 B, 1 blokow)
+    [OK] node --check: <script> panelu PWA bez bledow skladni
+    [OK] node --check: <script> strony WWW bez bledow skladni
+    [OK] FIRMWARE_VERSION = "v3.58.38"
+    [OK] naglowek i historia zmian 3.58.38
+    [OK] wczytajUstawienia: straznik trybu regulatora > 2 (PI przezywa restart)
+    [OK] flaga g_fbAckZalegly zadeklarowana raz
+    [OK] checkFirebaseCommands: wykonaj -> DELETE /piec/cmd -> ACK (w tej kolejnosci)
+    [OK] checkFirebaseCommands: ACK w 2 miejscach (zalegly przy pustym gniezdzie + po DELETE), brak ACK przed DELETE
+    [OK] zalegly ACK: ustawiany tylko po udanym DELETE, ponawiany przy pustym gniezdzie, kasowany po udanym ACK
+    [OK] zalegly ACK sprawdzany PRZED parsowaniem komendy (galaz "null")
+    [OK] od FIRMWARE_VERSION do lastFirebaseCmdId identyczne z 3.58.37
+    [OK] od lastFirebaseCmdText do sendStatusToFirebase (nastawy, ustawParametrPieca, regulatory 0-1-2, serwa, WWW, Telegram, spool, telemetria, wykonajKomendePanelu, dziennik nastaw) identyczne z 3.58.37
+    [OK] sendStatusToFirebase, fbSendCommandAck identyczne z 3.58.37
+    [OK] od konca checkFirebaseCommands do konca pliku (tgTaskFn, wczytajUstawienia, setup/loop) identyczne z 3.58.37 poza straznikiem trybu
+    [OK] ustawParametrPieca identyczne z 3.58.37
+    [OK] WWW (PWA) bajt w bajt jak 3.58.37
+    [OK] patch: 8 kawalkow (naglowek, wersja, flaga, puste gniazdo, duplicate, DELETE, ACK, straznik), kazdy oznaczony 3.58.38 (ok)
+
+=== B2. generator, patch, SHA ===
+    [OK] zastosuj_zmiany.py(3.58.37) == src/main_centrala.cpp (bajt w bajt)
+    [OK] 3.58.37 + patch == src/main_centrala.cpp (bajt w bajt)
+    [OK] SHA256SUMS.txt
+
+WSZYSTKO OK

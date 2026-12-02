@@ -1246,6 +1246,12 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
         return try {
             val ack = Rtdb.sendCommand(cmdId, command)
             val latency = ((System.nanoTime() - t0) / 1_000_000).toInt()
+            if (Rtdb.lastCommandResent == command) {
+                // [0.31.128 ZGUBIONA-KOMENDA] gniazdo /piec/cmd zostało skasowane/nadpisane zanim centrala
+                // przeczytała komendę (remove poprzedniej komendy albo heartbeat) — poszła drugi raz.
+                addLog("CMD_RETRY", "Komenda zgubiona w /piec/cmd (brak ACK, gniazdo puste) — wysłano ponownie: $commandLabel", "warn")
+                Rtdb.clearCommandResent()
+            }
             when {
                 ack == null -> {
                     showToast(commandLabel, "Brak potwierdzenia sterownika — stan nie został zmieniony lokalnie", "warn")

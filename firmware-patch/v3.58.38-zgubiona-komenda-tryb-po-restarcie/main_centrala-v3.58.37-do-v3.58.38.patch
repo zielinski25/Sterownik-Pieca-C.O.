@@ -1,0 +1,120 @@
+--- a/src/main_centrala.cpp
++++ b/src/main_centrala.cpp
+@@ -1,3 +1,27 @@
++// FIRMWARE_VERSION v3.58.37 -> v3.58.38 (2026-12-02) — DWIE POPRAWKI: zgubiona komenda w /piec/cmd + tryb PI tracony po restarcie.
++//
++// [v3.58.38 ZGUBIONA-KOMENDA] — 2026-12-02
++// Objaw (uzytkownik, aplikacja 0.31.127): „zmienie Wyprzedzenie z 20 na 10, patrze za chwile — znow jest 20”.
++// Przyczyna: /piec/cmd to JEDNO gniazdo. checkFirebaseCommands() po wykonaniu komendy robil: (1) ACK do /piec/ack,
++// (2) DELETE /piec/cmd. Aplikacja widzi ACK (odpytuje /piec/ack co 300 ms) i NATYCHMIAST wpisuje do gniazda
++// nastepna komende, ktora czekala w kolejce (druga nastawa z rzedu, np. „Kat klapy 81” a potem „Wyprzedzenie 10”).
++// Spozniony DELETE z kroku (2) kasowal ja NIEPRZECZYTANA: brak ACK, aplikacja po 15 s zdejmowala echo i pokazywala
++// stara wartosc ze statusu. Ten sam mechanizm mogl skasowac komende wpisana tuz po heartbeacie podglad_wl.
++//   - Kolejnosc odwrocona: wykonaj -> DELETE /piec/cmd -> ACK. Aplikacja dostaje ACK dopiero, gdy gniazdo jest juz
++//     puste, wiec jej nastepna komenda nie ma czego „zlapac”. Dotyczy tez sciezki duplicate (ponowny ACK).
++//   - Gdy DELETE sie udal, a ACK nie (siec): flaga g_fbAckZalegly — przy nastepnym cyklu z pustym gniazdem ACK jest
++//     ponawiany (wczesniej gwarantowal to sam duplikat komendy w gniezdzie; teraz gniazdo juz jest puste).
++//     Komenda NIE jest wykonywana drugi raz.
++//   - Para: Android 0.31.128 (po ACK czeka, az gniazdo bedzie puste; przy braku ACK i pustym gniezdzie wysyla
++//     komende ponownie) — dziala tez ze starsza centrala.
++//
++// [v3.58.38 TRYB-PI-PO-RESTARCIE] — 2026-12-02
++// Przyczyna: wczytajUstawienia() ma od 3.58.30 straznik „if (trybRegSerw > 1) trybRegSerw = 0”. 3.58.34 dodalo tryb 2 (PI),
++// ale straznika nie podniesiono — po KAZDYM restarcie/OTA tryb „Ciagly PI” wracal w RAM do 0 (Podstawowy), choc NVS dalej
++// trzymal 2 (status pokazywal Podstawowy, trzeba bylo PI wybierac na nowo; klapa stala na 180 przez caly dzien 02.12 do 15:40).
++//   - Straznik: „> 2”. Nic poza tym.
++// Bez zmian: regulatory (0/1/2), serwa, pompa, alarmy, spool, rekord telemetrii, status, /ustaw, WWW, Telegram, dziennik nastaw.
++//
+ // FIRMWARE_VERSION v3.58.36 -> v3.58.37 (2026-12-02) — POWIETRZE REGULATORA PI NA WYKRESIE: pole "zd_u" w rekordzie telemetrii 1 min.
+ //
+ // [v3.58.37 POWIETRZE-PI-WYKRES] — 2026-12-02
+@@ -7311,7 +7335,7 @@
+ // falszywie; tutaj celowo stala kompilacyjna, zeby tego uniknac).
+ // v1.1.0: system logow FS (log_krytyczny.txt, logCircularTrimA, priorytet
+ // log_a/log_b) + interlock AUTO — pelny opis w CHANGELOG na samej gorze pliku.
+-static const char* FIRMWARE_VERSION = "v3.58.37";
++static const char* FIRMWARE_VERSION = "v3.58.38";
+ 
+ // ════════════════════════════════════════════════════════
+ // [PUNKT 6 — Telegram] Bot statusu/sterowania, wzorowany na architekturze
+@@ -7908,6 +7932,7 @@
+ // przez 32-bitowe toInt() na Date.now(). cmdId jest tekstem bezpiecznym dla
+ // ścieżki RTDB. Timestamp "ts" zostaje w payloadzie wyłącznie pomocniczo.
+ String              lastFirebaseCmdId = "";
++bool                g_fbAckZalegly = false;   // [v3.58.38] DELETE /piec/cmd sie udal, ACK nie — ponow ACK przy pustym gniezdzie (bez ponownego wykonania)
+ String              lastFirebaseCmdText = "";
+ bool                lastFirebaseCmdOk = false;
+ String              lastFirebaseCmdError = "";
+@@ -48807,7 +48832,15 @@
+   FB_NET_SUCCESS();
+ 
+   String body = String(fbCmdResult.c_str());
+-  if (body == "null" || body.length() < 5) return;   // brak oczekujacej komendy
++  if (body == "null" || body.length() < 5) {         // brak oczekujacej komendy
++    if (g_fbAckZalegly && lastFirebaseCmdId.length() > 0) {   // [v3.58.38] komenda juz skasowana, ACK jeszcze nie doszedl
++      if (fbSendCommandAck(lastFirebaseCmdId, lastFirebaseCmdText, lastFirebaseCmdOk, lastFirebaseCmdError)) {
++        g_fbAckZalegly = false;
++        zapiszLog(String(F("tag=FB-CMD lvl=INFO zdarzenie=ack_zalegly_wyslany cmdId=")) + lastFirebaseCmdId);
++      }
++    }
++    return;
++  }
+ 
+   // [FB-TURBO, 2026-09-25] Payload istnieje = ktos WLASNIE napisal do
+   // /piec/cmd (w normalnym stanie sciezka jest pusta — poprzednia komenda
+@@ -48896,7 +48929,7 @@
+   // spróbuj ponownie usunąć /piec/cmd.
+   if (cmdId == lastFirebaseCmdId) {
+     zapiszLog(String(F("tag=FB-CMD lvl=INFO zdarzenie=duplicate cmdId=")) + cmdId + " akcja=retry_ack");
+-    if (!fbSendCommandAck(lastFirebaseCmdId, lastFirebaseCmdText, lastFirebaseCmdOk, lastFirebaseCmdError)) return;
++    // [v3.58.38] ACK dopiero po DELETE (nizej) — jak w sciezce normalnej.
+   } else {
+     lastFirebaseCmdId = cmdId;
+     lastFirebaseCmdText = cmd;
+@@ -48915,12 +48948,13 @@
+     lastFirebaseCmdError = wynikBlad;
+   }
+ 
+-    // ACK dopiero po wykonaniu/zwalidowaniu komendy.
+-    if (!fbSendCommandAck(lastFirebaseCmdId, lastFirebaseCmdText, lastFirebaseCmdOk, lastFirebaseCmdError)) return;
++    // [v3.58.38 ZGUBIONA-KOMENDA] ACK przeniesiony ZA DELETE (patrz nizej). Bylo: ACK tutaj, DELETE potem —
++    // aplikacja po ACK od razu wpisywala nastepna komende do /piec/cmd, a spozniony DELETE ja kasowal.
+   }
+ 
+-  // DELETE /piec/cmd — usun komende dopiero po udanym ACK.
+-  // ponownie przy nastepnym pollingu.
++  // DELETE /piec/cmd — usun komende PRZED ACK ([v3.58.38]; wczesniej po ACK). Gdy DELETE sie nie uda,
++  // komenda zostaje w gniezdzie i nastepny cykl trafi w sciezke duplicate (bez ponownego wykonania).
++  bool fbCmdUsunieta = false;   // [v3.58.38]
+   {
+     g_fbDelResult = AsyncResult{};
+     AsyncResult& fbDelResult = g_fbDelResult;
+@@ -48948,9 +48982,19 @@
+       // uruchamiania sprzętu.
+     } else {
+       DLOGF(DC_FIREBASE, DL_INFO, "FB-CMD zdarzenie=delete_ok t=%lums", (unsigned long)(millis() - _tDel));
++      fbCmdUsunieta = true;
+     }
+   }
+ 
++  // [v3.58.38] ACK po DELETE. Gdy DELETE nie wyszedl — ACK i tak wysylamy (aplikacja nie czeka w nieskonczonosc),
++  // a komenda w gniezdzie wroci jako duplicate i DELETE zostanie ponowiony. Gdy ACK nie wyszedl, a gniazdo jest
++  // juz puste — g_fbAckZalegly: ponowienie ACK przy nastepnym cyklu z pustym gniazdem.
++  if (!fbSendCommandAck(lastFirebaseCmdId, lastFirebaseCmdText, lastFirebaseCmdOk, lastFirebaseCmdError)) {
++    g_fbAckZalegly = fbCmdUsunieta;
++    return;
++  }
++  g_fbAckZalegly = false;
++
+   // [FIX-LATENCY, 2026-09-13] Komenda zostala wlasnie wykonana (gdybysmy
+   // tu nie dotarli, funkcja juz dawno by wrocila - patrz wczesniejsze
+   // "return" przy braku/bledzie komendy). Bez tego appka dowiadywala sie o
+@@ -52411,7 +52455,7 @@
+   if (Skok_Syberka == 255 || Skok_Syberka > 100) Skok_Syberka = 5;
+   if (katMaxKlapy < KAT_MAX_KLAPY_MIN || katMaxKlapy > KAT_MAX_KLAPY_MAX) katMaxKlapy = KAT_MAX_KLAPY_DOMYSLNY;             // [v3.58.29]
+   if (katMinSyberka > KAT_MIN_SYBERKA_MAX) katMinSyberka = KAT_MIN_SYBERKA_DOMYSLNY;                                           // [v3.58.29]
+-  if (trybRegSerw > 1) trybRegSerw = TRYB_REG_SERW_DOMYSLNY;                                                                   // [v3.58.30]
++  if (trybRegSerw > 2) trybRegSerw = TRYB_REG_SERW_DOMYSLNY;                                                                   // [v3.58.30] [v3.58.38] 2 = PI (bylo > 1: PI ginal po restarcie)
+   if (wyprzedzenieServo > WYPRZEDZENIE_SERVO_MAX) wyprzedzenieServo = WYPRZEDZENIE_SERVO_DOMYSLNE;                             // [v3.58.30]
+   if (minOdstepServo < MIN_ODSTEP_SERVO_MIN || minOdstepServo > MIN_ODSTEP_SERVO_MAX) minOdstepServo = MIN_ODSTEP_SERVO_DOMYSLNY; // [v3.58.30]
+   // [v3.31.24 SERVO-UNITS] pozycjaKlapa/pozycjaSyberek to FIZYCZNE KATY

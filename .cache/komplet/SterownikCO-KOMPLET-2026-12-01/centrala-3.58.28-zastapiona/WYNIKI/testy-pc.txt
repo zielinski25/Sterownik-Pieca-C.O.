@@ -1,0 +1,45 @@
+=== A. g++: prog Trociniaka + zatrzask pompy w telemetrii (wycinki z /home/user/Sterownik-Pieca-C.O./firmware-patch/v3.58.28-trociniak-prog-40/src/main_centrala.cpp) ===
+    zapisano /tmp/centrala_35828_test/prog_wycinek.h (14 linii)
+    zapisano /tmp/centrala_35828_test/telemetria_wycinek.h (27 linii)
+    TROCINIAK-PROG: 27 sprawdzen, 0 bledow
+    [ASan+UBSan] TROCINIAK-PROG: 27 sprawdzen, 0 bledow
+    TELEMETRIA-POMPA: 15 sprawdzen, 0 bledow
+
+=== B. WWW (node --check), znaczniki 3.58.27/3.58.28, parametr wszedzie, plik = 3.58.27 + patch ===
+    wyciete: <script> (413493 B)
+    [OK] node --check: caly <script> WWW bez bledow skladni
+    [OK] FIRMWARE_VERSION = "v3.58.28"
+    [OK] naglowek i historia zmian 3.58.28 (+ 3.58.27)
+    [OK] tempMinTrociniak = 40 (domyslny 40), zakres 20-60, histereza 2 C
+    [OK] WWW: demo i opis strategii mowia 40 °C
+    [OK] NVS "tempMinTroc" (<= 15 znakow): zapis w ustawParametrPieca, odczyt w wczytajUstawieniach
+    [OK] ustawParametrPieca: galaz tempMinTrociniak (walidacja 20-60) — wspolna dla /api/ustawienia-set i Firebase "ustaw"
+    [OK] /api/ustawienia-get i /piec/status (ja) zawieraja tempMinTrociniak
+    [OK] log ustawien zawiera tempMinTrociniak
+    [OK] WWW: pole Temp MIN cyklu w Ustawieniach, w oknie Pompa na pulpicie i w panelu (numInput)
+    [OK] WWW: numericRules/integerKeys/stan znaja tempMinTrociniak
+    [OK] Wybor 1: decyzja przez trociniakBlokadaZimna(), bez TEMP_MIN_POMPY/HISTEREZA_POMPY
+    [OK] Wybor 1: przy wejsciu w blokade pompa STOP + reset cyklu, log blokada_zimna/zwolniona
+    [OK] Wybor 3 (Auto) i rozpalanie nadal na TEMP_MIN_POMPY = 55
+    [OK] zatrzask pompy: deklaracja, ustawienie w pompaUstaw(), uzycie i kasowanie przy probce (4 wystapienia)
+    [OK] mieszadlo (3.58.25), bit mieszadla (3.58.24) i ikona (3.58.26) nietkniete
+    [OK] znaczniki [v3.58.27 przy kazdej zmianie (14)
+    [OK] 3.58.27 + patch = ten plik (SHA c93053880080b5e58a0ef9a4028add2663b8e65990d611712702ed1377bf99bd)
+    [OK] usuniete linie (5) = wylacznie linie z dawnym 30
+    [OK] kazda dodana linia kodu zawiera 40 (5 dodanych, 0 obcych)
+
+=== C. testy paczek 3.58.26 (ikona) i 3.58.25 (warunek trocin) na tym pliku ===
+        IKONA-TROCINIAK: 31 sprawdzen, 0 bledow
+        BLAD: naglowek i historia zmian 3.58.26
+        BLAD: SHA po patchu 19f546c34576d706758d83be6a9e34db97bff90de1ada026c16c792f23004a69, plik 98ca920e621f8a7c8752f962aaf4dff00c566f413f7b2bbf05381eb684c707ca
+        BLAD: poza HTML i naglowkiem plik identyczny z 3.58.25 (zero zmian w sterowaniu)
+            MIESZADLO-TROCINY-PRACA: 19 sprawdzen, 0 bledow
+            BLAD: naglowek i historia zmian 3.58.25
+            BLAD: TEMP_MIN_POMPY: 5 linii kodu (stala, pompa x3, koniec podfazy Rozpalania) — pompa / Wybor 3 bez zmian
+            BLAD: SHA po patchu 07550ac6a97c37cc30b241ffe602b103e0b3e9139955194e285a348bced69045, plik be737772e60a7753f56991860e50a50097d6ebd5512b1d550d81ccb8ad8af6ea
+            BLAD: HTML strony WWW identyczny jak w 3.58.24
+            BLAD: kazda dodana linia kodu dotyczy warunku trocin (93 linii)
+        BLAD: testy 3.58.25 (A=1, A24=0, niezaliczen 6, dopuszczalnych 5)
+    [OK] 3.58.26: ikona 31/31 + node --check + ILU/czujnik/warunek trocin; 3.58.25: warunek trocin 19/19; 10 niezaliczen i wszystkie sa skutkiem celowych zmian 3.58.27/28 (naglowek, SHA, Wybor 1 bez TEMP_MIN_POMPY)
+
+WSZYSTKO OK

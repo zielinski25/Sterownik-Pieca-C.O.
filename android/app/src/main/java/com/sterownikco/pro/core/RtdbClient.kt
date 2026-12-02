@@ -293,8 +293,37 @@ object Rtdb {
         }
     }
 
-    /** `POST /piec/cmd.json` + oczekiwanie na `GET /piec/ack.json` (max 12 s). */
+    /**
+     * `POST /piec/cmd.json` + oczekiwanie na `GET /piec/ack.json` (max 12 s).
+     *
+     * [0.31.128 ZGUBIONA-KOMENDA] `/piec/cmd` to JEDNO gniazdo. Centrala (≤ 3.58.37) po wykonaniu
+     * komendy najpierw pisze `/piec/ack`, a dopiero POTEM kasuje `/piec/cmd`. Jeśli aplikacja
+     * zobaczyła ACK i natychmiast wpisała NASTĘPNĄ komendę (druga nastawa z rzędu — czekała
+     * na mutexie), to spóźniony `remove` centrali kasował ją nieprzeczytaną: brak ACK, nastawa
+     * „wracała" do starej wartości po 15 s echa. Dlatego:
+     *  1. po ACK czekamy (≤ 4 s), aż gniazdo `/piec/cmd` będzie puste — dopiero wtedy
+     *     zwalniamy mutex i następna komenda może wejść;
+     *  2. gdy ACK nie przyszedł w 12 s, sprawdzamy gniazdo: jeśli naszej komendy już tam nie ma
+     *     (ktoś ją nadpisał / skasował bez ACK) — wysyłamy ją JESZCZE RAZ z nowym id (wszystkie
+     *     komendy panelu są idempotentne: „ustaw X na wartość"), jeśli nadal tam leży — centrala
+     *     po prostu nie odpowiada i zwracamy null jak dotąd.
+     */
     suspend fun sendCommand(id: String, cmd: String): Ack? = commandSendMutex.withLock {
+        var ack = sendCommandOnce(id, cmd)
+        if (ack == null && !commandSlotHolds(id)) {
+            lastCommandResent = cmd
+            ack = sendCommandOnce(makeFireCmdId(), cmd)
+        }
+        if (ack != null) waitCommandSlotEmpty()
+        ack
+    }
+
+    /** Ostatnia komenda wysłana ponownie po zgubieniu w gnieździe (diagnostyka, log aplikacji). */
+    @Volatile var lastCommandResent: String? = null
+        private set
+    fun clearCommandResent() { lastCommandResent = null }
+
+    private suspend fun sendCommandOnce(id: String, cmd: String): Ack? {
         val body = JSONObject().put("id", id).put("cmd", cmd).put("token", cmdToken).put("ts", System.currentTimeMillis())
         val p = patch("/piec/cmd.json", body)
         if (!p.ok) throw java.io.IOException(p.error ?: "błąd wysyłki")
@@ -305,13 +334,33 @@ object Rtdb {
                 if (a.ok && a.body.isNotBlank()) {
                     val j = JSONObject(a.body)
                     if (j.optString("cmdId") == id && j.opt("ok") is Boolean) {
-                        return@withLock Ack(j.getBoolean("ok"), j.optString("error").ifEmpty { "błąd" })
+                        return Ack(j.getBoolean("ok"), j.optString("error").ifEmpty { "błąd" })
                     }
                 }
             } catch (e: Exception) { /* continue */ }
             delay(ACK_POLL_MS)
         }
-        null
+        return null
+    }
+
+    /** true = w `/piec/cmd` nadal leży komenda o tym id (centrala jej nie odczytała); przy błędzie sieci zakładamy, że leży. */
+    private suspend fun commandSlotHolds(id: String): Boolean = try {
+        val r = get("/piec/cmd.json")
+        if (!r.ok) true
+        else if (r.body.isBlank() || r.body == "null") false
+        else JSONObject(r.body).optString("id") == id
+    } catch (e: Exception) { true }
+
+    /** Po ACK: poczekaj (≤ 4 s), aż centrala skasuje `/piec/cmd`, żeby jej `remove` nie trafił w następną komendę. */
+    private suspend fun waitCommandSlotEmpty() {
+        val start = System.currentTimeMillis()
+        while (System.currentTimeMillis() - start < 4_000) {
+            try {
+                val r = get("/piec/cmd.json")
+                if (r.ok && (r.body.isBlank() || r.body == "null")) return
+            } catch (e: Exception) { /* spróbuj jeszcze raz */ }
+            delay(ACK_POLL_MS)
+        }
     }
 
     data class Ack(val ok: Boolean, val error: String)
