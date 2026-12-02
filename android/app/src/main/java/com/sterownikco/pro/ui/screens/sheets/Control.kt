@@ -441,12 +441,47 @@ fun SerwoSheet(m: AppModel) {
             }
         }
     }
-    SectionHeader("Automatyka (tryb Auto)")
+    // [0.31.125] nastawy pokazywane wg trybu regulatora (centrala 3.58.35 robi to samo w Telegramie i na WWW): najpierw tryb,
+    // pod nim tylko te nastawy, które ten tryb czyta. Wartości schowanych nastaw zostają w centrali i wracają po zmianie trybu.
+    // Brak pola trybRegSerw w JSON (starsza centrala) -> pokaż wszystko.
+    val tryb = if (S.hasData("trybRegSerw")) S.trybRegSerw else -1
+    fun uzywana(pole: String) = regNastawaUzywana(pole, tryb)
+    // [0.31.119] regulator zdarzeniowy (centrala 3.58.30): co minutę trend + przewidywanie, korekta czujnika na pionie,
+    // jeden krok i przerwa. Starsza centrala nie zgłasza pól -> wiersze "brak odczytu" / kwadracik "?".
+    SectionHeader("Regulator i automatyka (tryb Auto)")
+    // [0.31.124] trzy tryby (centrala 3.58.34): 0 jak dawniej, 1 zdarzeniowy (krok + przerwa), 2 PI na powietrzu (ciągłe
+    // sterowanie: ile powietrza ma dostać piec, a kąty klapy i syberka wychodzą z geometrii; kroki/histereza/mnożnik bez znaczenia).
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        RowLabel(
+            "Tryb regulatora",
+            when (S.trybRegSerw) {
+                2 -> "PI na powietrzu: co minutę dokręca „ile powietrza” płynnie, serwa ruszają gdy cel różni się o ≥ 10°, nie częściej niż co 5 min (centrala ≥ 3.58.34)."
+                1 -> "Zdarzeniowy: co minutę trend + przewidywanie, jeden krok (skok klapy/syberka), potem przerwa „minimalny odstęp”."
+                else -> "Jak dawniej: ruch tylko przy zmianie fazy pompy."
+            }
+        ) { if (!S.hasData("trybRegSerw")) Pill("?", Pal.TextDim, Pal.Surface2) }
+        Seg(listOf(0 to "Jak dawniej", 1 to "Zdarzeniowy", 2 to "PI powietrze"), current = tryb) { v ->
+            m.commitNum("Tryb regulatora", "trybRegSerw", 0, 2, v)
+        }
+        val schowane = REG_NASTAWY_OPIS.filter { !uzywana(it.first) }.map { it.second }
+        if (schowane.isNotEmpty()) {
+            Text(
+                "Poniżej tylko nastawy używane w tym trybie. Bez znaczenia tutaj (schowane, wrócą po zmianie trybu): ${schowane.joinToString(", ")}.",
+                style = Txt.note.copy(fontSize = 9.5.sp), color = Pal.TextDim
+            )
+        }
+    }
     NumRow("Temperatura zadana pieca", "°C — punkt odniesienia serwa", S.tempZadServo, 0, 100, known = S.hasData("tempZadServo")) { v ->
         m.commitNum("Temperatura zadana pieca", "tempZadServo", 0, 100, v)
     }
-    NumRow("Histereza", "°C — pasmo bez reakcji", S.histerServo, 0, 50, known = S.hasData("histerServo")) { v ->
+    if (uzywana("histerServo")) NumRow("Histereza", "°C — pasmo bez reakcji", S.histerServo, 0, 50, known = S.hasData("histerServo")) { v ->
         m.commitNum("Histereza", "histerServo", 0, 50, v)
+    }
+    if (uzywana("wyprzedzenieServo")) NumRow("Wyprzedzenie", if (tryb == 2) "min — o ile do przodu przewidywać temperaturę (przy PI zalecane 10)" else "min — o ile do przodu przewidywać temperaturę (0 = bez przewidywania; zalecane 30)", S.wyprzedzenieServo, 0, 120, known = S.hasData("wyprzedzenieServo")) { v ->
+        m.commitNum("Wyprzedzenie", "wyprzedzenieServo", 0, 120, v)
+    }
+    if (uzywana("minOdstepServo")) NumRow("Minimalny odstęp ruchów", "min — po ruchu serwa regulator czeka co najmniej tyle (zalecane 15)", S.minOdstepServo, 1, 60, known = S.hasData("minOdstepServo")) { v ->
+        m.commitNum("Minimalny odstęp ruchów", "minOdstepServo", 1, 60, v)
     }
     // [0.31.118] zakres roboczy serw (centrala 3.58.29); starsza centrala nie zgłasza pól -> wiersze "brak odczytu"
     NumRow("Kąt klapy = 100 %", "° serwa — koniec zakresu roboczego klapy (180 = jak dawniej). Klapa 16×7 cm na sznurku: 36 ≈ połowa powietrza, 72 ≈ 90 %, 81 = pełny otwór — pilnuj luzu sznurka", S.katMaxKlapy, 10, 180, known = S.hasData("katMaxKlapy")) { v ->
@@ -455,41 +490,17 @@ fun SerwoSheet(m: AppModel) {
     NumRow("Kąt syberka = 0 %", "° serwa — dolna granica syberka w Auto (0 = jak dawniej; 45 = pół-motylek niżej nie dusi)", S.katMinSyberka, 0, 80, known = S.hasData("katMinSyberka")) { v ->
         m.commitNum("Kąt syberka = 0 %", "katMinSyberka", 0, 80, v)
     }
-    NumRow("Skok klapy", "% zakresu roboczego na jedno wywołanie", S.skokKlapy, 1, 100, known = S.hasData("skokKlapy")) { v ->
+    if (uzywana("skokKlapy")) NumRow("Skok klapy", "% zakresu roboczego na jedno wywołanie", S.skokKlapy, 1, 100, known = S.hasData("skokKlapy")) { v ->
         m.commitNum("Skok klapy", "skokKlapy", 1, 100, v)
     }
-    NumRow("Skok syberka", "% zakresu roboczego na jedno wywołanie", S.skokSyberka, 1, 100, known = S.hasData("skokSyberka")) { v ->
+    if (uzywana("skokSyberka")) NumRow("Skok syberka", "% zakresu roboczego na jedno wywołanie", S.skokSyberka, 1, 100, known = S.hasData("skokSyberka")) { v ->
         m.commitNum("Skok syberka", "skokSyberka", 1, 100, v)
     }
-    NumRow("Odchylenie przyspieszające", "°C — powyżej: krok × mnożnik", S.odchylTemp, 1, 50, known = S.hasData("odchylTemp")) { v ->
+    if (uzywana("odchylTemp")) NumRow("Odchylenie przyspieszające", "°C — powyżej: krok × mnożnik", S.odchylTemp, 1, 50, known = S.hasData("odchylTemp")) { v ->
         m.commitNum("Odchylenie przyspieszające", "odchylTemp", 1, 50, v)
     }
-    NumRow("Mnożnik korekty", "Mnożnik kroku przy dużym odchyleniu", S.mnoznik, 1, 10, known = S.hasData("mnoznik")) { v ->
+    if (uzywana("mnoznik")) NumRow("Mnożnik korekty", "Mnożnik kroku przy dużym odchyleniu", S.mnoznik, 1, 10, known = S.hasData("mnoznik")) { v ->
         m.commitNum("Mnożnik korekty", "mnoznik", 1, 10, v)
-    }
-    // [0.31.119] regulator zdarzeniowy (centrala 3.58.30): co minutę trend + przewidywanie, korekta czujnika na pionie,
-    // jeden krok i przerwa. Starsza centrala nie zgłasza pól -> wiersze "brak odczytu" / kwadracik "?".
-    SectionHeader("Regulator (centrala ≥ 3.58.30)")
-    // [0.31.124] trzy tryby (centrala 3.58.34): 0 jak dawniej, 1 zdarzeniowy (krok + przerwa), 2 PI na powietrzu (ciągłe
-    // sterowanie: ile powietrza ma dostać piec, a kąty klapy i syberka wychodzą z geometrii; kroki/histereza/mnożnik bez znaczenia).
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        RowLabel(
-            "Tryb regulatora",
-            when (S.trybRegSerw) {
-                2 -> "PI na powietrzu: co minutę dokręca „ile powietrza” płynnie, serwa ruszają gdy cel różni się o ≥ 10°, nie częściej niż co 5 min. Histereza, skoki, odchylenie i mnożnik nie mają tu znaczenia (centrala ≥ 3.58.34)."
-                1 -> "Zdarzeniowy: co minutę trend + przewidywanie, jeden krok (skok klapy/syberka), potem przerwa „minimalny odstęp”."
-                else -> "Jak dawniej: ruch tylko przy zmianie fazy pompy."
-            }
-        ) { if (!S.hasData("trybRegSerw")) Pill("?", Pal.TextDim, Pal.Surface2) }
-        Seg(listOf(0 to "Jak dawniej", 1 to "Zdarzeniowy", 2 to "PI powietrze"), current = if (S.hasData("trybRegSerw")) S.trybRegSerw else -1) { v ->
-            m.commitNum("Tryb regulatora", "trybRegSerw", 0, 2, v)
-        }
-    }
-    NumRow("Wyprzedzenie", "min — o ile do przodu przewidywać temperaturę (0 = bez przewidywania; zalecane 30)", S.wyprzedzenieServo, 0, 120, known = S.hasData("wyprzedzenieServo")) { v ->
-        m.commitNum("Wyprzedzenie", "wyprzedzenieServo", 0, 120, v)
-    }
-    NumRow("Minimalny odstęp ruchów", "min — po ruchu serwa regulator czeka co najmniej tyle (zalecane 15)", S.minOdstepServo, 1, 60, known = S.hasData("minOdstepServo")) { v ->
-        m.commitNum("Minimalny odstęp ruchów", "minOdstepServo", 1, 60, v)
     }
     // [0.31.120] Diagnostyka regulatora ze statusu "zd" (centrala ≥ 3.58.33 wysyła ją do Firebase; wcześniej tylko LAN /api/status).
     if (S.hasData("zd")) {
@@ -678,3 +689,21 @@ fun CzasSheet(m: AppModel) {
         modifier = Modifier.fillMaxWidth(), onClick = { m.rtcSync() }
     )
 }
+
+// [0.31.125] Które nastawy regulatora serw mają znaczenie w danym trybie — TA SAMA tabela co w centrali 3.58.35
+// (C++ nastawaRegUzywana, JS regNastawaUzywana). tryb: 0 jak dawniej, 1 zdarzeniowy, 2 PI; inny/nieznany -> wszystko widoczne.
+internal fun regNastawaUzywana(pole: String, tryb: Int): Boolean {
+    if (tryb !in 0..2) return true
+    return when (pole) {
+        "wyprzedzenieServo" -> tryb >= 1
+        "minOdstepServo" -> tryb == 1
+        "histerServo", "skokKlapy", "skokSyberka", "odchylTemp", "mnoznik" -> tryb <= 1
+        else -> true
+    }
+}
+
+// nazwy do napisu "schowane: ..." (kolejność jak na ekranie)
+private val REG_NASTAWY_OPIS = listOf(
+    "histerServo" to "histereza", "wyprzedzenieServo" to "wyprzedzenie", "minOdstepServo" to "minimalny odstęp ruchów",
+    "skokKlapy" to "skok klapy", "skokSyberka" to "skok syberka", "odchylTemp" to "odchylenie przyspieszające", "mnoznik" to "mnożnik korekty"
+)
