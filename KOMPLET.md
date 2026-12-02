@@ -3,7 +3,7 @@
 Jedno miejsce z wszystkim, co potrzebne do odtworzenia każdego elementu systemu.
 Źródłem prawdy jest **to repozytorium** (`zielinski25/Sterownik-Pieca-C.O.`, gałąź
 `arena/f170eab1-sterownik-pieca-c-o`, PR #22). **Pełne pakiety (ZIP) są też w repo — folder `pakiety/`** — i na
-Google Drive → `01-Aktualne` (`SterownikCO-KOMPLET-2026-12-02.zip`). Żadnych samych łatek: każda wersja centrali
+Google Drive → `01-Aktualne` (`SterownikCO-KOMPLET-2026-12-02-w15.zip`). Żadnych samych łatek: każda wersja centrali
 to kompletny `src/main_centrala.cpp` + README + CZYTAJ-NAJPIERW + testy (patch jest tylko dodatkiem do przeglądu zmian),
 każda wersja aplikacji to pełny projekt Gradle.
 
@@ -41,7 +41,7 @@ Odtworzono je 28.11 (patrz `android/REKONSTRUKCJA-0.31.101.md`). **Od teraz każ
 wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych łatek.**
 
 ## Linki Google Drive (folder projektu `12mi44TeZFlcVOc8qw1NPBOH5nSP0mHgz`)
-- `01-Aktualne/SterownikCO-KOMPLET-2026-12-02-w15.zip` — ten komplet (wyd. 15; w repo: `pakiety/`) — link w `pakiety/README.md` po wysłaniu
+- `01-Aktualne/SterownikCO-KOMPLET-2026-12-02-w15.zip` — ten komplet (wyd. 15; w repo: `pakiety/`) — https://drive.google.com/file/d/1oBsm7kamIcd8iXObXhH9Q0EC_jpNOBGb/view
 - `01-Aktualne/SterownikCO-KOMPLET-2026-12-02.zip` — poprzedni komplet (wyd. 14) — https://drive.google.com/file/d/10SuG0okNCZRIWafvGN269GhDn0PatqjC/view
 - centrala 3.58.35 (nastawy wg trybu; zawiera 3.58.34 PI) — https://drive.google.com/file/d/1RPtRIw5nFs8LxtMCZxYTP8ycnbeDnisj/view
 - centrala 3.58.34 (regulator PI) — https://drive.google.com/file/d/1yN2beWQ_ChR8J0LTQi9CCMnHQZIv2ZBh/view
