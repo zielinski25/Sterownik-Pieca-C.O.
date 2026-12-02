@@ -28,3 +28,5 @@ Stare pole tekstowe po wysłaniu wracało do starej wartości i czekało na stat
 | 1 | Zdarzeniowy | **Trend** | co minutę trend + przewidywanie, jeden skok, przerwa | gdy temperatura ucieka między cyklami pompy; domyślny do codziennego palenia |
 | 2 | PI powietrze | **Ciągły PI** | co minutę PI dokręca „ile powietrza” o kilka %, serwa dopiero przy ≥ 10° | długie, spokojne palenie (po rozpaleniu); gdy „Trend” za bardzo buja |
 Numery `trybRegSerw 0|1|2` bez zmian — centrala i Telegram nic nie muszą wiedzieć o nowych nazwach.
+
+- Wykresy → lista przebiegów: opisy serii regulatora mówią „Regulator (Trend / Ciągły PI)” zamiast „zdarzeniowy”; chipy są stałe, w trybie Podstawowy linie regulatora są puste.

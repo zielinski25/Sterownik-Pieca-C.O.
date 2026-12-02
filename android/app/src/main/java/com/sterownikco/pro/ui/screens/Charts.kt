@@ -406,10 +406,10 @@ fun ChartSeriesSheet(m: AppModel) {
                     when {
                         s.servo -> "Pozycja serwomechanizmu (%)"
                         s.ch == "mieszadlo" -> "Mieszadło: pionowa kreska = pracowało w tej minucie (centrala ≥ 3.58.24)"
-                        s.ch == "zd_tkor" -> "Regulator zdarzeniowy: kocioł „jak widzi go soft” = czujnik Ogrz. + poprawka artefaktu (kreskowana; centrala ≥ 3.58.33, regulator WŁ)"
-                        s.ch == "zd_tf" -> "Regulator zdarzeniowy: temperatura po filtrze — z niej liczony trend (kropkowana; centrala ≥ 3.58.33)"
-                        s.ch == "zd_pred" -> "Regulator zdarzeniowy: oczekiwana temperatura za „wyprzedzenie” min (kropkowana; centrala ≥ 3.58.33)"
-                        s.ch == "reg_ruch" -> "Regulator zdarzeniowy: pionowa kreska = ruch serw w tej minucie (centrala ≥ 3.58.33)"
+                        s.ch == "zd_tkor" -> "Regulator (Trend / Ciągły PI): kocioł „jak widzi go soft” = czujnik Ogrz. + poprawka artefaktu (kreskowana; centrala ≥ 3.58.33). W trybie Podstawowy linia pusta."
+                        s.ch == "zd_tf" -> "Regulator (Trend / Ciągły PI): temperatura po filtrze — z niej liczony trend (kropkowana; centrala ≥ 3.58.33)"
+                        s.ch == "zd_pred" -> "Regulator (Trend / Ciągły PI): oczekiwana temperatura za „wyprzedzenie” min (kropkowana; centrala ≥ 3.58.33)"
+                        s.ch == "reg_ruch" -> "Regulator (Trend / Ciągły PI): pionowa kreska = ruch serw w tej minucie (centrala ≥ 3.58.33); w Ciągłym PI rzadziej, ale większe kroki"
                         s.group == "pump" -> "Stan pompy: PRACA / STOP"
                         else -> "Kanał telemetryczny (${s.unit})"
                     },
