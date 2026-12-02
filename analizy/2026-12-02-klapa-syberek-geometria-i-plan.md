@@ -94,3 +94,40 @@ nie nastaw W/odstęp/histereza.
   gdy klapa i syberek stoją na granicy zakresu; „Różnica A − B” działa dla serii regulatora; pamięć telefonu trzyma pola
   regulatora po restarcie; jednostki wszędzie °C.
   Build: `cd C:\SterownikCO-git\android; git pull; .\gradlew assembleDebug; copy .\app\build\outputs\apk\debug\app-debug.apk "$env:USERPROFILE\Desktop\SterownikCO-0.31.123-debug.apk"`
+
+## 7. Noc 01/02.12 — pierwszy cykl z klapą 72 (eksport „02”, dane od 01:00; 20:40–00:59 brak w eksportach)
+
+Syberek całą noc 90° (nietknięty — przy domykaniu regulator rusza najpierw klapą). Wszystkie ruchy klapą:
+
+| Czas | Ruch | Klapa ° | Ogrz w tej chwili | Prognoza | Komentarz |
+|---|---|---|---|---|---|
+| 01:06 | ▲ ×2 (mnożnik) | 0 → 46 | 52,8 ↓ | 49,5 | e = −5,5 > odchył 3 → podwójny krok |
+| 01:21 | ▲ | 46 → 72 | 52,8 | 49,7 | pełne otwarcie |
+| 01:21–02:12 | — | 72 | 50–52,8 płasko | | reakcja na otwarcie przyszła dopiero po ~50 min |
+| 02:13–02:20 | — | 72 | **52,5 → 57,0 w 6 min** | | wybuch żaru; szczyt 57,5 (02:21–02:24) |
+| 02:20 | ▼ | 72 → 49 | 57,0 ↑ | 56,6 | słusznie |
+| 02:35 | **▼ ×2 (mnożnik)** | 49 → **3** | **54,0 ↓ (−0,5 °C/min)** | **59,7** | **pod prąd**: czujnik już 15 min spada, a prognoza dalej rośnie |
+| 02:51 | ▲ ×2 | 3 → 49 | 52,5 | 50,7 | naprawa po 02:35 |
+| 03:06 | ▲ | 49 → 72 | 52,8 | 51,6 | pełne otwarcie — i koniec ruchów |
+| 03:06–04:20 | — | 72 | 52,8 → **43,3** | | paliwo się kończy; 04:20–05:09 powrót do 47,8 |
+
+Błąd prognozy na szczycie: o 02:20 zapowiedź na 02:40 = 56,6, było 52,8 (+3,8); o 02:35 zapowiedź na 02:55 = 59,7, było 52,3 (**+7,4**).
+
+**Przyczyna ruchu pod prąd 02:35:** trend `v` liczony regresją z 31 min Tf (EMA 0,2). Po ostrym szczycie Tf i regresja
+„pamiętają” wzrost jeszcze ~15 min — o 02:35 regulator widział +12 °C/h, gdy czujnik spadał −30 °C/h. Opóźnienie
+estymatora trendu ≈ horyzont W, więc prognoza = „to, co działo się 15 min temu, przedłużone o 20 min do przodu”.
+
+**Asymetria pieca:** domknięcie gasi płomień w ~10 min; otwarcie podnosi temperaturę dopiero po ~50 min
+(żar musi się odbudować). Regulator ma kroki symetryczne.
+
+**Dobra wiadomość:** klapa 72 działa — każdy ruch ma widoczny skutek (01.12 przy 36°: żaden).
+
+### Decyzja (jedna zmiana): `mnoznik` 2 → 1
+Oba szkodliwe ruchy nocy były podwójne (01:06 i 02:35). Z mnożnikiem 1 domknięcie 02:35 byłoby 49 → 25°
+(zostaje ~35 % powietrza zamiast 0), dołek płytszy, odbicie mniejsze. Nie dotyka prognozy ani W.
+
+### Do firmware 3.58.34 (propozycja, do decyzji użytkownika)
+1. Trend z krótszego okna (10 min Tkor zamiast 31 min Tf) albo hamulec: **nie domykać, gdy surowy Ogrz spada
+   ≥ 3 min z rzędu** (i symetrycznie nie otwierać, gdy rośnie).
+2. Przy domykaniu krok mniejszy niż przy otwieraniu (asymetria pieca).
+3. Alarm „serwa 100 % + Ogrz < zadana − 5 °C przez 30 min → dołóż” (z 01.12).
