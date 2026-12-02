@@ -1,4 +1,4 @@
-# SterownikCO — KOMPLET (stan na 2.12.2026, wyd. 14)
+# SterownikCO — KOMPLET (stan na 2.12.2026, wyd. 15)
 
 Jedno miejsce z wszystkim, co potrzebne do odtworzenia każdego elementu systemu.
 Źródłem prawdy jest **to repozytorium** (`zielinski25/Sterownik-Pieca-C.O.`, gałąź
@@ -9,9 +9,10 @@ każda wersja aplikacji to pełny projekt Gradle.
 
 | element | wersja | gdzie w repo | gdzie w ZIP-ie KOMPLET | stan na sprzęcie |
 |---|---|---|---|---|
-| Aplikacja Android | **0.31.125** (`com.sterownikco.pro`) | `android/` (+ `pakiety/SterownikCO-Android-0.31.125-PELNY-PROJEKT.zip`) | `android-0.31.125/` | do zbudowania (`assembleDebug`, JDK 21); zakładka Serwa: nastawy pokazywane wg trybu regulatora; zawiera 0.31.121–124 (tryb PI, wykres %, karta REGULATOR TERAZ) |
-| Centrala ESP32-S3 | **v3.58.35** (`main_centrala.cpp`) | `firmware-patch/v3.58.35-nastawy-wg-trybu/` (+ `pakiety/SterownikCO-Centrala-3.58.35-PELNY-PAKIET.zip`) | `centrala-3.58.35/` | dostarczona 2.12 — nastawy wg trybu w Telegramie/WWW/PWA; zawiera 3.58.34 (regulator PI, `trybRegSerw 2`); **nie wgrana** (po wgraniu nic się samo nie zmienia — regulator zostaje w trybie 1); `platformio.ini` bez zmian |
-| Centrala — 3.58.34 | v3.58.34 | `firmware-patch/v3.58.34-regulator-pi/` | `centrala-3.58.34/` | regulator PI na powietrzu; wgranie niepotwierdzone (zastąpiona przez 3.58.35, która ją zawiera) |
+| Aplikacja Android | **0.31.126** (`com.sterownikco.pro`) | `android/` (+ `pakiety/SterownikCO-Android-0.31.126-PELNY-PROJEKT.zip`) | `android-0.31.126/` | do zbudowania (`assembleDebug`, JDK 21); dialog potwierdzenia przed zmianą trybu regulatora + „Więcej → Dziennik nastaw” (Firebase `/piec/ustawienia_log`); zawiera 0.31.121–125 (tryb PI, wykres %, karta REGULATOR TERAZ, nastawy wg trybu) |
+| Centrala ESP32-S3 | **v3.58.36** (`main_centrala.cpp`) | `firmware-patch/v3.58.36-dziennik-nastaw-firebase/` (+ `pakiety/SterownikCO-Centrala-3.58.36-PELNY-PAKIET.zip`) | `centrala-3.58.36/` | dostarczona 2.12 — dziennik nastaw w Firebase, zmiana trybu regulatora w Telegramie tylko przez menu wyboru (+ TAK/NIE przy wyłączeniu), ostrzeżenie Telegram przy każdej zmianie trybu; zawiera 3.58.34 (PI) i 3.58.35 (nastawy wg trybu); **nie wgrana** (po wgraniu nic się samo nie zmienia); `platformio.ini` bez zmian |
+| Centrala — 3.58.35 | v3.58.35 | `firmware-patch/v3.58.35-nastawy-wg-trybu/` | `centrala-3.58.35/` | nastawy wg trybu; nie wgrana (zastąpiona przez 3.58.36, która ją zawiera) |
+| Centrala — 3.58.34 | v3.58.34 | `firmware-patch/v3.58.34-regulator-pi/` | — | regulator PI na powietrzu; wgranie niepotwierdzone (zawarta w 3.58.35/36) |
 | Centrala — 3.58.33 | v3.58.33 | `firmware-patch/v3.58.33-wykres-regulatora/` | `centrala-3.58.33-WGRANA/` | **WGRANA 1.12 ~14:04 OTA** — potwierdzona telemetrią (pola `zd_*`); zawiera 3.58.24–32 |
 | Centrala — 3.58.30–32 | — | `firmware-patch/v3.58.3x-*/` | — | wgrane 1.12 kolejno (regulator zdarzeniowy, Telegram `/nastawy`, przyciski − / +) |
 | Centrala — poprzednia | v3.58.23 | `firmware-patch/v3.58.23-dht22-u2/` | — | wgrana 28.11, zastąpiona |
@@ -40,7 +41,8 @@ Odtworzono je 28.11 (patrz `android/REKONSTRUKCJA-0.31.101.md`). **Od teraz każ
 wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych łatek.**
 
 ## Linki Google Drive (folder projektu `12mi44TeZFlcVOc8qw1NPBOH5nSP0mHgz`)
-- `01-Aktualne/SterownikCO-KOMPLET-2026-12-02.zip` — ten komplet (wyd. 14; w repo: `pakiety/`) — https://drive.google.com/file/d/10SuG0okNCZRIWafvGN269GhDn0PatqjC/view
+- `01-Aktualne/SterownikCO-KOMPLET-2026-12-02-w15.zip` — ten komplet (wyd. 15; w repo: `pakiety/`) — link w `pakiety/README.md` po wysłaniu
+- `01-Aktualne/SterownikCO-KOMPLET-2026-12-02.zip` — poprzedni komplet (wyd. 14) — https://drive.google.com/file/d/10SuG0okNCZRIWafvGN269GhDn0PatqjC/view
 - centrala 3.58.35 (nastawy wg trybu; zawiera 3.58.34 PI) — https://drive.google.com/file/d/1RPtRIw5nFs8LxtMCZxYTP8ycnbeDnisj/view
 - centrala 3.58.34 (regulator PI) — https://drive.google.com/file/d/1yN2beWQ_ChR8J0LTQi9CCMnHQZIv2ZBh/view
 - `01-Aktualne/SterownikCO-KOMPLET-2026-12-01.zip` — poprzedni komplet (wyd. 13)
