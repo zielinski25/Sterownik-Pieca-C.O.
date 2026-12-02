@@ -219,21 +219,20 @@ fun NumRow(
         onCommit(c)
     }
     RowLabel(name, if (pending != null) "Wysyłanie $pending$unitSp… czekam na potwierdzenie centrali" else desc) {
-        NumMiniBtn("−", enabled = known && shown > min) { wyslij(shown - step) }
+        // [0.31.128] bez „−/+” — tylko dotknięcie wartości otwiera listę wyboru (życzenie użytkownika 02.12)
         Box(
-            Modifier.width(64.dp).height(38.dp)
+            Modifier.width(88.dp).height(38.dp)
                 .background(if (pending != null) Pal.rgba(0, 212, 245, .16f) else Pal.Surface2, RoundedCornerShape(9.dp))
                 .border(BorderStroke(1.dp, if (pending != null) Pal.Cyan else Pal.BorderStrong), RoundedCornerShape(9.dp))
                 .clickable(enabled = known) { open = true },
             contentAlignment = Alignment.Center
         ) {
             Text(
-                if (known) "$shown$unitSp" else "—",
+                if (known) "$shown$unitSp ▾" else "—",
                 style = Txt.inp.copy(fontSize = 13.sp, textAlign = TextAlign.Center),
                 color = if (!known) Pal.TextDim else if (pending != null) Pal.Cyan else Pal.White
             )
         }
-        NumMiniBtn("+", enabled = known && shown < max) { wyslij(shown + step) }
     }
     if (open) {
         NumPickerDialog(name, desc, shown, min, max, step, unitSp, onDismiss = { open = false }) { v ->
@@ -243,7 +242,7 @@ fun NumRow(
     }
 }
 
-/** Krok dla „−/+” i listy wyboru: 1 (zakres ≤ 300), 5 (≤ 1000), 10 (np. ADC 0–4095). */
+/** Krok listy wyboru: 1 (zakres ≤ 300), 5 (≤ 1000), 10 (np. ADC 0–4095). */
 internal fun numStep(min: Int, max: Int): Int {
     val zakres = max - min
     return when {
@@ -251,17 +250,6 @@ internal fun numStep(min: Int, max: Int): Int {
         zakres <= 1000 -> 5
         else -> 10
     }
-}
-
-@Composable
-private fun NumMiniBtn(label: String, enabled: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier.size(38.dp)
-            .background(if (enabled) Pal.Surface2 else Pal.Surface2.copy(alpha = .4f), RoundedCornerShape(9.dp))
-            .border(BorderStroke(1.dp, if (enabled) Pal.BorderStrong else Pal.Border), RoundedCornerShape(9.dp))
-            .clickable(enabled = enabled) { onClick() },
-        contentAlignment = Alignment.Center
-    ) { Text(label, style = Txt.btn.copy(fontSize = 16.sp), color = if (enabled) Pal.Text else Pal.TextDim) }
 }
 
 /** Lista wartości min..max (co `step`, zawsze z wartością bieżącą); dotknięcie = wybór i wysyłka. */

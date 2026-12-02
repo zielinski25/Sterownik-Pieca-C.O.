@@ -12,6 +12,11 @@ Para: **centrala 3.58.37** (`firmware-patch/v3.58.37-powietrze-pi-wykres`) — n
 - Punkt „na żywo” (ostatnia próbka ze statusu) bierze `zd.u` ze statusu centrali (3.58.34+) — więc linia kończy się
   aktualną wartością nawet zanim przyjdzie rekord 1 min.
 
+## Nastawy: bez „−/+”
+Na życzenie: w wierszach nastaw zostaje **sama wartość z „▾”** — dotknięcie otwiera listę (zakres pola, przewinięta do bieżącej),
+dotknięcie pozycji = wysyłka. Przyciski „−” i „+” z 0.31.127 usunięte (`Kit.kt`: `NumRow`, `NumMiniBtn` skasowany). Echo
+„Wysyłanie X… czekam na potwierdzenie centrali” bez zmian.
+
 ## Technicznie
 - `TelemRow.zd_u` / `TelemPoint.zd_u` (`Telemetry.kt`), parser RTDB (`RtdbClient.kt`), cache dzienny (indeks 17, bez zmiany wersji
   — starsze pliki są krótsze → null), pamięć telefonu (`TelemetryCache` kolumna 23, stare wiersze → null), punkt live (`AppModel`).
