@@ -20,3 +20,11 @@ Stare pole tekstowe po wysłaniu wracało do starej wartości i czekało na stat
 ## Build
 `cd C:\SterownikCO-git\android; git pull; .\gradlew assembleDebug` →
 `copy .\app\build\outputs\apk\debug\app-debug.apk "$env:USERPROFILE\Desktop\SterownikCO-0.31.127-debug.apk"`.
+
+## Nazwy trybów regulatora (zmiana po uwadze „nie pasuje mi «jak dawniej»”)
+| nr | było | jest | co robi | kiedy przełączyć |
+|---|---|---|---|---|
+| 0 | Jak dawniej | **Od pompy** | serwa ruszają tylko przy włączeniu/wyłączeniu pompy | awaryjnie / testy; regulator nie pilnuje temperatury |
+| 1 | Zdarzeniowy | **Krokowy** | co minutę trend + przewidywanie, jeden skok, przerwa | gdy temperatura ucieka między cyklami pompy; domyślny do codziennego palenia |
+| 2 | PI powietrze | **Płynny** | co minutę PI dokręca „ile powietrza” o kilka %, serwa dopiero przy ≥ 10° | długie, spokojne palenie (po rozpaleniu); gdy „Krokowy” za bardzo buja |
+Numery `trybRegSerw 0|1|2` bez zmian — centrala i Telegram nic nie muszą wiedzieć o nowych nazwach.

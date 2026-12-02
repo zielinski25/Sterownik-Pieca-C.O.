@@ -462,9 +462,9 @@ fun SerwoSheet(m: AppModel) {
         RowLabel(
             "Tryb regulatora",
             when (S.trybRegSerw) {
-                2 -> "PI na powietrzu: co minutę dokręca „ile powietrza” płynnie, serwa ruszają gdy cel różni się o ≥ 10°, nie częściej niż co 5 min (centrala ≥ 3.58.34)."
-                1 -> "Zdarzeniowy: co minutę trend + przewidywanie, jeden krok (skok klapy/syberka), potem przerwa „minimalny odstęp”."
-                else -> "Jak dawniej: ruch tylko przy zmianie fazy pompy."
+                2 -> "Płynny: co minutę regulator PI dokręca „ile powietrza” o kilka procent; serwa ruszają, gdy cel różni się o ≥ 10°, nie częściej niż co 5 min (centrala ≥ 3.58.34). Na długie, spokojne palenie."
+                1 -> "Krokowy: co minutę trend + przewidywanie, jeden skok klapy/syberka, potem przerwa „minimalny odstęp”. Gdy temperatura ucieka między cyklami pompy."
+                else -> "Od pompy: serwa ruszają tylko wtedy, gdy pompa się włącza lub wyłącza. Awaryjnie / do testów — regulator nie pilnuje temperatury."
             }
         ) { if (!S.hasData("trybRegSerw")) Pill("?", Pal.TextDim, Pal.Surface2) }
         // [0.31.126] zmiana trybu regulatora TYLKO po potwierdzeniu (centrala 3.58.36 robi to samo w Telegramie).
@@ -474,7 +474,7 @@ fun SerwoSheet(m: AppModel) {
         var wyslanyTryb by remember { mutableStateOf<Int?>(null) }
         LaunchedEffect(wyslanyTryb, tryb) { if (wyslanyTryb != null && tryb == wyslanyTryb) wyslanyTryb = null }
         LaunchedEffect(wyslanyTryb) { val c = wyslanyTryb ?: return@LaunchedEffect; delay(15_000); if (wyslanyTryb == c) wyslanyTryb = null }
-        Seg(listOf(0 to "Jak dawniej", 1 to "Zdarzeniowy", 2 to "PI powietrze"), current = wyslanyTryb ?: tryb) { v ->
+        Seg(listOf(0 to "Od pompy", 1 to "Krokowy", 2 to "Płynny"), current = wyslanyTryb ?: tryb) { v ->
             if (v != (wyslanyTryb ?: tryb)) pendingTryb = v
         }
         if (wyslanyTryb != null) Text("Wysyłanie trybu ${regTrybNazwa(wyslanyTryb!!)}… czekam na potwierdzenie centrali", style = Txt.note.copy(fontSize = 9.5.sp), color = Pal.Cyan)
@@ -745,7 +745,7 @@ private fun RegTrybConfirmDialog(obecny: Int, nowy: Int, onDismiss: () -> Unit, 
             )
             Text(
                 when (nowy) {
-                    0 -> "Serwa będą ruszać tylko przy zmianie fazy pompy (jak dawniej) — bez trendu, przewidywania i sterowania powietrzem. " +
+                    0 -> "Serwa będą ruszać tylko przy włączeniu/wyłączeniu pompy — bez trendu, przewidywania i sterowania powietrzem. " +
                         "Centrala (≥ 3.58.36) wyśle o tym ostrzeżenie na Telegram i zapisze zmianę w dzienniku nastaw."
                     1 -> "Co minutę trend + przewidywanie, jeden krok klapy/syberka, potem przerwa „minimalny odstęp”. Zmiana trafi do dziennika nastaw."
                     else -> "Regulator PI będzie płynnie prowadził „ile powietrza” (centrala ≥ 3.58.34). Zmiana trafi do dziennika nastaw."
@@ -762,9 +762,9 @@ private fun RegTrybConfirmDialog(obecny: Int, nowy: Int, onDismiss: () -> Unit, 
 }
 
 internal fun regTrybNazwa(tryb: Int): String = when (tryb) {
-    0 -> "jak dawniej (regulator wyłączony)"
-    1 -> "zdarzeniowy"
-    2 -> "PI na powietrzu"
+    0 -> "Od pompy (regulator wyłączony)"
+    1 -> "Krokowy"
+    2 -> "Płynny (PI)"
     else -> "nieznany"
 }
 
