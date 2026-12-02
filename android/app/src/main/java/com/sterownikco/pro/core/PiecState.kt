@@ -117,7 +117,7 @@ class PiecState {
     var katMinSyberka = 0   // [0.31.118] ° serwa = 0 % syberka (centrala 3.58.29; 0 = brak odczytu lub 0)
     var odchylTemp = 0
     var mnoznik = 0
-    var trybRegSerw = 0        // [0.31.119] 0 = ruch przy zmianie fazy pompy (jak dawniej), 1 = regulator zdarzeniowy (centrala 3.58.30)
+    var trybRegSerw = 0        // [0.31.119] 0 = ruch przy zmianie fazy pompy (jak dawniej), 1 = regulator zdarzeniowy (centrala 3.58.30), 2 = PI na powietrzu (3.58.34) [0.31.124]
     var wyprzedzenieServo = 0  // [0.31.119] min — o ile do przodu regulator przewiduje temperaturę (0–120)
     var minOdstepServo = 0     // [0.31.119] min — minimalna przerwa między ruchami serw (1–60)
     // [0.31.120] Diagnostyka regulatora zdarzeniowego z obiektu "zd" statusu (centrala ≥ 3.58.33 w Firebase; hasData("zd")).
@@ -128,6 +128,7 @@ class PiecState {
     var zdD = Double.NaN       // D — nauczona amplituda poprawki artefaktu (maks. po postoju pompy), °C; bieżąca poprawka = Tkor − surowa
     var zdRuchy = 0            // licznik ruchów serw od startu centrali
     var zdOstRuchMin = -1      // minuty od ostatniego ruchu (-1 = jeszcze nie było)
+    var zdU = -1               // [0.31.124] powietrze wg regulatora PI 0–100 % (centrala 3.58.34, tylko trybRegSerw 2; -1 = brak)
     var progAlarmTemp = 0
     var progAlarmDym = 0
     var dymCzasOn = 0
@@ -255,7 +256,7 @@ class PiecState {
         mieszadloCzasOn = 0; mieszadloCzasOff = 0; tempZadServo = 0; histerServo = 0
         skokKlapy = 0; skokSyberka = 0; odchylTemp = 0; mnoznik = 0; katMaxKlapy = 0; katMinSyberka = 0
         trybRegSerw = 0; wyprzedzenieServo = 0; minOdstepServo = 0
-        zdTkor = Double.NaN; zdTf = Double.NaN; zdPred = Double.NaN; zdV = Double.NaN; zdD = Double.NaN; zdRuchy = 0; zdOstRuchMin = -1
+        zdTkor = Double.NaN; zdTf = Double.NaN; zdPred = Double.NaN; zdV = Double.NaN; zdD = Double.NaN; zdRuchy = 0; zdOstRuchMin = -1; zdU = -1
         receivedFields.remove("zd")
         progAlarmTemp = 0; progAlarmDym = 0; dymCzasOn = 0; dymCzasOff = 0
         dymCzasStabilizacji = 0; dymProgTemp = 0; dymTrybPracy = 0
@@ -411,7 +412,7 @@ class PiecState {
         intField("katMinSyberka", 0, 80) { katMinSyberka = it }   // [0.31.118]
         intField("odchylTemp", 1, 50) { odchylTemp = it }
         intField("mnoznik", 1, 10) { mnoznik = it }
-        intField("trybRegSerw", 0, 1) { trybRegSerw = it }              // [0.31.119] centrala 3.58.30
+        intField("trybRegSerw", 0, 2) { trybRegSerw = it }              // [0.31.119] centrala 3.58.30; [0.31.124] 2 = PI (3.58.34)
         intField("wyprzedzenieServo", 0, 120) { wyprzedzenieServo = it } // [0.31.119]
         intField("minOdstepServo", 1, 60) { minOdstepServo = it }        // [0.31.119]
         // [0.31.120] "zd":{tryb,tkor,tf,v,pred,d,tau,n,ruchy,ost_ruch_min} — pola null, gdy regulator nie ma jeszcze estymaty.
@@ -425,6 +426,7 @@ class PiecState {
             zdD = num("d", -50.0, 50.0) ?: Double.NaN
             zdRuchy = num("ruchy", 0.0, 1e9)?.toInt() ?: 0
             zdOstRuchMin = num("ost_ruch_min", 0.0, 1e7)?.toInt() ?: -1
+            zdU = num("u", 0.0, 100.0)?.toInt() ?: -1   // [0.31.124] tylko przy trybRegSerw 2
             receivedFields.add("zd")
         }
         intField("progAlarmTemp", 0, 100) { progAlarmTemp = it }

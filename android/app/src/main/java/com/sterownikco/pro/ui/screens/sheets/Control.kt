@@ -38,6 +38,8 @@ import com.sterownikco.pro.ui.components.CheckRowEcho
 import com.sterownikco.pro.ui.components.ManualRow
 import com.sterownikco.pro.ui.components.Note
 import com.sterownikco.pro.ui.components.NumRow
+import com.sterownikco.pro.ui.components.Pill
+import com.sterownikco.pro.ui.components.RowLabel
 import com.sterownikco.pro.ui.components.SectionHeader
 import com.sterownikco.pro.ui.components.Seg
 import com.sterownikco.pro.ui.components.SliderRow
@@ -467,13 +469,22 @@ fun SerwoSheet(m: AppModel) {
     }
     // [0.31.119] regulator zdarzeniowy (centrala 3.58.30): co minutę trend + przewidywanie, korekta czujnika na pionie,
     // jeden krok i przerwa. Starsza centrala nie zgłasza pól -> wiersze "brak odczytu" / kwadracik "?".
-    SectionHeader("Regulator zdarzeniowy (centrala ≥ 3.58.30)")
-    CheckRowEcho(
-        "Regulator zdarzeniowy",
-        "WŁ: co minutę trend + przewidywanie, jeden krok, potem przerwa. WYŁ: ruch tylko przy zmianie fazy pompy (jak dawniej)",
-        S.trybRegSerw == 1,
-        known = S.hasData("trybRegSerw")
-    ) { v -> m.commitBool("Regulator zdarzeniowy", "trybRegSerw", v) }
+    SectionHeader("Regulator (centrala ≥ 3.58.30)")
+    // [0.31.124] trzy tryby (centrala 3.58.34): 0 jak dawniej, 1 zdarzeniowy (krok + przerwa), 2 PI na powietrzu (ciągłe
+    // sterowanie: ile powietrza ma dostać piec, a kąty klapy i syberka wychodzą z geometrii; kroki/histereza/mnożnik bez znaczenia).
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        RowLabel(
+            "Tryb regulatora",
+            when (S.trybRegSerw) {
+                2 -> "PI na powietrzu: co minutę dokręca „ile powietrza” płynnie, serwa ruszają gdy cel różni się o ≥ 10°, nie częściej niż co 5 min. Histereza, skoki, odchylenie i mnożnik nie mają tu znaczenia (centrala ≥ 3.58.34)."
+                1 -> "Zdarzeniowy: co minutę trend + przewidywanie, jeden krok (skok klapy/syberka), potem przerwa „minimalny odstęp”."
+                else -> "Jak dawniej: ruch tylko przy zmianie fazy pompy."
+            }
+        ) { if (!S.hasData("trybRegSerw")) Pill("?", Pal.TextDim, Pal.Surface2) }
+        Seg(listOf(0 to "Jak dawniej", 1 to "Zdarzeniowy", 2 to "PI powietrze"), current = if (S.hasData("trybRegSerw")) S.trybRegSerw else -1) { v ->
+            m.commitNum("Tryb regulatora", "trybRegSerw", 0, 2, v)
+        }
+    }
     NumRow("Wyprzedzenie", "min — o ile do przodu przewidywać temperaturę (0 = bez przewidywania; zalecane 30)", S.wyprzedzenieServo, 0, 120, known = S.hasData("wyprzedzenieServo")) { v ->
         m.commitNum("Wyprzedzenie", "wyprzedzenieServo", 0, 120, v)
     }
@@ -487,9 +498,11 @@ fun SerwoSheet(m: AppModel) {
         val popr = if (S.zdD.isFinite()) String.format(java.util.Locale.US, "%+.1f", S.zdD) else "—"
         val ost = if (S.zdOstRuchMin >= 0) "${S.zdOstRuchMin} min temu" else "jeszcze nie było"
         DiagCard(
-            lbl = "REGULATOR TERAZ" + (if (S.trybRegSerw != 1) " (WYŁ — tylko podgląd)" else ""),
-            value = "czujnik ${ogrz} °C · wg regulatora ${S.fmt1(S.zdTkor)} °C · za ${S.wyprzedzenieServo} min: ${S.fmt1(S.zdPred)} °C",
+            lbl = "REGULATOR TERAZ" + (if (S.trybRegSerw == 0) " (WYŁ — tylko podgląd)" else if (S.trybRegSerw == 2) " (PI)" else ""),
+            value = "czujnik ${ogrz} °C · wg regulatora ${S.fmt1(S.zdTkor)} °C · za ${S.wyprzedzenieServo} min: ${S.fmt1(S.zdPred)} °C" +
+                (if (S.trybRegSerw == 2 && S.zdU >= 0) " · powietrze ${S.zdU} %" else ""),   // [0.31.124] u regulatora PI (3.58.34)
             sub = "trend ${trend} °C/h · poprawka czujnika D (maks. po postoju pompy) ${popr} °C · ruchów od startu: ${S.zdRuchy} · ostatni ${ost}. " +
+                (if (S.trybRegSerw == 2) "„Powietrze” to wielkość, którą regulator PI prowadzi płynnie (0 % = klapa 0 i syberek na podłodze, 100 % = klapa na suficie i syberek 90); kąty serw wychodzą z niej z geometrii klapy. " else "") +
                 "„Czujnik” to odczyt na żywo, „wg regulatora” i „za N min” — z ostatniego kroku regulatora (co 60 s). " +
                 "Te same wartości są na wykresie temperatur: „Kocioł wg reg.” (kreskowana), „Oczekiwana” (kropkowana), „Ruchy reg.” (pionowe kreski)."
         )

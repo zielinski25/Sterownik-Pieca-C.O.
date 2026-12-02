@@ -346,3 +346,39 @@ Przypadek „moc −30 %” (za mało paliwa): **każdy** wariant 27–37 % w pa
 (regulator potrzebuje 30–45 min, by zejść ze 100 %), a brak paliwa – nic nie da się zrobić.
 (4) Jak w rundach 1–3: to regulator krokowy na obiekcie z 35‑min opóźnieniem – pasma ±1 °C nie utrzyma; to potrafi
 dopiero struktura z całką (D/PI z rundy 1: 100 % w ±2 °C).
+
+## Eksploracja 6 (02.12) — `eksploracja6.py`: rodziny regulatorów poza nastawami („sky the limit”)
+
+Na modelu z eksploracji 5 (zweryfikowana kopia 3.58.33 + piec dopasowany do nocy 01/02.12). Uruchomienie:
+`python3 narzedzia/symulator-serw/eksploracja6.py --png narzedzia/symulator-serw/eksploracja6-sky.png` (~6 s) → `eksploracja6-wynik.txt`,
+`eksploracja6-sky.png`. Kolumny: % czasu w ±1 °C / ±2 °C, RMS, maks, min, ruchy serw na 8 h, ruchy „pod prąd”.
+
+| wariant | ±1 °C | ±2 °C | RMS | max | ruchy | pod prąd | śr. RMS 4 piece |
+|---|---|---|---|---|---|---|---|
+| Z0 3.58.33 jak teraz | 47 | 73 | 1,74 | 58,6 | 15 | 2,0 | 2,06 |
+| Z1 hamulec + domykanie ×0,5 | 51 | 86 | 1,41 | 59,9 | 17 | 0 | 1,89 |
+| R1 krok adaptacyjny (Rprop) + hamulec | 39 | 77 | 1,59 | 58,9 | 17 | 0 | 2,19 |
+| P1 krok ∝ błąd (8 %/°C) + hamulec | 55 | 81 | 1,43 | 59,8 | 21 | 0 | 1,95 |
+| **PI1 PI na powietrzu co 1 min (kp 0,08 ki 0,004 W 10)** | 68 | **98** | **0,92** | **57,3** | 56 | 2,8 | **1,46** |
+| PI2 PI co cykl pompy (kp 0,04) | 43 | 84 | 1,39 | 58,1 | 14 | 7,2 | 1,81 |
+| FF Z1 + przycisk „dołożyłem” (klapa 30 %) | 60 | 91 | 1,14 | 57,7 | 16 | 0 | 1,67 |
+| FFPI PI1 + „dołożyłem” | 66 | 96 | 0,97 | 56,4 | 54 | 3,1 | 1,54 |
+
+Koszt ruchów PI (progi ruchu klapa/syberek + minimalny odstęp):
+
+| wariant | ±2 °C | RMS | max | ruchy/8 h | śr. RMS 4 piece |
+|---|---|---|---|---|---|
+| progi 3°/5°, bez odstępu | 98 | 0,92 | 57,3 | 56 | 1,53 |
+| progi 5°/8°, odstęp 3 min | 97 | 0,96 | 57,4 | 24 | 1,58 |
+| **progi 5°/8°, odstęp 5 min** | 97 | 0,95 | 57,4 | 24 | 1,57 |
+| progi 8°/10°, odstęp 5 min | 95 | 1,04 | 57,4 | 14 | 1,57 |
+| progi 5°/8°, odstęp 10 min | 96 | 0,99 | 57,6 | 22 | 1,62 |
+| kp 0,04 | 93 | 1,07 | 58,5 | 19 | 1,77 |
+| ki 0,002 | 95 | 1,07 | 57,7 | 22 | 1,69 |
+
+Wnioski: (1) regulator PI w dziedzinie **powietrza** (ciągłe u → kąty z odwrotnej geometrii) bije każdy wariant krokowy
+i jest najodporniejszy na inny piec; co 1 min zdecydowanie lepiej niż co cykl pompy; (2) progi 5–10° + odstęp 5 min tną ruchy
+do 15–25 na 8 h bez straty jakości; (3) „dołożyłem” pomaga regulatorowi krokowemu (91 %), przy PI mało dokłada; (4) Rprop gorszy
+od Z1, krok ∝ błąd ≈ Z1; (5) „moc −30 %” nadal ≈ 3,0–3,4 RMS dla wszystkich — to brak paliwa, nie regulator.
+→ Wdrożone jako **centrala 3.58.34** (`firmware-patch/v3.58.34-regulator-pi`, `trybRegSerw 2`; w firmware geometria klapy
+ze skalą 100/180 — przez to progi 10°/10°, co w teście PC daje 95 % / RMS 1,04 / 29 ruchów vs 84 % / 1,43 / 12 dla trybu 1).

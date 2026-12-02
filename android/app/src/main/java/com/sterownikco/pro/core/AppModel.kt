@@ -1605,7 +1605,7 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
             if (S.symAktywna(simKey)) simMask = simMask or (1L shl channel)
             return degrees * 100.0 / maxDegrees
         }
-        val regLive = S.hasData("zd") && S.trybRegSerw == 1
+        val regLive = S.hasData("zd") && S.trybRegSerw >= 1   // [0.31.124] 1 = zdarzeniowy, 2 = PI na powietrzu (3.58.34)
         val regMoved = S.hasData("zd") && liveZdRuchy >= 0 && S.zdRuchy > liveZdRuchy
         if (S.hasData("zd")) liveZdRuchy = S.zdRuchy
         val p = TelemPoint(

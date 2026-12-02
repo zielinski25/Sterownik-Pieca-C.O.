@@ -1,0 +1,54 @@
+FIRMWARE CENTRALI 3.58.34 - co zrobic w 3 krokach (REGULATOR PI NA POWIETRZU: trybRegSerw = 2)
+===============================================================================================
+Zmienia sie JEDEN plik: src/main_centrala.cpp (= 3.58.33 + patch 18 kawalkow). Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h.
+platformio.ini: ten sam co dla 3.58.30-33 (z flaga -mtext-section-literals). Biblioteki: BEZ ZMIAN.
+3.58.34 ZAWIERA 3.58.33 - wgrywasz ta jedna. Po wgraniu NIC sie samo nie zmienia: regulator zostaje w trybie 1 (zdarzeniowy),
+dopoki nie przelaczysz na 2.
+
+DLACZEGO (02.12 rano)
+---------------------
+  Noc 01/02.12 - pierwsza z klapa 72, gdy klapa naprawde steruje piecem - pokazala granice regulatora krokowego:
+  o 02:35 domknal klape 49 -> 3 st., gdy czujnik juz spadal 0,5 st./min ("pod prad"), bo trend liczony z 31 minut
+  jeszcze kwadrans "pamietal" szczyt. Potem przestrzal 60,5 st. po dolozeniu. W pasmie +-2 st. piec byl 73 % czasu.
+  Na kopii regulatora sprawdzonej na tym zapisie (odtwarza wszystkie 6 ruchow co do minuty) przeliczylem nastawy i nowe
+  pomysly (narzedzia/symulator-serw/eksploracja5.py, eksploracja6.py). Nastawy daja <= 10 %. Regulator PI prowadzacy
+  "ile powietrza" zamiast "jeden krok w gore/dol" - 95-97 % czasu w +-2 st., blad RMS 0,95-1,05 zamiast 1,6-1,7,
+  maks. 57 zamiast 58,6-60, przy ok. 25-30 ruchach serw na 8 h (dzis 12-16).
+
+CO SIE ZMIENIA
+--------------
+  trybRegSerw dostaje wartosc 2 (0 = jak dawniej, 1 = zdarzeniowy = dzis, 2 = PI na powietrzu). W trybie 2:
+   - tor pomiarowy TEN SAM co w 1 (poprawka czujnika D, filtr, trend, przewidywanie za `wyprzedzenie` min),
+   - zamiast kroku: co minute u = u + 0,08*(zmiana bledu) + 0,004*blad  (blad = zadana - przewidywanie),
+     u = "powietrze" 0..1; przeliczane na katy z geometrii klapy (16x7 cm, 180 st. serwa = 100 st. klapy) i syberka:
+     u >= 0,30 -> klapa 0..katMaxKlapy przy syberku 90;  u < 0,30 -> klapa 0, syberek 90..katMinSyberka,
+   - serwo rusza, gdy cel rozni sie o >= 10 st. (albo dotyka granicy), nie czesciej niz co 5 min, jedno serwo na minute,
+     ta sama kolejnosc co dzis (domykanie: klapa potem syberek; otwieranie: syberek potem klapa) - interlock zachowany,
+   - calka nie "nakreca sie" na granicy (po 5 h przegrzania przy wszystkim domknietym otwiera od razu, gdy spadnie),
+   - histereza, skokKlapy, skokSyberka, odchylTemp, mnoznik, minOdstepServo NIE maja w trybie 2 znaczenia
+     (zostaja dla trybu 1). Zadana, wyprzedzenie (zalecane 10 w trybie 2), katMaxKlapy, katMinSyberka - dzialaja.
+  Status "zd" dostaje "u" (powietrze w %), Telegram /status: "Regulator: PI na powietrzu NN %".
+  Przelaczanie 1 <-> 2 jest natychmiastowe i bezpieczne (PI startuje z aktualnych pozycji serw). Tryb 0 jak dotad.
+  Bez zmian: tryb 1 (bajt w bajt), serwa, pompa, mieszadlo, alarmy, spool, rekord historii (pola zd_* takze w trybie 2).
+
+KROK 1 - WGRANIE (OTA, jak 3.58.33)
+-----------------------------------
+  Najlepiej gdy kociol NIE rosnie (restart kasuje poprawke/trend regulatora, nastawy zostaja w NVS).
+  1. Kopia: src\main_centrala.cpp -> main_centrala-3.58.33.cpp.bak
+  2. Podmien src\main_centrala.cpp na plik z paczki (SHA-256 w SHA256SUMS.txt). platformio.ini zostaje.
+  3. PlatformIO: Build + Upload (env esp32-s3-ota).  Telegram /version -> "Obecna wersja: v3.58.34"
+     NIE uzywaj /update ani "Aktualizacja OTA".
+
+KROK 2 - WLACZENIE PI (dopiero gdy chcesz; mozna wrocic jednym przyciskiem)
+---------------------------------------------------------------------------
+  Telegram: Tryb Serwa -> przycisk "Regulator PI na powietrzu (3.58.34)"  (albo /ustaw trybRegSerw 2,
+  albo /nastawy -> przycisk Regulator przelacza 1 -> 2 -> 0 -> 1). Potem /nastawy -> wyprzedzenie: ustaw 10
+  (przy PI dlugie przewidywanie nie pomaga; symulacje: 10 min najlepiej). Aplikacja 0.31.124: Serwa -> Regulator ->
+  "PI powietrze".
+  Powrot: ten sam przycisk (-> zdarzeniowy) albo /ustaw trybRegSerw 1 (i wyprzedzenie z powrotem 20).
+
+KROK 3 - NA CO PATRZEC PIERWSZEJ NOCY
+-------------------------------------
+  /status: "PI na powietrzu NN %" powinno isc w dol, gdy piec jest ponad zadana, i w gore, gdy ponizej.
+  Wykres w aplikacji: kreski ruchow co >= 5 min, klapa zmienia sie plynniej (po 10-25 st.), nie 33 % naraz.
+  Jesli cos nie gra: /ustaw trybRegSerw 1 - wraca dzisiejszy regulator bez restartu.

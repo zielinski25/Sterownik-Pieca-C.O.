@@ -1,0 +1,42 @@
+=== siatka PI (u-dziedzina), scenariusze jak w eksploracji 5 ===
+kp 0.080 ki 0.004 W 10 co  1  RMS 0.97  ±2:  96%  max 57.3 min 52.1 ruchy 54
+kp 0.080 ki 0.008 W 10 co  1  RMS 1.04  ±2:  95%  max 57.3 min 52.1 ruchy 56
+kp 0.040 ki 0.004 W 20 co  1  RMS 1.05  ±2:  94%  max 57.7 min 52.0 ruchy 36
+kp 0.040 ki 0.004 W 10 co  1  RMS 1.06  ±2:  93%  max 58.3 min 52.0 ruchy 33
+kp 0.080 ki 0.004 W 20 co  1  RMS 1.09  ±2:  93%  max 57.1 min 51.4 ruchy 67
+kp 0.020 ki 0.004 W 20 co  1  RMS 1.16  ±2:  90%  max 58.3 min 52.0 ruchy 37
+kp 0.080 ki 0.008 W 20 co  1  RMS 1.16  ±2:  92%  max 57.1 min 51.8 ruchy 69
+kp 0.020 ki 0.004 W 10 co  1  RMS 1.22  ±2:  86%  max 58.9 min 51.8 ruchy 30
+
+=== pętla zamknięta, model bazowy (8 h, 6 losowań × 2 scenariusze) ===
+wariant                                                     ±1°C%  ±2°C%    RMS    max    min  ruchy p.prąd
+Z0 3.58.33 jak teraz                                           47     73   1.74   58.6   50.3   15.3   2.0
+Z1 + hamulec + domykanie ×0,5                                  51     86   1.41   59.9   51.2   16.8   0.0
+R1 krok adaptacyjny (Rprop) + hamulec                          39     77   1.59   58.9   50.7   16.6   0.0
+P1 krok ∝ błąd (8 %/°C) + hamulec                              55     81   1.43   59.8   50.8   21.0   0.0
+PI1 PI na powietrzu, co 1 min (kp 0.08 ki 0.004 W 10)          68     98   0.92   57.3   52.1   55.7   2.8
+PI2 PI na powietrzu, co cykl pompy (kp 0.04 ki 0.004 W 10)     43     84   1.39   58.1   51.3   14.0   7.2
+FF  Z1 + przycisk „dołożyłem” (klapa 30 %)                     60     91   1.14   57.7   51.2   15.5   0.0
+FFPI PI1 + przycisk „dołożyłem”                                66     96   0.97   56.4   51.9   53.7   3.1
+
+=== odporność: 4 inne piece (RMS / ±2 °C / max) ===
+wariant                                                     τ_up 60               τ_up 15               moc −30 %             moc +30 %, art. 3,5   ŚR.RMS
+Z0 3.58.33 jak teraz                                        1.90/ 69%/58.3       1.40/ 82%/58.5       3.16/ 27%/55.7       1.78/ 72%/60.3        2.06
+Z1 + hamulec + domykanie ×0,5                               1.57/ 79%/60.1       1.20/ 92%/60.3       2.98/ 35%/56.2       1.81/ 77%/62.9        1.89
+R1 krok adaptacyjny (Rprop) + hamulec                       1.91/ 64%/60.7       1.52/ 81%/61.4       3.35/ 20%/55.6       1.98/ 71%/62.8        2.19
+P1 krok ∝ błąd (8 %/°C) + hamulec                           1.62/ 76%/60.1       1.29/ 87%/59.9       2.96/ 37%/56.3       1.94/ 67%/62.2        1.95
+PI1 PI na powietrzu, co 1 min (kp 0.08 ki 0.004 W 10)       1.01/ 96%/57.3       0.85/ 98%/57.4       3.12/ 32%/55.3       0.84/ 96%/59.4        1.46
+PI2 PI na powietrzu, co cykl pompy (kp 0.04 ki 0.004 W 10)  1.47/ 82%/58.0       1.28/ 90%/58.2       3.14/ 31%/55.3       1.35/ 84%/59.7        1.81
+FF  Z1 + przycisk „dołożyłem” (klapa 30 %)                  1.23/ 89%/57.3       0.92/ 97%/57.5       3.16/ 28%/54.8       1.36/ 85%/59.5        1.67
+FFPI PI1 + przycisk „dołożyłem”                             1.15/ 92%/56.1       0.87/ 98%/55.9       3.41/ 16%/54.4       0.72/ 99%/56.8        1.54
+wykres: narzedzia/symulator-serw/eksploracja6-sky.png
+
+=== PI1 – koszt ruchów: progi i minimalny odstęp ===
+wariant                                             ±2°C%    RMS    max  ruchy ŚR.RMS 4 piece
+PI1 progi 3°/5°, bez odstępu                           98   0.92   57.3   55.7   1.53
+PI progi 5°/8°, odstęp 3 min                           97   0.96   57.4   23.7   1.58
+PI progi 5°/8°, odstęp 5 min                           97   0.95   57.4   24.3   1.57
+PI progi 8°/10°, odstęp 5 min                          95   1.04   57.4   13.7   1.57
+PI progi 5°/8°, odstęp 10 min                          96   0.99   57.6   21.8   1.62
+PI kp 0.04 ki 0.004 progi 5°/8° odst 5                 93   1.07   58.5   19.4   1.77
+PI kp 0.08 ki 0.002 progi 5°/8° odst 5                 95   1.07   57.7   22.2   1.69
