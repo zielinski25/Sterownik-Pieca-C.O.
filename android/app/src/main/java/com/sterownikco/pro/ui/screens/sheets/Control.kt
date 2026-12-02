@@ -462,9 +462,9 @@ fun SerwoSheet(m: AppModel) {
         RowLabel(
             "Tryb regulatora",
             when (S.trybRegSerw) {
-                2 -> "Płynny: co minutę regulator PI dokręca „ile powietrza” o kilka procent; serwa ruszają, gdy cel różni się o ≥ 10°, nie częściej niż co 5 min (centrala ≥ 3.58.34). Na długie, spokojne palenie."
-                1 -> "Krokowy: co minutę trend + przewidywanie, jeden skok klapy/syberka, potem przerwa „minimalny odstęp”. Gdy temperatura ucieka między cyklami pompy."
-                else -> "Od pompy: serwa ruszają tylko wtedy, gdy pompa się włącza lub wyłącza. Awaryjnie / do testów — regulator nie pilnuje temperatury."
+                2 -> "Ciągły PI: co minutę regulator PI dokręca „ile powietrza” o kilka procent; serwa ruszają, gdy cel różni się o ≥ 10°, nie częściej niż co 5 min (centrala ≥ 3.58.34). Na długie, spokojne palenie."
+                1 -> "Trend: co minutę trend + przewidywanie, jeden skok klapy/syberka, potem przerwa „minimalny odstęp”. Gdy temperatura ucieka między cyklami pompy."
+                else -> "Podstawowy: serwa ruszają tylko wtedy, gdy pompa się włącza lub wyłącza. Awaryjnie / do testów — regulator nie pilnuje temperatury."
             }
         ) { if (!S.hasData("trybRegSerw")) Pill("?", Pal.TextDim, Pal.Surface2) }
         // [0.31.126] zmiana trybu regulatora TYLKO po potwierdzeniu (centrala 3.58.36 robi to samo w Telegramie).
@@ -474,7 +474,7 @@ fun SerwoSheet(m: AppModel) {
         var wyslanyTryb by remember { mutableStateOf<Int?>(null) }
         LaunchedEffect(wyslanyTryb, tryb) { if (wyslanyTryb != null && tryb == wyslanyTryb) wyslanyTryb = null }
         LaunchedEffect(wyslanyTryb) { val c = wyslanyTryb ?: return@LaunchedEffect; delay(15_000); if (wyslanyTryb == c) wyslanyTryb = null }
-        Seg(listOf(0 to "Od pompy", 1 to "Krokowy", 2 to "Płynny"), current = wyslanyTryb ?: tryb) { v ->
+        Seg(listOf(0 to "Podstawowy", 1 to "Trend", 2 to "Ciągły PI"), current = wyslanyTryb ?: tryb) { v ->
             if (v != (wyslanyTryb ?: tryb)) pendingTryb = v
         }
         if (wyslanyTryb != null) Text("Wysyłanie trybu ${regTrybNazwa(wyslanyTryb!!)}… czekam na potwierdzenie centrali", style = Txt.note.copy(fontSize = 9.5.sp), color = Pal.Cyan)
@@ -762,9 +762,9 @@ private fun RegTrybConfirmDialog(obecny: Int, nowy: Int, onDismiss: () -> Unit, 
 }
 
 internal fun regTrybNazwa(tryb: Int): String = when (tryb) {
-    0 -> "Od pompy (regulator wyłączony)"
-    1 -> "Krokowy"
-    2 -> "Płynny (PI)"
+    0 -> "Podstawowy (regulator wyłączony)"
+    1 -> "Trend"
+    2 -> "Ciągły PI"
     else -> "nieznany"
 }
 
