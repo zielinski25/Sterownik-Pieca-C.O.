@@ -40,7 +40,7 @@ Odtworzono je 28.11 (patrz `android/REKONSTRUKCJA-0.31.101.md`). **Od teraz każ
 wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych łatek.**
 
 ## Linki Google Drive (folder projektu `12mi44TeZFlcVOc8qw1NPBOH5nSP0mHgz`)
-- `01-Aktualne/SterownikCO-KOMPLET-2026-12-02.zip` — ten komplet (wyd. 14; w repo: `pakiety/`)
+- `01-Aktualne/SterownikCO-KOMPLET-2026-12-02.zip` — ten komplet (wyd. 14; w repo: `pakiety/`) — https://drive.google.com/file/d/10SuG0okNCZRIWafvGN269GhDn0PatqjC/view
 - centrala 3.58.35 (nastawy wg trybu; zawiera 3.58.34 PI) — https://drive.google.com/file/d/1RPtRIw5nFs8LxtMCZxYTP8ycnbeDnisj/view
 - centrala 3.58.34 (regulator PI) — https://drive.google.com/file/d/1yN2beWQ_ChR8J0LTQi9CCMnHQZIv2ZBh/view
 - `01-Aktualne/SterownikCO-KOMPLET-2026-12-01.zip` — poprzedni komplet (wyd. 13)
