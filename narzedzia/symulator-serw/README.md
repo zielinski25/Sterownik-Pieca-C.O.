@@ -303,3 +303,46 @@ Wnioski:
   Nastawy: lead 30, odstęp 15/15, okno 30, EMA 0,2, tempo uczenia 0,1.
 
 Wykres: `eksploracja4-pompa.png` (surowy odczyt vs prawda vs korekta; baza / naiwny / z korektą; czujnik idealny).
+
+## Eksploracja 5 (02.12) – regulator 3.58.33 na prawdziwych danych z działającą klapą (`eksploracja5.py`)
+
+Dane: eksporty RTDB 01.12 14:05–20:37 i 02.12 01:00–05:08 (pola `zd_*`, pozycje serw). Wynik: `eksploracja5-wynik.txt`,
+wykres pętli zamkniętej `eksploracja5-petla.png`.
+
+**A. Kopia regulatora** (`Regulator` = `regulatorZdarzeniowy()` + `servoKrokAuto()` 1:1) karmiona zapisanym czujnikiem
+odtwarza noc 02.12 co do minuty: Tf ±0,2 °C, prognoza ±0,2 °C, 6/6 ruchów (01:00/01:15/02:19/02:34/02:49/03:04 vs
+zapisane 01:06/01:21/02:20/02:35/02:51/03:06 – przesunięcie to faza zegara minutowego). Kopia jest wiarygodna.
+
+**B. Kontrfakty na zapisie** (decyzje wariantów w tych samych minutach, piec jak był): ruch „pod prąd” 02:35
+(domknięcie 49→3° przy czujniku spadającym 0,5 °C/min, prognoza 59,7 vs realne 52,3) **robi każdy wariant nastaw**
+(mnożnik 1, W 10/30, odstęp 20, skoki) – bo to wada estymatora trendu (regresja 31 min Tf), nie nastaw.
+Usuwa go tylko firmware: hamulec kierunku (nie domykaj, gdy surowy czujnik spadł ≥ 0,5 °C w 3 min) albo okno 10 min
++ hamulec (wtedy o 02:36 regulator **otwiera** z powrotem – poprawnie). Trend z surowego Tkor (bez EMA) = fałszywe
+domknięcie 02:03 na garbie po pompie – odrzucone.
+
+**C. Model pieca** z asymetrią żaru: τ_up 35 min (rozpalanie po otwarciu), τ_dn 4 min (gaśnięcie po domknięciu),
+a=15, b=0,6, przeciek 0,3; RMS dopasowania 1,44 °C na 01:00–03:30. Zgrubny – scenariusz „dołożenie” jest wymyślony.
+
+**D. Pętla zamknięta** (8 h, 6 losowań × 2 scenariusze; D2 = ten sam ranking na 4 „innych piecach”):
+
+| wariant | w ±2 °C | RMS | śr. RMS na 4 piecach | pod prąd |
+|---|---|---|---|---|
+| V0 3.58.33 jak teraz | 73 % | 1,74 | 2,06 | 2,0 |
+| V1 mnożnik 1 | 72 % | 1,71 | 2,00 | 2,6 |
+| V2 W 10 | 79 % | 1,57 | 2,05 | 1,7 |
+| G7 W 15 | 80 % | 1,57 | 1,98 | 1,4 |
+| **V5 skok klapy 20 %** | 79 % | 1,53 | **1,88** | 2,8 |
+| F3 hamulec kierunku (fw) | 75 % | 1,68 | 2,04 | **0** |
+| **F4 krok domykania ×0,5 (fw)** | **85 %** | **1,38** | **1,90** | 1,7 |
+| **G3 hamulec + domykanie ×0,5 (fw)** | **86 %** | **1,41** | **1,89** | **0** |
+| F7 hamulec + mn 1 + klapa przed syberkiem | 80 % | 1,53 | 1,92 | 0 |
+
+Przypadek „moc −30 %” (za mało paliwa): **każdy** wariant 27–37 % w paśmie – regulator stoi na 100 % i czeka.
+
+**Wnioski.** (1) Nastawami da się ugrać ~10 % (RMS 2,06 → 1,88): najodporniejsza pojedyncza zmiana to
+**skok klapy 33 → 20 %**; W 15 i mnożnik 1 są lekko na plus, W 10 neutralne, odstęp 20 / skok syberka 45 na minus.
+(2) Większy i odporny zysk to firmware: **domykanie połową kroku** (piec gaśnie 8× szybciej, niż się rozpala)
++ **hamulec kierunku** (zero ruchów pod prąd, zero kosztu). (3) Dołożenie zawsze da przestrzał do 58–60 °C
+(regulator potrzebuje 30–45 min, by zejść ze 100 %), a brak paliwa – nic nie da się zrobić.
+(4) Jak w rundach 1–3: to regulator krokowy na obiekcie z 35‑min opóźnieniem – pasma ±1 °C nie utrzyma; to potrafi
+dopiero struktura z całką (D/PI z rundy 1: 100 % w ±2 °C).
