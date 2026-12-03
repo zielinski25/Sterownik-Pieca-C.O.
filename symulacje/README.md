@@ -33,7 +33,7 @@
 | wieczor | 2,0 | 0,35 | 0,020 | 0,080 | 62 | świeży zasyp, stroma charakterystyka, start z przegrzania |
 | wygasanie | 0,6→0,35 | 0,20 | 0,008 | 0,045 | 55 | paliwo wypala się przez 4 h |
 
-Pompa: 2 min co 21 min (jak w danych). Czujnik: rozdzielczość 0,25 °C, artefakt 3–4,5 K po postoju.
+Pompa: nastawa 1 min ON / 20 min OFF (okres 21 min; w próbkach 1-min praca wygląda na 2 min — symulacje używały 2 min). Czujnik: rozdzielczość 0,25 °C, artefakt 3–4,5 K po postoju.
 Ocena od 60. minuty (błąd liczony na temperaturze **wody**, nie na odczycie).
 
 ## Wnioski (szczegóły w WYNIKI-symulacje.txt)

@@ -35,7 +35,7 @@ v*horyzont = zd_pred - zd_tf.  Kandydat na 3.58.41 (razem z hamulcem): pole "zd_
   (zmiany w postoju to glownie prawdziwa T kotla). D ~0,7-0,8 (3.58.40/41) jest wlasciwe; 3,0 (<=3.58.39) bylo za duzo.
   Duze skoki +5..+9 tylko przy postojach 5-10 min / >40 min (n=9) - rozruch, nie artefakt.
 
-[03.12 po poludniu, cd.] PROFIL ODCZYTU W CYKLU POMPY (pompa 2 min co 21,0 min - P10-P90 20,1-21,0, czyli zegar; 151 cykli 20-40 min)
+[03.12 po poludniu, cd.] PROFIL ODCZYTU W CYKLU POMPY (nastawa: 1 min ON / 20 min OFF -> okres 21,0 min, P10-P90 20,1-21,0; w probkach 1-min praca widoczna jako 2 probki; 151 cykli 20-40 min)
   mediana wzgledem ostatniej minuty przed startem pompy: t-7..-6: -1,0 | t-1: 0 | t+1..+2: +1,0 | t+5: +0,5 | t+7: 0 | t+12..+15: -1,0..-1,2
   -> po starcie pompy krotki podskok +1 K (2-3 min), potem spadek do minimum ~13 min po starcie (0,62 cyklu), potem WZROST az do
      nastepnego startu. Amplituda w cyklu mediana 2,8 K (P25 2,2 / P75 4,0). T tuz przed pompa = srednia cyklu (+0,06).
@@ -44,3 +44,4 @@ v*horyzont = zd_pred - zd_tf.  Kandydat na 3.58.41 (razem z hamulcem): pole "zd_
   Model firmware ("czujnik stygnie w postoju, D*(1-exp(-tau/8))") jest fizycznie bledny; przy D~0,8 skutek maly (bias +0,8 K pod
   koniec postoju, gdy odczyt i tak najwyzszy). Do rozwazenia w 3.58.42: D=0 + pomijanie 3 min po starcie pompy w trendzie / filtr
   skladowej 21-min; decyzja po nocy 03/04.12 z zd_skok.
+  UWAGA (uzytkownik 03.12): pompa ustawiona 20 min OFF / 1 min ON. "2 min pracy" w danych to tylko rozdzielczosc 1-min probek.
