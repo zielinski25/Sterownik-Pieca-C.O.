@@ -30,11 +30,18 @@ PlatformIO) — łatki (`*.patch`) są tylko pomocą do przeglądu zmian.
 01-Aktualne                               cpp aktualnej centrali (+ wgrana), platformio.ini, najnowszy KOMPLET.zip
 02-Centrala-historia-i-starsze-komplety   starsze cpp/zip centrali 3.58.6 … 3.58.38, KOMPLET wyd. 13–14
 03-Android                                pełne projekty 0.31.101 … 0.31.120 (nowsze: pakiety/ w repo)
-04-Panel-LCD                              paczki v1.4.1 … v1.5.20, schematy zasilania, podglądy ekranów
+  starsze-0.31.34-0.31.91                 wszystkie starsze paczki/APK Androida (0.31.34 … 0.31.91, PELNY-0.31.47 bin)
+04-Panel-LCD                              paczki v1.2.0 … v1.5.20, schematy zasilania, podglądy ekranów
 05-Analizy-i-raporty                      analizy, symulatory, dokument przekazania, audyt 23.10
 06-PRYWATNE-hasla                         tylko hasła — nie udostępniać
+07-Etapy-raporty-i-logi-pazdziernik-2026  notatki ETAP-124…254, RAPORT_*, ESP-PROBA-*, coredump, logi, backupy workspace
+08-Firebase-eksporty                      eksporty RTDB akwarium-367be-*export*.json + panel HTML (dane dla symulacje/)
 99-Archiwum-pazdziernik-2026              v3.47–3.55, Android 0.31.12–33, raporty AI z października
 ```
+
+Katalog główny Dysku (po porządkach 3.12.2026 — 0 luźnych plików): `Sterownik Pieca C.O.`, `Ryby LED`,
+`PiCommander`, `Drukarka 3D (Ender, Amberis, Orca)`, `Ender-3 V2 - profile i archiwum`,
+`Fantastic Amberis – obudowa panelu LCD`, `Szkola (angielski, polski)`, `Angielski`, `Inne (luzne z glownego katalogu)`.
 
 ## Budowanie (skrót — szczegóły w `KOMPLET.md`)
 

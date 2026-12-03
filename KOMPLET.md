@@ -54,7 +54,12 @@ Struktura po porządkach 3.12.2026 (opis w `README.md`):
 - `02-Centrala-historia-i-starsze-komplety` — https://drive.google.com/drive/folders/1LTaAe0w5SikS1XClp3xYNc1aO3xcu7BQ
   (cpp 3.58.34/35/37/38, zip 3.58.6 … 3.58.33, KOMPLET wyd. 13 i 14, `historia_na_esp`, `repo_root__*`)
 - `03-Android` — https://drive.google.com/drive/folders/1pzGGmiCHN8xebum7_Vqt98XI0FB2mFYC (0.31.101, 102, 118, 119, 120; 0.31.22)
+  - `starsze-0.31.34-0.31.91` — https://drive.google.com/drive/folders/1YQnCSy7LPQ6l3sO4RSE5msLCCzRbzqlm (wszystkie starsze zipy/APK, `PELNY-0.31.47-czesc0/1.bin`)
 - `04-Panel-LCD` — https://drive.google.com/drive/folders/16AEezWWkkpWQOEERiKwmTrI4Jt7Si01Y (v1.4.1 … v1.5.20, schematy, podglądy)
 - `05-Analizy-i-raporty` — https://drive.google.com/drive/folders/1Ev5ivvFw_eIKGWKNcLXj0YNjszwsUSZy
 - `06-PRYWATNE-hasla` — https://drive.google.com/drive/folders/12mi44TeZFlcVOc8qw1NPBOH5nSP0mHgz (tylko hasła)
+- `07-Etapy-raporty-i-logi-pazdziernik-2026` — https://drive.google.com/drive/folders/1xs9Q2VXjpzHDJe89qZOoBeQYotNG7fm7
+  (ETAP-124…254 md/zip/sha256, RAPORT_*, ESP-PROBA-*, ODBIOR-*, PAKIET-*, coredump, `piec_log`, `przebieg.log`, backupy workspace)
+- `08-Firebase-eksporty` — https://drive.google.com/drive/folders/1QYfc_-chFxyPjiGzkik5MYYcTj1Gay6z
+  (20× `akwarium-367be-*export*.json`, `akwarium-firebase-panel-v13.html`; lokalnie `google_drive/` w repo, poza gitem)
 - `99-Archiwum-pazdziernik-2026` — https://drive.google.com/drive/folders/1PmEfKaTA1wCVp_l7ni_MyaXARZngN3_h
