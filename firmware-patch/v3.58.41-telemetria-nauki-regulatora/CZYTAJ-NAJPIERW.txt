@@ -1,0 +1,28 @@
+FIRMWARE CENTRALI 3.58.41 - telemetria nauki regulatora: "zd_v" co minute, "zd_d" + "zd_skok" w probce po nauce poprawki czujnika
+==================================================================================================================================
+Zmienia sie JEDEN plik: src/main_centrala.cpp (= 3.58.40 + patch 6 kawalkow). Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h.
+platformio.ini: ten sam co dla 3.58.30-40 (z flaga -mtext-section-literals). Biblioteki: BEZ ZMIAN.
+3.58.41 ZAWIERA 3.58.40 (start poprawki 1,0 °C, nauka 0,25) i wszystko wczesniejsze. REGULATOR NIE ZMIENIA ZACHOWANIA -
+to tylko dodatkowe pola w rekordzie telemetrii (historia Firebase), zeby nauczona poprawka D i trend byly w archiwum.
+
+CO DOCHODZI DO REKORDU 1 MIN (pola opcjonalne, odbiorcy ignoruja nieznane)
+---------------------------------------------------------------------------
+  "zd_v":-1.2        trend K/h (1 miejsce), w kazdej probce z zd_tkor/zd_tf/zd_pred
+  "zd_d":0.67        nauczona poprawka D (2 miejsca) - TYLKO w pierwszej probce po nauce (raz na impuls pompy po >= 10 min postoju)
+  "zd_skok":0.8      surowy skok odczytu przy tym impulsie (razem z zd_d)
+  Koszt ~12 B/min + ~25 B/impuls. RAM +512 B (boczny ring 64 x 20 B).
+
+NASTAWY: bez zmian (PI, zadana 55, Wyprzedzenie 10, klapa 180, syberek 0).
+Nie jest pilne - mozna wgrac przy okazji (np. razem z kolejna zmiana regulatora). Po wgraniu regulator startuje jak po kazdym
+restarcie (D = 1,0, u z pozycji serw) - najlepiej wgrywac za dnia, nie tuz przed noca.
+
+WGRANIE
+-------
+  1. Kopia: src\main_centrala.cpp -> main_centrala-3.58.40.cpp.bak
+  2. Podmien src\main_centrala.cpp na plik z paczki (SHA-256: 8ed37406bfbe8f304ff335319b91d49eef5fd30f18e19cf3e40e2bb82668a892). platformio.ini zostaje.
+  3. PlatformIO: Build + Upload (env esp32-s3-ota).  Telegram /version -> "Obecna wersja: v3.58.41"
+  Sprawdzenie: w Firebase /piec/historia nowe rekordy maja "zd_v"; po pierwszym impulsie pompy (po >= 10 min postoju) jeden rekord z "zd_d".
+
+TESTY NA PC (opcjonalnie, Linux/WSL: g++, python3, node)
+---------------------------------------------------------
+  cd tests && ./uruchom_testy.sh     -> "WSZYSTKO OK" (wynik z 03.12 w WYNIKI/testy-pc.txt)

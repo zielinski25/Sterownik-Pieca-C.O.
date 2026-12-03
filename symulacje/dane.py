@@ -20,7 +20,12 @@ def wczytaj_wszystko(wzorzec="../google_drive/akwarium-367be-default-rtdb-*expor
     P = np.array([r['state'] & 1 for r in rows]); K = np.array([r['k'] for r in rows]); S = np.array([r['s'] for r in rows])
     U = np.array([ueff(k, s) for k, s in zip(K, S)])
     pi = np.array(['zd_u' in r for r in rows])
-    return dict(ts=ts, T=T, R=R, P=P, K=K, S=S, U=U, pi=pi, rows=rows)
+    # [3.58.41] zd_v (trend K/h co minute), zd_d / zd_skok (tylko w probce po nauce poprawki czujnika) — NaN gdy brak
+    V = np.array([r.get('zd_v', np.nan) for r in rows], dtype=float)
+    D = np.array([r.get('zd_d', np.nan) for r in rows], dtype=float)
+    SK = np.array([r.get('zd_skok', np.nan) for r in rows], dtype=float)
+    MIX = np.array([(r['state'] >> 3) & 1 for r in rows])   # mieszadlo (bit 3 state)
+    return dict(ts=ts, T=T, R=R, P=P, K=K, S=S, U=U, pi=pi, V=V, D=D, SK=SK, MIX=MIX, rows=rows)
 
 def odcinki_ciagle(ts, max_dziura_s=150, min_dl=60):
     """Indeksy [start, stop) odcinkow bez dziur > max_dziura_s i dluzszych niz min_dl probek."""

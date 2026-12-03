@@ -10,8 +10,9 @@ każda wersja aplikacji to pełny projekt Gradle.
 | element | wersja | gdzie w repo | gdzie w ZIP-ie KOMPLET | stan na sprzęcie |
 |---|---|---|---|---|
 | Aplikacja Android | **0.31.128** (`com.sterownikco.pro`) | `android/` (0.31.126 także jako `pakiety/SterownikCO-Android-0.31.126-PELNY-PROJEKT.zip`) | `android-0.31.126/` (wyd. 15; 0.31.127–128 tylko w repo) | do zbudowania (`assembleDebug`, JDK 21); 0.31.127: wykres powietrza PI; 0.31.128: czekanie na puste gniazdo po ACK, ponowna wysyłka zgubionej komendy |
-| Centrala ESP32-S3 | **v3.58.40** (`main_centrala.cpp`) | `firmware-patch/v3.58.40-poprawka-czujnika-start/` | — (po wyd. 15) | **WGRANA 3.12 07:42** (Drive `01-Aktualne/main_centrala-3.58.40.cpp`); `ZD_D_START` 3,0→1,0 °C, `ZD_UCZ` 0,1→0,25, Telegram w °C/h; pierwsze 86 min: start bez artefaktu czujnika (u=22 % od 1. minuty), 8,4 ruchu/h, 71 % w ±2 °C — ocena po nocy 03/04.12 |
-| Centrala — 3.58.39 | v3.58.39 | `firmware-patch/v3.58.39-pi-horyzont-powietrza/` | — | wgrana 3.12 06:23–07:42 (PI: horyzont powietrza, `zdWyprz`); 74 min: 95 % w ±2 °C, 5,7 ruchu/h; Drive `01-Aktualne/main_centrala-3.58.39-WGRANA-03.12.cpp` |
+| Centrala ESP32-S3 | **v3.58.41** (`main_centrala.cpp`) | `firmware-patch/v3.58.41-telemetria-nauki-regulatora/` | — (po wyd. 15) | **do wgrania przy okazji, niepilne** (Drive `01-Aktualne/main_centrala-3.58.41.cpp`, SHA `8ed37406…`); tylko telemetria: `zd_v` co minutę, `zd_d` + `zd_skok` w próbce po nauce poprawki — regulator bez zmian; 165 [OK] |
+| Centrala — 3.58.40 | v3.58.40 | `firmware-patch/v3.58.40-poprawka-czujnika-start/` | — | **WGRANA 3.12 07:42** (Drive `01-Aktualne/main_centrala-3.58.40-WGRANA-03.12.cpp`); `ZD_D_START` 3,0→1,0 °C, `ZD_UCZ` 0,1→0,25, Telegram w °C/h; pierwsze 86 min: start bez artefaktu czujnika (u=22 % od 1. minuty), 8,4 ruchu/h, 71 % w ±2 °C — ocena po nocy 03/04.12 |
+| Centrala — 3.58.39 | v3.58.39 | `firmware-patch/v3.58.39-pi-horyzont-powietrza/` | — | wgrana 3.12 06:23–07:42 (PI: horyzont powietrza, `zdWyprz`); 74 min: 95 % w ±2 °C, 5,7 ruchu/h; Drive `02-…/main_centrala-3.58.39-WGRANA-03.12.cpp` |
 | Centrala — 3.58.38 | v3.58.38 | `firmware-patch/v3.58.38-zgubiona-komenda-tryb-po-restarcie/` | — | wgrana 2.12 (zgubiona komenda w `/piec/cmd`, tryb PI po restarcie); jedyne wydanie na GitHubie (tag `3.58.38`) |
 | Centrala — 3.58.37 | v3.58.37 | `firmware-patch/v3.58.37-powietrze-pi-wykres/` | — | powietrze PI na wykresie; zastąpiona |
 | Centrala — 3.58.36 | v3.58.36 | `firmware-patch/v3.58.36-dziennik-nastaw-firebase/` (+ `pakiety/SterownikCO-Centrala-3.58.36-PELNY-PAKIET.zip`) | `centrala-3.58.36/` | dziennik nastaw w Firebase, zmiana trybu w Telegramie przez menu; zawiera 3.58.34–35 |
@@ -47,12 +48,12 @@ wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych �
 ## Google Drive — folder „Sterownik Pieca C.O.” (`1vQ2hjtWMl_PLX7OTfeInN6te9UhyU6c4`)
 Struktura po porządkach 3.12.2026 (opis w `README.md`):
 - `01-Aktualne` — https://drive.google.com/drive/folders/1FBjLH-9Tb7I2CEtzhkulG2CDbjbUAtTX
-  - `main_centrala-3.58.40.cpp` — https://drive.google.com/file/d/1izZw3y0KGuChs_AVUH9qBB0UTaAYyvAh/view (SHA-256 `f5842cfa367bac553dc45836975b36fd02ff3de35f7045bf746ebcb32b0975e2`)
-  - `main_centrala-3.58.39-WGRANA-03.12.cpp` — https://drive.google.com/file/d/19c8XHSVSM0vlgvU1Snqv-nmWAcdiQqDE/view
+  - `main_centrala-3.58.41.cpp` — https://drive.google.com/file/d/1MrHwpyOYALLcrXFh-IJEgrsu5Kg4PjHT/view (SHA-256 `8ed37406bfbe8f304ff335319b91d49eef5fd30f18e19cf3e40e2bb82668a892`) — do wgrania przy okazji
+  - `main_centrala-3.58.40-WGRANA-03.12.cpp` — https://drive.google.com/file/d/1izZw3y0KGuChs_AVUH9qBB0UTaAYyvAh/view (SHA-256 `f5842cfa367bac553dc45836975b36fd02ff3de35f7045bf746ebcb32b0975e2`)
   - `platformio.ini` (prywatny — hasło OTA; z `-mtext-section-literals`) — https://drive.google.com/file/d/1eOx7c8VAJ9u_yHTxn4zIk5rHSUbPbxjV/view
   - `SterownikCO-KOMPLET-2026-12-02-w15.zip` (wyd. 15; w repo: `pakiety/`) — https://drive.google.com/file/d/1oBsm7kamIcd8iXObXhH9Q0EC_jpNOBGb/view
 - `02-Centrala-historia-i-starsze-komplety` — https://drive.google.com/drive/folders/1LTaAe0w5SikS1XClp3xYNc1aO3xcu7BQ
-  (cpp 3.58.34/35/37/38, zip 3.58.6 … 3.58.33, KOMPLET wyd. 13 i 14, `historia_na_esp`, `repo_root__*`)
+  (cpp 3.58.34/35/37/38/39-WGRANA, zip 3.58.6 … 3.58.33, KOMPLET wyd. 13 i 14, `historia_na_esp`, `repo_root__*`)
 - `03-Android` — https://drive.google.com/drive/folders/1pzGGmiCHN8xebum7_Vqt98XI0FB2mFYC (0.31.101, 102, 118, 119, 120; 0.31.22)
   - `starsze-0.31.34-0.31.91` — https://drive.google.com/drive/folders/1YQnCSy7LPQ6l3sO4RSE5msLCCzRbzqlm (wszystkie starsze zipy/APK, `PELNY-0.31.47-czesc0/1.bin`)
 - `04-Panel-LCD` — https://drive.google.com/drive/folders/16AEezWWkkpWQOEERiKwmTrI4Jt7Si01Y (v1.4.1 … v1.5.20, schematy, podglądy)
