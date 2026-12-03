@@ -1,0 +1,28 @@
+FIRMWARE CENTRALI 3.58.40 - poprawka czujnika po restarcie: start 1,0 °C (bylo 3,0), nauka 0,25 (bylo 0,1); Telegram w °C
+=====================================================================================================================
+Zmienia sie JEDEN plik: src/main_centrala.cpp (= 3.58.39 + patch 4 kawalki). Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h.
+platformio.ini: ten sam co dla 3.58.30-39 (z flaga -mtext-section-literals). Biblioteki: BEZ ZMIAN.
+3.58.40 ZAWIERA 3.58.39 (horyzont ~ powietrze, trend od 10 probek, EMA 0,4, OTA /releases/latest) i wszystko wczesniejsze.
+Poza 2 stalymi i 2 napisami Telegramu plik jest bajt w bajt jak 3.58.39 (sprawdza tests/uruchom_testy.sh: WSZYSTKO OK, 150 [OK]).
+
+DLACZEGO (55 min po wgraniu 3.58.39, 03.12 06:25-07:20)
+--------------------------------------------------------
+  Kociol stal 55,0-55,8 °C, a „wg regulatora” roslo 55,8 -> 57,9 °C w 18 min przy stojacej pompie. Regulator zamknal powietrze
+  do minimum (12 -> 4 %), woda realnie spadla do 52,8 °C, po impulsie pompy poprawka „zresetowala sie” i regulator otworzyl
+  (syberek 0 -> 90). Przyczyna: poprawka artefaktu czujnika po restarcie startuje z 3,0 °C, a realny skok odczytu przy starcie
+  pompy to z 155 impulsow (30.11-03.12) mediana 0,8 °C; nauka 0,1/impuls = ~3,5 h dochodzenia do prawdy po KAZDYM restarcie/OTA.
+  To samo bylo 02.12 po restarcie 20:22. Teraz: start 1,0 °C, nauka 0,25/impuls (prawda po ~4 impulsach = ~1,5 h; fantom w 1. cyklu
+  < 0,3 °C zamiast ~2,2 °C). Telegram /status: „trend +x,x °C/h”, „poprawka x,x °C”.
+
+NASTAWY: bez zmian (PI, zadana 55, Wyprzedzenie 10, klapa 180, syberek 0).
+
+WGRANIE
+-------
+  1. Kopia: src\main_centrala.cpp -> main_centrala-3.58.39.cpp.bak
+  2. Podmien src\main_centrala.cpp na plik z paczki (SHA-256: f5842cfa367bac553dc45836975b36fd02ff3de35f7045bf746ebcb32b0975e2). platformio.ini zostaje.
+  3. PlatformIO: Build + Upload (env esp32-s3-ota).  Telegram /version -> "Obecna wersja: v3.58.40"
+  Po wgraniu /status: „poprawka 1.0 °C” na starcie, po 3-4 impulsach pompy ok. 0,6-1,0.
+
+TESTY NA PC (opcjonalnie, Linux/WSL: g++, python3, node)
+---------------------------------------------------------
+  cd tests && ./uruchom_testy.sh     -> "WSZYSTKO OK" (wynik z 03.12 w WYNIKI/testy-pc.txt)
