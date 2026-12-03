@@ -120,6 +120,8 @@ class PiecState {
     var trybRegSerw = 0        // [0.31.119] 0 = ruch przy zmianie fazy pompy (jak dawniej), 1 = regulator zdarzeniowy (centrala 3.58.30), 2 = PI na powietrzu (3.58.34) [0.31.124]
     var wyprzedzenieServo = 0  // [0.31.119] min — o ile do przodu regulator przewiduje temperaturę (0–120)
     var minOdstepServo = 0     // [0.31.119] min — minimalna przerwa między ruchami serw (1–60)
+    var piKp = 0               // [0.31.130] wzmocnienie PI × 1000 (5–250; 80 = 0,080) — centrala 3.58.42
+    var piTi = 0               // [0.31.130] czas całkowania PI, min (5–240; 20 = jak dawniej) — centrala 3.58.42
     // [0.31.120] Diagnostyka regulatora zdarzeniowego z obiektu "zd" statusu (centrala ≥ 3.58.33 w Firebase; hasData("zd")).
     var zdTkor = Double.NaN    // kocioł wg regulatora (odczyt + poprawka artefaktu), °C
     var zdTf = Double.NaN      // po filtrze EMA, °C
@@ -255,7 +257,7 @@ class PiecState {
         czasOn = 0; czasOff = 0; tempOn = 0; tempOff = 0; antystopDni = 0; tempMinTrociniak = 0
         mieszadloCzasOn = 0; mieszadloCzasOff = 0; tempZadServo = 0; histerServo = 0
         skokKlapy = 0; skokSyberka = 0; odchylTemp = 0; mnoznik = 0; katMaxKlapy = 0; katMinSyberka = 0
-        trybRegSerw = 0; wyprzedzenieServo = 0; minOdstepServo = 0
+        trybRegSerw = 0; wyprzedzenieServo = 0; minOdstepServo = 0; piKp = 0; piTi = 0
         zdTkor = Double.NaN; zdTf = Double.NaN; zdPred = Double.NaN; zdV = Double.NaN; zdD = Double.NaN; zdRuchy = 0; zdOstRuchMin = -1; zdU = -1
         receivedFields.remove("zd")
         progAlarmTemp = 0; progAlarmDym = 0; dymCzasOn = 0; dymCzasOff = 0
@@ -415,6 +417,8 @@ class PiecState {
         intField("trybRegSerw", 0, 2) { trybRegSerw = it }              // [0.31.119] centrala 3.58.30; [0.31.124] 2 = PI (3.58.34)
         intField("wyprzedzenieServo", 0, 120) { wyprzedzenieServo = it } // [0.31.119]
         intField("minOdstepServo", 1, 60) { minOdstepServo = it }        // [0.31.119]
+        intField("piKp", 5, 250) { piKp = it }                           // [0.31.130] centrala 3.58.42
+        intField("piTi", 5, 240) { piTi = it }                           // [0.31.130]
         // [0.31.120] "zd":{tryb,tkor,tf,v,pred,d,tau,n,ruchy,ost_ruch_min} — pola null, gdy regulator nie ma jeszcze estymaty.
         d.optJSONObject("zd")?.let { zd ->
             fun num(key: String, min: Double, max: Double): Double? =

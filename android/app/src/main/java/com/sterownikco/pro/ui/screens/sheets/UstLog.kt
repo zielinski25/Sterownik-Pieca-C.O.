@@ -108,6 +108,8 @@ internal fun ustLogNazwaPola(pole: String): String = when (pole) {
     "histerServo" -> "Histereza"
     "wyprzedzenieServo" -> "Wyprzedzenie"
     "minOdstepServo" -> "Minimalny odstęp ruchów"
+    "piKp" -> "Wzmocnienie Kp (×1000)"   // [0.31.130]
+    "piTi" -> "Czas całkowania Ti"
     "odchylTemp" -> "Odchylenie przyspieszające"
     "mnoznik" -> "Mnożnik korekty"
     "katMaxKlapy" -> "Kąt klapy max"
@@ -128,7 +130,8 @@ private fun ustLogWartosc(w: AppModel.UstLogWpis): String {
         "wybor" -> when (w.wartosc.toInt()) { 1 -> "1 (Trociniak)"; 2 -> "2 (Kopciuch)"; 3 -> "3 (Auto)"; else -> w.wartosc.toString() }
         "trybSerwa" -> when (w.wartosc.toInt()) { 1 -> "1 (Auto)"; 2 -> "2 (Ręczny)"; 3 -> "3 (Bezpieczny)"; else -> w.wartosc.toString() }
         "tempZadServo", "histerServo", "odchylTemp", "progAlarmTemp", "tempMinTrociniak" -> "${w.wartosc} °C"
-        "wyprzedzenieServo", "minOdstepServo" -> "${w.wartosc} min"
+        "wyprzedzenieServo", "minOdstepServo", "piTi" -> "${w.wartosc} min"
+        "piKp" -> "${w.wartosc} (= ${"%.3f".format(w.wartosc / 1000.0)})"
         "katMaxKlapy", "katMinSyberka" -> "${w.wartosc}°"
         "skokKlapy", "skokSyberka" -> "${w.wartosc} %"
         else -> w.wartosc.toString()
