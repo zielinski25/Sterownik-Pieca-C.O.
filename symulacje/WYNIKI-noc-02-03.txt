@@ -26,3 +26,11 @@ D i v tylko "na zywo": /api/status "zd":{d,v,tau,wyprz}, status Telegram, DLOG "
 Odtworzenie offline (ten plik, skrypt w rozmowie 3.12): D ≈ (zd_tkor - a[2]/10) / (1 - exp(-(tau-1)/8)), tau = min od wylaczenia pompy (bit0 state).
   3.58.38 noc: D mediana 0,70;  3.58.39 06:25-07:39: D 2,7 (start 3,0, ZD_UCZ 0,1 - nie zdazyl zejsc);  3.58.40 07:42-09:08: D 0,67 (start 1,0 -> real. 0,8 w ~1 h).
 v*horyzont = zd_pred - zd_tf.  Kandydat na 3.58.41 (razem z hamulcem): pole "zd_d" (D x100) w probce po nauce + "zd_v" (K/h x10) co minute.
+
+[03.12 po poludniu] CZY ARTEFAKT CZUJNIKA PRZY STOJACEJ POMPIE ISTNIEJE? (26.11-03.12, 167 wlaczen pompy)
+  postoje 20-40 min (n=145): zmiana odczytu w postoju mediana -1,0 (P25 -2,5 / P75 +0,8; rosl w 34%);
+  skok 1-2 min po starcie pompy mediana +0,8 (P25 +0,5 / P75 +1,3); >+2 K tylko 3%;
+  "klasyczny artefakt" (spadlo >1 i wrocilo >1) 12%; korelacja spadek<->skok 0,11.
+  Wniosek: systematyczny podskok ~0,8 K przy starcie pompy TAK; "czujnik pokazuje mniej gdy pompa stoi" NIE
+  (zmiany w postoju to glownie prawdziwa T kotla). D ~0,7-0,8 (3.58.40/41) jest wlasciwe; 3,0 (<=3.58.39) bylo za duzo.
+  Duze skoki +5..+9 tylko przy postojach 5-10 min / >40 min (n=9) - rozruch, nie artefakt.

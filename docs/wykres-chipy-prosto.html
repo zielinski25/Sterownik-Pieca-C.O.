@@ -118,8 +118,9 @@
 <div class="card" style="--c:var(--tkor)">
   <span class="chip dash"><i></i>Kocioł wg reg.</span><span class="tag on">domyślnie włączony · biała kreskowana</span>
   <div class="one">Temperatura <u>taka, jaką mózg uważa za prawdziwą</u>.</div>
-  <p class="story">Termometr na rurze trochę oszukuje: gdy pompa stoi, pokazuje mniej niż jest naprawdę w kotle. Mózg to wie i <b>dolicza poprawkę</b>, której sam się uczy (na start 1 stopień). Biała linia = czerwona + poprawka.</p>
-  <div class="look">👀 Odstęp między białą a czerwoną = ile mózg „dolicza”. Jeśli rozjadą się o więcej niż 2 stopnie – mózg nauczył się źle i steruje według wymyślonej temperatury.</div>
+  <p class="story">Termometr siedzi na rurze, nie w samym kotle. Gdy pompa rusza, przepycha do niego świeżą wodę z kotła i odczyt zwykle <b>podskakuje o mniej więcej 1 stopień</b> (sprawdzone na 145 włączeniach pompy: zazwyczaj +0,5…+1,3). Mózg zakłada, że między impulsami pompy termometr „nie nadąża” o tyle samo, i <b>dolicza poprawkę</b>, której sam się uczy z każdego takiego podskoku (na start 1 stopień). Biała linia = czerwona + poprawka.</p>
+  <div class="look">👀 Odstęp między białą a czerwoną = ile mózg „dolicza”. Normalnie to poniżej 1 stopnia. Jeśli rozjadą się o więcej niż 2 stopnie – mózg nauczył się źle i steruje według wymyślonej temperatury.<br>
+  ℹ️ Uwaga: w danych spadek odczytu przy stojącej pompie to w większości <i>prawdziwe</i> stygnięcie lub grzanie kotła, nie „oszustwo” czujnika – dlatego poprawka ma być mała.</div>
 </div>
 
 <div class="card" style="--c:var(--pred)">
@@ -248,7 +249,7 @@
   <div style="border-left:5px solid var(--ogrzsr)"><b>Ogrz. śr.</b>To samo, ale uspokojone (średnia).</div>
   <div style="border-left:5px solid var(--bojler)"><b>Bojler</b>Ciepła woda w kranie.</div>
   <div style="border-left:5px solid var(--zew1)"><b>Zew 1 / Zew 2</b>Ile stopni na dworze.</div>
-  <div style="border-left:5px solid var(--tkor)"><b>Kocioł wg reg.</b>Temperatura, w którą wierzy mózg (czujnik + poprawka).</div>
+  <div style="border-left:5px solid var(--tkor)"><b>Kocioł wg reg.</b>Temperatura, w którą wierzy mózg (czujnik + mała poprawka, zwykle &lt; 1 °C).</div>
   <div style="border-left:5px solid var(--pred)"><b>Oczekiwana</b>Gdzie mózg zgaduje, że będzie temperatura za kilka minut.</div>
   <div style="border-left:5px solid var(--tf)"><b>Kocioł filtr.</b>Wygładzona temperatura do liczenia trendu.</div>
   <div style="border-left:5px solid var(--ruch)"><b>Ruchy reg.</b>Kreska = mózg przestawił klapki.</div>
