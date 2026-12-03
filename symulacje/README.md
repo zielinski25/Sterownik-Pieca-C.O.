@@ -1,5 +1,11 @@
 # Symulacje regulatora Ciągły PI (02.12.2026, dane z eksportu RTDB)
 
+> **03.12 — PRZEGLĄD GRUDNIA: czytaj najpierw `WYNIKI-przeglad-grudzien.md`.** Stare symulacje (`sym_pi.py`, `siatka.py`,
+> `okna.json`) opierały się na modelu, którego dane nie potwierdzają (zwłoka ognia 3 min, natychmiastowe chłodzenie przy pompie,
+> artefakt czujnika 3–4,5 K). Nowe pliki: `przeglad_grudzien.py` (analizy bez modelu), `model2.py` + `identyfikacja2.py`
+> (nowy model; identyfikacja NIE rozstrzyga zwłoki 3–40 min), `sym2.py` → `WYNIKI-sym2.txt`, `test_skokowy.py` (analiza
+> testu skokowego → nastawy PI wg SIMC). `dane.py` czyta też eksport całego `/piec/telemetry/1m` (`{"01": {...}, "02": ...}`).
+
 ## Pliki (03.12 rano — wszystkie eksporty 26.11–03.12, 7001 próbek)
 - `dane.py` — scala wszystkie eksporty z `google_drive/` (deduplikacja po sesji+ts), dzieli na ciągłe odcinki.
 - `identyfikacja.py` — wspólna identyfikacja (b, c, D, tauF, leak0 wspólne; G na każde okno 2 h) → `okna.json`.

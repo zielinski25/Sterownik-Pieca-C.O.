@@ -1,0 +1,53 @@
+GRUDZIEN: 3425 probek 2026-12-01 01:00:28 .. 2026-12-03 10:42:36
+
+1. CYKL POMPY (grudzien, 104 cykli 21 min, T>40): mediana odczytu wzgledem minuty przed startem pompy
+   t[min]:  +0  +2  +4  +6  +8 +10 +12 +14 +16 +18 +20
+   med   : +0.5 +0.8 +0.8 +0.5 +0.0 -0.5 -0.8 -1.0 -1.0 -0.7 -0.3
+   amplituda w cyklu: mediana 2.5 K; skok t+1 vs t-1: mediana +0.80, P25 +0.50, P75 +1.20
+
+2. ESTYMATA TRENDU v [K/h]: blad RMS wzgledem trendu 'prawdziwego' (srednia 42 min centrowana) — mniejszy = lepszy
+   (ocena na odcinkach grudnia z T>40, pomijajac 63 min rozbiegu)
+   alpha 1.0  okno 10 min: RMS 11.31 K/h   P90|e| 16.84
+   alpha 1.0  okno 21 min: RMS 7.60 K/h   P90|e| 10.43
+   alpha 1.0  okno 30 min: RMS 6.17 K/h   P90|e| 8.64
+   alpha 1.0  okno 42 min: RMS 5.67 K/h   P90|e| 8.03
+   alpha 1.0  okno 63 min: RMS 5.51 K/h   P90|e| 7.85
+   alpha 0.4  okno 10 min: RMS 10.29 K/h   P90|e| 15.12
+   alpha 0.4  okno 21 min: RMS 7.30 K/h   P90|e| 10.17
+   alpha 0.4  okno 30 min: RMS 6.13 K/h   P90|e| 8.70
+   alpha 0.4  okno 42 min: RMS 5.72 K/h   P90|e| 8.30
+   alpha 0.4  okno 63 min: RMS 5.60 K/h   P90|e| 8.02
+   alpha 0.2  okno 10 min: RMS 8.47 K/h   P90|e| 11.93
+   alpha 0.2  okno 21 min: RMS 6.65 K/h   P90|e| 9.08
+   alpha 0.2  okno 30 min: RMS 5.97 K/h   P90|e| 8.54
+   alpha 0.2  okno 42 min: RMS 5.75 K/h   P90|e| 8.55
+   alpha 0.2  okno 63 min: RMS 5.70 K/h   P90|e| 8.21
+   dla skali: prawdziwy trend |v| mediana 2.87 K/h, P90 6.52 K/h
+
+3. PRZEWIDYWANIE: blad RMS [K] 'Tpred(t) - srednia T w cyklu wokol t+H' dla roznych horyzontow H (alpha 0,4, okno 30)
+   H= 0 min: z trendem RMS 0.60   bez trendu (Tpred=Tf) RMS 0.60   -> trend SZKODZI
+   H= 5 min: z trendem RMS 1.16   bez trendu (Tpred=Tf) RMS 1.03   -> trend SZKODZI
+   H=10 min: z trendem RMS 1.88   bez trendu (Tpred=Tf) RMS 1.58   -> trend SZKODZI
+   H=15 min: z trendem RMS 2.61   bez trendu (Tpred=Tf) RMS 2.07   -> trend SZKODZI
+   H=20 min: z trendem RMS 3.30   bez trendu (Tpred=Tf) RMS 2.46   -> trend SZKODZI
+   H=30 min: z trendem RMS 4.53   bez trendu (Tpred=Tf) RMS 3.01   -> trend SZKODZI
+   H=45 min: z trendem RMS 5.98   bez trendu (Tpred=Tf) RMS 3.50   -> trend SZKODZI
+
+4. SKOK PRZY STARCIE POMPY (grudzien): zaleznosc od poziomu T i trendu przed pompa
+   n=121  skok mediana +0.80  korelacja z poziomem T -0.01, z trendem 7 min przed +0.03
+   T 40-50: n= 48 skok mediana +0.70
+   T 50-55: n= 35 skok mediana +0.80
+   T 55-60: n= 32 skok mediana +1.00
+   T 60-90: n=  6 skok mediana +1.15
+
+5. ALTERNATYWY (blad RMS [K] przewidywania sredniej T w cyklu wokol t+H; H = horyzont):
+   wariant                                      H= 0 H=10 H=15 H=20 H=30
+   dzis: EMA.4 + regresja 30, pelny trend        0.60 1.88 2.61 3.30 4.53
+   EMA.4 + regresja 30, trend x0.5               0.60 1.65 2.23 2.73 3.53
+   EMA.4 + regresja 42, trend x0.5               0.60 1.66 2.21 2.69 3.42
+   MA21 (1 cykl pompy), bez trendu               1.20 2.15 2.51 2.79 3.19
+   MA21 + nachylenie MA21 na 21 min              1.20 2.17 2.71 3.23 4.17
+   MA21 + nachylenie MA21 na 42 min              1.20 2.22 2.70 3.13 3.90
+   MA21 + nachyl. MA21/42 min x0.5               1.20 2.16 2.55 2.88 3.40
+   MA42, bez trendu                              1.89 2.54 2.80 3.01 3.35
+   (H=0: ile estymata 'teraz' odbiega od sredniej cyklu = szum, ktory regulator PI calkuje)

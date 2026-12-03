@@ -11,9 +11,13 @@ def wczytaj_wszystko(wzorzec="../google_drive/akwarium-367be-default-rtdb-*expor
     recs = {}
     for f in sorted(glob.glob(wzorzec)):
         d = json.load(open(f))
-        for k, v in d.items():
-            if isinstance(v, dict) and 'ts' in v and 'a' in v:
-                recs[(k.split('-')[0], v['ts'])] = v
+        def zbierz(obj):
+            for k, v in obj.items():
+                if isinstance(v, dict) and 'ts' in v and 'a' in v:
+                    recs[(k.split('-')[0], v['ts'])] = v
+                elif isinstance(v, dict):
+                    zbierz(v)   # eksport calego /piec/telemetry/1m: {"01": {sesja-seq: {...}}, "02": ...}
+        zbierz(d)
     rows = sorted(recs.values(), key=lambda r: r['ts'])
     ts = np.array([r['ts'] for r in rows])
     T = np.array([r['a'][2] / 10 for r in rows]); R = np.array([r['a'][4] / 10 for r in rows])
