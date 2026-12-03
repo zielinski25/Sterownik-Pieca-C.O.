@@ -18,3 +18,11 @@ G=1.5 Y B+wyprz~u+alfa.4   odczyt std=0.94  |e| wody=0.44  max+=+1.2  ruchy/h=6.
 3.58.40     07:42-09:08 (1,43 h): sr 55.92 std 2.05 min 52.8 max 61.3  w ±2: 71%  w ±1: 48%  ruchy 12 (8.4/h)
   3.58.40: start bez artefaktu (u=22% od 07:43, bez skoku do 30%); 08:40-08:59 s=88-90 przy T 53.8->56.5,
   potem przeregulowanie do 61.3 o 09:08 przy s=0 (inercja po 19 min szeroko otwartej klapy). Za krotko na ocene.
+
+--- CO JEST ARCHIWIZOWANE Z REGULATORA (stan na 3.58.40) ---
+W historii Firebase (rekord 1 min, trwale): zd_tkor, zd_tf, zd_pred, zd_u, zd_ruch. NIE ma: D (nauczona poprawka), v (trend), wyprzEff.
+D i v tylko "na zywo": /api/status "zd":{d,v,tau,wyprz}, status Telegram, DLOG "nauka_poprawki" (ring RAM, ginie po restarcie). NVS: nic
+(po restarcie D = ZD_D_START 1,0; u z pozycji serw).
+Odtworzenie offline (ten plik, skrypt w rozmowie 3.12): D ≈ (zd_tkor - a[2]/10) / (1 - exp(-(tau-1)/8)), tau = min od wylaczenia pompy (bit0 state).
+  3.58.38 noc: D mediana 0,70;  3.58.39 06:25-07:39: D 2,7 (start 3,0, ZD_UCZ 0,1 - nie zdazyl zejsc);  3.58.40 07:42-09:08: D 0,67 (start 1,0 -> real. 0,8 w ~1 h).
+v*horyzont = zd_pred - zd_tf.  Kandydat na 3.58.41 (razem z hamulcem): pole "zd_d" (D x100) w probce po nauce + "zd_v" (K/h x10) co minute.
