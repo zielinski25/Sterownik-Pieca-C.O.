@@ -71,12 +71,13 @@ sys.exit(0 if ok else 1)
 PY
 
 echo
+P29=../../v3.58.29-zakres-serw; [ -d "$P29" ] || P29=../../archiwum/v3.58.29-zakres-serw
 echo "=== B2. plik = 3.58.29 + patch = zastosuj_zmiany.py, SHA ==="
-if [ -f ../../v3.58.29-zakres-serw/src/main_centrala.cpp ]; then
-  python3 zastosuj_zmiany.py ../../v3.58.29-zakres-serw/src/main_centrala.cpp "$ROB/gen.cpp" >/dev/null
+if [ -f "$P29"/src/main_centrala.cpp ]; then
+  python3 zastosuj_zmiany.py "$P29"/src/main_centrala.cpp "$ROB/gen.cpp" >/dev/null
   if cmp -s "$ROB/gen.cpp" "$CPP_ABS"; then echo "    [OK] zastosuj_zmiany.py(3.58.29) == 3.58.30 (bajt w bajt)"; else echo "    BLAD: generator daje inny plik"; BLEDY=$((BLEDY+1)); fi
   if [ -f ../main_centrala-v3.58.29-do-v3.58.30.patch ]; then
-    cp ../../v3.58.29-zakres-serw/src/main_centrala.cpp "$ROB/base.cpp"
+    cp "$P29"/src/main_centrala.cpp "$ROB/base.cpp"
     if (cd "$ROB" && patch -s -p1 base.cpp < "$OLDPWD/../main_centrala-v3.58.29-do-v3.58.30.patch") && cmp -s "$ROB/base.cpp" "$CPP_ABS"; then echo "    [OK] 3.58.29 + patch == 3.58.30 (bajt w bajt)"; else echo "    BLAD: patch nie daje identycznego pliku"; BLEDY=$((BLEDY+1)); fi
   fi
 else echo "    (pominieto: brak pliku 3.58.29 obok)"; fi
@@ -84,8 +85,8 @@ if (cd .. && sha256sum -c SHA256SUMS.txt --quiet); then echo "    [OK] SHA256SUM
 
 echo
 echo "=== C. testy 3.58.29 na pliku 3.58.30 (regresja; dopuszczalne tylko celowe roznice) ==="
-if [ -d ../../v3.58.29-zakres-serw/tests ]; then
-  (cd ../../v3.58.29-zakres-serw/tests && CPP_PATH="$CPP_ABS" bash ./uruchom_testy.sh 2>&1 | grep -E "BLAD|OK\]|WSZYSTKO|NIEZALICZONE|brak FIRMWARE" | sed 's/^/    [3.58.29] /') || true
+if [ -d "$P29"/tests ]; then
+  (cd "$P29"/tests && CPP_PATH="$CPP_ABS" bash ./uruchom_testy.sh 2>&1 | grep -E "BLAD|OK\]|WSZYSTKO|NIEZALICZONE|brak FIRMWARE" | sed 's/^/    [3.58.29] /') || true
   echo "    (celowe: FIRMWARE_VERSION/naglowek 3.58.30, servo() rozbite na servo()+servoKrokAuto() -> wycinek 3.58.29 i liczniki w servo() nie pasuja)"
 else echo "    (pominieto: brak paczki 3.58.29 obok)"; fi
 

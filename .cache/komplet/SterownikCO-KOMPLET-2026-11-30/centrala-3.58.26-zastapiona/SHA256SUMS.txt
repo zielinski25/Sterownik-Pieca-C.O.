@@ -1,4 +1,0 @@
-19f546c34576d706758d83be6a9e34db97bff90de1ada026c16c792f23004a69  src/main_centrala.cpp
-2652a7eb330c896217b1c218819cf6f2120d11bfb29ef865474d39e322b26eef  main_centrala-v3.58.25-do-v3.58.26.patch
-0decc41409e85c71e7526acca4d9fe72c333ce31fdcee1e598831ea57bdb0694  tests/test_ikona_trociniak.js
-6aea2f9876e1d31cd22d02f49c94a83749ff06a1abc34bfe7595469cfbfe31e8  tests/uruchom_testy.sh

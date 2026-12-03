@@ -3,7 +3,7 @@ kod_centrali/ - kod CENTRALI uzywany w testach panelu
 
 panel_ota_blok.inc
     Blok decyzji o aktualizacji panelu, wyciety z firmware'u centrali 3.58.6
-    (firmware-patch/v3.58.6-panel-ota/src/main_centrala.cpp, fragment miedzy
+    (firmware-patch/archiwum/v3.58.6-panel-ota/src/main_centrala.cpp, fragment miedzy
     znacznikami [v3.58.6 PANEL-OTA-BEGIN] i [v3.58.6 PANEL-OTA-END]).
 
     Symulator panelu (../symulator_panelu.cpp) wlacza ten plik przez #include.
@@ -18,7 +18,7 @@ panel_ota_blok.inc
 NIE EDYTOWAC RECZNIE
     Plik jest kopia. Zmiany robi sie w main_centrala.cpp, a kopie odswieza:
 
-        cd firmware-patch/v3.58.6-panel-ota/tests
+        cd firmware-patch/archiwum/v3.58.6-panel-ota/tests
         AKTUALIZUJ_WZORCE=1 ./uruchom_testy.sh
 
     Zwykle ./uruchom_testy.sh w tym katalogu (bez AKTUALIZUJ_WZORCE) sprawdza
@@ -36,7 +36,7 @@ CZEGO TU NIE MA
         nowy plik z GitHuba      -> panelOtaSkan*(), panelOtaWystaw()
         /update_panel_anuluj     -> panelOtaAnuluj()
     Limit czasu oferty (24 h), przypomnienie po 5 minutach i tresc wiadomosci
-    sprawdzaja testy centrali (firmware-patch/v3.58.6-panel-ota/tests/
+    sprawdzaja testy centrali (firmware-patch/archiwum/v3.58.6-panel-ota/tests/
     test_panel_ota.cpp), nie symulator panelu.
     "Centrala do 3.58.5" w scenariuszach ota_stara_centrala* to model jej
     reguly (oferta znika tylko wtedy, gdy panel zglosi wersje rowna tagowi

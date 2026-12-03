@@ -96,7 +96,7 @@ nie mieszczą” (na pasku z v1.5.14 „deszcz za 45 m…” wchodziło pod ikon
   wraca tytuł „ZEWN”, stan nieba pokazuje sama ikona,
 - *brak_czujnika=prognoza*: bez DS18B20 (`-1.0`) kafelek pokazuje temperaturę
   z prognozy jako **„~3°C”** (tylda = w przybliżeniu, bez miejsca po przecinku).
-  Potrzebuje **centrali 3.58.17** (`firmware-patch/v3.58.17-pogoda-temp/`) z nowym
+  Potrzebuje **centrali 3.58.17** (`firmware-patch/archiwum/v3.58.17-pogoda-temp/`) z nowym
   polem `pogoda_temp` w `/api/status` (Open-Meteo `temperature_2m`, `null` = brak).
   Starsza centrala lub `null` → „--” jak dotąd.
 
@@ -147,7 +147,7 @@ brak_czujnika=kreski*):
   grad. Ikony dwukolorowe to dwie warstwy 1-bit (druga `lv_img` nad pierwszą),
 - czujnik zewnętrzny `-1.0` (brak DS18B20) → „--” zamiast „-1.0°C”.
 
-Potrzebuje **centrali 3.58.16** (`firmware-patch/v3.58.16-pogoda-zewn/`), która
+Potrzebuje **centrali 3.58.16** (`firmware-patch/archiwum/v3.58.16-pogoda-zewn/`), która
 w `/api/status` podaje `pogoda_kod` (WMO teraz), `pogoda_kod_opad` (WMO w slocie
 początku opadu), `pogoda_dzien`, `wiatr_porywy`. Ze starszą centralą kafelek
 wygląda jak w v1.5.13 bez drugiego wiersza — sam `deszcz_stan` nadal daje
@@ -672,7 +672,7 @@ centrali i logika panelu bez zmian.
 > (`wifiZbudujJsonStatus()`), gdzie tego pola nie było — stąd „Centrala -” mimo
 > połączenia. Testy na PC tego nie wykryły, bo atrapa centrali podawała `fw`.
 > Naprawa po stronie centrali: **3.58.8**
-> (`firmware-patch/v3.58.8-fw-w-statusie/`, jedna linia) — panel v1.4.6 bez
+> (`firmware-patch/archiwum/v3.58.8-fw-w-statusie/`, jedna linia) — panel v1.4.6 bez
 > zmian, po wgraniu centrali wersja pojawia się przy najbliższym statusie.
 > Żeby to się nie powtórzyło: `testy_host/sprawdz_pola_statusu.py` (krok
 > `[1b]` w `uruchom_testy.sh`) porównuje listę pól czytanych przez panel z
@@ -708,10 +708,10 @@ budowane w PlatformIO** — na płytce warto obejrzeć ekran startowy (napisy
 „Panel v1.4.6” / „Centrala v3.58.x”) i sprawdzić w logu, że zniknęły
 `gpio_pullup_en(85)` i `nvs_open failed: NOT_FOUND`.
 
-Równolegle wyszła centrala **3.58.7** (`firmware-patch/v3.58.7-start-telegram/`):
+Równolegle wyszła centrala **3.58.7** (`firmware-patch/archiwum/v3.58.7-start-telegram/`):
 wiadomość startowa na Telegram z wersją i powodem restartu, czytelniejsze
 ostrzeżenie TAGCHECK, bez ostrzeżenia kompilacji; zaraz po niej **3.58.8**
-(`firmware-patch/v3.58.8-fw-w-statusie/`) z polem `fw` w `/api/status` (erratum
+(`firmware-patch/archiwum/v3.58.8-fw-w-statusie/`) z polem `fw` w `/api/status` (erratum
 wyżej). Panel v1.4.6 działa z każdą centralą; wersję centrali na ekranie
 pokazuje od 3.58.8.
 
@@ -719,14 +719,14 @@ pokazuje od 3.58.8.
 > 3.58.6 z repozytorium, a na płytce chodziła 3.57.13 z Dysku Google** (linia
 > 3.57.10–3.57.13 z „Zew 2” = temperaturą DHT22 nigdy nie trafiła do repo).
 > Wgranie 3.58.8 zdjęło z płytki `t_zewn_2` — seria „Zew 2” zniknęła z wykresu
-> w aplikacji. Naprawa: **3.58.9** (`firmware-patch/v3.58.9-zew2-scalenie/`) =
+> w aplikacji. Naprawa: **3.58.9** (`firmware-patch/archiwum/v3.58.9-zew2-scalenie/`) =
 > 3.57.13 + wszystkie zmiany 3.58.0–3.58.8 + filtr przekłamanych ramek DHT22.
 > Panel LCD bez zmian (`/api/status` 3.58.9 ma wszystkie pola, które panel czyta —
 > `sprawdz_pola_statusu.py` przechodzi).
-> Zaraz po niej **3.58.10** (`firmware-patch/v3.58.10-zew2-ponowienie/`): ponowienie
+> Zaraz po niej **3.58.10** (`firmware-patch/archiwum/v3.58.10-zew2-ponowienie/`): ponowienie
 > odczytu DHT22 po błędzie po 5 s i wygaszanie Zew 2 255 s zamiast 135 s — bez tego
 > każdy nieudany odczyt robił 2–4 min przerwy w Zew 2. Panel LCD bez zmian.
-> **3.58.11** (`firmware-patch/v3.58.11-alarm-dymu-po-symulacji/`): alarm dymu wywołany
+> **3.58.11** (`firmware-patch/archiwum/v3.58.11-alarm-dymu-po-symulacji/`): alarm dymu wywołany
 > wyłącznie symulacją gaśnie w ≤ 5 s po jej wyłączeniu (dotąd czekał 2,5–3 min na świeży
 > odczyt MQ); alarm z prawdziwego pomiaru bez zmian. Nowe pole `/api/status`
 > `dym_alarm_sym` — panel LCD go nie czyta, bez zmian w panelu.
@@ -928,7 +928,7 @@ pracy, z postępem na ekranie, bez wgrywania tego samego pliku w kółko.**
 
 Powód: raport `RAPORT_OTA_PANELU_PRZEZ_CENTRALE.md` (katalog główny
 repozytorium) i odpowiedź „Działaj”. Do kompletu jest firmware centrali
-**3.58.6** (`firmware-patch/v3.58.6-panel-ota/`).
+**3.58.6** (`firmware-patch/archiwum/v3.58.6-panel-ota/`).
 
 | | do v1.3.0 | v1.4.0 |
 |---|---|---|
@@ -978,7 +978,7 @@ alarmem albo wycofaniem oferty się nie liczy.
 ### Co wgrać
 
 1. **Panel:** te źródła, **kablem** (`secrets.h` bez zmian).
-2. **Centrala:** `firmware-patch/v3.58.6-panel-ota/` — zmienia się jeden
+2. **Centrala:** `firmware-patch/archiwum/v3.58.6-panel-ota/` — zmienia się jeden
    plik, `src/main_centrala.cpp`; instrukcja w `CZYTAJ-NAJPIERW.txt` tej
    paczki. Plik pasuje do projektu z wersją 3.58.3, 3.58.4 albo 3.58.5.
 
@@ -1072,7 +1072,7 @@ GET /api/history/panel?tryb=godz|dzien|tydz&pkt=96
 ```
 
 Centrala z firmware **3.58.4 lub nowszym** (aktualna paczka:
-`firmware-patch/v3.58.5-panel-wykresy-po-restarcie/` w tym repozytorium) sama
+`firmware-patch/archiwum/v3.58.5-panel-wykresy-po-restarcie/` w tym repozytorium) sama
 wybiera zakres — ostatnia godzina, 24 godziny albo 7 dni — dzieli go na 96
 równych odcinków czasu i odsyła najwyżej 96 wierszy (18–20 kB). Bierze je ze swojej lokalnej historii: tej, z której rysuje
 strona WWW centrali i którą centrala dopisuje do plików `/hist_short.csv`
@@ -1124,7 +1124,7 @@ w którym centrala nie pracowała przez 1,5 doby, `ekran_wykres_brak_danych.png`
 ### Co wgrać
 
 1. **Panel:** te źródła, jak zwykle (`secrets.h` bez zmian).
-2. **Centrala:** `firmware-patch/v3.58.5-panel-wykresy-po-restarcie/` —
+2. **Centrala:** `firmware-patch/archiwum/v3.58.5-panel-wykresy-po-restarcie/` —
    zmienia się jeden plik, `src/main_centrala.cpp`; instrukcja
    w `CZYTAJ-NAJPIERW.txt` tej paczki. Plik pasuje do projektu z wersją
    3.58.3 albo 3.58.4. Paczka 3.58.5 zastępuje 3.58.4 (poprawia wykresy po
@@ -1846,7 +1846,7 @@ aktualizację przez centralę. Reszta kodu jest ta sama.
   (nagłówek, numer układu, identyfikator z sumy na końcu), jest sprawdzony
   także na trzech prawdziwych obrazach zbudowanych narzędziami Espressif —
   razem z odpowiednim kodem centrali
-  (`firmware-patch/v3.58.6-panel-ota/tests/sprawdz_prawdziwe_obrazy.sh`).
+  (`firmware-patch/archiwum/v3.58.6-panel-ota/tests/sprawdz_prawdziwe_obrazy.sh`).
 - **Nie sprawdzone na płytce, v1.4.0:** kompilacja w PlatformIO; odczyt
   sumy własnego programu (linia `stan_przy_starcie obraz=…` — sprawdzenie
   opisane w „Po wgraniu”); cała aktualizacja przez centralę — pobieranie

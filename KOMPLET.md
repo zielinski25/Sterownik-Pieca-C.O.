@@ -1,24 +1,28 @@
-# SterownikCO — KOMPLET (stan na 2.12.2026, wyd. 15)
+# SterownikCO — KOMPLET (stan na 3.12.2026; ostatni ZIP: wyd. 15 z 2.12)
 
 Jedno miejsce z wszystkim, co potrzebne do odtworzenia każdego elementu systemu.
 Źródłem prawdy jest **to repozytorium** (`zielinski25/Sterownik-Pieca-C.O.`, gałąź
 `arena/f170eab1-sterownik-pieca-c-o`, PR #22). **Pełne pakiety (ZIP) są też w repo — folder `pakiety/`** — i na
-Google Drive → `01-Aktualne` (`SterownikCO-KOMPLET-2026-12-02-w15.zip`). Żadnych samych łatek: każda wersja centrali
+Google Drive → `Sterownik Pieca C.O./01-Aktualne` (`SterownikCO-KOMPLET-2026-12-02-w15.zip`). Żadnych samych łatek: każda wersja centrali
 to kompletny `src/main_centrala.cpp` + README + CZYTAJ-NAJPIERW + testy (patch jest tylko dodatkiem do przeglądu zmian),
 każda wersja aplikacji to pełny projekt Gradle.
 
 | element | wersja | gdzie w repo | gdzie w ZIP-ie KOMPLET | stan na sprzęcie |
 |---|---|---|---|---|
-| Aplikacja Android | **0.31.126** (`com.sterownikco.pro`) | `android/` (+ `pakiety/SterownikCO-Android-0.31.126-PELNY-PROJEKT.zip`) | `android-0.31.126/` | do zbudowania (`assembleDebug`, JDK 21); dialog potwierdzenia przed zmianą trybu regulatora + „Więcej → Dziennik nastaw” (Firebase `/piec/ustawienia_log`); zawiera 0.31.121–125 (tryb PI, wykres %, karta REGULATOR TERAZ, nastawy wg trybu) |
-| Centrala ESP32-S3 | **v3.58.36** (`main_centrala.cpp`) | `firmware-patch/v3.58.36-dziennik-nastaw-firebase/` (+ `pakiety/SterownikCO-Centrala-3.58.36-PELNY-PAKIET.zip`) | `centrala-3.58.36/` | dostarczona 2.12 — dziennik nastaw w Firebase, zmiana trybu regulatora w Telegramie tylko przez menu wyboru (+ TAK/NIE przy wyłączeniu), ostrzeżenie Telegram przy każdej zmianie trybu; zawiera 3.58.34 (PI) i 3.58.35 (nastawy wg trybu); **nie wgrana** (po wgraniu nic się samo nie zmienia); `platformio.ini` bez zmian |
+| Aplikacja Android | **0.31.128** (`com.sterownikco.pro`) | `android/` (0.31.126 także jako `pakiety/SterownikCO-Android-0.31.126-PELNY-PROJEKT.zip`) | `android-0.31.126/` (wyd. 15; 0.31.127–128 tylko w repo) | do zbudowania (`assembleDebug`, JDK 21); 0.31.127: wykres powietrza PI; 0.31.128: czekanie na puste gniazdo po ACK, ponowna wysyłka zgubionej komendy |
+| Centrala ESP32-S3 | **v3.58.40** (`main_centrala.cpp`) | `firmware-patch/v3.58.40-poprawka-czujnika-start/` | — (po wyd. 15) | dostarczona 3.12 (Drive `01-Aktualne/main_centrala-3.58.40.cpp`); `ZD_D_START` 3,0→1,0 °C, `ZD_UCZ` 0,1→0,25, Telegram w °C/h; **wgranie do potwierdzenia** |
+| Centrala — 3.58.39 | v3.58.39 | `firmware-patch/v3.58.39-pi-horyzont-powietrza/` | — | **WGRANA 3.12 06:23** (PI: horyzont powietrza, `zdWyprz`); Drive `01-Aktualne/main_centrala-3.58.39-WGRANA-03.12.cpp` |
+| Centrala — 3.58.38 | v3.58.38 | `firmware-patch/v3.58.38-zgubiona-komenda-tryb-po-restarcie/` | — | wgrana 2.12 (zgubiona komenda w `/piec/cmd`, tryb PI po restarcie); jedyne wydanie na GitHubie (tag `3.58.38`) |
+| Centrala — 3.58.37 | v3.58.37 | `firmware-patch/v3.58.37-powietrze-pi-wykres/` | — | powietrze PI na wykresie; zastąpiona |
+| Centrala — 3.58.36 | v3.58.36 | `firmware-patch/v3.58.36-dziennik-nastaw-firebase/` (+ `pakiety/SterownikCO-Centrala-3.58.36-PELNY-PAKIET.zip`) | `centrala-3.58.36/` | dziennik nastaw w Firebase, zmiana trybu w Telegramie przez menu; zawiera 3.58.34–35 |
 | Centrala — 3.58.35 | v3.58.35 | `firmware-patch/v3.58.35-nastawy-wg-trybu/` | `centrala-3.58.35/` | nastawy wg trybu; nie wgrana (zastąpiona przez 3.58.36, która ją zawiera) |
 | Centrala — 3.58.34 | v3.58.34 | `firmware-patch/v3.58.34-regulator-pi/` | — | regulator PI na powietrzu; wgranie niepotwierdzone (zawarta w 3.58.35/36) |
-| Centrala — 3.58.33 | v3.58.33 | `firmware-patch/v3.58.33-wykres-regulatora/` | `centrala-3.58.33-WGRANA/` | **WGRANA 1.12 ~14:04 OTA** — potwierdzona telemetrią (pola `zd_*`); zawiera 3.58.24–32 |
+| Centrala — 3.58.33 | v3.58.33 | `firmware-patch/v3.58.33-wykres-regulatora/` | `centrala-3.58.33-WGRANA/` | wgrana 1.12, zastąpiona 2.12; zawiera 3.58.24–32 |
 | Centrala — 3.58.30–32 | — | `firmware-patch/v3.58.3x-*/` | — | wgrane 1.12 kolejno (regulator zdarzeniowy, Telegram `/nastawy`, przyciski − / +) |
-| Centrala — poprzednia | v3.58.23 | `firmware-patch/v3.58.23-dht22-u2/` | — | wgrana 28.11, zastąpiona |
+| Centrala — poprzednia | v3.58.23 | `firmware-patch/archiwum/v3.58.23-dht22-u2/` | — | wgrana 28.11, zastąpiona (archiwum) |
 | Panel LCD (ESP32 + ILI9341) | **v1.5.20** | `LCD-Centrali/` (pełny projekt PlatformIO) | `panel-lcd-1.5.20/` | wgrana v1.5.20 (test dźwięku — czeka na raport) |
-| Strona WWW centrali | wbudowana w firmware; kopia robocza | `Piec.html` | `www/Piec.html` | — |
-| Analizy i symulatory | — | `analizy/`, `narzedzia/symulator-serw/`, `narzedzia/symulator-wykresu-regulatora/` | `dokumenty/` | — |
+| Strona WWW centrali | wbudowana w firmware; kopia robocza | `docs/www/Piec.html` | `www/Piec.html` | — |
+| Analizy i symulatory | — | `docs/analizy/`, `symulacje/`, `narzedzia/symulator-serw/`, `narzedzia/symulator-wykresu-regulatora/` | `dokumenty/` | — |
 | Mapa czujników | — | `MAPA_CZUJNIKOW.md` | `dokumenty/` | — |
 
 ## Jak zbudować
@@ -40,19 +44,17 @@ Wersje 0.31.92–0.31.101 istniały tylko jako łatki w repo `zielinski25/ryby-l
 Odtworzono je 28.11 (patrz `android/REKONSTRUKCJA-0.31.101.md`). **Od teraz każda
 wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych łatek.**
 
-## Linki Google Drive (folder projektu `12mi44TeZFlcVOc8qw1NPBOH5nSP0mHgz`)
-- `01-Aktualne/SterownikCO-KOMPLET-2026-12-02-w15.zip` — ten komplet (wyd. 15; w repo: `pakiety/`) — https://drive.google.com/file/d/1oBsm7kamIcd8iXObXhH9Q0EC_jpNOBGb/view
-- `01-Aktualne/SterownikCO-KOMPLET-2026-12-02.zip` — poprzedni komplet (wyd. 14) — https://drive.google.com/file/d/10SuG0okNCZRIWafvGN269GhDn0PatqjC/view
-- centrala 3.58.35 (nastawy wg trybu; zawiera 3.58.34 PI) — https://drive.google.com/file/d/1RPtRIw5nFs8LxtMCZxYTP8ycnbeDnisj/view
-- centrala 3.58.34 (regulator PI) — https://drive.google.com/file/d/1yN2beWQ_ChR8J0LTQi9CCMnHQZIv2ZBh/view
-- `01-Aktualne/SterownikCO-KOMPLET-2026-12-01.zip` — poprzedni komplet (wyd. 13)
-- `01-Aktualne/SterownikCO-Android-0.31.120-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1Q8PMBNkMhRAqpqDax7_nqo-mmdfobi7C/view
-- `03-Android/SterownikCO-Android-0.31.119-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1YDwvuG_hm5LP5iilAhYKC4KFszU2fEyH/view
-- `03-Android/SterownikCO-Android-0.31.118-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1713ymAvgzYAflMa_6CsD571mh6txqpif/view
-- `03-Android/SterownikCO-Android-0.31.102-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1toCtj8TsqSIhhdWGdGDoX10EPc6WA0jx/view
-- `03-Android/SterownikCO-Android-0.31.101-PELNY-PROJEKT.zip` — https://drive.google.com/file/d/1FJFGy05z8NHuWZuLoMSlTaio84GXphAa/view
-- centrala 3.58.33 (wykres regulatora; zawiera 3.58.32 przyciski − / + i 3.58.24–31) — https://drive.google.com/file/d/1w7P6oo1c9OCHjZS5zCpROWeIYRhoUqWH/view
-- `01-Aktualne/platformio.ini` (centrala, z `-mtext-section-literals`; prywatny — hasło OTA) — https://drive.google.com/file/d/1eOx7c8VAJ9u_yHTxn4zIk5rHSUbPbxjV/view
-- centrala 3.58.23 (wgrana) — https://drive.google.com/file/d/17O3jMP5VaUH4AiLQzUrD38VnGd9MsJjK/view
-- centrala 3.58.22 (wgrana) — https://drive.google.com/file/d/1WRhl6mJILSxPY1HII7Qv5omfDtFuhjLE/view
-- panel LCD 1.5.20 — https://drive.google.com/file/d/1oZ20ikweYvjiMFakWOawafZ7OQq9V16V/view
+## Google Drive — folder „Sterownik Pieca C.O.” (`1vQ2hjtWMl_PLX7OTfeInN6te9UhyU6c4`)
+Struktura po porządkach 3.12.2026 (opis w `README.md`):
+- `01-Aktualne` — https://drive.google.com/drive/folders/1FBjLH-9Tb7I2CEtzhkulG2CDbjbUAtTX
+  - `main_centrala-3.58.40.cpp` — https://drive.google.com/file/d/1izZw3y0KGuChs_AVUH9qBB0UTaAYyvAh/view (SHA-256 `f5842cfa367bac553dc45836975b36fd02ff3de35f7045bf746ebcb32b0975e2`)
+  - `main_centrala-3.58.39-WGRANA-03.12.cpp` — https://drive.google.com/file/d/19c8XHSVSM0vlgvU1Snqv-nmWAcdiQqDE/view
+  - `platformio.ini` (prywatny — hasło OTA; z `-mtext-section-literals`) — https://drive.google.com/file/d/1eOx7c8VAJ9u_yHTxn4zIk5rHSUbPbxjV/view
+  - `SterownikCO-KOMPLET-2026-12-02-w15.zip` (wyd. 15; w repo: `pakiety/`) — https://drive.google.com/file/d/1oBsm7kamIcd8iXObXhH9Q0EC_jpNOBGb/view
+- `02-Centrala-historia-i-starsze-komplety` — https://drive.google.com/drive/folders/1LTaAe0w5SikS1XClp3xYNc1aO3xcu7BQ
+  (cpp 3.58.34/35/37/38, zip 3.58.6 … 3.58.33, KOMPLET wyd. 13 i 14, `historia_na_esp`, `repo_root__*`)
+- `03-Android` — https://drive.google.com/drive/folders/1pzGGmiCHN8xebum7_Vqt98XI0FB2mFYC (0.31.101, 102, 118, 119, 120; 0.31.22)
+- `04-Panel-LCD` — https://drive.google.com/drive/folders/16AEezWWkkpWQOEERiKwmTrI4Jt7Si01Y (v1.4.1 … v1.5.20, schematy, podglądy)
+- `05-Analizy-i-raporty` — https://drive.google.com/drive/folders/1Ev5ivvFw_eIKGWKNcLXj0YNjszwsUSZy
+- `06-PRYWATNE-hasla` — https://drive.google.com/drive/folders/12mi44TeZFlcVOc8qw1NPBOH5nSP0mHgz (tylko hasła)
+- `99-Archiwum-pazdziernik-2026` — https://drive.google.com/drive/folders/1PmEfKaTA1wCVp_l7ni_MyaXARZngN3_h

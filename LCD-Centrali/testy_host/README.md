@@ -167,7 +167,7 @@ kiedy pokazać ofertę, kiedy wydać plik, kiedy uznać aktualizację za wykonan
 Centrala do 3.58.5 jest modelem jej reguły (oferta znika tylko wtedy, gdy
 zgłoszona wersja jest identyczna z tagiem wydania), nie jej kodem. Limit 24 h,
 przypomnienie po 5 minutach i treść wiadomości Telegrama sprawdzają testy
-centrali (`firmware-patch/v3.58.6-panel-ota/tests/`).
+centrali (`firmware-patch/archiwum/v3.58.6-panel-ota/tests/`).
 
 Jak było do v1.3.0: `RAPORT_OTA_PANELU_PRZEZ_CENTRALE.md` w katalogu głównym
 repozytorium. Sześć scenariuszy z tamtego sprawdzenia (`ota_start`,
@@ -180,7 +180,7 @@ stary kod i zostało zastąpione powyższymi.
 Treść odpowiedzi `/api/history/panel` nie jest pisana ręcznie w symulatorze.
 To pliki z `wzorce_centrali/`, wypisane przez kod centrali 3.58.5 wycięty
 z jej `main_centrala.cpp` (testy w
-`firmware-patch/v3.58.5-panel-wykresy-po-restarcie/tests/`). Dziewięć z nich
+`firmware-patch/archiwum/v3.58.5-panel-wykresy-po-restarcie/tests/`). Dziewięć z nich
 centrala 3.58.4 wypisuje co do bajta tak samo.
 Te same testy centrali przy każdym uruchomieniu porównują swoje wyjście z tymi
 plikami, więc panel jest sprawdzany na tym, co centrala naprawdę wysyła,
@@ -256,7 +256,7 @@ firmware kompiluje się dla ESP32 ani że działa na płytce.
     ma być równa identyfikatorowi z `narzedzia/ota_panelu_sprawdz.py --bin`).
     Sam układ pliku (suma na końcu, numer układu w nagłówku) jest sprawdzony
     na prawdziwych obrazach z repozytorium esptool:
-    `firmware-patch/v3.58.6-panel-ota/tests/sprawdz_prawdziwe_obrazy.sh`.
+    `firmware-patch/archiwum/v3.58.6-panel-ota/tests/sprawdz_prawdziwe_obrazy.sh`.
   - W tym samym pliku: stan programu po starcie („do zatwierdzenia”) i samo
     zatwierdzenie. Bootloadera, który wraca do poprzedniego programu, nie
     ma: scenariusz `ota_wycofany_firmware` zaczyna od stanu, jaki taki powrót

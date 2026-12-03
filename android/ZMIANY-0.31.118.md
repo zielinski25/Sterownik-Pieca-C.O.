@@ -77,7 +77,7 @@ ilustrację-globus `Ilu.pogoda()`; `artKey` kafelka zawsze `zewn`.
 * Testy: `ServoPositionPreviewTest` (domyślny zakres = dawne mapowanie; zakres 36 / 45 jak 3.58.29),
   `TileSpecsServoPreviewTest.workingRangeScalesPercentage`.
 * Nastawy z symulatora po wgraniu 3.58.29: kąt klapy 36, kąt syberka 45, skok klapy 33, skok syberka 10,
-  histereza 1, odchylenie 3, mnożnik 2 (patrz `firmware-patch/v3.58.29-zakres-serw/CZYTAJ-NAJPIERW.txt`).
+  histereza 1, odchylenie 3, mnożnik 2 (patrz `firmware-patch/archiwum/v3.58.29-zakres-serw/CZYTAJ-NAJPIERW.txt`).
 
 ## 0.31.117 — domyślny próg Trociniaka 40 °C (centrala 3.58.28)
 * Tylko tekst: notka w arkuszu Pompa C.O. mówi „centrala 3.58.28, domyślnie 40 °C" (decyzja 30.11: Trociniak min

@@ -29,7 +29,7 @@
 #   SRC=/sciezka/do/src ./sprawdz_naglowki_esp32.sh   inne zrodla (np. starsza wersja)
 #   SRC=/katalog PLIKI="a.cpp b.cpp" ./sprawdz_naglowki_esp32.sh   inne pliki z katalogu SRC
 #       (tak sprawdzany jest fragment firmware'u centrali - patrz
-#        firmware-patch/v3.58.5-panel-wykresy-po-restarcie/tests/sprawdz_naglowki_esp32.sh)
+#        firmware-patch/archiwum/v3.58.5-panel-wykresy-po-restarcie/tests/sprawdz_naglowki_esp32.sh)
 #   DODATKOWE_I="-I/katalog/biblioteki/src ..." ./sprawdz_naglowki_esp32.sh   dodatkowe katalogi naglowkow
 #       (paczka centrali 3.58.6 podaje tak ESPAsyncWebServer i AsyncTCP)
 #   OSTRZEZENIA=1 ./sprawdz_naglowki_esp32.sh    dodatkowo liczy ostrzezenia clang

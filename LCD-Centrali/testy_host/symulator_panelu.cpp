@@ -494,7 +494,7 @@ void zapiszWszystko(int fd, const std::string& s) {
 // ---------------------------------------------------------------------------
 // Koniec danych we wszystkich odpowiedziach historii: 2026-11-13 12:00:00 UTC
 // = 13:00 czasu polskiego. Ta sama chwila co T0 w testach centrali
-// (firmware-patch/v3.58.5-panel-wykresy-po-restarcie/tests/test_panel_hist.cpp).
+// (firmware-patch/archiwum/v3.58.5-panel-wykresy-po-restarcie/tests/test_panel_hist.cpp).
 const uint32_t HIST_KONIEC_UNIX = 1794571200U;
 
 // Odpowiedzi centrali na GET /api/history/panel to PLIKI zapisane kodem

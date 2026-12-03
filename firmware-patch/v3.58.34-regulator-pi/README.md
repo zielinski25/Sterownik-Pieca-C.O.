@@ -6,7 +6,7 @@ Telegrama — bajt w bajt jak 3.58.33 (sprawdza `tests/uruchom_testy.sh`). Para:
 Instrukcja dla użytkownika: `CZYTAJ-NAJPIERW.txt`.
 
 ## Skąd ten regulator
-Noc 01/02.12 (`analizy/2026-12-02-klapa-syberek-geometria-i-plan.md`, §7) + symulacje na kopii regulatora zweryfikowanej na tym
+Noc 01/02.12 (`docs/analizy/2026-12-02-klapa-syberek-geometria-i-plan.md`, §7) + symulacje na kopii regulatora zweryfikowanej na tym
 zapisie (`narzedzia/symulator-serw/eksploracja5.py`, `eksploracja6.py`, README tam). Wynik eksploracji 6: PI w dziedzinie powietrza
 co 1 min (kp 0,08, ki 0,004, W 10) z progami ruchu i odstępem 5 min — 97 % czasu w ±2 °C / RMS 0,95 / maks 57,4 / ~24 ruchy na 8 h,
 wobec dzisiejszych 73 % / 1,74 / 58,6 / 15; odporność na 4 odmianach pieca: średni RMS 1,46–1,57 vs 2,06.
