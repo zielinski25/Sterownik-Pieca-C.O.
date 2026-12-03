@@ -17,8 +17,10 @@ def main():
     t_end = datetime.datetime.fromisoformat(sys.argv[2]) - datetime.timedelta(hours=1)
     d = dane.wczytaj_wszystko()
     ts = d['ts']; m = (ts >= t_start.replace(tzinfo=datetime.timezone.utc).timestamp() - 1800) & (ts <= t_end.replace(tzinfo=datetime.timezone.utc).timestamp())
+    # [03.12 po tescie] srednia 21-min liczona na CALYM szeregu przed maska - 'same' z zerami na brzegach
+    # zanizalo m21 w oknie 'przed skokiem' (T0 wychodzilo 47 zamiast 54)
+    m21 = np.convolve(d['T'], np.ones(21) / 21, mode='same')[m]
     T = d['T'][m]; U = d['U'][m]; t = (ts[m] - t_start.replace(tzinfo=datetime.timezone.utc).timestamp()) / 60
-    m21 = np.convolve(T, np.ones(21) / 21, mode='same')
     u0 = np.median(U[t < 0]); u1 = np.median(U[t > 5]); du = u1 - u0
     T0 = np.mean(m21[(t > -30) & (t < -10)])
     print(f"u: {u0:.3f} -> {u1:.3f} (du {du:+.3f}); T przed skokiem {T0:.2f} C; probek po skoku {int((t>0).sum())}")
