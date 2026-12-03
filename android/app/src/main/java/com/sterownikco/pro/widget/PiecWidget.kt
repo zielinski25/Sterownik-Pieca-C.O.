@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.sterownikco.pro.MainActivity
@@ -42,6 +43,8 @@ class PiecWidget : AppWidgetProvider() {
         const val K_PUSH_TS = "piec_widget_push_ts"
         const val K_PUSH_SIG = "piec_widget_push_sig"
         const val PUSH_MIN_MS = 60_000L
+        /** [0.31.129] Ostatnie pozycje serw + kierunek ruchu (WidgetServoTile.encode). */
+        const val K_SERVO_MOTION = "piec_widget_servo_motion"
         private const val K_WIDGET_CONFIG_PREFIX = "piec_widget_sensors_"
 
         /** Wepchnięcie migawki z usługi / aplikacji (z throttlingiem). */
@@ -53,7 +56,8 @@ class PiecWidget : AppWidgetProvider() {
             ).flatMap { pole -> listOf("symulacja_$pole", "symulacja_${pole}_min") }
             val sig = (listOf(
                 "t_ogrz", "t_bojler", "t_panel", "t_zewn", "t_zewn_2", "dym_alarm", "alarm_ogrzewanie", "alarm_panel", "online",
-                "sim", "is_sim", "simulated"
+                "sim", "is_sim", "simulated",
+                "wybor", "klapa", "syberka"   // [0.31.129] kafelek KLAPA · SYBEREK w trybie trociniaka
             ) + simulationFields).joinToString("|") { k ->
                 val value: Any? = d.opt(k)
                 if (value == null || d.isNull(k)) "" else value.toString()
@@ -61,6 +65,14 @@ class PiecWidget : AppWidgetProvider() {
             val now = System.currentTimeMillis()
             val same = sig == (p.get(K_PUSH_SIG) ?: "")
             if (same && now - p.getLong(K_PUSH_TS, 0L) < PUSH_MIN_MS) return
+            // [0.31.129] kierunek ruchu serw: porównanie z poprzednią migawką (status nie niesie celu ruchu)
+            try {
+                val k = WidgetServoTile.klapaDeg(d.opt("klapa")); val sy = WidgetServoTile.syberekDeg(d.opt("syberka"))
+                if (k != null || sy != null) {
+                    val m = WidgetServoTile.update(WidgetServoTile.decode(p.get(K_SERVO_MOTION)), k, sy, now)
+                    p.set(K_SERVO_MOTION, WidgetServoTile.encode(m))
+                }
+            } catch (e: Exception) { /* kafelek bez strzałek */ }
             p.set(K_SNAP, d.toString())
             p.set(K_PUSH_SIG, sig)
             p.setLong(K_PUSH_TS, now)
@@ -70,7 +82,7 @@ class PiecWidget : AppWidgetProvider() {
         fun clear(ctx: Context) {
             try {
                 val p = Prefs(ctx.applicationContext)
-                p.remove(K_SNAP); p.remove(K_PUSH_SIG); p.setLong(K_PUSH_TS, 0L)
+                p.remove(K_SNAP); p.remove(K_PUSH_SIG); p.setLong(K_PUSH_TS, 0L); p.remove(K_SERVO_MOTION)
             } catch (e: Exception) { /* ignore */ }
             renderAll(ctx.applicationContext)
         }
@@ -179,7 +191,8 @@ class PiecWidget : AppWidgetProvider() {
                 ),
                 defaultSensorKeys = listOf("t_ogrz", "t_bojler", "t_panel", "t_zewn"),
                 useShortLabels = false,
-                title = "Pełny · układ 2 × 2"
+                title = "Pełny · układ 2 × 2",
+                valueSp = 17f, servoSp = 13f
             ),
             WidgetSpec(
                 provider = PiecWidgetCompact::class.java,
@@ -192,7 +205,8 @@ class PiecWidget : AppWidgetProvider() {
                 ),
                 defaultSensorKeys = listOf("t_bojler", "t_panel"),
                 useShortLabels = true,
-                title = "Kompaktowy · do 2 odczytów"
+                title = "Kompaktowy · do 2 odczytów",
+                valueSp = 14f, servoSp = 10f
             ),
             WidgetSpec(
                 provider = PiecWidgetStrip::class.java,
@@ -205,7 +219,8 @@ class PiecWidget : AppWidgetProvider() {
                 ),
                 defaultSensorKeys = listOf("t_ogrz", "t_bojler", "t_panel", "t_zewn"),
                 useShortLabels = true,
-                title = "Szeroki · do 4 odczytów"
+                title = "Szeroki · do 4 odczytów",
+                valueSp = 13f, servoSp = 10f
             )
         )
 
@@ -282,12 +297,33 @@ class PiecWidget : AppWidgetProvider() {
             fun degrees(sensor: WidgetSensor, x: Double?): String =
                 WidgetTemperatureFormat.degrees(sensor.key, x, isSimulated(sensor))
 
+            // [0.31.129] Trociniak (wybor=1): w miejscu PANELU pozycje serw „28%↑ 100%” — bez przestawiania widżetu.
+            val servoTile = d != null &&
+                WidgetServoTile.active(d.opt("wybor"), d.opt("klapa"), d.opt("syberka"))
+            val servoMotion = if (!servoTile) null else try {
+                WidgetServoTile.decode(widgetPrefs?.get(K_SERVO_MOTION))
+            } catch (e: Exception) { null }
+            val servoNow = System.currentTimeMillis()
+
             val selected = selectedSensors(ctx, appWidgetId, spec)
                 .mapNotNull { key -> SENSOR_OPTIONS.firstOrNull { it.key == key }?.let(::resolved) }
             spec.slots.cellViews.forEachIndexed { index, cellId ->
                 val sensor = selected.getOrNull(index)
                 v.setViewVisibility(cellId, if (sensor == null) View.GONE else View.VISIBLE)
-                if (sensor != null) {
+                if (sensor != null && servoTile && sensor.key == "t_panel") {
+                    val kDeg = WidgetServoTile.klapaDeg(d!!.opt("klapa"))!!
+                    val sDeg = WidgetServoTile.syberekDeg(d.opt("syberka"))!!
+                    v.setTextViewText(spec.slots.labelViews[index], WidgetServoTile.label(spec.useShortLabels))
+                    v.setTextViewText(spec.slots.valueViews[index], WidgetServoTile.valueText(kDeg, sDeg, servoMotion, servoNow))
+                    v.setTextViewTextSize(spec.slots.valueViews[index], TypedValue.COMPLEX_UNIT_SP, spec.servoSp)
+                    v.setTextColor(spec.slots.labelViews[index], Color.parseColor("#8EA6BA"))
+                    v.setTextColor(spec.slots.valueViews[index], Color.parseColor("#EAF6FF"))
+                    spec.slots.feelsViews.getOrNull(index)?.let { feelsId ->
+                        val moveText = WidgetServoTile.lastMoveText(d.optJSONObject("zd")?.opt("ost_ruch_min"))
+                        v.setViewVisibility(feelsId, if (moveText == null) View.GONE else View.VISIBLE)
+                        if (moveText != null) v.setTextViewText(feelsId, moveText)
+                    }
+                } else if (sensor != null) {
                     val baseLabel = if (spec.useShortLabels) sensor.shortLabel else sensor.label
                     val labelColor = if (sensor.accent) Color.parseColor("#FFD32A") else Color.parseColor("#8EA6BA")
                     val picked = WidgetNetFallback.pick(
@@ -299,6 +335,7 @@ class PiecWidget : AppWidgetProvider() {
                     val valueColor = Color.parseColor(WidgetTemperatureColors.colorHex(sensor.key, temperature))
                     v.setTextViewText(spec.slots.labelViews[index], label)
                     v.setTextViewText(spec.slots.valueViews[index], degrees(sensor, temperature))
+                    v.setTextViewTextSize(spec.slots.valueViews[index], TypedValue.COMPLEX_UNIT_SP, spec.valueSp)
                     v.setTextColor(spec.slots.labelViews[index], labelColor)
                     v.setTextColor(spec.slots.valueViews[index], valueColor)
                     spec.slots.feelsViews.getOrNull(index)?.let { feelsId ->
@@ -548,5 +585,9 @@ private data class WidgetSpec(
     val slots: WidgetSlotIds,
     val defaultSensorKeys: List<String>,
     val useShortLabels: Boolean,
-    val title: String
+    val title: String,
+    /** Rozmiar wartości w układzie (sp) — przywracany po kafelku serw. [0.31.129] */
+    val valueSp: Float,
+    /** Rozmiar wartości „28%↑ 100%” kafelka KLAPA · SYBEREK (sp). [0.31.129] */
+    val servoSp: Float
 )
