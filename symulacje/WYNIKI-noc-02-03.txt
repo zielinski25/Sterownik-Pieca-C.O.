@@ -11,3 +11,10 @@ G=1.5 A dzis               odczyt std=1.11  |e| wody=0.81  max+=+2.3  ruchy/h=8.
 G=1.5 B okno>=10           odczyt std=1.08  |e| wody=0.65  max+=+2.5  ruchy/h=8.6
 G=1.5 C B+kp.04            odczyt std=1.24  |e| wody=0.86  max+=+2.5  ruchy/h=8.6
 G=1.5 Y B+wyprz~u+alfa.4   odczyt std=0.94  |e| wody=0.44  max+=+1.2  ruchy/h=6.4
+
+--- ODCZYT 3.12 (eksport 03-export (2), zadana 55) ---
+3.58.38 noc 01:00-06:21 (5,35 h): sr 56.64 std 1.74 min 53.8 max 63.0  w ±2: 69%  w ±1: 44%  ruchy 43 (8.0/h)
+3.58.39     06:25-07:39 (1,23 h): sr 54.45 std 0.91 min 52.8 max 56.0  w ±2: 95%  w ±1: 69%  ruchy  7 (5.7/h)
+3.58.40     07:42-09:08 (1,43 h): sr 55.92 std 2.05 min 52.8 max 61.3  w ±2: 71%  w ±1: 48%  ruchy 12 (8.4/h)
+  3.58.40: start bez artefaktu (u=22% od 07:43, bez skoku do 30%); 08:40-08:59 s=88-90 przy T 53.8->56.5,
+  potem przeregulowanie do 61.3 o 09:08 przy s=0 (inercja po 19 min szeroko otwartej klapy). Za krotko na ocene.
