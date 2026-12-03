@@ -49,6 +49,7 @@ wersja aplikacji = pełny projekt w `android/` + pełny ZIP na Drive. Żadnych �
 ## Google Drive — folder „Sterownik Pieca C.O.” (`1vQ2hjtWMl_PLX7OTfeInN6te9UhyU6c4`)
 Struktura po porządkach 3.12.2026 (opis w `README.md`):
 - `01-Aktualne` — https://drive.google.com/drive/folders/1FBjLH-9Tb7I2CEtzhkulG2CDbjbUAtTX
+  - `main_centrala-3.58.42-DO-WGRANIA-03.12.cpp` — https://drive.google.com/file/d/1NBAnwpiuyMJ5vXG5q5r8XWqudgLfd-gK/view (SHA-256 `108e79a173d1bc7338e48d08211edecd0f1745450862a94857434bbcaa2c8000`) — **do wgrania** (nastawy PI z aplikacji; po wgraniu `piTi` 20 → 50)
   - `main_centrala-3.58.41-WGRANA-03.12.cpp` — https://drive.google.com/file/d/1MrHwpyOYALLcrXFh-IJEgrsu5Kg4PjHT/view (SHA-256 `8ed37406bfbe8f304ff335319b91d49eef5fd30f18e19cf3e40e2bb82668a892`) — **na piecu od 3.12 ok. 13:00**
   - `main_centrala-3.58.40-WGRANA-03.12.cpp` (przeniesiona do `02-Starsze`) — https://drive.google.com/file/d/1izZw3y0KGuChs_AVUH9qBB0UTaAYyvAh/view (SHA-256 `f5842cfa367bac553dc45836975b36fd02ff3de35f7045bf746ebcb32b0975e2`)
   - `platformio.ini` (prywatny — hasło OTA; z `-mtext-section-literals`) — https://drive.google.com/file/d/1eOx7c8VAJ9u_yHTxn4zIk5rHSUbPbxjV/view
