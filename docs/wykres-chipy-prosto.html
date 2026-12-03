@@ -117,10 +117,16 @@
 
 <div class="card" style="--c:var(--tkor)">
   <span class="chip dash"><i></i>Kocioł wg reg.</span><span class="tag on">domyślnie włączony · biała kreskowana</span>
-  <div class="one">Temperatura <u>taka, jaką mózg uważa za prawdziwą</u>.</div>
-  <p class="story">Termometr siedzi na rurze, nie w samym kotle. Gdy pompa rusza, przepycha do niego świeżą wodę z kotła i odczyt zwykle <b>podskakuje o mniej więcej 1 stopień</b> (sprawdzone na 145 włączeniach pompy: zazwyczaj +0,5…+1,3). Mózg zakłada, że między impulsami pompy termometr „nie nadąża” o tyle samo, i <b>dolicza poprawkę</b>, której sam się uczy z każdego takiego podskoku (na start 1 stopień). Biała linia = czerwona + poprawka.</p>
-  <div class="look">👀 Odstęp między białą a czerwoną = ile mózg „dolicza”. Normalnie to poniżej 1 stopnia. Jeśli rozjadą się o więcej niż 2 stopnie – mózg nauczył się źle i steruje według wymyślonej temperatury.<br>
-  ℹ️ Uwaga: w danych spadek odczytu przy stojącej pompie to w większości <i>prawdziwe</i> stygnięcie lub grzanie kotła, nie „oszustwo” czujnika – dlatego poprawka ma być mała.</div>
+  <div class="one">Temperatura <u>taka, jaką mózg uważa za prawdziwą</u> = czujnik + mała poprawka.</div>
+  <p class="story">Pompa chodzi 2 minuty co 21 minut. Zmierzyliśmy, co robi czerwona linia w takim cyklu (151 cykli z tygodnia):
+  gdy pompa <b>stoi</b>, ogień grzeje stojącą wodę i odczyt <b>rośnie</b>; gdy pompa <b>ruszy</b>, ciepło idzie na kaloryfery
+  i odczyt <b>spada</b> – ale z opóźnieniem: najniżej jest ~13 minut po starcie pompy. W pierwszych 1–2 minutach pracy pompy
+  jest jeszcze krótki <b>podskok o ~1 stopień</b> (najgorętsza woda z góry kotła przelatuje obok czujnika). Cała huśtawka to
+  zwykle 2–4 stopnie w górę i w dół.</p>
+  <p class="story">Mózg uczy się właśnie tego podskoku przy starcie pompy (ok. 0,8 stopnia) i dolicza go do odczytu, gdy pompa stoi.
+  Biała linia = czerwona + ta poprawka. Pierwotnie zakładano, że czujnik „stygnie” w postoju o 2–5 stopni – dane tego nie potwierdzają,
+  dlatego poprawka została zmniejszona (start 1 stopień).</p>
+  <div class="look">👀 Odstęp między białą a czerwoną = ile mózg „dolicza”. Normalnie poniżej 1 stopnia. Jeśli rozjadą się o więcej niż 2 stopnie – mózg nauczył się źle i steruje według wymyślonej temperatury.</div>
 </div>
 
 <div class="card" style="--c:var(--pred)">
@@ -211,7 +217,10 @@
 <div class="card" style="--c:var(--pompa)">
   <span class="chip"><i></i>Pompa CO</span><span class="tag on">domyślnie włączony</span>
   <div class="one">Czy pompa pcha ciepłą wodę do kaloryferów i bojlera.</div>
-  <p class="story">Gdy pompa rusza, do pieca wpada chłodniejsza woda z powrotu i czerwona linia robi nagły <b>dołek</b>. To normalne – to nie jest „brak paliwa”.</p>
+  <p class="story">Pompa chodzi 2 minuty co 21 minut (w trybie trocin – według zegara, nie temperatury). Po jej starcie czerwona linia
+  najpierw na chwilę <b>podskakuje</b> (~1 stopień, gorąca woda z góry kotła), a potem przez ~10 minut <b>opada</b> o 2–3 stopnie,
+  bo ciepło poszło na kaloryfery i wraca chłodniejsza woda. Gdy pompa stoi, ogień znów podgrzewa wodę i linia rośnie.
+  Ta huśtawka co 21 minut to normalna praca – to nie jest „brak paliwa”.</p>
 </div>
 
 <div class="card" style="--c:var(--miesz)">
