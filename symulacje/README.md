@@ -110,3 +110,13 @@ GS, strefa martwa 0,5, całka na tf (pomaga przy G ≥ 1,5, szkodzi przy G 0,3),
 ## Co to oznacza dla użytkownika (bez zmiany firmware, dziś)
 - Przy pełnym zasypie wieczorem: **Wyprzedzenie 3–5**; w dzień/dopalanie: 10. (Y robi to automatycznie.)
 - 60+ °C przy klapie 0 / syberku 0 to nie regulator: mniejszy zasyp albo zadana 57–58 wieczorem.
+
+### Dopisek 03.12 ~06:00 — kontrola krzyżowa przed 3.58.39 (`artefakt_losowy.py` → `WYNIKI-artefakt-losowy.txt`)
+Test PC firmware'u (`test_regulator_pi.cpp`, model „eksploracja 5” z nocy 01/02.12: ogień rozpala się 35 min / gaśnie 4 min, pompa
+odbiera 10 % różnicy do 40 °C) **nie lubi** EMA 0,4: sama ta zmiana podwaja liczbę ruchów (24 → 50 / 8 h). Sprawdzono więc, czy wariant Y
+nie opiera się na „grzecznym” modelu: na `sym_pi.py` z **losową amplitudą artefaktu** (±30 % i ±50 % na impuls), **szumem czujnika**
+0,08 / 0,15 / 0,3 K, wolnym ogniem (τF 20 i 35 min) i plantem nocnym — Y wszędzie lepsze od A (|e| −10…−20 %, przestrzał −1 K,
+ruchy ≤). Pomiary z eksportów (7000 rekordów): rozdzielczość czujnika 0,25 °C, szum biały 0,08 K (drugie różnice), zmiana Tkor przez
+impuls pompy −0,1 ± 0,95 K (73 impulsy) — czyli realna pompa „zabiera” mniej niż w modelu eksploracji 5 (hp 0,10 → ok. 0,05).
+Po tej korekcie model testu PC daje dla 3.58.39: RMS 0,74 (było 0,80), 39 ruchów (było 24) — dokładność lepsza, ruchów więcej.
+Decyzja: 3.58.39 idzie z ALPHA 0,4; jeśli noc 03/04.12 pokaże więcej ruchów niż 8,5/h, 3.58.40 wraca do 0,2 (reszta Y zostaje).
