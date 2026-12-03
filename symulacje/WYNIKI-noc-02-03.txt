@@ -1,0 +1,13 @@
+NOC 02/03.12 22:00-04:55, Ciagly PI 3.58.38, zadana 55, wyprz 10, klapa 180, syberek 0
+odczyt: srednia 56.07 std 1.93 min 52.8 max 63.0 w ±2: 74%  ruchy 59 (8.5/h)
+okres oscylacji (autokorelacja): [42, 62, 108] min
+
+Symulacja tej nocy: plant z syberkiem szczelniejszym niz zaklada regulator (D0=0.3, q=5), G=1.0, tauF 6, Dart 3, pompa co 21 min
+G=1.0 A dzis               odczyt std=1.19  |e| wody=0.81  max+=+2.3  ruchy/h=9.7
+G=1.0 B okno>=10           odczyt std=1.21  |e| wody=0.83  max+=+2.1  ruchy/h=9.6
+G=1.0 C B+kp.04            odczyt std=1.43  |e| wody=1.06  max+=+2.6  ruchy/h=9.1
+G=1.0 Y B+wyprz~u+alfa.4   odczyt std=0.92  |e| wody=0.41  max+=+1.3  ruchy/h=5.0
+G=1.5 A dzis               odczyt std=1.11  |e| wody=0.81  max+=+2.3  ruchy/h=8.3
+G=1.5 B okno>=10           odczyt std=1.08  |e| wody=0.65  max+=+2.5  ruchy/h=8.6
+G=1.5 C B+kp.04            odczyt std=1.24  |e| wody=0.86  max+=+2.5  ruchy/h=8.6
+G=1.5 Y B+wyprz~u+alfa.4   odczyt std=0.94  |e| wody=0.44  max+=+1.2  ruchy/h=6.4

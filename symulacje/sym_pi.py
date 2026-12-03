@@ -31,9 +31,10 @@ def mapuj(u, kMax, sMin):
 # ---------- regulator (port) ----------
 class PI:
     def __init__(self, zad, kp=0.08, ki=0.004, wyprz=10, min_n=3, prog=10, odstep=5, kMax=180, sMin=0,
-                 clamp_pred=None, k0=0, s0=0, alpha=ALPHA, d_start=D_START):
+                 clamp_pred=None, k0=0, s0=0, alpha=ALPHA, d_start=D_START, gs=False, i_na_tf=False, martwa=0.0, wyprz_u=False):
         self.zad = zad; self.kp = kp; self.ki = ki; self.wyprz = wyprz; self.min_n = min_n; self.prog = prog
         self.odstep = odstep; self.kMax = kMax; self.sMin = sMin; self.clamp = clamp_pred; self.alpha = alpha
+        self.gs = gs; self.i_na_tf = i_na_tf; self.martwa = martwa; self.wyprz_u = wyprz_u
         self.k = k0; self.s = s0
         self.hist = []; self.Tf = None; self.v = 0.0; self.Tpred = None; self.D = d_start
         self.u = -1.0; self.ePoprz = 0.0; self.ePoprzOk = False
@@ -72,14 +73,19 @@ class PI:
         self.Tf = Tk if self.Tf is None else self.alpha * Tk + (1 - self.alpha) * self.Tf
         self.hist.append(self.Tf); self.hist = self.hist[-(OKNO + 1):]
         self.v = self.nachylenie()
-        self.Tpred = self.Tf + self.v * self.wyprz / 60.0
+        w = self.wyprz
+        if self.wyprz_u and self.u >= 0: w = self.wyprz * min(1.0, max(self.u, 0.0) / 0.5)   # wariant: horyzont ~ ilosc powietrza (malo powietrza = mocny ogien = krotszy horyzont)
+        self.Tpred = self.Tf + self.v * w / 60.0
         if self.clamp is not None: self.Tpred = self.Tf + max(-self.clamp, min(self.clamp, self.Tpred - self.Tf))
         e = self.zad - self.Tpred                     # regulatorPiKrok(teraz, -e)
         lo, hi = u_min(self.sMin), u_max(self.kMax)
         if self.u < 0: self.u = min(max(u_z_pozycji(self.k, self.s), lo), hi); self.ePoprz = e; self.ePoprzOk = True
         if not self.ePoprzOk: self.ePoprz = e; self.ePoprzOk = True
-        du = self.kp * (e - self.ePoprz) + self.ki * e
+        eI = (self.zad - self.Tf) if self.i_na_tf else e          # wariant: calka na odczycie, nie na przewidywaniu
+        if abs(eI) < self.martwa: eI = 0.0                          # wariant: strefa martwa calki
+        du = self.kp * (e - self.ePoprz) + self.ki * eI
         if (self.u >= hi - 1e-4 and e > 0) or (self.u <= lo + 1e-4 and e < 0): du = self.kp * (e - self.ePoprz)
+        if self.gs: du *= (0.25 + 0.75 * self.u) / 0.625           # wariant: wzmocnienie ~ ilosc powietrza (male u = mocny ogien = delikatniej)
         self.u = min(max(self.u + du, lo), hi); self.ePoprz = e
         k, s = mapuj(self.u, self.kMax, self.sMin)
         if self.u >= hi - 1e-4: k, s = self.kMax, 90
