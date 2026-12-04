@@ -339,6 +339,25 @@ body.mode-phone-frame #phone {
 .sysstrip .t b { display: block; font-size: 10px; font-weight: 800; letter-spacing: .04em; color: #fff; }
 .sysstrip .t span { display: block; font-size: 8px; color: var(--text-dim2); margin-top: 1px; }
 
+/* v3.58.1: przycisk "STARA WERSJA" w pasku pulpitu — ZAWSZE widoczny (takze
+   w trybie zdalnym; klik pokaze wtedy wskazowke, ze trzeba otworzyc panel
+   z adresu centrali). Zapewnia latwe przejscie do starego HTML bez szukania. */
+.sysstrip .stara-btn {
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 14px;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  color: #7ee7f8;
+  background: rgba(0, 212, 245, .10);
+  border: 1px solid rgba(0, 212, 245, .35);
+  cursor: pointer;
+}
+.sysstrip .stara-btn:hover { background: rgba(0, 212, 245, .20); }
+.sysstrip .stara-btn:active { transform: translateY(1px); }
+
 .pill {
   height: 28px;
   min-width: 86px;
@@ -1410,6 +1429,20 @@ body.mode-phone-frame #phone {
   height: 68px;
   overflow: visible;
 }
+
+/* Dzienne archiwum prognozy i wyniku kolektora */
+.solar-daily-archive { margin-top: 14px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
+.solar-daily-archive-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.solar-daily-archive-title { color: #ffd32a; font-size: 9.5px; font-weight: 800; letter-spacing: .04em; }
+.solar-daily-archive-caption, .solar-daily-footnote { color: var(--text-dim2); font-size: 7.5px; line-height: 1.4; margin-top: 3px; }
+.solar-daily-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.solar-daily-grid .mcard { min-width: 0; padding: 8px; }
+.solar-daily-grid .mcard .val { font-size: 11px; overflow-wrap: anywhere; }
+.solar-daily-grid .mcard .sub { line-height: 1.35; }
+.solar-daily-status { margin-top: 7px; color: var(--text-dim); font-size: 8px; line-height: 1.4; }
+.solar-daily-status.warn { color: var(--warn); }
+.solar-daily-status.ok { color: var(--ok); }
+.solar-daily-calibration { color: var(--warn); }
 
 /* Wielodniowa prognoza solarna */
 .solar-multiday-grid {
@@ -3180,6 +3213,7 @@ body.mode-phone-frame #phone {
       <div class="sysstrip">
         <div class="dot" data-ico="shield"></div>
         <div class="t"><b>CENTRALA CO</b><span id="sysstripSub">stan instalacji w czasie rzeczywistym</span></div>
+        <button class="stara-btn" id="sysstripStaraBtn" type="button" title="Przełącz na starą wersję interfejsu (Piec.html)">⇄ STARA WERSJA</button>
         <span class="pill live" id="heroState">CZUWANIE</span>
       </div>
 
@@ -3476,27 +3510,44 @@ body.mode-phone-frame #phone {
         </div>
       </div>
 
-      <!-- Karta: Bilans & Zysk Kolektora Słonecznego + Detekcja Poboru CWU -->
+      <!-- Karta: rzeczywiste GHI i obserwowane temperatury -->
       <div class="weather-card" id="solarYieldCard">
         <div class="head">
           <div>
-            <h4 style="color:#ffd32a">☀️ BILANS & ZYSK KOLEKTORA SŁONECZNEGO</h4>
+            <h4 style="color:#ffd32a">☀️ GHI I TEMPERATURY KOLEKTORA</h4>
           </div>
-          <button class="w-range-btn" id="btnExportSolarCsv" style="background:rgba(255,211,42,.15);color:#ffd32a;border-color:rgba(255,211,42,.4);font-weight:700">📁 Eksportuj CSV</button>
+          <button class="w-range-btn" id="btnExportSolarCsv" style="background:rgba(255,211,42,.15);color:#ffd32a;border-color:rgba(255,211,42,.4);font-weight:700">📁 Eksport próbek lokalnych</button>
         </div>
         <div class="metric-grid" style="margin-top:10px">
-          <div class="mcard"><div class="lbl">⚡ ZYSK BRUTTO SŁOŃCA</div><div class="val" id="solarGrossGainVal" style="color:#ffd32a">+0.0°C</div><div class="sub" id="solarGrossEnergySub">~0.0 kWh</div></div>
-          <div class="mcard"><div class="lbl">🌡️ ΔT PANEL - ZEWN.</div><div class="val" id="solarDeltaTVal" style="color:var(--cyan)">--.-°C</div></div>
-          <div class="mcard"><div class="lbl">🚰 POBORY WODY CWU</div><div class="val" id="solarWaterDrawCount" style="color:var(--ok)">0 zdarzeń</div><div class="sub" id="solarWaterDrawLoss">−0.0°C</div></div>
-          <div class="mcard"><div class="lbl">🔮 PROGNOZA ZYSKU</div><div class="val" id="solarForecastGainVal" style="color:#a879ff">+--.-°C</div><div class="sub" id="solarForecastSub">~0.0 kWh</div></div>
+          <div class="mcard"><div class="lbl">🌡️ ΔT PANEL − ZEWNĄTRZ · TERAZ</div><div class="val" id="solarDeltaTVal" style="color:var(--cyan)">—</div><div class="sub">rzeczywiste odczyty czujników</div></div>
+          <div class="mcard"><div class="lbl">🔮 PROGNOZA GHI · DZIŚ</div><div class="val" id="solarForecastGhiVal" style="color:#a879ff">— kWh/m²</div><div class="sub" id="solarForecastSub">wymagana rzeczywista prognoza</div></div>
         </div>
 
-        <!-- Wielodniowa prognoza zysku słonecznego (7 dni) -->
+        <!-- Wielodniowa prognoza godzinowego promieniowania GHI (7 dni) -->
         <div style="margin-top:12px">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
-            <span style="font-size:9.5px;font-weight:800;color:#ffd32a;letter-spacing:.04em">📅 PROGNOZA POTENCJAŁU SOLARNEGO NA 7 DNI</span>
+            <span style="font-size:9.5px;font-weight:800;color:#ffd32a;letter-spacing:.04em">📅 GODZINOWA PROGNOZA GHI · 7 DNI</span>
           </div>
           <div class="solar-multiday-grid" id="solarMultiDayGrid"></div>
+        </div>
+
+        <div class="solar-daily-archive" id="solarDailyArchiveCard">
+          <div class="solar-daily-archive-head">
+            <div>
+              <div class="solar-daily-archive-title">📊 PROGNOZA I WYNIK DNIA</div>
+              <div class="solar-daily-archive-caption">Zapis w centrali ESP32 · GHI + bojler solarny (czujnik w zbiorniku) · Europe/Warsaw</div>
+            </div>
+            <button class="w-range-btn" id="btnExportSolarDailyCsv" type="button">📁 CSV dni</button>
+          </div>
+          <div class="solar-daily-grid">
+            <div class="mcard"><div class="lbl">PROGNOZA GHI ZAPISANA</div><div class="val" id="solarDailyGhiVal">—</div><div class="sub" id="solarDailyGhiSub">oczekiwanie na prognozę</div></div>
+            <div class="mcard"><div class="lbl">Δ t_panel · 1. → ostatni</div><div class="val" id="solarDailyDeltaVal">—</div><div class="sub" id="solarDailyDeltaSub">czujnik w zbiorniku kolektora</div></div>
+            <div class="mcard"><div class="lbl">ODCZYTY / POKRYCIE</div><div class="val" id="solarDailySamplesVal">—</div><div class="sub" id="solarDailySamplesSub">—</div></div>
+            <div class="mcard"><div class="lbl">RÓWNOWAŻNIK 100 l*</div><div class="val" id="solarDailyEnergyVal">—</div><div class="sub">szacunek z ΔT wody w zbiorniku</div></div>
+          </div>
+          <div class="solar-daily-status" id="solarDailyArchiveStatus" aria-live="polite">Odczyt archiwum z centrali…</div>
+          <div class="solar-daily-status solar-daily-calibration" id="solarDailyCalibrationStatus">Model temperatury niekalibrowany — nie pokazujemy pozornie dokładnej prognozy ΔT.</div>
+          <div class="solar-daily-footnote">* 100 l × ΔT wody w zbiorniku to równoważnik cieplny. Termosyfon bez pompy: brak przepływomierza, więc to nie jest zmierzony uzysk kolektora. Dane pochodzą z centrali, która zbiera je także przy zamkniętym panelu i aplikacji.</div>
         </div>
 
       </div>
@@ -3515,7 +3566,12 @@ body.mode-phone-frame #phone {
       </div>
 
       <div class="setcard" data-menu="firebase"><div class="ic" style="color:var(--cyan)" data-ico="shield"></div><div class="t"><b>Połączenie z bazą Firebase</b><span>Logowanie kontem Firebase, token komend, stan połączenia</span></div><span class="nx" data-ico="next" style="width:18px;height:18px;display:inline-flex"></span></div>
+      <!-- [v3.58.0 STRONA-STARA] Przełącznik na starszą stronę lokalną (GET /stara).
+           Karta widoczna tylko, gdy panel jest otwarty z centrali (tryb LAN) —
+           poza centralą adres /stara nie istnieje. -->
+      <div class="setcard" id="setcardStara" data-menu="stara"><div class="ic" style="color:var(--cyan)" data-ico="desktop"></div><div class="t"><b>Starsza strona lokalna</b><span>Poprzedni interfejs WWW (adres /stara) — działa po otwarciu panelu z adresu centrali</span></div><span class="nx" data-ico="next" style="width:18px;height:18px;display:inline-flex"></span></div>
       <div class="setcard" data-menu="wifi"><div class="ic" style="color:var(--cyan)" data-ico="wifi"></div><div class="t"><b>Sieci Wi-Fi & Łączność</b><span>Skanowanie sieci, siła RSSI, konfiguracja SSID/hasło, lista sieci</span></div><span class="nx" data-ico="next" style="width:18px;height:18px;display:inline-flex"></span></div>
+      <div class="setcard" data-menu="histfs"><div class="ic" style="color:var(--warn, #ffb74d)" data-ico="logs"></div><div class="t"><b>Zapis historii na flash</b><span>hist_short.csv i hist_long.csv — włączanie, wyłączanie i czyszczenie plików</span></div><span class="nx" data-ico="next" style="width:18px;height:18px;display:inline-flex"></span></div>
       <div class="setcard" data-menu="telegram"><div class="ic" style="color:#2AABEE" data-ico="telegram"></div><div class="t"><b>Powiadomienia Telegram</b><span>Bot powiadomień, Chat ID, testowy raport, alerty CO i dymu</span></div><span class="nx" data-ico="next" style="width:18px;height:18px;display:inline-flex"></span></div>
       <div class="setcard" data-menu="pompa"><div class="ic" style="color:var(--cyan)" data-ico="pump"></div><div class="t"><b>Pompa C.O.</b><span>Strategia (Trociniak czasowy / Kopciuch temp.) · wymuszenia · antystop</span></div><span class="nx" data-ico="next" style="width:18px;height:18px;display:inline-flex"></span></div>
       <div class="setcard" data-menu="serwo"><div class="ic" style="color:var(--cyan)" data-ico="servo"></div><div class="t"><b>Serwo klapy & syberka</b><span>Tryb Auto / Ręczny / Bezpieczna · automatyka histerezy</span></div><span class="nx" data-ico="next" style="width:18px;height:18px;display:inline-flex"></span></div>
@@ -3602,6 +3658,14 @@ body.mode-phone-frame #phone {
           <label for="authPassword">Hasło</label>
           <input class="auth-input" id="authPassword" type="password" value="" placeholder="••••••••••••" autocomplete="current-password">
         </div>
+        <!-- [v3.58.2 TOKEN-KOMEND] Jedyne miejsce ręcznego wpisania tokena komend.
+             Wcześniej toast 403 odsyłał do "danych połączenia", ale nie było
+             w nich pola tokena — w incognito/nowej przeglądarce komendy
+             (także symulacja czujników) były więc niedostępne w trybie lokalnym. -->
+        <div class="auth-field">
+          <label for="authCmdToken">Token komend (X-Piec-Token)</label>
+          <input class="auth-input" id="authCmdToken" type="password" value="" placeholder="taki sam jak SECRET_CMD_TOKEN w secrets.h" autocomplete="off">
+        </div>
         <div class="auth-check-row">
           <input type="checkbox" id="authRemember" checked>
           <label for="authRemember">Zapamiętaj poświadczenia w tej przeglądarce</label>
@@ -3609,6 +3673,7 @@ body.mode-phone-frame #phone {
         <div class="auth-status" id="authStatus">Gotowy do połączenia</div>
         <div class="auth-actions">
           <button class="auth-btn primary" id="authLoginBtn">🔑 POŁĄCZ I ZALOGUJ</button>
+          <button class="auth-btn" id="authTokenBtn">💾 ZAPISZ TOKEN (TRYB LOKALNY)</button>
           <button class="auth-btn" id="authDemoBtn">🧪 TRYB SYMULACJI (OFFLINE)</button>
         </div>
       </div>
@@ -3628,6 +3693,12 @@ body.mode-phone-frame #phone {
   </div>
   <div id="demoBody"></div>
 </aside>
+
+<!-- [v3.58.15 BEZ-HISTORIA-CSV] Usunieto staly przycisk pobierania historii CSV
+     (lewy dolny rog) wraz z okienkiem wyboru strumienia krotkiego/dlugiego
+     [v3.56.1 HISTORIA-POBRANIE] - zgloszenie z 23.11: "to nie jest potrzebne".
+     Trasy /history/link, /history, /history/long w centrali ZOSTAJA (zakladka
+     Wykresy, Telegram i narzedzia nadal moga z nich korzystac). -->
 
 <script>
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -3737,6 +3808,37 @@ body.mode-phone-frame #phone {
         + '</svg>';
     },
     key: s => 'ogrz_' + (s && s.alarm_ogrzewanie ? 'a' : 'o') + '_' + (s && s.t_ogrz > 40 ? 'hot' : 'cold')
+  };
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // 2b. TROCINIAK — kocioł jak Piec C.O. + lej na trociny u góry  [v3.58.26 IKONA-TROCINIAK]
+  // ═══════════════════════════════════════════════════════════════════════════
+  ILU.trociny = {
+    svg: s => {
+      const t = (s && typeof s.t_trociny === 'number') ? s.t_trociny : NaN;
+      const known = Number.isFinite(t);
+      const flameOp = !known ? '0' : t <= 30 ? '.25' : t <= 35 ? '.6' : '1';
+      const flameColor = !known ? '#64748b' : t > 50 ? '#ea580c' : '#fb923c';
+      return '<svg viewBox="0 0 24 24" fill="none" xmlns="' + NS + '">'
+        + '<circle class="piec-glow" cx="12" cy="15" r="8.5" fill="url(#gl-ember)" opacity="' + flameOp + '"/>'
+        + '<path d="M5.2 2.6h13.6l-3.4 5.2H8.6Z" fill="#1e293b" stroke="#475569" stroke-width="1.1" stroke-linejoin="round"/>'
+        + '<path d="M7.3 3.7h9.4l-2.3 3.2H9.6Z" fill="#b45309" opacity=".9"/>'
+        + '<circle cx="9.4" cy="3.1" r=".45" fill="#d97706"/><circle cx="12" cy="2.7" r=".5" fill="#f59e0b"/><circle cx="14.6" cy="3.1" r=".45" fill="#d97706"/>'
+        + '<rect x="10.6" y="7.6" width="2.8" height="1.8" fill="#334155"/>'
+        + '<path d="M5.5 20.5h13a1 1 0 0 0 1-1v-9.2a1 1 0 0 0-1-1h-13a1 1 0 0 0-1 1v9.2a1 1 0 0 0 1 1Z" fill="#131c2e" stroke="#475569" stroke-width="1.2"/>'
+        + '<rect x="7" y="10.6" width="10" height="1.6" rx=".5" fill="#334155"/>'
+        + '<rect x="7" y="13" width="10" height="5.8" rx="1" fill="#080d19" stroke="#334155" stroke-width=".8"/>'
+        + '<g class="flames-group" style="opacity:' + flameOp + '" transform="translate(1.2 3.6) scale(.9)">'
+        + '<path class="plomien-zew" d="M12 16.5c-1.8 0-3.2-1.3-3.2-3.2 0-1.5 1-2.7 1.5-4.2.3 1 1 1.5 1 1.5-.3-1.5.6-3.2 1.7-3.7-.6 1.5 0 2.7.8 3.5.8.8 1.4 1.8 1.4 2.8 0 1.9-1.3 3.3-3.2 3.3Z" fill="#c2410c"/>'
+        + '<path class="plomien-sr" d="M12.1 15.6c-1.2 0-2.1-.9-2.1-2.1 0-1 .7-1.7 1-2.7.2.7.7 1 .7 1-.2-1 .4-2.1 1.1-2.4-.4 1 0 1.7.5 2.2.6.6.9 1.2.9 1.9 0 1.2-.9 2.1-2.1 2.1Z" fill="' + flameColor + '"/>'
+        + '<path class="plomien-wew" d="M12.1 14.5c-.6 0-1.1-.4-1.1-1.1 0-.6.3-.9.5-1.5.1.3.4.6.4.6-.1-.6.2-1.1.6-1.3-.2.6 0 .9.3 1.2.3.3.5.6.5 1 0 .7-.5 1.1-1.2 1.1Z" fill="#fde047"/>'
+        + '</g>'
+        + (known && t > 35 ? '<circle class="iskra i1" cx="10.9" cy="14.4" r=".35" fill="#fed7aa"/><circle class="iskra i2" cx="13.1" cy="13.9" r=".3" fill="#fde047"/>' : '')
+        + '</svg>';
+    },
+    // statyczna ikona 22 px do list (Ustawienia → czujniki): pełny płomień, bez animacji zależnej od stanu
+    ico: () => ILU.trociny.svg({ t_trociny: 40 }).replace('<svg ', '<svg width="22" height="22" style="vertical-align:middle" '),
+    key: s => { const t = s && s.t_trociny; return !Number.isFinite(t) ? 'troc_unknown' : 'troc_' + (t > 50 ? 'hot' : t > 35 ? 'work' : t > 30 ? 'warm' : 'cold'); }
   };
 
   // ═══════════════════════════════════════════════════════════════════════════
@@ -4200,13 +4302,16 @@ body.mode-phone-frame #phone {
     rozpalanie_serwa_aktywne: false, rozpalanie_serwa_dostepne: false, rozpalanie_serwa_blokada_dymu: false,
     tryb_serwa: 0, trybSerwa: 0, klapa: NaN, syberka: NaN,
     wybor: 0, pompa_override_min: 0, mieszadlo_override_min: 0, serwo_override_min: 0,
-    rtc_ok: false, dzien: 0, miesiac: 0, rok: 0,
+    rtc_ok: false, hist_fs: false, dzien: 0, miesiac: 0, rok: 0,
     ip: '', firmware: '', uptime: NaN, appVersion: 'v0.30.5',
     wifi_rssi: NaN, wifi_quality: NaN, ping_ms: NaN, wifi_ssid: '', weatherCode: NaN,
     czasOn: NaN, czasOff: NaN, tempOn: NaN, tempOff: NaN, antystopWlaczony: false, antystopDni: NaN,
     tempMinTrociniak: NaN, // [v3.58.27] próg °C pieca dla cyklu Trociniaka
     mieszadloWlaczony: false, mieszadloCzasOn: NaN, mieszadloCzasOff: NaN,
     tempZadServo: NaN, histerServo: NaN, skokKlapy: NaN, skokSyberka: NaN, odchylTemp: NaN, mnoznik: NaN,
+    katMaxKlapy: NaN, katMinSyberka: NaN, // [v3.58.29] zakres roboczy serw
+    trybRegSerw: NaN, wyprzedzenieServo: NaN, minOdstepServo: NaN, // [v3.58.30] regulator zdarzeniowy
+    piKp: NaN, piTi: NaN, // [v3.58.42] nastawy PI (Kp x 1000, Ti min)
     progAlarmTemp: NaN, progAlarmDym: NaN, dymCzasOn: NaN, dymCzasOff: NaN,
     dymCzasStabilizacji: NaN, dymProgTemp: NaN, dymTrybPracy: NaN,
     sym: {} // aktywne symulacje z /piec/status; demo oznaczone source: demo
@@ -4748,14 +4853,95 @@ body.mode-phone-frame #phone {
     return fetch(url, options).finally(() => clearTimeout(timer));
   }
 
+  // ─── [v3.58.0 LAN-PANEL] TRYB LOKALNY: PANEL OTWARTY Z CENTRALI ───
+  // Strona serwowana przez centralę (GET http://<IP>/) pracuje bez Firebase:
+  // dane z /api/lan/status, komendy przez /api/lan/cmd (endpointy v3.47.0,
+  // ta sama trasa co aplikacja Android w sieci lokalnej). Wykrycie: odpowiedź
+  // /api/lan/status z tego samego originu zawiera "lan":true/"lan_api":1.
+  // Panel otwarty z pliku (file://) lub innej domeny nie dostaje tych pól
+  // i pracuje jak dotychczas — Firebase RTDB (praca zdalna bez zmian).
+  // Sonda odpalana raz, wynik cache'owany — poźniej każde pollFirebase()
+  // i sendCommand() korzystają ze skrótowej wartości _espServedMode.
+  let _espServedMode = null;   // null = nieustalone, true = panel z centrali
+  let _espServedProbe = null;
+  let _espServedLastFailMs = 0;      // [v3.58.1] czas ostatniego niepowodzenia sondy
+  function espPanelProbeOnce() {
+    // Jedno zapytanie o /api/lan/status (względny URL = ten sam origin,
+    // czyli centrala, z której przyszła strona).
+    return (async () => {
+      try {
+        if (typeof location === 'undefined' || typeof fetch === 'undefined') return false;
+        if (location.protocol !== 'http:' && location.protocol !== 'https:') return false;
+        const r = await fetchWithTimeout('/api/lan/status', { cache: 'no-store' }, 6000);
+        if (!r.ok) return false;
+        const j = await r.json();
+        return !!(j && (j.lan === true || j.lan_api === 1) && typeof j.ip === 'string');
+      } catch (e) {
+        return false;
+      }
+    })();
+  }
+  function espPanelIsServed() {
+    if (_espServedMode !== null) return Promise.resolve(_espServedMode);
+    if (_espServedProbe) return _espServedProbe;
+    // [v3.58.1 SONDA-RETRY] Do 3 prób z odstępem 1,5 s. W v3.58.0 jedno
+    // chwilowe niepowodzenie (np. zajęty async_tcp tuż po przesłaniu ~515 KB
+    // strony) cachowało wynik "false" na CAŁĄ sesję — panel trwale przechodził
+    // w tryb Firebase mimo otwarcia z centrali. Wynik negatywny nadal jest
+    // cache'owany (poll co 2 s nie może bombardować centrali zapytaniami),
+    // ale espPanelRetryServed() potrafi go odświeżyć po powrocie do aplikacji.
+    _espServedProbe = (async () => {
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        if (await espPanelProbeOnce()) return true;
+        if (attempt < 3) await new Promise(res => setTimeout(res, 1500));
+      }
+      return false;
+    })().then(function (v) {
+      _espServedMode = v;
+      if (!v) _espServedLastFailMs = Date.now();
+      // [v3.58.3 LAN-TOKEN-AUTO] Potwierdzony tryb lokalny = pobierz raz
+      // token komend z centrali, żeby użytkownik niczego nie wpisywał.
+      if (v && !_isDemoMode) lanPobierzToken(false);
+      return v;
+    });
+    return _espServedProbe;
+  }
+  function espPanelRetryServed(force) {
+    // [v3.58.1 SAMONAPRAWA] Ponów sondę, jeśli wcześniej się nie udała:
+    // po powrocie do aplikacji (visibilitychange) albo po odzyskaniu sieci
+    // (online). Nie częściej niż co 30 s (cooldown) — chyba że force=true
+    // (klik użytkownika w "STARA WERSJA": wtedy sondujemy natychmiast).
+    // Sukces natychmiast odświeża pasek połączeń — panel sam przełącza się
+    // w tryb lokalny i karta "Starsza strona lokalna" wraca do działania.
+    if (_espServedMode === true) return Promise.resolve(true);
+    if (_espServedMode === null) return _espServedProbe || espPanelIsServed();
+    if (!force) {
+      const now = Date.now();
+      if (now - _espServedLastFailMs < 30000) return Promise.resolve(false);
+    }
+    _espServedMode = null;
+    _espServedProbe = null;
+    const p = espPanelIsServed();
+    // [v3.58.3 LAN-TOKEN-AUTO] Po samonaprawie też dociągnij token, jeśli
+    // jeszcze go nie ma (np. centrala wróciła po restarcie z nowym secretsem).
+    p.then(function (v) { if (v) { updateConnectionStateUI(); lanPobierzToken(false); } });
+    return p;
+  }
+
+  // @solar-firebase-url-test-begin
+  function firebaseRestUrl(path, token = _fbIdToken) {
+    if (!token) return DB_URL + path;
+    const separator = String(path).includes('?') ? '&' : '?';
+    return DB_URL + path + separator + 'auth=' + encodeURIComponent(token);
+  }
+  // @solar-firebase-url-test-end
+
   async function fbGet(path) {
-    const authQuery = _fbIdToken ? `?auth=${encodeURIComponent(_fbIdToken)}` : '';
-    const res = await fetchWithTimeout(DB_URL + path + authQuery, { cache: 'no-store' }, 8000);
+    const res = await fetchWithTimeout(firebaseRestUrl(path), { cache: 'no-store' }, 8000);
     if (res.status === 401 || res.status === 403) {
       if (_fbRefreshToken && _fbApiKey) {
         await fbRefreshIdToken();
-        const retryAuth = `?auth=${encodeURIComponent(_fbIdToken)}`;
-        const r2 = await fetchWithTimeout(DB_URL + path + retryAuth, { cache: 'no-store' }, 8000);
+        const r2 = await fetchWithTimeout(firebaseRestUrl(path), { cache: 'no-store' }, 8000);
         if (!r2.ok) throw new Error('HTTP ' + r2.status);
         return await r2.json();
       }
@@ -4766,8 +4952,7 @@ body.mode-phone-frame #phone {
   }
 
   async function fbPatch(path, bodyObj) {
-    const authQuery = _fbIdToken ? `?auth=${encodeURIComponent(_fbIdToken)}` : '';
-    const res = await fetchWithTimeout(DB_URL + path + authQuery, {
+    const res = await fetchWithTimeout(firebaseRestUrl(path), {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(bodyObj)
@@ -4801,6 +4986,25 @@ body.mode-phone-frame #phone {
     // Na lokalnym ESP zakladka Wykresy korzysta wyłącznie z /api/history*.
     // Nie odpytuj Firebase, gdy ekran wykresów jest aktywny.
     if (currentPage === 1 && await isEspLocalChartPage()) return;
+    // [v3.58.0 LAN-PANEL] Tryb lokalny: ten sam stan co /piec/status, ale
+    // bezpośrednio z centrali (GET /api/lan/status) — bez internetu i bez
+    // logowania Firebase. Pola lan/lan_api/internet dochodzą lokalnie.
+    if (await espPanelIsServed()) {
+      try {
+        const r = await fetchWithTimeout('/api/lan/status', { cache: 'no-store' }, 8000);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const data = await r.json();
+        if (data && typeof data === 'object') {
+          _isFirebaseConnected = true;
+          _lastFirebaseFetch = Date.now();
+          applyIncomingData(data);
+        }
+      } catch (e) {
+        _isFirebaseConnected = false;
+        updateConnectionStateUI();
+      }
+      return;
+    }
     try {
       const data = await fbGet('/piec/status.json');
       if (data && typeof data === 'object') {
@@ -4830,6 +5034,9 @@ body.mode-phone-frame #phone {
       tempOn: [0, 100], tempOff: [0, 100], tempMinTrociniak: [20, 60], antystopDni: [1, 45], mieszadloCzasOn: [1, 255],
       mieszadloCzasOff: [1, 180], tempZadServo: [0, 100], histerServo: [0, 50],
       skokKlapy: [1, 100], skokSyberka: [1, 100], odchylTemp: [1, 50], mnoznik: [1, 10],
+      katMaxKlapy: [10, 180], katMinSyberka: [0, 80], // [v3.58.29]
+      trybRegSerw: [0, 2], wyprzedzenieServo: [0, 120], minOdstepServo: [1, 60], // [v3.58.30] [v3.58.34] 2 = PI
+      piKp: [5, 250], piTi: [5, 240], // [v3.58.42]
       progAlarmTemp: [0, 100], progAlarmDym: [0, 4095], dymCzasOn: [20, 600],
       dymCzasOff: [10, 600], dymCzasStabilizacji: [5, 590], dymProgTemp: [0, 200],
       dymTrybPracy: [0, 1], pompa_override_min: [0, 1440], mieszadlo_override_min: [0, 1440],
@@ -4841,6 +5048,9 @@ body.mode-phone-frame #phone {
       'tryb_serwa', 'trybSerwa', 'klapa', 'syberka', 'wybor', 'czasOn', 'czasOff',
       'antystopDni', 'mieszadloCzasOn', 'mieszadloCzasOff', 'skokKlapy', 'skokSyberka',
       'tempMinTrociniak', // [v3.58.27]
+      'katMaxKlapy', 'katMinSyberka', // [v3.58.29]
+      'trybRegSerw', 'wyprzedzenieServo', 'minOdstepServo', // [v3.58.30]
+      'piKp', 'piTi', // [v3.58.42]
       'odchylTemp', 'mnoznik', 'progAlarmDym', 'dymCzasOn', 'dymCzasOff',
       'dymCzasStabilizacji', 'dymTrybPracy', 'pompa_override_min', 'mieszadlo_override_min',
       'serwo_override_min', 'dzien', 'miesiac', 'rok', 'wifi_quality', 'ping_ms', 'rozpalanie_pozostalo_s',
@@ -4921,7 +5131,7 @@ body.mode-phone-frame #phone {
       'online', 'night', 'dym_wlaczony', 'dym_swiezy', 'dym_alarm', 'alarm_ogrzewanie',
       'alarm_panel', 'pompa', 'mieszadlo', 'rozpalanie', 'rozpalanie_potwierdzone',
       'rozpalanie_serwa_aktywne', 'rozpalanie_serwa_dostepne', 'rozpalanie_serwa_blokada_dymu',
-      'antystopWlaczony', 'mieszadloWlaczony', 'rtc_ok'
+      'antystopWlaczony', 'mieszadloWlaczony', 'rtc_ok', 'hist_fs'
     ];
     flagKeys.forEach(key => {
       const raw = d[key];
@@ -4984,10 +5194,32 @@ body.mode-phone-frame #phone {
     const ustMode = $('#ustWorkMode');
     const sysstripSub = $('#sysstripSub');
     const demoBtn = $('#demoBtn');
+    // [v3.58.1 STRONA-STARA] Karta przełącznika stron jest ZAWSZE widoczna —
+    // w v3.58.0 była ukrywana, gdy sonda lokalna zawiodła, przez co przełącznik
+    // "znikał" i nie dało się go znaleźć. Zdalnie (poza centralą) kliknięcie
+    // pokazuje wskazówkę zamiast przechodzić na /stara (patrz MENUS.stara).
+    const setcardStara = $('#setcardStara');
+    if (setcardStara) {
+      const staraSub = setcardStara.querySelector('.t span');
+      if (staraSub) staraSub.textContent = (_espServedMode === true) ?
+        'Poprzedni interfejs WWW centrali — Dashboard, Terminal, OTA (adres /stara)' :
+        'Poprzedni interfejs WWW (adres /stara) — działa po otwarciu panelu z adresu centrali';
+    }
 
     if (demoBtn) demoBtn.style.display = _isDemoMode ? 'block' : 'none';
 
-    if (_isFirebaseConnected) {
+    // [v3.58.0 LAN-PANEL] Połączenie LIVE przez sieć lokalną (bez Firebase).
+    if (_isFirebaseConnected && _espServedMode) {
+      if (chip) {
+        chip.className = 'chip live';
+        chip.textContent = `● LIVE · ${S.ip || 'ESP32'}`;
+      }
+      if (banner) banner.classList.add('hidden');
+      if (sysstripSub) sysstripSub.textContent = `stan na żywo z ESP32 (${S.ip}) · lokalne API /api/lan`;
+      if (ustStatus) { ustStatus.textContent = '🟢 Połączono lokalnie (LAN, bez Firebase)'; ustStatus.style.color = 'var(--ok)'; }
+      if (ustEmail) ustEmail.textContent = 'Połączenie lokalne (sieć centrali)';
+      if (ustMode) ustMode.textContent = 'LIVE LOCAL (LAN)';
+    } else if (_isFirebaseConnected) {
       if (chip) {
         chip.className = 'chip live';
         chip.textContent = `● LIVE · ${S.ip || 'ESP32'}`;
@@ -5017,9 +5249,15 @@ body.mode-phone-frame #phone {
       }
       if (banner) {
         banner.classList.remove('hidden');
-        if (bannerText) bannerText.textContent = 'Brak połączenia z bazą Firebase — połącz ze sterownikiem';
+        // [v3.58.0 LAN-PANEL] Inny komunikat braku połączenia w trybie lokalnym
+        // (centrala nie odpowiada) niż w trybie zdalnym (brak sesji Firebase).
+        if (bannerText) bannerText.textContent = _espServedMode ?
+          'Brak połączenia ze sterownikiem w sieci lokalnej — centrala nie odpowiada' :
+          'Brak połączenia z bazą Firebase — połącz ze sterownikiem';
       }
-      if (sysstripSub) sysstripSub.textContent = 'oczekiwanie na połączenie z Firebase';
+      if (sysstripSub) sysstripSub.textContent = _espServedMode ?
+        'oczekiwanie na odpowiedź centrali (LAN)' :
+        'oczekiwanie na połączenie z Firebase';
       if (ustStatus) { ustStatus.textContent = '🔴 Niepołączono'; ustStatus.style.color = 'var(--err)'; }
       if (ustEmail) ustEmail.textContent = 'Brak sesji';
       if (ustMode) ustMode.textContent = 'OCZEKIWANIE NA SESJĘ';
@@ -5031,8 +5269,17 @@ body.mode-phone-frame #phone {
     const p = safeStorage.get('piec_fb_password') || DEFAULT_FB_PASS;
     if ($('#authEmail')) $('#authEmail').value = e;
     if ($('#authPassword')) $('#authPassword').value = p;
+    // [v3.58.2 TOKEN-KOMEND] Prefill pola tokena z pamięci przeglądarki.
+    if ($('#authCmdToken')) $('#authCmdToken').value = safeStorage.get('piec_cmd_token') || '';
     if ($('#authStatus')) {
-      if (_isFirebaseConnected) {
+      if (_espServedMode && _isFirebaseConnected) {
+        // [v3.58.2] Tryb lokalny: logowanie Firebase NIE jest wymagane.
+        // [v3.58.3] Token komend pobiera się z centrali automatycznie —
+        // pole tokena jest potrzebne głównie do pracy zdalnej (Firebase)
+        // albo gdy autopobranie nie zadziała.
+        $('#authStatus').className = 'auth-status ok';
+        $('#authStatus').textContent = '🟢 Tryb lokalny (bez Firebase). Logowanie nie jest wymagane, a token komend pobiera się z centrali automatycznie. Pole tokena poniżej zostaw puste — jest potrzebne głównie do pracy zdalnej (przez Firebase).';
+      } else if (_isFirebaseConnected) {
         $('#authStatus').className = 'auth-status ok';
         $('#authStatus').textContent = `🟢 Połączono z Firebase (${_fbEmail || 'zalogowano'})`;
       } else {
@@ -5049,11 +5296,41 @@ body.mode-phone-frame #phone {
     if (modal) modal.classList.add('hidden');
   }
 
+  function saveCmdTokenFromModal() {
+    // [v3.58.2 TOKEN-KOMEND] Zapis tokena komend bez logowania Firebase —
+    // ścieżka dla trybu lokalnego (panel z centrali), gdzie logowanie nie
+    // jest potrzebne, a komendy (symulacje!) wymagają nagłówka X-Piec-Token.
+    const inp = $('#authCmdToken');
+    const val = inp ? String(inp.value || '').trim() : '';
+    const statusEl = $('#authStatus');
+    if (!val) {
+      if (statusEl) {
+        statusEl.className = 'auth-status err';
+        statusEl.textContent = 'Podaj token komend (SECRET_CMD_TOKEN z secrets.h centrali).';
+      }
+      if (inp) inp.focus();
+      return;
+    }
+    _cmdToken = val;
+    const remember = $('#authRemember') ? $('#authRemember').checked : true;
+    safeStorage.set('piec_cmd_token', val, remember);
+    closeAuthModal();
+    updateConnectionStateUI();
+    showToast('Token komend',
+      'Zapisano token komend — wysyłanie poleceń aktywne' + (_espServedMode ? ' w trybie lokalnym' : '') + '. Spróbuj ponownie symulację/komendę.', 'ok');
+    addLog('SYSTEM', 'Zapisano token komend w danych połączenia', 'ok');
+  }
+
   async function doFirebaseLogin(apiKeyArg, emailArg, passwordArg, cmdTokenArg) {
     const apiKey = (apiKeyArg || DEFAULT_FB_API_KEY).trim();
     const email = (emailArg || ($('#authEmail') ? $('#authEmail').value : '') || DEFAULT_FB_EMAIL).trim();
     const password = (passwordArg || ($('#authPassword') ? $('#authPassword').value : '') || DEFAULT_FB_PASS).trim();
-    const cmdToken = (cmdTokenArg || safeStorage.get('piec_cmd_token') || DEFAULT_CMD_TOKEN).trim();
+    // [v3.58.2 TOKEN-KOMEND] Pole tokena z okna połączenia ma pierwszeństwo
+    // (użytkownik mógł je właśnie wpisać), potem pamięć przeglądarki.
+    const cmdToken = (cmdTokenArg
+      || ($('#authCmdToken') ? String($('#authCmdToken').value || '').trim() : '')
+      || safeStorage.get('piec_cmd_token')
+      || DEFAULT_CMD_TOKEN).trim();
     const remember = $('#authRemember') ? $('#authRemember').checked : true;
 
     const statusEl = $('#authStatus');
@@ -5098,6 +5375,10 @@ body.mode-phone-frame #phone {
 
       if (statusEl) { statusEl.className = 'auth-status ok'; statusEl.textContent = '🟢 Zalogowano! Sprawdzam /piec/status…'; }
       await pollFirebase();
+      if (typeof SolarDailyArchive !== 'undefined') {
+        await SolarDailyArchive.refreshDays(true);
+        await SolarDailyArchive.syncPending(true);
+      }
 
       if (statusEl) { statusEl.className = 'auth-status ok'; statusEl.textContent = '🟢 Połączono ze sterownikiem pieca!'; }
       showToast('FIREBASE', 'Połączono ze sterownikiem pieca', 'ok');
@@ -5139,6 +5420,9 @@ body.mode-phone-frame #phone {
       czasOn: 10, czasOff: 30, tempOn: 60, tempOff: 50, tempMinTrociniak: 40, antystopWlaczony: true, antystopDni: 10,
       mieszadloWlaczony: true, mieszadloCzasOn: 30, mieszadloCzasOff: 5,
       tempZadServo: 60, histerServo: 2, skokKlapy: 10, skokSyberka: 10, odchylTemp: 5, mnoznik: 2,
+      katMaxKlapy: 180, katMinSyberka: 0,
+      trybRegSerw: 0, wyprzedzenieServo: 30, minOdstepServo: 15,
+      piKp: 80, piTi: 20, // [v3.58.42]
       progAlarmTemp: 80, progAlarmDym: 1000, dymCzasOn: 30, dymCzasOff: 120,
       dymCzasStabilizacji: 10, dymProgTemp: 40, dymTrybPracy: 0
     });
@@ -5154,6 +5438,16 @@ body.mode-phone-frame #phone {
   }
 
   async function tryAutoLogin() {
+    // [v3.58.0 LAN-PANEL] Panel otwarty z centrali nie potrzebuje Firebase:
+    // status lokalny (/api/lan/status) jest jawny, więc żadne logowanie nie
+    // jest wymagane do pracy lokalnej. Token komend czytany jak dotychczas
+    // z pamięci przeglądarki (piec_cmd_token).
+    if (await espPanelIsServed()) {
+      _cmdToken = safeStorage.get('piec_cmd_token') || DEFAULT_CMD_TOKEN;
+      try { await pollFirebase(); } catch (e) {}
+      updateConnectionStateUI();
+      return true;
+    }
     const k = safeStorage.get('piec_fb_api_key') || DEFAULT_FB_API_KEY;
     const e = safeStorage.get('piec_fb_email') || DEFAULT_FB_EMAIL;
     const p = safeStorage.get('piec_fb_password') || DEFAULT_FB_PASS;
@@ -5203,7 +5497,32 @@ body.mode-phone-frame #phone {
     if (cls !== 'wait') toastTimer = setTimeout(() => toast.className = '', cls === 'ok' ? 2500 : 4500);
   }
 
-  async function sendCommand(cmd) {
+  async function lanPobierzToken(force) {
+    // [v3.58.3 LAN-TOKEN-AUTO] Tryb lokalny: token komend pobierany
+    // AUTOMATYCZNIE z centrali (GET /api/lan/token). Decyzja użytkownika
+    // z 2026-11-10: "kto podłączy się do sieci, ten może sterować" — taki
+    // sam model dostępu jak endpointy starej strony (/api/pompa-manual,
+    // /api/symulacja-czujnik itd.), więc nowy panel po połączeniu z siecią
+    // centrali NIE wymaga wpisywania niczego (działa też w incognito).
+    // Praca ZDALNA (Firebase) nadal wymaga tokena wpisanego ręcznie.
+    if (_isDemoMode) return false;
+    if (_espServedMode !== true) return false;
+    if (_cmdToken && !force) return true;
+    try {
+      const res = await fetchWithTimeout('/api/lan/token', { cache: 'no-store' }, 5000);
+      if (!res.ok) return false;
+      const d = await res.json().catch(() => null);
+      if (d && d.token) {
+        _cmdToken = String(d.token);
+        safeStorage.set('piec_cmd_token', _cmdToken, true);
+        addLog('SYSTEM', 'Token komend pobrany automatycznie z centrali (tryb lokalny)', 'ok');
+        return true;
+      }
+    } catch (e) { /* brak odpowiedzi — zostaje ścieżka ręczna (okno połączenia) */ }
+    return false;
+  }
+
+  async function sendCommand(cmd, _lanTokenRetry) {
     cmd = String(cmd || '').trim();
     if (!cmd) return false;
     const t0 = performance.now();
@@ -5212,6 +5531,98 @@ body.mode-phone-frame #phone {
 
     // W trybie rzeczywistym nie zmieniaj stanu optymistycznie. UI odświeży
     // dopiero odpowiedź centrali; powodzenie komunikuj wyłącznie po zgodnym ACK.
+
+    // [v3.58.0 LAN-PANEL] Tryb lokalny: komenda idzie bezpośrednio do centrali
+    // (POST /api/lan/cmd, formularz id+cmd, token komend w nagłówku
+    // X-Piec-Token — ten sam token co w /piec/cmd), a potwierdzenie przychodzi
+    // z GET /api/lan/ack?id=... Działa bez internetu i bez Firebase.
+    if (await espPanelIsServed() && !_isDemoMode) {
+      // [v3.58.3 LAN-TOKEN-AUTO] Brak zapamiętanego tokena? Pobierz go
+      // automatycznie z centrali — użytkownik niczego nie wpisuje.
+      if (!_cmdToken) await lanPobierzToken(false);
+      const cmdId = makeFireCmdId();
+      try {
+        const lanBody = new URLSearchParams();
+        lanBody.set('id', cmdId);
+        lanBody.set('cmd', cmd);
+        const res = await fetchWithTimeout('/api/lan/cmd', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Piec-Token': _cmdToken },
+          body: lanBody.toString()
+        }, 8000);
+        if (res.status === 403) {
+          // [v3.58.3 LAN-TOKEN-AUTO] Najpierw spróbuj AUTOMATYCZNIE odświeżyć
+          // token z centrali (typowy przypadek: zmiana SECRET_CMD_TOKEN po
+          // wgraniu nowego firmware, a w przeglądarce został stary) i JEDNORAZOWO
+          // ponów komendę. Ręczne okno połączenia otwiera się dopiero, gdy
+          // automat nie może wypośrodkować tokenu (np. bardzo stary firmware
+          // bez endpointu /api/lan/token).
+          if (_espServedMode && !_lanTokenRetry && await lanPobierzToken(true)) {
+            return sendCommand(cmd, true);
+          }
+          // [v3.58.2 TOKEN-KOMEND] Otwórz okno danych połączenia z fokusem
+          // na polu tokena — wcześniej toast odsyłał do "danych połączenia",
+          // w których nie było pola tokena (ślepa uliczka; incognito/nowa
+          // przeglądarka = brak zapamiętanego tokena = każda komenda 403).
+          showToast(cmd, 'Nieprawidłowy token komend — otwieram dane połączenia: wpisz token i kliknij ZAPISZ TOKEN', 'err');
+          addLog('NACK', 'Odrzucone (HTTP 403): nieprawidłowy token komend', 'err');
+          openAuthModal();
+          const tf = $('#authCmdToken');
+          if (tf) setTimeout(() => { tf.focus(); if (tf.select) tf.select(); }, 60);
+          return false;
+        }
+        if (res.status === 409) {
+          showToast(cmd, 'Centrala wykonuje poprzednią komendę — spróbuj za chwilę', 'warn');
+          addLog('CMD_WARN', 'Slot komend zajęty (HTTP 409)', 'warn');
+          return false;
+        }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const j = await res.json().catch(() => null);
+        if (!j || j.accepted !== true) throw new Error((j && j.error) || 'centrala nie przyjęła komendy');
+        addLog('CMD', `Wysłano lokalnie do centrali (id: ${cmdId}); oczekiwanie na sterownik`, 'cmd');
+
+        const ackStart = Date.now();
+        while (Date.now() - ackStart < 12000) {
+          try {
+            const ar = await fetchWithTimeout('/api/lan/ack?id=' + encodeURIComponent(cmdId), { cache: 'no-store' }, 5000);
+            if (ar.ok) {
+              const ack = await ar.json();
+              if (ack && ack.done) {
+                const latency = Math.round(performance.now() - t0);
+                if (ack.ok === true) {
+                  showToast(cmd, `Potwierdzone przez sterownik (ACK, ${latency}ms)`, 'ok');
+                  addLog('ACK', `ACK OK (${latency}ms): ` + cmd, 'ack');
+                  if (navigator.vibrate) navigator.vibrate(15);
+                  await pollFirebase();
+                  // ACK może wyprzedzić pełny odśwież stanu — dociągnij go jeszcze
+                  // raz, aby kafelki i otwarte kontrolki nie czekały na kolejny tick.
+                  [350, 1000].forEach(ms => setTimeout(() => {
+                    if (!document.hidden && !_isDemoMode) pollFirebase();
+                  }, ms));
+                  return true;
+                }
+                if (ack.ok === false) {
+                  showToast(cmd, 'Sterownik odrzucił polecenie: ' + (ack.error || 'błąd'), 'err');
+                  addLog('NACK', 'Odrzucone (' + (ack.error || 'błąd') + '): ' + cmd, 'err');
+                  return false;
+                }
+              }
+            }
+          } catch(e) {}
+          await new Promise(r => setTimeout(r, 500));
+        }
+
+        showToast(cmd, 'Brak potwierdzenia sterownika — stan nie został zmieniony lokalnie', 'warn');
+        addLog('ACK_WARN', 'Wysłano lokalnie, ale sterownik nie potwierdził polecenia', 'warn');
+        setTimeout(pollFirebase, 1500);
+        return false;
+      } catch (err) {
+        showToast(cmd, 'Błąd wysyłki lokalnej: ' + (err.message || err), 'err');
+        addLog('CMD_ERR', 'Błąd wysyłki lokalnej: ' + (err.message || err), 'err');
+        return false;
+      }
+    }
+
     if (_isFirebaseConnected && !_isDemoMode) {
       const cmdId = makeFireCmdId();
       try {
@@ -5457,6 +5868,16 @@ body.mode-phone-frame #phone {
     if (getCurrent) live$(s, syncSelection);
     return s;
   }
+  // [v3.58.35 NASTAWY-WG-TRYBU] ta sama tabela co nastawaRegUzywana() w C++: ktore nastawy maja znaczenie w trybie regulatora
+  function regNastawaUzywana(pole, tryb) {
+    if (!Number.isInteger(tryb)) return true;                       // tryb nieznany -> pokaz wszystko
+    if (pole === 'wyprzedzenieServo') return tryb >= 1;
+    if (pole === 'minOdstepServo') return tryb === 1;
+    if (pole === 'piKp' || pole === 'piTi') return tryb === 2;   // [v3.58.42] tylko PI
+    if (pole === 'histerServo' || pole === 'skokKlapy' || pole === 'skokSyberka' || pole === 'odchylTemp' || pole === 'mnoznik') return tryb <= 1;
+    return true;
+  }
+  const regRow = (key, row) => live$(row, el => { el.style.display = regNastawaUzywana(key, hasData('trybRegSerw') ? S.trybRegSerw : null) ? '' : 'none'; });
   function numInput(name, desc, key, min, max, onAfterChange) {
     const r = h('div', 'row', '<div class="l"><b>' + name + '</b>' + (desc ? '<span>' + desc + '</span>' : '') + '</div>');
     const inp = h('input', 'inp'); inp.type = 'number'; inp.min = min; inp.max = max;
@@ -5755,7 +6176,7 @@ body.mode-phone-frame #phone {
     { id: 'ogrz', name: 'Piec C.O. (kocioł)', bus: 'DS18B20 płaszcza kotła · 1-Wire', unit: '°C', min: 10, max: 99, step: 0.5, key: 't_ogrz', ico: '🔥' },
     { id: 'panel', name: 'Panel słoneczny (solary)', bus: 'Kolektor glikolowy · 1-Wire / PT1000', unit: '°C', min: 0, max: 140, step: 0.5, key: 't_panel', ico: '☀️' },
     { id: 'ogrz_powrot', name: 'Temperatura powrotu kotła', bus: 'Przylgowy powrót C.O. · 1-Wire', unit: '°C', min: 10, max: 95, step: 0.5, key: 't_powrot', ico: '🔄' },
-    { id: 'ogrz_trociny', name: 'Temperatura podajnika / trocin', bus: 'Zasobnik paliwa · 1-Wire', unit: '°C', min: 0, max: 90, step: 0.5, key: 't_trociny', ico: '🪵' },
+    { id: 'ogrz_trociny', name: 'Temperatura podajnika / trocin', bus: 'Zasobnik paliwa · 1-Wire', unit: '°C', min: 0, max: 90, step: 0.5, key: 't_trociny', ico: (ILU.trociny && ILU.trociny.ico) ? ILU.trociny.ico() : '🪵' },
     { id: 'cisnienie', name: 'Ciśnienie atmosferyczne', bus: 'Barometr cyfrowy BMP280 · I²C', unit: 'hPa', min: 900, max: 1100, step: 1, key: 'cisnienie', ico: '⏱️' },
     { id: 'wilgotnosc', name: 'Wilgotność powietrza', bus: 'Higrometr cyfrowy BME280 · I²C', unit: '%', min: 10, max: 100, step: 1, key: 'wilgotnosc', ico: '💦' },
     { id: 'dym', name: 'Czujnik dymu i spalin', bus: 'Przetwornik optyczny MQ-2 · ADC', unit: 'ADC', min: 0, max: 4095, step: 1, key: 'dym', ico: '🛡️' }
@@ -5870,6 +6291,7 @@ body.mode-phone-frame #phone {
   }
 
   const MENUS = {
+    histfs: () => showHistFsSheet(),
     zewn: () => showSheet('Temperatura zewnętrzna', 'outside', () => sensorModalContent(ALL_SENSORS.find(s => s.id === 'zewn'))),
     bojler: () => showSheet('Bojler C.W.U.', 'thermo', () => sensorModalContent(ALL_SENSORS.find(s => s.id === 'bojler'))),
     pokoj: () => showSheet('Temperatura pomieszczenia', 'thermo', () => sensorModalContent(ALL_SENSORS.find(s => s.id === 'pokoj'))),
@@ -6145,10 +6567,12 @@ body.mode-phone-frame #phone {
           state.textContent = !anyPosition ? 'BRAK ODCZYTU' : _isDemoMode ? 'SYMULACJA' : freshPosition ? 'NA ŻYWO' : 'NIEAKTUALNE';
           state.className = 'servo-position-state ' + (!anyPosition ? 'unknown' : freshPosition && !_isDemoMode ? 'live' : 'stale');
         }
-        const updatePosition = (key, known, angle, maximum) => {
+        const updatePosition = (key, known, angle, maximum, minimum) => {
           const item = $('.servo-position-item[data-position="' + key + '"]', el);
           if (!item) return;
-          const percent = known ? Math.round(angle * 100 / maximum) : null;
+          // [v3.58.29] % liczony wzgledem zakresu roboczego (katMaxKlapy / katMinSyberka)
+          const lo = Number.isFinite(minimum) ? minimum : 0;
+          const percent = known ? Math.max(0, Math.min(100, Math.round((angle - lo) * 100 / Math.max(1, maximum - lo)))) : null;
           item.classList.toggle('unknown', !known);
           item.classList.toggle('stale', known && !_isDemoMode && !freshPosition);
           const angleEl = $('.angle', item);
@@ -6158,8 +6582,8 @@ body.mode-phone-frame #phone {
           if (percentEl) percentEl.textContent = known ? percent + '%' : 'brak odczytu';
           if (progressEl) progressEl.style.width = known ? percent + '%' : '0%';
         };
-        updatePosition('klapa', flapKnown, S.klapa, 180);
-        updatePosition('syberka', damperKnown, S.syberka, 90);
+        updatePosition('klapa', flapKnown, S.klapa, servoFlapMax(), 0);
+        updatePosition('syberka', damperKnown, S.syberka, 90, servoDamperMin());
       }));
       b.appendChild(note('Tryb pracy klapy i syberka'));
 
@@ -6182,22 +6606,39 @@ body.mode-phone-frame #phone {
         el.textContent = !modeKnown ? 'Tryb serwa nieznany — odczytaj stan sterownika.' : S.tryb_serwa !== 2 ? 'Ręczna nastawa dostępna po potwierdzeniu trybu Ręczny.' :
           !flapKnown || !damperKnown ? 'Brak prawidłowego odczytu pozycji serwa.' : 'Suwaki ustawiają wartość do wysłania; pozycja rzeczywista zmienia się dopiero po potwierdzeniu.';
       }));
-      const readFlapPercent = () => hasData('klapa') && Number.isInteger(S.klapa) && S.klapa >= 0 && S.klapa <= 180 ? Math.round(S.klapa / 1.8) : NaN;
-      const readDamperPercent = () => hasData('syberka') && Number.isInteger(S.syberka) && S.syberka >= 0 && S.syberka <= 90 ? Math.round(S.syberka / .9) : NaN;
+      // [v3.58.29] % wzgledem zakresu roboczego: klapa 0..katMaxKlapy, syberek katMinSyberka..90
+      const flapPct = deg => Math.max(0, Math.min(100, Math.round(deg * 100 / servoFlapMax())));
+      const damperPct = deg => Math.max(0, Math.min(100, Math.round((deg - servoDamperMin()) * 100 / Math.max(1, 90 - servoDamperMin()))));
+      const readFlapPercent = () => hasData('klapa') && Number.isInteger(S.klapa) && S.klapa >= 0 && S.klapa <= 180 ? flapPct(S.klapa) : NaN;
+      const readDamperPercent = () => hasData('syberka') && Number.isInteger(S.syberka) && S.syberka >= 0 && S.syberka <= 90 ? damperPct(S.syberka) : NaN;
       const canMoveServos = readActual => hasData('tryb_serwa') && S.tryb_serwa === 2 && Number.isFinite(readActual());
-      manual.appendChild(slider('Klapa', 0, 100, 1, flapPositionKnown ? Math.round(S.klapa / 1.8) : 0, v => v + '%', null,
+      manual.appendChild(slider('Klapa', 0, 100, 1, flapPositionKnown ? flapPct(S.klapa) : 0, v => v + '% (' + Math.round(v * servoFlapMax() / 100) + '°)', null,
         v => sendCommand('klapa ' + v), () => canMoveServos(readFlapPercent), readFlapPercent));
-      manual.appendChild(slider('Syberek', 0, 100, 1, damperPositionKnown ? Math.round(S.syberka / .9) : 0, v => v + '%', null,
+      manual.appendChild(slider('Syberek', 0, 100, 1, damperPositionKnown ? damperPct(S.syberka) : 0, v => v + '% (' + Math.round(servoDamperMin() + v * (90 - servoDamperMin()) / 100) + '°)', null,
         v => sendCommand('syberek ' + v), () => canMoveServos(readDamperPercent), readDamperPercent));
       manual.appendChild(live$(h('div', 'sym-info'), el => el.textContent = S.serwo_override_min > 0 ? 'Ręczna pozycja jeszcze ok. ' + S.serwo_override_min + ' min, potem powrót do Auto' : ''));
       b.appendChild(live$(manual, el => el.classList.toggle('on', hasData('tryb_serwa') && S.tryb_serwa === 2)));
+      // [v3.58.35 NASTAWY-WG-TRYBU] najpierw tryb regulatora, nizej tylko nastawy, ktore w nim cos znacza (regRow)
       b.appendChild(sectionHeader('Automatyka (tryb Auto)'));
+      b.appendChild(numInput('Regulator', '0 = ruch przy zmianie fazy pompy (jak dawniej), 1 = zdarzeniowy: co minutę trend + przewidywanie, korekta czujnika na pionie, 2 = PI na powietrzu (3.58.34): ciągłe sterowanie „ile powietrza”', 'trybRegSerw', 0, 2));
+      b.appendChild(live$(h('div', 'note'), el => {
+        const t = hasData('trybRegSerw') ? S.trybRegSerw : null;
+        el.textContent = t === 2 ? 'Tryb PI: poniżej tylko nastawy, które PI używa. Histereza, skoki, odchylenie, mnożnik i odstęp są schowane (wrócą po zmianie trybu).'
+          : t === 1 ? 'Tryb zdarzeniowy: używa wszystkich nastaw poniżej.'
+          : t === 0 ? 'Tryb jak dawniej: bez przewidywania i odstępu (schowane).' : 'Tryb regulatora nieznany — pokazuję wszystkie nastawy.';
+      }));
       b.appendChild(numInput('Temperatura zadana', '°C — punkt odniesienia', 'tempZadServo', 0, 100));
-      b.appendChild(numInput('Histereza', '°C — pasmo bez reakcji', 'histerServo', 0, 50));
-      b.appendChild(numInput('Skok klapy', '% na jedno wywołanie', 'skokKlapy', 1, 100));
-      b.appendChild(numInput('Skok syberka', '% na jedno wywołanie', 'skokSyberka', 1, 100));
-      b.appendChild(numInput('Odchylenie przyspieszające', '°C — powyżej: krok × mnożnik', 'odchylTemp', 1, 50));
-      b.appendChild(numInput('Mnożnik korekty', 'Mnożnik kroku przy dużym odchyleniu', 'mnoznik', 1, 10));
+      b.appendChild(regRow('histerServo', numInput('Histereza', '°C — pasmo bez reakcji', 'histerServo', 0, 50)));
+      b.appendChild(regRow('wyprzedzenieServo', numInput('Wyprzedzenie', 'min — o ile do przodu przewidywać temperaturę (0 = bez przewidywania; zdarzeniowy 20–30, PI 10)', 'wyprzedzenieServo', 0, 120)));
+      b.appendChild(regRow('minOdstepServo', numInput('Minimalny odstęp ruchów', 'min — po ruchu serwa regulator czeka co najmniej tyle (zalecane 15)', 'minOdstepServo', 1, 60)));
+      b.appendChild(regRow('piKp', numInput('Wzmocnienie Kp (×1000)', 'ile powietrza na 1 °C błędu; 80 = 0,080 (dotychczas). Mniej = spokojniej, więcej = ostrzej', 'piKp', 5, 250)));   // [v3.58.42]
+      b.appendChild(regRow('piTi', numInput('Czas całkowania Ti', 'min — po ilu minutach całka „dokręci” tyle co Kp; 20 = dotychczas; piec odpowiada po ~15 min, więc 50–90 spokojniej', 'piTi', 5, 240)));   // [v3.58.42]
+      b.appendChild(numInput('Kąt klapy = 100 %', '° serwa — koniec zakresu roboczego klapy (180 = jak dawniej, 36–45 = pełny otwór małej klapy)', 'katMaxKlapy', 10, 180));
+      b.appendChild(numInput('Kąt syberka = 0 %', '° serwa — dolna granica syberka w Auto (0 = jak dawniej, 45 = pół-motylek niżej nie dusi)', 'katMinSyberka', 0, 80));
+      b.appendChild(regRow('skokKlapy', numInput('Skok klapy', '% zakresu roboczego na jedno wywołanie', 'skokKlapy', 1, 100)));
+      b.appendChild(regRow('skokSyberka', numInput('Skok syberka', '% zakresu roboczego na jedno wywołanie', 'skokSyberka', 1, 100)));
+      b.appendChild(regRow('odchylTemp', numInput('Odchylenie przyspieszające', '°C — powyżej: krok × mnożnik', 'odchylTemp', 1, 50)));
+      b.appendChild(regRow('mnoznik', numInput('Mnożnik korekty', 'Mnożnik kroku przy dużym odchyleniu', 'mnoznik', 1, 10)));
       return b;
     }),
 
@@ -6267,6 +6708,19 @@ body.mode-phone-frame #phone {
     }),
 
     firebase: () => openAuthModal(),
+    // [v3.58.0 STRONA-STARA] Przejście na starszą stronę lokalną (GET /stara).
+    stara: async () => {
+      // [v3.58.1 STRONA-STARA] Przejście działa tylko z centrali (tam istnieje
+      // /stara). Zdalnie — jasny komunikat, co zrobić, zamiast cichego nic
+      // (karta i przycisk są teraz zawsze widoczne, patrz updateConnectionStateUI).
+      // force=true: klik użytkownika ponawia sondę NATYCHMIAST (omija cooldown)
+      // — jeśli centrala zaczęła odpowiadać, przejście zadziała bez odświeżania.
+      const served = await espPanelRetryServed(true);
+      if (served) { window.location.href = '/stara'; return; }
+      const ipHint = (S && S.ip) ? S.ip : 'adres-IP-centrali';
+      showToast('Stara wersja strony',
+        'Stara strona (/stara) jest dostępna tylko po otwarciu panelu bezpośrednio z centrali — w przeglądarce wpisz: http://' + ipHint + ' i otwórz "Starsza strona lokalna". Panel zdalny działa przez Firebase i nie ma dostępu do plików centrali.', 'warn');
+    },
     wifi: () => showWifiSheet(),
     telegram: () => showTelegramSheet(),
     logi: () => showLogsSheet(),
@@ -6286,12 +6740,18 @@ body.mode-phone-frame #phone {
       const deltaT = sensorsReal ? S.t_panel - S.t_zewn : NaN;
       const panelText = Number.isFinite(panelTemp) ? (panelSim || _isDemoMode ? '~' : '') + fmt1(panelTemp) + '°C' : '—';
       const outsideText = Number.isFinite(outsideTemp) ? (outsideSim || _isDemoMode ? '~' : '') + fmt1(outsideTemp) + '°C' : '—';
-      const hasSamples = SolarAnalytics.archive.length > 0 || SolarAnalytics.lastSampleTs > 0;
-      const gross = hasSamples ? '+' + fmt1(SolarAnalytics.accumulatedGrossGain) + '°C' : 'brak próbek';
-      const grossKwh = hasSamples ? '~' + fmt1((SolarAnalytics.accumulatedGrossGain * 200 * 4.186) / 3600) + ' kWh' : '';
+      // [v3.51.0] Rekord dnia pochodzi z centrali (record.actual), nie z
+      // lokalnego zbierania w przeglądarce.
+      const dailyRecord = SolarDailyArchive.currentEntry && SolarDailyArchive.currentEntry.record;
+      const dailyActual = dailyRecord && dailyRecord.actual;
+      const dailyForecast = dailyRecord && dailyRecord.forecast;
+      const dailyDelta = dailyActual && Number.isFinite(Number(dailyActual.deltaC)) ? Number(dailyActual.deltaC) : null;
+      const dailyText = Number.isFinite(dailyDelta) ? `${dailyDelta >= 0 ? '+' : ''}${fmt1(dailyDelta)}°C` : 'brak archiwum t_panel';
       const forecast = weatherDataIsReal && weatherData && weatherData.hourly && weatherData.hourly.length
-        ? SolarAnalytics.estimateForecastGain(weatherData.hourly) : null;
-      const forecastText = forecast ? '+' + fmt1(forecast.gainC) + '°C · ~' + fmt1(forecast.kwh) + ' kWh' : 'brak prognozy';
+        ? SolarAnalytics.forecastGhiSnapshot(weatherData.hourly, solarLocalDateKeyAt(Date.now())) : null;
+      const forecastText = forecast && Number.isFinite(forecast.sumGhiKwhM2)
+        ? `${fmt1(forecast.sumGhiKwhM2)} kWh/m² GHI · ${forecast.validRadiationHourCount}/${forecast.expectedHourCount} h`
+        : 'brak rzeczywistej prognozy GHI';
       const row = (label, value) => `
         <div style="padding:8px 0;border-top:1px solid rgba(255,255,255,.06)">
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
@@ -6302,10 +6762,13 @@ body.mode-phone-frame #phone {
       el.innerHTML = `
         <div class="lbl">BILANS SOLARNY</div>
         ${row('Panel teraz / zewnątrz', panelText + ' / ' + outsideText)}
-        ${row('Zysk brutto słońca', gross + (grossKwh ? ' · ' + grossKwh : ''))}
+        ${row('Δ t_bojler dziś · 1. → ostatni', dailyText)}
         ${row('ΔT panel − zewnątrz', Number.isFinite(deltaT) ? (deltaT >= 0 ? '+' : '') + fmt1(deltaT) + '°C' : 'brak danych')}
-        ${row('Pobory wody C.W.U.', SolarAnalytics.waterDrawEvents.length + ' wykrytych · −' + fmt1(SolarAnalytics.accumulatedDrawDrop) + '°C')}
-        ${row('Prognoza zysku · model godzinowy', forecastText)}
+        ${row('Podejrzenia poboru CWU', dailyActual ? (dailyActual.suspectedDrawCount || 0) + ' zdarzeń' : 'brak podsumowania dnia')}
+        ${row('Prognoza zapisana w centrali', dailyForecast && Number(dailyForecast.hourCount) > 0
+          ? `${fmt1(Number(dailyForecast.sumGhiKwhM2) || 0)} kWh/m² · ${dailyForecast.hourCount}/${dailyForecast.expectedHours || '?'} h`
+          : 'brak snapshotu GHI')}
+        ${row('Prognoza GHI teraz (Open-Meteo)', forecastText)}
         <div style="margin-top:8px">
           <div style="font-size:9.5px;font-weight:800;color:#ffd32a;letter-spacing:.04em;padding:4px 0">📅 PROGNOZA SOLARNA · 7 DNI</div>
           <div class="solar-multiday-grid" data-solar-sheet-grid></div>
@@ -6623,8 +7086,9 @@ body.mode-phone-frame #phone {
       : `Auto (start: ${hasData('tempOn') ? deg('tempOn', S.tempOn) : '—'})`;
     const servoModeKnown = hasData('tryb_serwa') && Number.isInteger(S.tryb_serwa) && S.tryb_serwa >= 1 && S.tryb_serwa <= 3;
     const servoMode = servoModeKnown ? trybNazwa[S.tryb_serwa] : '—';
-    const flapPct = hasData('klapa') && Number.isInteger(S.klapa) && S.klapa >= 0 && S.klapa <= 180 ? Math.round(S.klapa / 1.8) : null;
-    const damperPct = hasData('syberka') && Number.isInteger(S.syberka) && S.syberka >= 0 && S.syberka <= 90 ? Math.round(S.syberka / 0.9) : null;
+    // [v3.58.29] % wzgledem zakresu roboczego (katMaxKlapy / katMinSyberka)
+    const flapPct = hasData('klapa') && Number.isInteger(S.klapa) && S.klapa >= 0 && S.klapa <= 180 ? Math.max(0, Math.min(100, Math.round(S.klapa * 100 / servoFlapMax()))) : null;
+    const damperPct = hasData('syberka') && Number.isInteger(S.syberka) && S.syberka >= 0 && S.syberka <= 90 ? Math.max(0, Math.min(100, Math.round((S.syberka - servoDamperMin()) * 100 / Math.max(1, 90 - servoDamperMin())))) : null;
     const alarmKnown = hasData('dym_alarm') && hasData('alarm_ogrzewanie') && hasData('alarm_panel');
     const alarmState = hasData('dym_alarm') && S.dym_alarm ? '🚨 ALARM DYMU' :
       hasData('alarm_ogrzewanie') && S.alarm_ogrzewanie ? '🚨 ALARM PRZEGRZANIA' :
@@ -6815,6 +7279,66 @@ body.mode-phone-frame #phone {
         trgGrid.appendChild(trCard);
       });
       b.appendChild(trgGrid);
+
+      return b;
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // ═══════════════════════════════════════════════════════════════════════════
+  // B2. ZAPIS HISTORII NA FLASH (v3.57.4)
+  // ═══════════════════════════════════════════════════════════════════════════
+  // Stan przychodzi w /piec/status jako "hist_fs" (1/0). Przelacznik wysyla
+  // komende do centrali i NIE zmienia stanu optymistycznie — dokladnie ten sam
+  // wzorzec co przy Telegramie i Wi-Fi: UI czeka na potwierdzenie.
+  function showHistFsSheet() {
+    showSheet('Zapis historii', 'logs', () => {
+      const b = h('div');
+      const known = () => hasData('hist_fs');
+      const on = () => known() && !!S.hist_fs;
+
+      const trg = toggleRow(
+        'Zapisuj historię na flash centrali',
+        'hist_short.csv (24 h, ~130 kB) i hist_long.csv (archiwum, do ~1,8 MB). '
+          + 'Wyłączenie oszczędza pamięć i cykle zapisu. Dane w pamięci RAM oraz '
+          + 'wysyłka do Firebase działają bez zmian.',
+        on(),
+        v => {
+          // Komenda nieudana (NACK albo brak ACK) = wroc do stanu z centrali,
+          // ten sam wzorzec co CheckRowEcho w aplikacji. Przy sukcesie nie
+          // zmieniamy nic - status dogoni nas w ciagu ~15 s.
+          sendCommand(v ? 'histfs_wl' : 'histfs_wyl').then(ok => {
+            if (ok === false) { trgStan = on(); trgBox.checked = on(); }
+          });
+        }
+      );
+      // Status zmienia sie co ~15 s; przepisz pole tylko WTEDY, gdy wartosc
+      // naprawde sie zmienila - inaczej liveTick co 2 s cofalby klik uzytkownika.
+      const trgBox = trg.querySelector('input');
+      let trgStan = on();
+      live$(trgBox, el => { const cur = on(); if (cur !== trgStan) { trgStan = cur; el.checked = cur; } });
+      b.appendChild(trg);
+
+      b.appendChild(sectionHeader('Czyszczenie plików'));
+      const btnRow = h('div', 'btnrow');
+      const bCzysc = h('button', 'ust-btn', 'Wyczyść oba pliki');
+      bCzysc.onclick = () => sendCommand('histfs_czysc');
+      btnRow.appendChild(bCzysc);
+      b.appendChild(btnRow);
+      b.appendChild(h('div', 'note',
+        'Pliki zostaną usunięte przy najbliższym restarcie centrali — wtedy nic już '
+        + 'do nich nie pisze, więc nie ma ryzyka przerwanego zapisu.'));
+
+      b.appendChild(sectionHeader('Stan'));
+      const stan = h('div', 'note');
+      const odswiez = () => {
+        stan.textContent = known()
+          ? (on() ? 'Zapis WŁĄCZONY — pliki rosną na flashu centrali.'
+                  : 'Zapis WYŁĄCZONY — flash nie rośnie, Firebase i wykresy bez zmian.')
+          : 'Ta wersja firmware nie zgłasza tego ustawienia (potrzebna 3.57.4).';
+      };
+      live$(stan, odswiez); odswiez();
+      b.appendChild(stan);
 
       return b;
     });
@@ -7509,15 +8033,31 @@ body.mode-phone-frame #phone {
     showSheet('Sesja operatora & Firebase', 'session', () => {
       const b = h('div');
       const authCard = h('div', 'diag-card');
-      authCard.innerHTML = `<div class="lbl">POŁĄCZENIE Z FIREBASE</div><div class="val">${_isFirebaseConnected ? '🟢 Połączono LIVE' : _isDemoMode ? '🟡 Tryb symulacji' : '🔴 Brak sesji'}</div><div class="sub">Konto: ${_fbEmail || 'Brak'} · IP: ${S.ip} · RSSI: ${S.wifi_rssi} dBm</div>`;
+      // [v3.58.0 LAN-PANEL] W trybie lokalnym karta mówi prawdę o połączeniu:
+      // dane idą z centrali po LAN (API /api/lan), a nie z Firebase RTDB.
+      // [v3.58.1 DIAGNOSTYKA] Dodatkowa linia: wersja firmware centrali
+      // (pole "fw") i realne źródło danych — od razu widać, czy panel pracuje
+      // lokalnie, czy przez Firebase mimo otwarcia z adresu centrali.
+      const zrodloDanych = _espServedMode === true ? 'lokalne API /api/lan/status' :
+        (_espServedMode === false ? 'Firebase RTDB (lokalne API nie odpowiedziało)' : 'sonda lokalna w toku…');
+      authCard.innerHTML = `<div class="lbl">${_espServedMode ? 'POŁĄCZENIE Z CENTRALĄ (LAN)' : 'POŁĄCZENIE Z FIREBASE'}</div><div class="val">${_isFirebaseConnected ? (_espServedMode ? '🟢 Połączono lokalnie (bez Firebase)' : '🟢 Połączono LIVE') : _isDemoMode ? '🟡 Tryb symulacji' : '🔴 Brak sesji'}</div><div class="sub">Konto: ${_espServedMode ? 'połączenie lokalne' : (_fbEmail || 'Brak')} · IP: ${S.ip} · RSSI: ${S.wifi_rssi} dBm</div><div class="sub">Wersja centrali: ${fwKnown() ? fwLabel() : 'nieznana (brak pola fw)'} · Źródło danych: ${zrodloDanych}</div>`;
       b.appendChild(authCard);
-      b.appendChild(note('Panel łączy się z bazą danych Realtime Database przy użyciu autoryzacji Firebase UserAuth. Komendy sterujące /piec/cmd są zabezpieczone osobnym tokenem.'));
+      b.appendChild(note(_espServedMode ?
+        'Panel jest otwarty bezpośrednio z centrali i pracuje w sieci lokalnej: stan z GET /api/lan/status, komendy przez POST /api/lan/cmd z tokenem w nagłówku X-Piec-Token (ten sam token komend co /piec/cmd). Firebase nie jest potrzebne do pracy lokalnej; pozostaje dla panelu otwartego poza siecią centrali oraz dla aplikacji.' :
+        'Panel łączy się z bazą danych Realtime Database przy użyciu autoryzacji Firebase UserAuth. Komendy sterujące /piec/cmd są zabezpieczone osobnym tokenem.'));
 
       const acts = h('div', 'btnrow');
-      const authBtn = h('button', 'ust-btn primary', '🔑 Połącz / Zmień dane Firebase');
+      // [v3.58.2 TOKEN-KOMEND] W trybie lokalnym przycisk prowadzi wprost do
+      // tokena komend (logowanie Firebase jest tam zbędne).
+      const authBtn = h('button', 'ust-btn primary',
+        _espServedMode ? '🔑 Token komend / dane połączenia' : '🔑 Połącz / Zmień dane Firebase');
       authBtn.onclick = () => {
         dismissSheet();
         openAuthModal();
+        if (_espServedMode) {
+          const tf = $('#authCmdToken');
+          if (tf) setTimeout(() => tf.focus(), 60);
+        }
       };
       acts.appendChild(authBtn);
 
@@ -7699,6 +8239,7 @@ body.mode-phone-frame #phone {
 
   const HISTORY_PAGE_SIZE = 300;
   let _historyIndexFallback = false;
+  const _historyLegacySessionIds = new Set();
   let _espLocalChartMode = null;
   let _espLocalChartProbe = null;
   let _chartLoadGeneration = 0;
@@ -7750,6 +8291,10 @@ body.mode-phone-frame #phone {
     return Number.isFinite(value) ? value : null;
   }
 
+  // [v3.58.29] zakres roboczy serw z /api/status (domyslnie 180 / 0 = jak przed 3.58.29)
+  function servoFlapMax() { return Number.isFinite(S.katMaxKlapy) && S.katMaxKlapy >= 10 && S.katMaxKlapy <= 180 ? S.katMaxKlapy : 180; }
+  function servoDamperMin() { return Number.isFinite(S.katMinSyberka) && S.katMinSyberka >= 0 && S.katMinSyberka <= 80 ? S.katMinSyberka : 0; }
+
   function localServoPercent(degrees, maxDegrees) {
     return Number.isFinite(degrees) && degrees >= 0 && degrees <= maxDegrees
       ? degrees * 100 / maxDegrees : null;
@@ -7779,7 +8324,7 @@ body.mode-phone-frame #phone {
         cisnienie: localCsvNumber(c, 9), wilgotnosc: localCsvNumber(c, 10),
         klapa: localServoPercent(localCsvNumber(c, 11), 180),
         syberka: localServoPercent(localCsvNumber(c, 12), 90),
-        sim: 0, is_sim: false
+        sim: 0, is_sim: false, sim_available: false
       });
     });
     return result;
@@ -7806,7 +8351,7 @@ body.mode-phone-frame #phone {
         klapa: localServoPercent(localCsvNumber(c, 28), 180),
         syberka: localServoPercent(localCsvNumber(c, 31), 90),
         pompa: localPumpPercent(localCsvNumber(c, 35)),
-        sim: 0, is_sim: false
+        sim: 0, is_sim: false, sim_available: false
       });
     });
     return result;
@@ -7914,7 +8459,8 @@ body.mode-phone-frame #phone {
     return {
       _id: rid, session: session, seq: Number(obj.seq || 0), ts: Number(obj.ts || 0), mono: Number(obj.mono || 0),
       a: rawA.map(numberOrNaN), k: numberOrNaN(obj.k), s: numberOrNaN(obj.s),
-      state: stateKnown ? stateNumber : 0, stateKnown: stateKnown, q: Number(obj.q || 0), sim: simMask, simulated: simulated
+      state: stateKnown ? stateNumber : 0, stateKnown: stateKnown, q: Number(obj.q || 0), sim: simMask, simulated: simulated,
+      simAvailable: hasSimValue || typeof obj.is_sim === 'boolean' || typeof obj.simulated === 'boolean'
     };
   }
 
@@ -7926,6 +8472,185 @@ body.mode-phone-frame #phone {
       return a.seq - b.seq;
     });
   }
+
+  // @legacy-telemetry-repair-test-begin
+  // Konwencja UTC jest gwarantowana od v3.47.2. Uptime nie wystarcza do
+  // wyznaczenia migracji: porównujemy go z `ts`, `mono` i identyfikatorem sesji.
+  const HISTORY_LEGACY_MAX_MONO_MS = 0xFFFFFFFF;
+  const HISTORY_LEGACY_MAX_MONO_SECONDS = HISTORY_LEGACY_MAX_MONO_MS / 1000;
+  const HISTORY_LEGACY_BOOT_TOLERANCE_SECONDS = 180;
+  const HISTORY_LEGACY_FRESH_MAX_AGE_SECONDS = 300;
+  const HISTORY_LEGACY_FUTURE_EVIDENCE_SECONDS = 300;
+  const HISTORY_LEGACY_END_TOLERANCE_SECONDS = 120;
+  const HISTORY_LEGACY_MIN_OFFSET_SECONDS = 3600;
+  const HISTORY_LEGACY_MAX_OFFSET_SECONDS = 7200;
+  const HISTORY_LEGACY_TIME_FORMATTER = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Warsaw', calendar: 'gregory', numberingSystem: 'latn',
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit',
+    minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  });
+  const HISTORY_LEGACY_TIMESTAMP_CACHE = new Map();
+
+  function historyFirmwareHasUtcTelemetry(firmware) {
+    const match = String(firmware || '').trim().match(/^v?(\d+)\.(\d+)\.(\d+)/i);
+    if (!match) return false;
+    const version = match.slice(1).map(Number);
+    if (!version.every(Number.isSafeInteger)) return false;
+    const minimum = [3, 47, 2];
+    for (let i = 0; i < minimum.length; i++) {
+      if (version[i] !== minimum[i]) return version[i] > minimum[i];
+    }
+    return true;
+  }
+
+  function historyCanRepairLegacyTelemetry(firmware, uptimeSeconds, statusObservedAtMs) {
+    return historyFirmwareHasUtcTelemetry(firmware) &&
+      typeof uptimeSeconds === 'number' && Number.isFinite(uptimeSeconds) && uptimeSeconds > 0 &&
+      uptimeSeconds <= HISTORY_LEGACY_MAX_MONO_SECONDS &&
+      Number.isFinite(statusObservedAtMs) && statusObservedAtMs > 0;
+  }
+
+  function historyTelemetryQueryEnd(endSeconds, firmware, uptimeSeconds, statusObservedAtMs) {
+    const end = Math.floor(endSeconds);
+    return end + (historyCanRepairLegacyTelemetry(firmware, uptimeSeconds, statusObservedAtMs) ? 7200 : 0);
+  }
+
+  function historyWarsawWallClockAsUtc(epochSeconds) {
+    const parts = HISTORY_LEGACY_TIME_FORMATTER.formatToParts(new Date(epochSeconds * 1000));
+    const fields = Object.create(null);
+    parts.forEach(part => { if (part.type !== 'literal') fields[part.type] = Number(part.value); });
+    if (![fields.year, fields.month, fields.day, fields.hour, fields.minute, fields.second].every(Number.isFinite)) return NaN;
+    return Date.UTC(fields.year, fields.month - 1, fields.day, fields.hour, fields.minute, fields.second);
+  }
+
+  // Interpretuje surowe UTC-pola jako lokalny czas Warszawy. Przy zwykłej dacie
+  // wymaga dokładnie jednego odwzorowania; luki i powtórzonej godziny DST nie zgaduje.
+  function historyLegacyWarsawTimestamp(rawTimestampSeconds) {
+    const raw = Number(rawTimestampSeconds);
+    if (!Number.isSafeInteger(raw) || raw <= 0) return null;
+    if (HISTORY_LEGACY_TIMESTAMP_CACHE.has(raw)) return HISTORY_LEGACY_TIMESTAMP_CACHE.get(raw);
+    let normalized = null;
+    try {
+      const targetWallMs = raw * 1000;
+      const candidates = [raw - 7200, raw - 3600].map(epochSeconds => ({
+        epochSeconds,
+        wallMs: historyWarsawWallClockAsUtc(epochSeconds)
+      })).filter(candidate => Number.isFinite(candidate.wallMs));
+      const exact = candidates.filter(candidate => candidate.wallMs === targetWallMs);
+      if (exact.length === 1) normalized = exact[0].epochSeconds;
+    } catch (_) { /* poza zakresem daty/Intl — bez korekty */ }
+    if (HISTORY_LEGACY_TIMESTAMP_CACHE.size >= 60000) HISTORY_LEGACY_TIMESTAMP_CACHE.clear();
+    HISTORY_LEGACY_TIMESTAMP_CACHE.set(raw, normalized);
+    return normalized;
+  }
+
+  function historyTelemetrySessionId(row) {
+    const explicit = String(row && row.session || '');
+    if (explicit) return explicit;
+    const id = String(row && (row._id || row.id) || '');
+    const dash = id.indexOf('-');
+    return dash > 0 ? id.slice(0, dash) : '';
+  }
+
+  function historyMedian(values) {
+    const sorted = values.slice().sort((a, b) => a - b);
+    return sorted.length ? sorted[Math.floor(sorted.length / 2)] : NaN;
+  }
+
+  function historyApplyLegacySessionIds(rows, sessionIds, activeSessionId = '') {
+    const repaired = rows.map(row => {
+      const id = historyTelemetrySessionId(row);
+      if (!id || id === activeSessionId || !sessionIds.has(id)) return row;
+      const ts = historyLegacyWarsawTimestamp(row.ts);
+      const shift = ts == null ? NaN : Number(row.ts) - ts;
+      if (ts == null || shift < HISTORY_LEGACY_MIN_OFFSET_SECONDS || shift > HISTORY_LEGACY_MAX_OFFSET_SECONDS) return row;
+      return { ...row, ts };
+    });
+    return historyUniqueSort(repaired);
+  }
+
+  function historyNormalizeLegacySessions(rows, firmware, uptimeSeconds, statusObservedAtMs, knownLegacySessionIds = [], allowNewClassification = true) {
+    if (!Array.isArray(rows) || !rows.length) {
+      return { rows: Array.isArray(rows) ? rows : [], legacySessionIds: [] };
+    }
+    const recognized = new Set(Array.from(knownLegacySessionIds || []).filter(id => typeof id === 'string' && id));
+    const canClassify = allowNewClassification &&
+      historyCanRepairLegacyTelemetry(firmware, uptimeSeconds, statusObservedAtMs);
+    if (!canClassify) {
+      return {
+        rows: historyApplyLegacySessionIds(rows, recognized),
+        legacySessionIds: Array.from(recognized)
+      };
+    }
+
+    const statusAtSeconds = statusObservedAtMs / 1000;
+    const expectedBootSeconds = statusAtSeconds - uptimeSeconds;
+    const grouped = new Map();
+    rows.forEach(row => {
+      const id = historyTelemetrySessionId(row);
+      const ts = Number(row && row.ts);
+      if (!id || !Number.isSafeInteger(ts) || ts <= 0) return;
+      if (!grouped.has(id)) grouped.set(id, { id, rows: [], samples: [] });
+      const group = grouped.get(id);
+      group.rows.push(row);
+      const mono = Number(row.mono);
+      if (Number.isSafeInteger(mono) && mono >= 0 && mono <= HISTORY_LEGACY_MAX_MONO_MS) {
+        const monoSeconds = mono / 1000;
+        group.samples.push({ row, monoSeconds, bootSeconds: ts - monoSeconds });
+      }
+    });
+
+    const sessions = Array.from(grouped.values()).filter(group => group.samples.length).map(group => {
+      const bootEstimates = group.samples.map(sample => sample.bootSeconds);
+      let minBoot = Infinity;
+      let maxBoot = -Infinity;
+      bootEstimates.forEach(value => { minBoot = Math.min(minBoot, value); maxBoot = Math.max(maxBoot, value); });
+      return {
+        ...group,
+        bootSeconds: historyMedian(bootEstimates),
+        bootSpreadSeconds: maxBoot - minBoot
+      };
+    });
+    const activeCandidates = sessions.filter(group =>
+      group.bootSpreadSeconds <= HISTORY_LEGACY_BOOT_TOLERANCE_SECONDS &&
+      Math.abs(group.bootSeconds - expectedBootSeconds) <= HISTORY_LEGACY_BOOT_TOLERANCE_SECONDS &&
+      group.samples.some(sample => {
+        const ageAtStatus = statusAtSeconds - Number(sample.row.ts);
+        return ageAtStatus >= -HISTORY_LEGACY_BOOT_TOLERANCE_SECONDS &&
+          ageAtStatus <= HISTORY_LEGACY_FRESH_MAX_AGE_SECONDS &&
+          Math.abs(sample.monoSeconds + ageAtStatus - uptimeSeconds) <= HISTORY_LEGACY_BOOT_TOLERANCE_SECONDS;
+      })
+    );
+
+    // Brak dopasowania lub dwa pasujące identyfikatory = brak korekty zgadywanej.
+    const activeSessionId = activeCandidates.length === 1 ? activeCandidates[0].id : '';
+    const activeBootSeconds = activeSessionId ? activeCandidates[0].bootSeconds : NaN;
+    if (activeSessionId) recognized.delete(activeSessionId);
+
+    if (activeSessionId) {
+      sessions.forEach(group => {
+        if (group.id === activeSessionId || recognized.has(group.id) || group.samples.length < 2) return;
+        const maxRawTs = group.rows.reduce((latest, row) => Math.max(latest, Number(row.ts)), 0);
+        if (maxRawTs < activeBootSeconds + HISTORY_LEGACY_FUTURE_EVIDENCE_SECONDS) return;
+        const corrected = group.rows.map(row => {
+          const ts = historyLegacyWarsawTimestamp(row.ts);
+          const shift = ts == null ? NaN : Number(row.ts) - ts;
+          return ts != null && shift >= HISTORY_LEGACY_MIN_OFFSET_SECONDS &&
+            shift <= HISTORY_LEGACY_MAX_OFFSET_SECONDS ? ts : null;
+        });
+        if (corrected.some(ts => ts == null)) return;
+        const correctedMax = corrected.reduce((latest, ts) => Math.max(latest, ts), 0);
+        if (correctedMax <= activeBootSeconds + HISTORY_LEGACY_END_TOLERANCE_SECONDS) recognized.add(group.id);
+      });
+    }
+
+    if (!recognized.size) return { rows, legacySessionIds: [] };
+    return {
+      rows: historyApplyLegacySessionIds(rows, recognized, activeSessionId),
+      legacySessionIds: Array.from(recognized)
+    };
+  }
+  // @legacy-telemetry-repair-test-end
 
   const TELEMETRY_SIM_CHANNELS = {
     t_zewn: 0, t_bojler: 1, t_ogrz: 2, t_ogrz_sr: 3, t_powrot: 4, t_panel: 5,
@@ -7991,25 +8716,41 @@ body.mode-phone-frame #phone {
     return historyUniqueSort(rows);
   }
 
-  async function fetchTelemetryFromFirebase(rangeSec, endSec, updateTrend = true) {
+  async function fetchTelemetryFromFirebase(rangeSec, endSec, updateTrend = true, preserveSimulated = false) {
     if (!_isFirebaseConnected && !_fbIdToken) return null;
     const end = Number.isFinite(endSec) ? Math.floor(endSec) : Math.floor(Date.now() / 1000);
     const start = end - rangeSec;
-    const days = historyDayRange(start, end);
+    const repairFirmware = S.firmware;
+    const repairUptime = S.uptime;
+    const repairStatusAt = _lastFirebaseFetch;
+    const canClassifyLegacySession = S.online && repairStatusAt > 0 && Date.now() - repairStatusAt < 20000;
+    const queryEnd = _historyLegacySessionIds.size > 0
+      ? end + 7200
+      : canClassifyLegacySession
+        ? historyTelemetryQueryEnd(end, repairFirmware, repairUptime, repairStatusAt)
+        : end;
+    const days = historyDayRange(start, queryEnd);
     const all = [];
     for (let i = 0; i < days.length; i++) {
       const dayStart = Math.max(start, Math.floor(days[i].getTime() / 1000));
       const nextDay = Math.floor(days[i].getTime() / 1000) + 86400;
-      const dayEnd = Math.min(end, nextDay - 1);
+      const dayEnd = Math.min(queryEnd, nextDay - 1);
       const part = await historyFetchShard(days[i], dayStart, dayEnd);
       all.push(...part);
     }
-    const sorted = historyUniqueSort(all);
+    const rawSorted = historyUniqueSort(all);
+    if (!rawSorted.length) return null;
+    const repaired = historyNormalizeLegacySessions(
+      rawSorted, repairFirmware, repairUptime, repairStatusAt,
+      _historyLegacySessionIds, canClassifyLegacySession
+    );
+    repaired.legacySessionIds.forEach(id => _historyLegacySessionIds.add(id));
+    const sorted = historyUniqueSort(repaired.rows.filter(row => row.ts >= start && row.ts <= end));
     if (!sorted.length) return null;
 
     const parsedRows = sorted.map(r => {
       const getVal = (idx, ch, scale, minBound, maxBound, key) => {
-        if (r.simulated || !Array.isArray(r.a) || idx >= r.a.length) return null;
+        if ((r.simulated && !preserveSimulated) || !Array.isArray(r.a) || idx >= r.a.length) return null;
         const qVal = (r.q >>> (ch * 2)) & 3;
         const raw = Number(r.a[idx]);
         if (!Number.isFinite(raw) || qVal >= 2) return null;
@@ -8053,7 +8794,8 @@ body.mode-phone-frame #phone {
         syberka: getServoVal(r.s, 90, 12),
         pompa: r.stateKnown ? ((r.state & 1) ? 100 : 0) : null,
         sim: r.sim,
-        is_sim: r.simulated
+        is_sim: r.simulated,
+        sim_available: r.simAvailable === true
       };
     });
 
@@ -8370,7 +9112,7 @@ body.mode-phone-frame #phone {
           hasData('t_ogrz') && Number.isFinite(S.t_ogrz) ? 'piec ' + fmt1(S.t_ogrz) + '°C' : 'piec —';
       } else {
         nowStat.textContent = hasData('klapa') && Number.isInteger(S.klapa) && S.klapa >= 0 && S.klapa <= 180 ?
-          'klapa ' + Math.round(S.klapa / 1.8) + '%' : 'klapa —';
+          'klapa ' + Math.max(0, Math.min(100, Math.round(S.klapa * 100 / servoFlapMax()))) + '%' : 'klapa —';   // [v3.58.29]
       }
     }
 
@@ -9448,7 +10190,243 @@ body.mode-phone-frame #phone {
     if (f) f.onclick = showChartToolsSheet;
     if (an) an.onclick = showChartAnalysisSheet;
   }
-    // ───────────────────────── 13B. BILANS SOLARNY & DETEKCJA POBORU WODY ─────────────────────────
+  // @solar-daily-test-begin
+  const SOLAR_DAILY_TIME_ZONE = 'Europe/Warsaw';
+  const SOLAR_DAILY_PARTS_FORMATTER = new Intl.DateTimeFormat('en-GB', {
+    timeZone: SOLAR_DAILY_TIME_ZONE, calendar: 'gregory', numberingSystem: 'latn',
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit',
+    minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  });
+
+  function solarWarsawPartsAt(epochMs) {
+    if (!Number.isFinite(epochMs)) return null;
+    const fields = Object.create(null);
+    SOLAR_DAILY_PARTS_FORMATTER.formatToParts(new Date(epochMs)).forEach(part => {
+      if (part.type !== 'literal') fields[part.type] = Number(part.value);
+    });
+    if (![fields.year, fields.month, fields.day, fields.hour, fields.minute, fields.second].every(Number.isFinite)) return null;
+    return fields;
+  }
+
+  function solarLocalDateKeyAt(epochMs) {
+    const p = solarWarsawPartsAt(epochMs);
+    return p ? `${String(p.year).padStart(4, '0')}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')}` : '';
+  }
+
+  function solarAddLocalDays(dateKey, days) {
+    const match = String(dateKey || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match || !Number.isInteger(days)) return '';
+    const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + days));
+    return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
+  }
+
+  // Converts a Warsaw wall-clock time to an epoch without depending on the browser's timezone.
+  // Day boundaries are midnight (unambiguous in Europe/Warsaw, including DST transitions).
+  function solarWarsawWallTimeToEpochMs(dateKey, hour = 0, minute = 0, second = 0) {
+    const match = String(dateKey || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!match || ![hour, minute, second].every(Number.isFinite)) return NaN;
+    const targetWallMs = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), hour, minute, second);
+    let guess = targetWallMs;
+    for (let i = 0; i < 5; i++) {
+      const p = solarWarsawPartsAt(guess);
+      if (!p) return NaN;
+      const representedWallMs = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+      const adjustment = targetWallMs - representedWallMs;
+      if (adjustment === 0) return guess;
+      guess += adjustment;
+    }
+    const p = solarWarsawPartsAt(guess);
+    if (!p) return NaN;
+    return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) === targetWallMs ? guess : NaN;
+  }
+
+  function solarWarsawDayBounds(dateKey) {
+    const nextDate = solarAddLocalDays(dateKey, 1);
+    const startMs = solarWarsawWallTimeToEpochMs(dateKey, 0, 0, 0);
+    const endMs = solarWarsawWallTimeToEpochMs(nextDate, 0, 0, 0);
+    return Number.isFinite(startMs) && Number.isFinite(endMs) && endMs > startMs
+      ? { startMs, endMs, expectedHours: Math.round((endMs - startMs) / 3600000) }
+      : null;
+  }
+
+  function solarOpenMeteoTimestampMs(value) {
+    if (typeof value === 'number' && Number.isFinite(value)) return Math.abs(value) < 100000000000 ? value * 1000 : value;
+    const text = String(value || '').trim();
+    if (!text) return NaN;
+    const wall = text.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/);
+    if (wall) return solarWarsawWallTimeToEpochMs(wall[1], Number(wall[2]), Number(wall[3]), Number(wall[4] || 0));
+    const parsed = Date.parse(text);
+    return Number.isFinite(parsed) ? parsed : NaN;
+  }
+
+  function solarRound(value, digits = 1) {
+    if (!Number.isFinite(value)) return null;
+    const factor = 10 ** digits;
+    return Math.round(value * factor) / factor;
+  }
+
+  function solarForecastSnapshotForDate(hourly, dateKey, capturedAtMs = Date.now(), modelRequested = 'best_match', location = null) {
+    const bounds = solarWarsawDayBounds(dateKey);
+    if (!bounds || !Array.isArray(hourly)) return null;
+    const selected = hourly.filter(item => item && Number.isFinite(item.time) &&
+      item.time >= bounds.startMs && item.time < bounds.endMs).sort((a, b) => a.time - b.time);
+    if (!selected.length) return null;
+    const validRadiation = selected.filter(item => Number.isFinite(item.shortwaveRadiation) && item.shortwaveRadiation >= 0);
+    const distinctHours = new Set(selected.map(item => Math.floor(item.time / 3600000)));
+    const sumGhi = validRadiation.reduce((sum, item) => sum + item.shortwaveRadiation, 0) / 1000;
+    const complete = selected.length === bounds.expectedHours && distinctHours.size === bounds.expectedHours &&
+      validRadiation.length === bounds.expectedHours;
+    return {
+      source: 'Open-Meteo forecast',
+      modelRequested: String(modelRequested || 'best_match'),
+      localDate: dateKey,
+      timezone: SOLAR_DAILY_TIME_ZONE,
+      location: location && Number.isFinite(location.latitude) && Number.isFinite(location.longitude)
+        ? { latitude: solarRound(location.latitude, 6), longitude: solarRound(location.longitude, 6),
+            elevationM: Number.isFinite(location.elevationM) ? solarRound(location.elevationM, 1) : null }
+        : null,
+      capturedAtUtc: new Date(capturedAtMs).toISOString(),
+      leadHours: solarRound((bounds.startMs - capturedAtMs) / 3600000, 2),
+      capturedBeforeDay: capturedAtMs < bounds.startMs,
+      targetStartUtc: new Date(bounds.startMs).toISOString(),
+      targetEndUtc: new Date(bounds.endMs).toISOString(),
+      expectedHourCount: bounds.expectedHours,
+      hourCount: selected.length,
+      validRadiationHourCount: validRadiation.length,
+      sumGhiKwhM2: solarRound(sumGhi, 3),
+      peakGhiWm2: validRadiation.length ? Math.round(Math.max(...validRadiation.map(item => item.shortwaveRadiation))) : null,
+      sumGtiKwhM2: null,
+      complete,
+      hours: selected.map(item => ({
+        timeUtc: new Date(item.time).toISOString(),
+        ghiWm2: Number.isFinite(item.shortwaveRadiation) && item.shortwaveRadiation >= 0 ? solarRound(item.shortwaveRadiation, 1) : null,
+        airTemp2mC: Number.isFinite(item.temp) ? solarRound(item.temp, 1) : null,
+        wind10mMs: Number.isFinite(item.wind) ? solarRound(item.wind / 3.6, 2) : null,
+        cloudCoverPct: Number.isFinite(item.cloud) ? solarRound(item.cloud, 1) : null
+      }))
+    };
+  }
+
+  function solarSummarizeTelemetryForDay(rows, dateKey, finalized, source, simulationMetadataAvailable) {
+    const bounds = solarWarsawDayBounds(dateKey);
+    if (!bounds) return null;
+    const inRange = (Array.isArray(rows) ? rows : []).filter(row => row && Number.isFinite(row.ts) &&
+      row.ts >= bounds.startMs && row.ts < bounds.endMs);
+    const allBojler = inRange.filter(row => Number.isFinite(row.t_bojler));
+    const hasSimMask = row => row.sim_available === true || row.simAvailable === true;
+    const simMaskFor = row => Number.isSafeInteger(row.sim) && row.sim >= 0 ? row.sim : 0;
+    const isBojlerSimulated = row => row.is_sim === true || row.simulated === true ||
+      (hasSimMask(row) && (simMaskFor(row) & (1 << 1)) !== 0);
+    const simulationMaskAvailable = simulationMetadataAvailable === true && allBojler.length > 0 && allBojler.every(hasSimMask);
+    const simulated = allBojler.filter(isBojlerSimulated);
+    const valid = allBojler.filter(row => !isBojlerSimulated(row)).sort((a, b) => a.ts - b.ts || (a.seq || 0) - (b.seq || 0));
+    const first = valid[0] || null;
+    const last = valid[valid.length - 1] || null;
+    const min = valid.length ? Math.min(...valid.map(row => row.t_bojler)) : NaN;
+    const max = valid.length ? Math.max(...valid.map(row => row.t_bojler)) : NaN;
+    const coverageHours = first && last ? Math.max(0, (last.ts - first.ts) / 3600000) : 0;
+    const firstLocal = first ? solarWarsawPartsAt(first.ts) : null;
+    const lastLocal = last ? solarWarsawPartsAt(last.ts) : null;
+    const expectedSampleCount = bounds.expectedHours * 60;
+    const distinctMinuteCount = new Set(valid.map(row => Math.floor(row.ts / 60000))).size;
+    let maxGapMinutes = 0;
+    for (let i = 1; i < valid.length; i++) {
+      maxGapMinutes = Math.max(maxGapMinutes, (valid[i].ts - valid[i - 1].ts) / 60000);
+    }
+    const sampleCoverageRatio = expectedSampleCount > 0 ? distinctMinuteCount / expectedSampleCount : 0;
+    const completeCoverage = !!first && !!last && distinctMinuteCount >= Math.ceil(expectedSampleCount * 0.8) &&
+      coverageHours >= bounds.expectedHours - 1 && first.ts <= bounds.startMs + 30 * 60 * 1000 &&
+      last.ts >= bounds.endMs - 30 * 60 * 1000 && maxGapMinutes <= 15;
+    let suspectedDrawCount = 0;
+    let suspectedDrawDropC = 0;
+    for (let i = 1; i < valid.length; i++) {
+      const previous = valid[i - 1];
+      const current = valid[i];
+      const gapMin = (current.ts - previous.ts) / 60000;
+      if (gapMin > 0 && gapMin <= 5) {
+        const rateCPerMin = (current.t_bojler - previous.t_bojler) / gapMin;
+        if (rateCPerMin < -0.30) {
+          suspectedDrawCount++;
+          suspectedDrawDropC += Math.max(0, previous.t_bojler - current.t_bojler);
+        }
+      }
+    }
+    const technicalCandidate = finalized === true && completeCoverage &&
+      !!firstLocal && !!lastLocal && simulationMaskAvailable && simulated.length === 0 && suspectedDrawCount === 0;
+    return {
+      source: String(source || 'unknown'),
+      finalized: finalized === true,
+      validSampleCount: valid.length,
+      simulatedSampleCount: simulated.length,
+      simulationMaskAvailable,
+      coverageStartUtc: first ? new Date(first.ts).toISOString() : null,
+      coverageEndUtc: last ? new Date(last.ts).toISOString() : null,
+      coverageHours: solarRound(coverageHours, 2),
+      expectedSampleCount,
+      distinctMinuteCount,
+      sampleCoverageRatio: solarRound(sampleCoverageRatio, 3),
+      maxGapMinutes: solarRound(maxGapMinutes, 1),
+      completeCoverage,
+      firstLocalTime: firstLocal ? `${String(firstLocal.hour).padStart(2, '0')}:${String(firstLocal.minute).padStart(2, '0')}` : null,
+      lastLocalTime: lastLocal ? `${String(lastLocal.hour).padStart(2, '0')}:${String(lastLocal.minute).padStart(2, '0')}` : null,
+      tBojlerC: {
+        first: first ? solarRound(first.t_bojler, 1) : null,
+        last: last ? solarRound(last.t_bojler, 1) : null,
+        min: Number.isFinite(min) ? solarRound(min, 1) : null,
+        max: Number.isFinite(max) ? solarRound(max, 1) : null,
+        delta: first && last ? solarRound(last.t_bojler - first.t_bojler, 1) : null
+      },
+      tPanelMaxC: (() => {
+        const values = inRange.filter(row => Number.isFinite(row.t_panel) && row.is_sim !== true &&
+          !(hasSimMask(row) && (simMaskFor(row) & (1 << 5)) !== 0)).map(row => row.t_panel);
+        return values.length ? solarRound(Math.max(...values), 1) : null;
+      })(),
+      tZewnMeanC: (() => {
+        const values = inRange.filter(row => Number.isFinite(row.t_zewn) && row.is_sim !== true &&
+          !(hasSimMask(row) && (simMaskFor(row) & (1 << 0)) !== 0)).map(row => row.t_zewn);
+        return values.length ? solarRound(values.reduce((sum, value) => sum + value, 0) / values.length, 1) : null;
+      })(),
+      suspectedDrawCount,
+      suspectedDrawDropC: solarRound(suspectedDrawDropC, 1),
+      auxHeatSuspected: null,
+      technicalCandidate
+    };
+  }
+
+  function solarBuildDayComparison(forecast, summary) {
+    const invalidReasons = [];
+    if (!forecast) invalidReasons.push('brak_snapshotu_prognozy');
+    else {
+      if (!forecast.capturedBeforeDay) invalidReasons.push('prognoza_zapisana_po_poczatku_dnia');
+      if (!forecast.complete) invalidReasons.push('niepelne_godzinowe_GHI');
+      if (!Number.isFinite(forecast.leadHours) || forecast.leadHours <= 0 || forecast.leadHours > 48) invalidReasons.push('nieprawidlowy_horyzont_prognozy');
+    }
+    if (!summary) invalidReasons.push('brak_podsumowania_telemetrii');
+    else {
+      if (!summary.finalized) invalidReasons.push('dzien_jeszcze_trwa');
+      if (!summary.completeCoverage) invalidReasons.push('niekompletne_pokrycie_dnia');
+      if (!summary.simulationMaskAvailable) invalidReasons.push('brak_pewnej_informacji_o_symulacji');
+      if (summary.simulatedSampleCount > 0) invalidReasons.push('proby_symulowane');
+      if (summary.suspectedDrawCount > 0) invalidReasons.push('podejrzenie_poboru_CWU');
+    }
+    const technicalCandidate = invalidReasons.length === 0 && summary && summary.technicalCandidate === true;
+    if (technicalCandidate) invalidReasons.push('wymaga_recznej_weryfikacji_dogrzewania_i_poboru');
+    const delta = summary && summary.tBojlerC && Number.isFinite(summary.tBojlerC.delta)
+      ? summary.tBojlerC.delta : null;
+    return {
+      predictedTBojlerDeltaC: null,
+      observedTBojlerDeltaC: delta,
+      estimated100lEquivalentKwh: delta === null ? null : solarRound(0.1163 * delta, 3),
+      technicalCandidate: !!technicalCandidate,
+      validForCalibration: false,
+      manualReviewRequired: true,
+      invalidReasons,
+      note: 'Rownowaznik 100 l z jednego czujnika nie jest zmierzonym uzyskiem kolektora.'
+    };
+  }
+  // @solar-daily-test-end
+
+  // ───────────────────────── 13B. BILANS SOLARNY & DETEKCJA POBORU WODY ─────────────────────────
   const SolarAnalytics = {
     archive: [],
     lastSampleTs: 0,
@@ -9527,28 +10505,18 @@ body.mode-phone-frame #phone {
       this.updateUI();
     },
 
-    estimateForecastGain(hourlyMeteo) {
-      if (!hourlyMeteo || !hourlyMeteo.length) return { gainC: 18.0, kwh: 4.5 };
-      let sumRad = 0;
-      hourlyMeteo.slice(0, 24).forEach(h => {
-        const estRad = (100 - (h.cloud || 0)) * 8.5 * (h.isDay ? 1 : 0);
-        sumRad += Math.max(0, estRad);
-      });
-      const totalKwhM2 = (sumRad * 1.0) / 1000;
-      const gainC = Math.round(totalKwhM2 * 4.2 * 10) / 10;
-      const kwh = Math.round(totalKwhM2 * 2.0 * 0.65 * 10) / 10;
-      return { gainC, kwh };
+    forecastGhiSnapshot(hourlyMeteo, localDate = solarLocalDateKeyAt(Date.now()), capturedAtMs = Date.now()) {
+      if (!Array.isArray(hourlyMeteo) || !hourlyMeteo.length) return null;
+      return solarForecastSnapshotForDate(hourlyMeteo, localDate, capturedAtMs, 'best_match');
     },
 
     exportCsv() {
       if (!this.archive.length) {
-        alert('Archiwum zbiera pierwsze probki. Zostanie wygenerowany plik z dotychczasowych odczytow.');
+        alert('Archiwum lokalnych próbek jest puste. Nie utworzono fikcyjnego pomiaru.');
+        return;
       }
-      let csv = 'timestamp,iso_time,t_panel,t_bojler,t_zewn,promieniowanie_W_m2,uv_index,zachmurzenie_proc,pobor_wody,spadek_poboru_C,zysk_brutto_C\n';
-      const rows = this.archive.length ? this.archive : [{
-        ts: Date.now(), iso: new Date().toISOString(), t_panel: S.t_panel, t_bojler: S.t_bojler, t_zewn: S.t_zewn,
-        rad: 450, uv: 3.5, cloud: 20, isDraw: 0, drop: 0, gain: 2.5
-      }];
+      let csv = 'timestamp,iso_time,t_panel,t_bojler,t_zewn,promieniowanie_W_m2,uv_index,zachmurzenie_proc,pobor_wody,spadek_poboru_C,zmiana_wskaznika_C\n';
+      const rows = this.archive;
       rows.forEach(r => {
         csv += `${r.ts},${r.iso},${r.t_panel},${r.t_bojler},${r.t_zewn},${r.rad},${r.uv},${r.cloud},${r.isDraw},${r.drop},${r.gain}\n`;
       });
@@ -9564,35 +10532,214 @@ body.mode-phone-frame #phone {
     },
 
     updateUI() {
-      const gVal = $('#solarGrossGainVal');
-      const gSub = $('#solarGrossEnergySub');
       const dTVal = $('#solarDeltaTVal');
-      const wCount = $('#solarWaterDrawCount');
-      const wLoss = $('#solarWaterDrawLoss');
-      const fVal = $('#solarForecastGainVal');
+      const fVal = $('#solarForecastGhiVal');
       const fSub = $('#solarForecastSub');
 
-      if (gVal) gVal.textContent = '+' + fmt1(this.accumulatedGrossGain) + '°C';
-      if (gSub) {
-        const estKwh = (this.accumulatedGrossGain * 200 * 4.186) / 3600;
-        gSub.textContent = `~${fmt1(estKwh)} kWh`;
-      }
-
-      const curPanel = S.t_panel || 0;
-      const curZewn = S.t_zewn || 0;
-      const deltaT = curPanel - curZewn;
+      const panelIsReal = !_isDemoMode && receivedFields.has('t_panel') && !symAktywna('panel') && Number.isFinite(S.t_panel);
+      const outsideIsReal = !_isDemoMode && receivedFields.has('t_zewn') && !symAktywna('zewn') && Number.isFinite(S.t_zewn);
+      const deltaT = panelIsReal && outsideIsReal ? S.t_panel - S.t_zewn : NaN;
       if (dTVal) {
-        dTVal.textContent = (deltaT >= 0 ? '+' : '') + fmt1(deltaT) + '°C';
-        dTVal.style.color = deltaT > 10 ? '#ffd32a' : 'var(--cyan)';
+        dTVal.textContent = Number.isFinite(deltaT) ? (deltaT >= 0 ? '+' : '') + fmt1(deltaT) + '°C' : '—';
+        dTVal.style.color = Number.isFinite(deltaT) && deltaT > 10 ? '#ffd32a' : 'var(--cyan)';
       }
-      if (wCount) wCount.textContent = this.waterDrawEvents.length + ' poborów';
-      if (wLoss) wLoss.textContent = '−' + fmt1(this.accumulatedDrawDrop) + '°C';
+      const fc = typeof weatherData !== 'undefined' && weatherDataIsReal && weatherData && Array.isArray(weatherData.hourly)
+        ? this.forecastGhiSnapshot(weatherData.hourly, solarLocalDateKeyAt(Date.now())) : null;
+      if (fVal) fVal.textContent = fc && Number.isFinite(fc.sumGhiKwhM2) ? `${fmt1(fc.sumGhiKwhM2)} kWh/m²` : '— kWh/m²';
+      if (fSub) fSub.textContent = fc
+        ? `GHI · ${fc.validRadiationHourCount}/${fc.expectedHourCount} h${fc.complete ? '' : ' · niepełna doba'}`
+        : 'brak rzeczywistej prognozy';
+    }
+  };
 
-      if (typeof weatherData !== 'undefined' && weatherData && weatherData.hourly) {
-        const fc = this.estimateForecastGain(weatherData.hourly);
-        if (fVal) fVal.textContent = '+' + fmt1(fc.gainC) + '°C';
-        if (fSub) fSub.textContent = `~${fmt1(fc.kwh)} kWh`;
+  // [v3.51.0 SOLAR-DAILY-ARCHIVE] Panel NIE zbiera już danych dnia.
+  // Rekord (snapshot GHI + podsumowanie t_bojler) powstaje w centrali ESP32
+  // w tgTaskFn, jest zapisywany w LittleFS i dosyłany do Firebase.
+  // Tutaj tylko czytamy gotowy rekord: lokalnie z /api/solar-archive,
+  // a zdalnie z /piec/solarArchive/v1/days/YYYY-MM-DD.json.
+  // Brak rekordu = brak danych. Nie tworzymy "pustego dnia" ani symulacji.
+  const SolarDailyArchive = {
+    ready: false,
+    busy: false,
+    currentEntry: null,
+    entryCount: 0,
+    records: new Map(),
+    lastTelemetryError: '',
+    lastFirebaseError: '',
+    lastSource: '',
+    lastFetchedAtUtc: '',
+    syncStatus: '',
+
+    canSyncFirebase() {
+      return !_isDemoMode && _isFirebaseConnected && !!_fbIdToken;
+    },
+
+    init() {
+      const exportButton = $('#btnExportSolarDailyCsv');
+      if (exportButton) exportButton.onclick = () => this.exportCsv();
+      this.ready = true;
+      this.render();
+      this.refreshDays(true);
+    },
+
+    async fetchDaysFromCentral() {
+      if (await isEspLocalChartPage()) {
+        const response = await fetch('/api/solar-archive', { cache: 'no-store' });
+        if (!response.ok) throw new Error('centrala odpowiedziała HTTP ' + response.status);
+        const payload = await response.json();
+        this.lastSource = 'ESP32 centrala · lokalnie';
+        this.syncStatus = String(payload && payload.syncStatus || '');
+        this.lastFetchedAtUtc = String(payload && payload.fetchedAtUtc || '');
+        this.lastFirebaseError = '';
+        return Array.isArray(payload && payload.days) ? payload.days : [];
       }
+      if (!this.canSyncFirebase()) {
+        throw new Error('brak połączenia z centralą i brak sesji Firebase');
+      }
+      const today = solarLocalDateKeyAt(Date.now());
+      const yesterday = solarAddLocalDays(today, -1);
+      const days = [];
+      for (const localDate of [today, yesterday]) {
+        if (!localDate) continue;
+        try {
+          const record = await fbGet(`/piec/solarArchive/v1/days/${localDate}.json`);
+          if (record && typeof record === 'object') days.push(record);
+        } catch (error) {
+          this.lastFirebaseError = String(error && error.message || error);
+        }
+      }
+      this.lastSource = 'Firebase · kopia wysłana przez centralę';
+      return days;
+    },
+
+    async refreshDays(force = false) {
+      if (!this.ready || this.busy) return;
+      this.busy = true;
+      try {
+        const days = await this.fetchDaysFromCentral();
+        for (const record of days) {
+          const key = String(record && record.localDate || '');
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) continue;
+          this.records.set(key, record);
+        }
+        const today = solarLocalDateKeyAt(Date.now());
+        const record = this.records.get(today) || null;
+        this.currentEntry = record ? { localDate: today, record } : null;
+        this.entryCount = this.records.size;
+        if (!days.length) {
+          this.lastTelemetryError = 'Centrala nie ma jeszcze zapisanego dnia.';
+        } else {
+          this.lastTelemetryError = '';
+        }
+      } catch (error) {
+        this.lastTelemetryError = String(error && error.message || error);
+      } finally {
+        this.busy = false;
+        this.render();
+      }
+    },
+
+    // Zachowane dla dotychczasowych wywołań. Zbieranie odbywa się w centrali,
+    // więc panel nie tworzy snapshotu i nie dopisuje go do własnej bazy.
+    async captureForecasts() {},
+
+    // Zachowane dla dotychczasowych wywołań. Synchronizację z Firebase
+    // wykonuje centrala; panel niczego nie wysyła.
+    async syncPending() {},
+
+    render() {
+      const today = solarLocalDateKeyAt(Date.now());
+      const entry = this.currentEntry && this.currentEntry.localDate === today ? this.currentEntry : null;
+      const record = entry && entry.record ? entry.record : null;
+      const forecast = record && record.forecast ? record.forecast : null;
+      const actual = record && record.actual ? record.actual : null;
+      const text = (id, value) => { const el = $('#' + id); if (el) el.textContent = value; };
+
+      const ghiSum = forecast && Number.isFinite(Number(forecast.sumGhiKwhM2)) && Number(forecast.hourCount) > 0
+        ? Number(forecast.sumGhiKwhM2) : null;
+      text('solarDailyGhiVal', ghiSum === null ? '—' : `${fmt1(ghiSum)} kWh/m²`);
+      text('solarDailyGhiSub', forecast && Number(forecast.hourCount) > 0
+        ? `GHI · ${forecast.hourCount}/${forecast.expectedHours || '?'} h · ${forecast.complete ? 'pełna doba' : 'niepełne dane'}`
+        : 'centrala nie zapisała prognozy');
+
+      const delta = actual && Number.isFinite(Number(actual.deltaC)) ? Number(actual.deltaC) : null;
+      text('solarDailyDeltaVal', delta === null ? '—' : `${delta >= 0 ? '+' : ''}${fmt1(delta)}°C`);
+      text('solarDailyDeltaSub', actual && Number.isFinite(Number(actual.firstC))
+        ? `${fmt1(Number(actual.firstC))}° → ${fmt1(Number(actual.lastC))}° · ${actual.validSamples || 0} próbek${actual.finalized ? ' · dzień zamknięty' : ' · dzień w toku'}`
+        : 'brak odczytów t_bojler z centrali');
+
+      text('solarDailySamplesVal', actual && Number(actual.validSamples) > 0
+        ? `${actual.validSamples} / ${actual.expectedSampleCount || '?'}` : '—');
+      text('solarDailySamplesSub', actual && Number(actual.validSamples) > 0
+        ? `${fmt1(Number(actual.coverageHours) || 0)} h pokrycia · ${actual.simulatedSamples || 0} symulowanych · ${actual.suspectedDrawCount || 0} podejrzeń poboru CWU`
+        : 'oczekiwanie na archiwum centrali');
+
+      const equivalent = actual && Number.isFinite(Number(actual.equivalent100lKwh))
+        ? Number(actual.equivalent100lKwh) : null;
+      text('solarDailyEnergyVal', equivalent === null ? '—' : `${equivalent >= 0 ? '+' : ''}${fmt1(equivalent)} kWh`);
+
+      const status = $('#solarDailyArchiveStatus');
+      if (status) {
+        const syncFlags = record && record.sync ? record.sync : {};
+        const cloud = syncFlags.forecast && (!actual || !actual.finalized || syncFlags.result)
+          ? 'kopia w Firebase' : 'zapis lokalny w centrali';
+        const parts = [
+          today,
+          this.busy ? 'odczyt…' : (this.lastSource || 'brak źródła'),
+          record ? cloud : 'brak rekordu',
+          this.lastTelemetryError || (this.lastFirebaseError ? `Firebase: ${this.lastFirebaseError}` : '')
+        ].filter(Boolean);
+        status.textContent = parts.join(' · ');
+        status.className = 'solar-daily-status' + (this.lastTelemetryError || this.lastFirebaseError ? ' warn'
+          : record && syncFlags.forecast ? ' ok' : '');
+      }
+
+      const calibration = $('#solarDailyCalibrationStatus');
+      if (calibration) {
+        let candidates = 0;
+        this.records.forEach(item => {
+          const a = item && item.actual;
+          if (a && a.technicalCandidate && a.finalized) candidates++;
+        });
+        calibration.textContent = `Model Δt_bojler pozostaje niekalibrowany. ${candidates} dni spełnia kryteria techniczne; potrzeba co najmniej 14 oraz ręcznej oceny poboru CWU i dogrzewania innym źródłem.`;
+      }
+    },
+
+    async exportCsv() {
+      const days = Array.from(this.records.values())
+        .sort((a, b) => String(a.localDate).localeCompare(String(b.localDate)));
+      if (!days.length) {
+        alert('Centrala nie ma jeszcze zapisanego dnia. Nie utworzono pustego pliku.');
+        return;
+      }
+      const columns = ['local_date', 'timezone', 'forecast_captured_at_utc', 'forecast_ghi_kwh_m2',
+        'forecast_hours', 'forecast_hours_expected', 'forecast_complete', 'forecast_hourly_ghi_utc_json',
+        't_panel_first_c', 't_panel_last_c', 'observed_delta_t_panel_c', 'equivalent_100l_kwh',
+        'valid_samples', 'simulated_samples', 'invalid_samples', 'expected_samples',
+        'coverage_hours', 'coverage_ratio', 'suspected_draw_count', 'technical_candidate', 'finalized',
+        'forecast_firebase_synced', 'result_firebase_synced'];
+      const quote = value => `"${String(value == null ? '' : value).replace(/"/g, '""')}"`;
+      const lines = [columns.map(quote).join(',')];
+      days.forEach(record => {
+        const f = record.forecast || {};
+        const a = record.actual || {};
+        const sync = record.sync || {};
+        const hourly = JSON.stringify((f.hours || []).map(hour => ({ time_utc: hour.t, ghi_w_m2: hour.ghi })));
+        lines.push([record.localDate, record.timezone, f.capturedAtUtc, f.sumGhiKwhM2,
+          f.hourCount, f.expectedHours, f.complete, hourly,
+          a.firstC, a.lastC, a.deltaC, a.equivalent100lKwh,
+          a.validSamples, a.simulatedSamples, a.invalidSamples, a.expectedSampleCount,
+          a.coverageHours, a.coverageRatio, a.suspectedDrawCount, a.technicalCandidate, a.finalized,
+          sync.forecast, sync.result].map(quote).join(','));
+      });
+      const url = URL.createObjectURL(new Blob([lines.join('\n') + '\n'], { type: 'text/csv;charset=utf-8;' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `archiwum_solarne_centrali_${solarLocalDateKeyAt(Date.now())}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
   };
 
@@ -9716,7 +10863,9 @@ body.mode-phone-frame #phone {
         current: 'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index',
         hourly: 'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,surface_pressure,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day,shortwave_radiation',
         daily: 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_sum',
-        timezone: 'auto',
+        timezone: 'Europe/Warsaw',
+        timeformat: 'unixtime',
+        models: 'best_match',
         forecast_days: String(Math.max(1, Math.min(14, days || 7)))
       });
       const url = 'https://api.open-meteo.com/v1/forecast?' + p.toString();
@@ -9729,7 +10878,7 @@ body.mode-phone-frame #phone {
       const hCount = raw.hourly.time.length;
       for (let i = 0; i < hCount; i++) {
         hourly.push({
-          time: new Date(raw.hourly.time[i]).getTime(),
+          time: solarOpenMeteoTimestampMs(raw.hourly.time[i]),
           temp: raw.hourly.temperature_2m ? raw.hourly.temperature_2m[i] : 15,
           wind: raw.hourly.wind_speed_10m ? raw.hourly.wind_speed_10m[i] : 10,
           cloud: raw.hourly.cloud_cover ? raw.hourly.cloud_cover[i] : 20,
@@ -9746,13 +10895,13 @@ body.mode-phone-frame #phone {
       if (raw.daily && raw.daily.time) {
         for (let d = 0; d < raw.daily.time.length; d++) {
           daily.push({
-            date: new Date(raw.daily.time[d]).getTime(),
+            date: solarOpenMeteoTimestampMs(raw.daily.time[d]),
             minT: raw.daily.temperature_2m_min ? raw.daily.temperature_2m_min[d] : 10,
             maxT: raw.daily.temperature_2m_max ? raw.daily.temperature_2m_max[d] : 20,
             rainSum: raw.daily.precipitation_sum ? raw.daily.precipitation_sum[d] : 0,
             code: raw.daily.weather_code ? raw.daily.weather_code[d] : 0,
-            sunrise: raw.daily.sunrise ? raw.daily.sunrise[d] : null,
-            sunset: raw.daily.sunset ? raw.daily.sunset[d] : null
+            sunrise: raw.daily.sunrise ? solarOpenMeteoTimestampMs(raw.daily.sunrise[d]) : null,
+            sunset: raw.daily.sunset ? solarOpenMeteoTimestampMs(raw.daily.sunset[d]) : null
           });
         }
       }
@@ -9773,7 +10922,14 @@ body.mode-phone-frame #phone {
         isDay: curRaw.is_day !== undefined ? curRaw.is_day === 1 : (hourly[0] ? hourly[0].isDay : true)
       };
 
-      return { current, hourly, daily };
+      return {
+        current, hourly, daily,
+        location: {
+          latitude: Number.isFinite(raw.latitude) ? raw.latitude : Number(p.get('latitude')),
+          longitude: Number.isFinite(raw.longitude) ? raw.longitude : Number(p.get('longitude')),
+          elevationM: Number.isFinite(raw.elevation) ? raw.elevation : null
+        }
+      };
     } catch (e) {
       return null;
     }
@@ -9799,8 +10955,18 @@ body.mode-phone-frame #phone {
         weatherDataIsReal = true;
         renderWeatherTab();
         renderDashboard();
+        if (SolarDailyArchive.ready) await SolarDailyArchive.captureForecasts(realData);
       }
-    } catch(e) {}
+      if (SolarDailyArchive.ready) {
+        await SolarDailyArchive.refreshDays(false);
+        await SolarDailyArchive.syncPending(false);
+      }
+    } catch (error) {
+      if (SolarDailyArchive.ready) {
+        SolarDailyArchive.lastTelemetryError = String(error && error.message || error);
+        SolarDailyArchive.render();
+      }
+    }
   }
 
   
@@ -9816,28 +10982,29 @@ body.mode-phone-frame #phone {
       return;
     }
 
+    const today = solarLocalDateKeyAt(Date.now());
+    const tomorrow = solarAddLocalDays(today, 1);
     const dayNames = ['Nd', 'Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'Sb'];
-    data.daily.slice(0, 7).forEach((dItem, idx) => {
-      const d = new Date(dItem.date);
-      const dayLabel = idx === 0 ? 'DZIŚ' : (idx === 1 ? 'JUTRO' : `${dayNames[d.getDay()]} ${pad2(d.getDate())}.${pad2(d.getMonth() + 1)}`);
-      const dayHours = data.hourly ? data.hourly.slice(idx * 24, (idx + 1) * 24) : [];
-      let avgCloud = 30;
-      if (dayHours.length) {
-        const sumCloud = dayHours.reduce((acc, hItem) => acc + (hItem.cloud || 0), 0);
-        avgCloud = Math.round(sumCloud / dayHours.length);
-      }
-      const estRadPeak = Math.round(Math.max(150, (100 - avgCloud * 0.7) * 8.8));
-      const estTotalKwhM2 = (estRadPeak * 7.5) / 1000;
-      const estGainC = idx === 0 && SolarAnalytics.accumulatedGrossGain > 0
-        ? Math.max(SolarAnalytics.accumulatedGrossGain, Math.round(estTotalKwhM2 * 4.2 * 10) / 10)
-        : Math.round(estTotalKwhM2 * 4.2 * 10) / 10;
-      const estEnergyKwh = Math.round(estTotalKwhM2 * 2.0 * 0.65 * 10) / 10;
-      const sunEmoji = avgCloud < 25 ? '☀️' : (avgCloud < 60 ? '🌤️' : '⛅');
-      const card = h('div', 'solar-day-card' + (idx === 0 ? ' today' : ''), `
+    data.daily.slice(0, 7).forEach(dItem => {
+      const dateKey = solarLocalDateKeyAt(dItem.date);
+      const dateParts = dateKey.split('-').map(Number);
+      const weekday = new Date(Date.UTC(dateParts[0], dateParts[1] - 1, dateParts[2])).getUTCDay();
+      const dayLabel = dateKey === today ? 'DZIŚ' : dateKey === tomorrow ? 'JUTRO' :
+        `${dayNames[weekday]} ${dateKey.slice(8, 10)}.${dateKey.slice(5, 7)}`;
+      const forecast = SolarAnalytics.forecastGhiSnapshot(data.hourly || [], dateKey, Date.now());
+      const valid = forecast && Number.isFinite(forecast.sumGhiKwhM2);
+      const sunEmoji = dItem.code === 0 ? '☀️' : dItem.code >= 61 ? '🌧️' : '🌤️';
+      const ghiText = valid ? `${fmt1(forecast.sumGhiKwhM2)} kWh/m²` : 'brak danych GHI';
+      const hoursText = forecast
+        ? `${forecast.validRadiationHourCount}/${forecast.expectedHourCount} godz. · ${forecast.complete ? 'pełna doba' : 'niepełne dane'}`
+        : 'brak godzin prognozy';
+      const peakText = forecast && Number.isFinite(forecast.peakGhiWm2)
+        ? `☀️ szczyt ${forecast.peakGhiWm2} W/m²` : '☀️ brak GHI';
+      const card = h('div', 'solar-day-card' + (dateKey === today ? ' today' : ''), `
         <div class="head-row"><span>${dayLabel}</span><span>${sunEmoji}</span></div>
-        <div class="gain-row">+${fmt1(estGainC)}°C</div>
-        <div class="energy-row">~${fmt1(estEnergyKwh)} kWh</div>
-        <div class="rad-row">☀️ do ${estRadPeak} W/m²</div>
+        <div class="gain-row">${ghiText}</div>
+        <div class="energy-row">${hoursText}</div>
+        <div class="rad-row">${peakText}</div>
       `);
       multiGrid.appendChild(card);
     });
@@ -9923,7 +11090,7 @@ body.mode-phone-frame #phone {
     }
 
     // 2. Wielodniowa Prognoza Solarna (7 Dni)
-    renderSolarDayCards($('#solarMultiDayGrid'), data, false);
+    renderSolarDayCards($('#solarMultiDayGrid'), data, true);
   }
 
   function currentHourSolarRadiation(data = weatherData) {
@@ -10458,11 +11625,18 @@ body.mode-phone-frame #phone {
       initChartActionButtons();
       initWeatherControls();
       initChartInteractivity();
-    SolarAnalytics.init();
+      SolarAnalytics.init();
+      SolarDailyArchive.init();
       initWeatherChartInteractivity();
       refreshWeatherTab();
 
-      if ($('#connBannerBtn')) $('#connBannerBtn').onclick = () => openAuthModal();
+      // [v3.58.0 LAN-PANEL] W trybie lokalnym przycisk banneru ponawia próbę
+      // połączenia z centralą (modal Firebase nie jest potrzebny); zdalnie
+      // otwiera logowanie Firebase jak dotychczas.
+      if ($('#connBannerBtn')) $('#connBannerBtn').onclick = async () => {
+        if (await espPanelIsServed()) { pollFirebase(); return; }
+        openAuthModal();
+      };
       const servoIgnitionButton = $('#servoIgnitionButton');
       if (servoIgnitionButton) servoIgnitionButton.onclick = () => {
         if (!servoIgnitionButton.disabled) {
@@ -10472,6 +11646,8 @@ body.mode-phone-frame #phone {
       if ($('#authModalClose')) $('#authModalClose').onclick = () => closeAuthModal();
       if ($('#authLoginBtn')) $('#authLoginBtn').onclick = () => doFirebaseLogin();
       if ($('#authDemoBtn')) $('#authDemoBtn').onclick = () => enableDemoMode();
+      // [v3.58.2 TOKEN-KOMEND] Zapis tokena bez logowania (tryb lokalny).
+      if ($('#authTokenBtn')) $('#authTokenBtn').onclick = () => saveCmdTokenFromModal();
       if ($('#chip')) $('#chip').onclick = () => openAuthModal();
       if ($('#chartBtnRefresh')) $('#chartBtnRefresh').onclick = () => loadTelemetryRange(activeRangeSec);
 
@@ -10487,6 +11663,9 @@ body.mode-phone-frame #phone {
       const qp = $('#qPompa'); if (qp) qp.onclick = () => openMenu('pompa');
       const qs = $('#qSerwo'); if (qs) qs.onclick = () => openMenu('serwo');
       const qm = $('#qMiesz'); if (qm) qm.onclick = () => openMenu('mieszadlo');
+      // [v3.58.1 STRONA-STARA] Przycisk w pasku pulpitu — zawsze widoczny,
+      // jedna ścieżka kodu z kartą w Ustawieniach (MENUS.stara).
+      const sb = $('#sysstripStaraBtn'); if (sb) sb.onclick = () => openMenu('stara');
       const cc = $('#cardCharts'); if (cc) cc.onclick = () => navigate(1);
       const cck = $('#cardClock'); if (cck) cck.onclick = () => openMenu('czas');
 
@@ -10500,6 +11679,8 @@ body.mode-phone-frame #phone {
       tryAutoLogin().then(() => {
         pollFirebase();
         loadTelemetryRange(activeRangeSec);
+        SolarDailyArchive.refreshDays(true);
+        SolarDailyArchive.syncPending(true);
       }).catch(err => {
         console.warn('AutoLogin err:', err);
       });
@@ -10561,8 +11742,14 @@ body.mode-phone-frame #phone {
           fbIntervalId = setInterval(pollFirebase, 45000);
         } else {
           // Powrót do aplikacji: natychmiastowe jednorazowe odświeżenie i start szybkich timerów
+          // [v3.58.1 SAMONAPRAWA] ponów sondę lokalną — jeśli wcześniej zawiodła
+          // (chwilowy brak odpowiedzi centrali), panel wróci do trybu lokalnego.
+          espPanelRetryServed();
           pollFirebase();
           if (currentPage === 1) loadTelemetryRange(activeRangeSec);
+          refreshWeatherTab(true);
+          SolarDailyArchive.refreshDays(true);
+          SolarDailyArchive.syncPending(true);
           liveTick();
           if (ck && ILU && ILU.czas) ILU.czas.update(ck);
           if (sheetBuilder && $('#sheet') && $('#sheet').classList.contains('on')) refreshSheet();
@@ -10574,6 +11761,12 @@ body.mode-phone-frame #phone {
       });
 
       startForegroundTimers();
+      window.addEventListener('online', () => {
+        // [v3.58.1 SAMONAPRAWA] po odzyskaniu sieci ponów sondę lokalną
+        espPanelRetryServed();
+        SolarDailyArchive.refreshDays(true);
+        SolarDailyArchive.syncPending(true);
+      });
 
       window.addEventListener('resize', () => {
         drawTrend();
