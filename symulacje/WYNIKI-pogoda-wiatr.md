@@ -60,3 +60,25 @@ Dwa wnioski:
   (`a[11]`, km/h). Wtedy zależność wiatr ↔ wahania policzy się sama po tygodniu.
 * **Nastawy:** bez zmian wobec rana (piKp 50, Ti 50, zadana 58). Jeżeli wiatr potwierdzi się w danych przy otwartej
   klapie, to nie Kp, tylko ograniczenie szybkości otwierania klapy/przewidywania przy u > 50 % — do decyzji potem.
+
+## 6. Rzeczywisty wiatr 30.11–04.12 (Open-Meteo, pobrane 04.12 ~12:30 → `pogoda-trzemcha-2026-11-30_12-04.json`)
+Godzinowe: prędkość 5–18 km/h (1,5–5 m/s), porywy 8–27 km/h (2–7,5 m/s) — **cały okres słaby wiatr**, w strefie,
+w której symulacja (p. 4) i tak nic nie przewiduje. Kontrola czujnika: `zewn` z centrali vs Open-Meteo r = 0,97,
+czujnik pokazuje średnio **+4,3 °C więcej** (przy ścianie/domu) — do zapamiętania przy krzywej pogodowej.
+
+| noc | wiatr śr | porywy śr (max) | kierunek | rozrzut 1 h (mediana) |
+|---|---|---|---|---|
+| 01/02 stary regulator | 9 km/h | 13 (14) | S 172° | 5,7 |
+| 02/03 PI 0,08/20 | 8 km/h | 11 (12) | S 186° | 4,7 |
+| 03/04 PI 0,08/50 | 11 km/h | 18 (24) | W–NW 284° | **3,4** |
+
+Korelacje godzinowe (71 h, 33 h PI): porywy vs rozrzut 1 h r = −0,16 (PI −0,22), vs u 0,00, vs T +0,15 — **brak
+wpływu**; jeśli cokolwiek, to wietrzniejsza noc 03/04 była najspokojniejsza, czyli ocena Ti 20 → 50 nie jest
+„zawyżona” przez pogodę — raczej odwrotnie. Rozrzut 1 h wg porywów (PI): 0–12 km/h 5,3; 12–18 4,8; 18–23 3,4;
+23–30 4,7. 37 skoków ≥ 3 °C/20 min: porywy w godzinie skoku śr 15,4 km/h vs 15,0 ogółem; 0,47 skoku/h przy
+porywach < 15 km/h vs 0,58 przy ≥ 15 — w granicach szumu. Epizod pustego kosza 02.12 11–15: porywy 12–16 km/h, nic
+szczególnego.
+
+**Wniosek:** w tym okresie wiatr nie tłumaczy ani skoków, ani różnic między nocami. Prawdziwy test będzie przy
+porywach > 40 km/h (11 m/s) **i** otwartej klapie — wtedy ściągnąć pogodę ponownie (Open-Meteo działa z tej sesji)
+i porównać. Dopisanie porywów do telemetrii nadal warto (rozdzielczość 15 min zamiast 1 h).
