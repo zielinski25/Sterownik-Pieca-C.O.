@@ -1,0 +1,2 @@
+2edc41eb92cd21d8c25a2ddf8b5937eb50b9f770c450058e53a26b08003eeeda  src/main_centrala.cpp
+c94714c04c0bc8d84069d7463ba09c4e5130e4c7bdfcd3cb128de693894ca4af  main_centrala-v3.58.31-do-v3.58.32.patch

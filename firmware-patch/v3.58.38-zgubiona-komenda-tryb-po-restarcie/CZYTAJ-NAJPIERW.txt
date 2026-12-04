@@ -1,0 +1,36 @@
+FIRMWARE CENTRALI 3.58.38 - zgubiona komenda w /piec/cmd + tryb "Ciagly PI" tracony po restarcie
+=================================================================================================
+Zmienia sie JEDEN plik: src/main_centrala.cpp (= 3.58.37 + patch 8 kawalkow). Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h.
+platformio.ini: ten sam co dla 3.58.30-37 (z flaga -mtext-section-literals). Biblioteki: BEZ ZMIAN.
+3.58.38 ZAWIERA 3.58.34 (PI), 3.58.35 (nastawy wg trybu), 3.58.36 (dziennik nastaw) i 3.58.37 (zd_u na wykresie).
+Regulacja, serwa, pompa, alarmy, WWW, Telegram, Firebase status, dziennik nastaw, telemetria -
+bajt w bajt jak 3.58.37 (sprawdza tests/uruchom_testy.sh: 129 OK).
+
+DLACZEGO (2 bledy)
+------------------
+  1. "Zmienie Wyprzedzenie z 20 na 10, patrze za chwile - znow 20". /piec/cmd to JEDNO gniazdo. Centrala po wykonaniu komendy
+     najpierw pisala ACK, a dopiero potem kasowala gniazdo. Aplikacja po ACK od razu wpisywala NASTEPNA komende (druga nastawa
+     z rzedu, np. Kat klapy 81 -> Wyprzedzenie 10) i spozniony DELETE centrali kasowal ja nieprzeczytana. Brak ACK -> po 15 s
+     aplikacja pokazywala stara wartosc. Firmware nie zapisywal zlej wartosci - po prostu komendy nie dostal.
+     Teraz: wykonaj -> DELETE -> ACK. Aplikacja 0.31.128 dodatkowo czeka po ACK na puste gniazdo i przy braku ACK wysyla
+     komende jeszcze raz (dziala tez ze starsza centrala).
+  2. Po KAZDYM restarcie/OTA tryb "Ciagly PI" wracal do "Podstawowy" (straznik z 3.58.30 "tryb > 1 -> 0" nie znal trybu 2).
+     NVS trzymal 2, RAM mial 0 - trzeba bylo PI wybierac na nowo. Teraz straznik "> 2".
+
+PO WGRANIU 3.58.37 (18:30) SPRAWDZ W APLIKACJI: Serwa -> Regulator. Jesli jest "Podstawowy" - to ten blad; wybierz "Ciagly PI".
+Po wgraniu 3.58.38 tryb z NVS zostaje juz sam.
+
+WGRANIE (OTA, jak 3.58.37)
+--------------------------
+  Najlepiej gdy kociol NIE rosnie (restart kasuje poprawke/trend regulatora i u; nastawy i tryb zostaja w NVS - od 3.58.38
+  takze tryb 2).
+  1. Kopia: src\main_centrala.cpp -> main_centrala-3.58.37.cpp.bak
+  2. Podmien src\main_centrala.cpp na plik z paczki (SHA-256: 25cec3d5b1abbef0c763503c7db75cd8888cda71432266380eacca653bf96f21). platformio.ini zostaje.
+  3. PlatformIO: Build + Upload (env esp32-s3-ota).  Telegram /version -> "Obecna wersja: v3.58.38"
+     NIE uzywaj /update ani "Aktualizacja OTA".
+  Po wgraniu: w aplikacji Regulator powinien od razu pokazywac "Ciagly PI" (jesli tak byl ustawiony przed restartem).
+  Test bledu 1: zmien dwie nastawy szybko po sobie (np. Histereza, potem Wyprzedzenie) - obie maja zostac (toast "ACK OK" x2).
+
+TESTY NA PC (opcjonalnie, Linux/WSL: g++, python3, node)
+---------------------------------------------------------
+  cd tests && ./uruchom_testy.sh     -> "WSZYSTKO OK" (wynik z 02.12 w WYNIKI/testy-pc.txt)

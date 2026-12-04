@@ -20,7 +20,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
@@ -30,16 +34,24 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.sterownikco.pro.core.AppModel
-import com.sterownikco.pro.ui.components.CheckRow
+import com.sterownikco.pro.core.MixerRules
+import com.sterownikco.pro.core.ServoPositionAxis
+import com.sterownikco.pro.core.ServoPositionPreview
+import com.sterownikco.pro.ui.components.CheckRowEcho
 import com.sterownikco.pro.ui.components.ManualRow
 import com.sterownikco.pro.ui.components.Note
 import com.sterownikco.pro.ui.components.NumRow
+import com.sterownikco.pro.ui.components.Pill
+import com.sterownikco.pro.ui.components.RowLabel
 import com.sterownikco.pro.ui.components.SectionHeader
 import com.sterownikco.pro.ui.components.Seg
 import com.sterownikco.pro.ui.components.SliderRow
+import com.sterownikco.pro.ui.components.UstBtn
 import com.sterownikco.pro.ui.theme.Pal
 import com.sterownikco.pro.ui.theme.Txt
+import kotlinx.coroutines.delay
 
 /* ══════════════════════════════════════════════════════════════════════════
    Arkusze sterowania: `MENUS.pompa` / `serwo` / `mieszadlo` / `czas`
@@ -92,7 +104,7 @@ fun PompaSheet(m: AppModel) {
     val modePresentation = m.pumpModePresentation()
     val wybor = modePresentation.mode ?: -1
     val modeKnown = modePresentation.mode != null
-    Note("Wybierz strategię pracy pompy. Trociniak steruje cyklem czasowym, a Kopciuch załącza pompę na podstawie temperatury pieca.")
+    Note("Wybierz strategię pracy pompy. TROCINIAK: cykl Czas ON / Czas OFF, gdy piec ma co najmniej \"Temp MIN cyklu\" (centrala 3.58.28, domyślnie 40 °C). KOPCIUCH: załącza przy Temp START, wyłącza przy Temp STOP. AUTO: osobny tryb — pompa pracuje przy piecu powyżej 55 °C aż do ustabilizowania powrotu, potem przerwa Czas OFF; poniżej 55 °C stoi.")
     if (!modeKnown) Note("Aktualny tryb: oczekiwanie na odczyt z centrali.")
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         StratOpt("⏱️", "TROCINIAK", "Tryb Czasowy", wybor == 1) {
@@ -138,6 +150,10 @@ fun PompaSheet(m: AppModel) {
                     Text("🟢 Załączenie pompy przez ${S.czasOn} min", fontSize = 7.5.sp, color = Pal.TextDim, modifier = Modifier.weight(1f))
                     Text("⚪ Przerwa/odpoczynek kotła ${S.czasOff} min", fontSize = 7.5.sp, color = Pal.TextDim)
                 }
+                // [0.31.116] prog cyklu z centrali 3.58.27; starsza centrala nie wysyla pola -> stary sztywny prog 55 °C
+                val progTxt = if (S.hasData("tempMinTrociniak")) "cykl działa od ${S.tempMinTrociniak} °C pieca (poniżej pompa stoi, powrót przy ${S.tempMinTrociniak + 2} °C)"
+                              else "centrala starsza niż 3.58.27: cykl działa dopiero od 55 °C pieca (powrót przy 60 °C)"
+                Text("🌡️ $progTxt", fontSize = 7.5.sp, color = Pal.TextDim, modifier = Modifier.padding(top = 2.dp))
             } else {
                 DiagHead("⏱️ TROCINIAK — CYKL CZASOWY POMPY", "—")
                 Text("Oczekiwanie na prawidłowe nastawy cyklu z centrali.", fontSize = 8.sp, color = Pal.TextDim)
@@ -223,24 +239,27 @@ fun PompaSheet(m: AppModel) {
         )
     }
     SectionHeader("Parametry trybu Czasowego (Trociniak)")
-    NumRow("Czas ON (Praca)", "Minuty załączenia pompy w cyklu", S.czasOn, 1, 180, known = S.hasData("czasOn")) { v ->
+    NumRow("Czas ON (Praca)", "Minuty załączenia pompy w cyklu", S.czasOn, 1, 180, unit = "min", known = S.hasData("czasOn")) { v ->
         m.commitNum("Czas ON (Praca)", "czasOn", 1, 180, v)
     }
-    NumRow("Czas OFF (Postój)", "Minuty wyłączenia pompy w cyklu", S.czasOff, 1, 180, known = S.hasData("czasOff")) { v ->
+    NumRow("Czas OFF (Postój)", "Minuty wyłączenia pompy w cyklu", S.czasOff, 1, 180, unit = "min", known = S.hasData("czasOff")) { v ->
         m.commitNum("Czas OFF (Postój)", "czasOff", 1, 180, v)
     }
+    NumRow("Temp MIN cyklu", "°C pieca — poniżej pompa stoi, cykl wraca przy +2 °C (centrala 3.58.27+)", S.tempMinTrociniak, 20, 60, unit = "°C", known = S.hasData("tempMinTrociniak")) { v ->
+        m.commitNum("Temp MIN cyklu", "tempMinTrociniak", 20, 60, v)
+    }
     SectionHeader("Parametry trybu Temperaturowego (Kopciuch)")
-    NumRow("Temp START (ON)", "°C pieca — uruchomienie pompy", S.tempOn, 0, 100, known = S.hasData("tempOn")) { v ->
+    NumRow("Temp START (ON)", "°C pieca — uruchomienie pompy", S.tempOn, 0, 100, unit = "°C", known = S.hasData("tempOn")) { v ->
         m.commitNum("Temp START (ON)", "tempOn", 0, 100, v)
     }
-    NumRow("Temp STOP (OFF)", "°C pieca — wyłączenie pompy (histereza)", S.tempOff, 0, 100, known = S.hasData("tempOff")) { v ->
+    NumRow("Temp STOP (OFF)", "°C pieca — wyłączenie pompy (histereza)", S.tempOff, 0, 100, unit = "°C", known = S.hasData("tempOff")) { v ->
         m.commitNum("Temp STOP (OFF)", "tempOff", 0, 100, v)
     }
     SectionHeader("Zabezpieczenie Antystop")
-    CheckRow("Włączony antystop", null, S.antystopWlaczony, known = S.hasData("antystopWlaczony")) { v ->
+    CheckRowEcho("Włączony antystop", null, S.antystopWlaczony, known = S.hasData("antystopWlaczony")) { v ->
         m.commitBool("Antystop", "antystopWlaczony", v)
     }
-    NumRow("Dni bez ruchu", "Wymuszony puls 45s po X dniach bezczynności", S.antystopDni, 1, 45, known = S.hasData("antystopDni")) { v ->
+    NumRow("Dni bez ruchu", "Wymuszony puls 45s po X dniach bezczynności", S.antystopDni, 1, 45, unit = "dni", known = S.hasData("antystopDni")) { v ->
         m.commitNum("Dni bez ruchu", "antystopDni", 1, 45, v)
     }
 }
@@ -273,11 +292,16 @@ private fun RowScope.ServoPositionMetric(
     name: String,
     angleDegrees: Int?,
     percent: Int?,
+    preview: ServoPositionPreview?,
     live: Boolean,
     accent: Color
 ) {
-    val hasValue = angleDegrees != null && percent != null
+    val shownDegrees = preview?.targetDegrees ?: angleDegrees
+    val shownPercent = preview?.requestedPercent ?: percent
+    val pending = preview != null
+    val hasValue = shownDegrees != null && shownPercent != null
     val valueColor = when {
+        pending -> Pal.Warn
         !hasValue -> Pal.TextDim
         live -> accent
         else -> Pal.Warn
@@ -285,36 +309,37 @@ private fun RowScope.ServoPositionMetric(
     Column(
         Modifier.weight(1f)
             .background(Pal.Surface2, RoundedCornerShape(11.dp))
-            .border(BorderStroke(1.dp, Pal.Border), RoundedCornerShape(11.dp))
+            .border(BorderStroke(1.dp, if (pending) Pal.Warn.copy(alpha = .55f) else Pal.Border), RoundedCornerShape(11.dp))
             .padding(horizontal = 9.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Text(name, fontSize = 8.sp, fontWeight = FontWeight.ExtraBold, color = Pal.TextDim)
+        Text(name, fontSize = 8.sp, fontWeight = FontWeight.ExtraBold, color = if (pending) Pal.Warn else Pal.TextDim)
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                angleDegrees?.let { "$it°" } ?: "—",
-                fontSize = 16.sp,
+                shownPercent?.let { "$it%" } ?: "—",
+                fontSize = 18.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = valueColor,
+                color = if (hasValue) valueColor else Pal.TextDim,
                 maxLines = 1
             )
-            Text(
-                percent?.let { "$it%" } ?: "brak odczytu",
-                fontSize = 8.5.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (hasValue) valueColor else Pal.TextDim,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).padding(bottom = 2.dp)
-            )
+            shownDegrees?.let {
+                Text(
+                    "$it°",
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = Pal.TextDim,
+                    maxLines = 1,
+                    modifier = Modifier.padding(bottom = 3.dp)
+                )
+            }
         }
         Box(
             Modifier.fillMaxWidth().height(4.dp)
                 .background(Pal.rgba(255, 255, 255, .08f), RoundedCornerShape(4.dp))
         ) {
-            if (percent != null) {
+            if (shownPercent != null) {
                 Box(
-                    Modifier.fillMaxWidth(percent.coerceIn(0, 100) / 100f).fillMaxHeight()
+                    Modifier.fillMaxWidth(shownPercent.coerceIn(0, 100) / 100f).fillMaxHeight()
                         .background(valueColor, RoundedCornerShape(4.dp))
                 )
             }
@@ -327,16 +352,21 @@ private fun ServoPositionSummary(m: AppModel) {
     val s = m.S
     val flapAngle = s.klapa.takeIf { s.hasData("klapa") && it in 0..180 }
     val damperAngle = s.syberka.takeIf { s.hasData("syberka") && it in 0..90 }
-    val flapPercent = flapAngle?.let { Math.round(it * 100.0 / 180.0).toInt() }
-    val damperPercent = damperAngle?.let { Math.round(it * 100.0 / 90.0).toInt() }
-    val hasPosition = flapAngle != null || damperAngle != null
+    val flapPercent = flapAngle?.let { s.klapaPercent(it) }       // [0.31.118] % zakresu roboczego
+    val damperPercent = damperAngle?.let { s.syberekPercent(it) }
+    val flapPreview = m.servoPositionPreview(ServoPositionAxis.KLAPA)
+    val damperPreview = m.servoPositionPreview(ServoPositionAxis.SYBEREK)
+    val hasPending = flapPreview != null || damperPreview != null
+    val hasPosition = flapAngle != null || damperAngle != null || hasPending
     val live = m.isFbFresh && s.online
     val stateColor = when {
+        hasPending -> Pal.Warn
         !hasPosition -> Pal.TextDim
         live -> Pal.Live
         else -> Pal.Warn
     }
     val stateLabel = when {
+        hasPending -> "OCZEKUJE NA STATUS"
         !hasPosition -> "BRAK ODCZYTU"
         live -> "NA ŻYWO"
         else -> "OSTATNI ODCZYT"
@@ -350,7 +380,7 @@ private fun ServoPositionSummary(m: AppModel) {
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("BIEŻĄCA POZYCJA", style = Txt.sect, modifier = Modifier.weight(1f))
+            Text(if (hasPending) "OCZEKUJĄCY CEL" else "BIEŻĄCA POZYCJA", style = Txt.sect, modifier = Modifier.weight(1f))
             Box(
                 Modifier.background(stateColor.copy(alpha = .12f), RoundedCornerShape(999.dp))
                     .border(BorderStroke(1.dp, stateColor.copy(alpha = .38f)), RoundedCornerShape(999.dp))
@@ -360,8 +390,8 @@ private fun ServoPositionSummary(m: AppModel) {
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ServoPositionMetric("KLAPA", flapAngle, flapPercent, live, Pal.Cyan)
-            ServoPositionMetric("SYBEREK", damperAngle, damperPercent, live, Pal.Live)
+            ServoPositionMetric("KLAPA", flapAngle, flapPercent, flapPreview, live, Pal.Cyan)
+            ServoPositionMetric("SYBEREK", damperAngle, damperPercent, damperPreview, live, Pal.Live)
         }
     }
 }
@@ -371,7 +401,9 @@ private fun ServoPositionSummary(m: AppModel) {
 fun SerwoSheet(m: AppModel) {
     val S = m.S
     val modePresentation = m.servoModePresentation()
-    val servoMode = modePresentation.mode
+    val positionPending = m.servoPositionPreview(ServoPositionAxis.KLAPA) != null ||
+        m.servoPositionPreview(ServoPositionAxis.SYBEREK) != null
+    val servoMode = if (positionPending) 2 else modePresentation.mode
     val modeKnown = servoMode != null
     Note("Tryb pracy klapy i syberka")
     ServoPositionSummary(m)
@@ -386,18 +418,24 @@ fun SerwoSheet(m: AppModel) {
         Column(Modifier.fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x14FFFFFF)))
             Text("Ręczna pozycja", style = Txt.rowLabel)
-            if (S.hasData("klapa") && S.klapa in 0..180) {
+            val flapPreview = m.servoPositionPreview(ServoPositionAxis.KLAPA)
+            if ((S.hasData("klapa") && S.klapa in 0..180) || flapPreview != null) {
                 SliderRow(
-                    name = "Klapa", value = Math.round(S.klapa / 1.8).toFloat(), min = 0f, max = 100f, step = 1f,
-                    fmt = { v -> v.toInt().toString() + "%" }, onValue = { }, onCommit = { v -> m.send("klapa ${v.toInt()}") }
+                    name = "Klapa",
+                    value = flapPreview?.requestedPercent?.toFloat() ?: S.klapaPercent(S.klapa).toFloat(),
+                    min = 0f, max = 100f, step = 1f,
+                    fmt = { v -> v.toInt().toString() + "% (" + (v.toInt() * S.klapaMaxDeg() / 100) + "°)" }, onValue = { }, onCommit = { v -> m.send("klapa ${v.toInt()}") }
                 )
             } else {
                 Note("Pozycja klapy: brak prawidłowego odczytu z centrali.")
             }
-            if (S.hasData("syberka") && S.syberka in 0..90) {
+            val syberkaPreview = m.servoPositionPreview(ServoPositionAxis.SYBEREK)
+            if ((S.hasData("syberka") && S.syberka in 0..90) || syberkaPreview != null) {
                 SliderRow(
-                    name = "Syberek", value = Math.round(S.syberka / 0.9).toFloat(), min = 0f, max = 100f, step = 1f,
-                    fmt = { v -> v.toInt().toString() + "%" }, onValue = { }, onCommit = { v -> m.send("syberek ${v.toInt()}") }
+                    name = "Syberek",
+                    value = syberkaPreview?.requestedPercent?.toFloat() ?: S.syberekPercent(S.syberka).toFloat(),
+                    min = 0f, max = 100f, step = 1f,
+                    fmt = { v -> v.toInt().toString() + "% (" + (S.syberekMinDeg() + v.toInt() * (90 - S.syberekMinDeg()) / 100) + "°)" }, onValue = { }, onCommit = { v -> m.send("syberek ${v.toInt()}") }
                 )
             } else {
                 Note("Pozycja syberka: brak prawidłowego odczytu z centrali.")
@@ -410,24 +448,107 @@ fun SerwoSheet(m: AppModel) {
             }
         }
     }
-    SectionHeader("Automatyka (tryb Auto)")
-    NumRow("Temperatura zadana pieca", "°C — punkt odniesienia serwa", S.tempZadServo, 0, 100, known = S.hasData("tempZadServo")) { v ->
+    // [0.31.125] nastawy pokazywane wg trybu regulatora (centrala 3.58.35 robi to samo w Telegramie i na WWW): najpierw tryb,
+    // pod nim tylko te nastawy, które ten tryb czyta. Wartości schowanych nastaw zostają w centrali i wracają po zmianie trybu.
+    // Brak pola trybRegSerw w JSON (starsza centrala) -> pokaż wszystko.
+    val tryb = if (S.hasData("trybRegSerw")) S.trybRegSerw else -1
+    fun uzywana(pole: String) = regNastawaUzywana(pole, tryb)
+    // [0.31.119] regulator zdarzeniowy (centrala 3.58.30): co minutę trend + przewidywanie, korekta czujnika na pionie,
+    // jeden krok i przerwa. Starsza centrala nie zgłasza pól -> wiersze "brak odczytu" / kwadracik "?".
+    SectionHeader("Regulator i automatyka (tryb Auto)")
+    // [0.31.124] trzy tryby (centrala 3.58.34): 0 jak dawniej, 1 zdarzeniowy (krok + przerwa), 2 PI na powietrzu (ciągłe
+    // sterowanie: ile powietrza ma dostać piec, a kąty klapy i syberka wychodzą z geometrii; kroki/histereza/mnożnik bez znaczenia).
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        RowLabel(
+            "Tryb regulatora",
+            when (S.trybRegSerw) {
+                2 -> "Ciągły PI: co minutę regulator PI dokręca „ile powietrza” o kilka procent; serwa ruszają, gdy cel różni się o ≥ 10°, nie częściej niż co 5 min (centrala ≥ 3.58.34). Na długie, spokojne palenie."
+                1 -> "Trend: co minutę trend + przewidywanie, jeden skok klapy/syberka, potem przerwa „minimalny odstęp”. Gdy temperatura ucieka między cyklami pompy."
+                else -> "Podstawowy: serwa ruszają tylko wtedy, gdy pompa się włącza lub wyłącza. Awaryjnie / do testów — regulator nie pilnuje temperatury."
+            }
+        ) { if (!S.hasData("trybRegSerw")) Pill("?", Pal.TextDim, Pal.Surface2) }
+        // [0.31.126] zmiana trybu regulatora TYLKO po potwierdzeniu (centrala 3.58.36 robi to samo w Telegramie).
+        // Powód: 02.12 05:21 regulator został wyłączony przypadkowym kliknięciem i przez 4 h nikt o tym nie wiedział.
+        var pendingTryb by remember { mutableStateOf<Int?>(null) }
+        // [0.31.127] echo: po potwierdzeniu segment od razu pokazuje nowy tryb, aż status centrali go potwierdzi (max 15 s)
+        var wyslanyTryb by remember { mutableStateOf<Int?>(null) }
+        LaunchedEffect(wyslanyTryb, tryb) { if (wyslanyTryb != null && tryb == wyslanyTryb) wyslanyTryb = null }
+        LaunchedEffect(wyslanyTryb) { val c = wyslanyTryb ?: return@LaunchedEffect; delay(15_000); if (wyslanyTryb == c) wyslanyTryb = null }
+        Seg(listOf(0 to "Podstawowy", 1 to "Trend", 2 to "Ciągły PI"), current = wyslanyTryb ?: tryb) { v ->
+            if (v != (wyslanyTryb ?: tryb)) pendingTryb = v
+        }
+        if (wyslanyTryb != null) Text("Wysyłanie trybu ${regTrybNazwa(wyslanyTryb!!)}… czekam na potwierdzenie centrali", style = Txt.note.copy(fontSize = 9.5.sp), color = Pal.Cyan)
+        pendingTryb?.let { nowy ->
+            RegTrybConfirmDialog(
+                obecny = tryb, nowy = nowy,
+                onDismiss = { pendingTryb = null },
+                onConfirm = { m.commitNum("Tryb regulatora", "trybRegSerw", 0, 2, nowy); wyslanyTryb = nowy; pendingTryb = null }
+            )
+        }
+        val schowane = REG_NASTAWY_OPIS.filter { !uzywana(it.first) }.map { it.second }
+        if (schowane.isNotEmpty()) {
+            Text(
+                "Poniżej tylko nastawy używane w tym trybie. Bez znaczenia tutaj (schowane, wrócą po zmianie trybu): ${schowane.joinToString(", ")}.",
+                style = Txt.note.copy(fontSize = 9.5.sp), color = Pal.TextDim
+            )
+        }
+    }
+    NumRow("Temperatura zadana pieca", "°C — punkt odniesienia serwa", S.tempZadServo, 0, 100, unit = "°C", known = S.hasData("tempZadServo")) { v ->
         m.commitNum("Temperatura zadana pieca", "tempZadServo", 0, 100, v)
     }
-    NumRow("Histereza", "°C — pasmo bez reakcji", S.histerServo, 0, 50, known = S.hasData("histerServo")) { v ->
+    if (uzywana("histerServo")) NumRow("Histereza", "°C — pasmo bez reakcji", S.histerServo, 0, 50, unit = "°C", known = S.hasData("histerServo")) { v ->
         m.commitNum("Histereza", "histerServo", 0, 50, v)
     }
-    NumRow("Skok klapy", "% na jedno wywołanie", S.skokKlapy, 1, 100, known = S.hasData("skokKlapy")) { v ->
+    if (uzywana("wyprzedzenieServo")) NumRow("Wyprzedzenie", if (tryb == 2) "min — o ile do przodu przewidywać temperaturę (przy PI zalecane 10)" else "min — o ile do przodu przewidywać temperaturę (0 = bez przewidywania; zalecane 30)", S.wyprzedzenieServo, 0, 120, unit = "min", known = S.hasData("wyprzedzenieServo")) { v ->
+        m.commitNum("Wyprzedzenie", "wyprzedzenieServo", 0, 120, v)
+    }
+    if (uzywana("minOdstepServo")) NumRow("Minimalny odstęp ruchów", "min — po ruchu serwa regulator czeka co najmniej tyle (zalecane 15)", S.minOdstepServo, 1, 60, unit = "min", known = S.hasData("minOdstepServo")) { v ->
+        m.commitNum("Minimalny odstęp ruchów", "minOdstepServo", 1, 60, v)
+    }
+    // [0.31.130] nastawy regulatora PI z aplikacji (centrala 3.58.42): Kp × 1000 i czas całkowania Ti; Ki = Kp / Ti.
+    // Starsza centrala nie zgłasza pól -> wiersze "brak odczytu" (known = false), tak jak przy 0.31.118/119.
+    if (uzywana("piKp")) NumRow("Wzmocnienie Kp (×1000)", "ile powietrza na 1 °C błędu; 80 = 0,080 (dotychczas). Mniej = spokojniej, więcej = ostrzej", S.piKp, 5, 250, unit = "", known = S.hasData("piKp")) { v ->
+        m.commitNum("Wzmocnienie Kp (×1000)", "piKp", 5, 250, v)
+    }
+    if (uzywana("piTi")) NumRow("Czas całkowania Ti", "min — po ilu minutach całka „dokręci” tyle co Kp; 20 = dotychczas. Piec odpowiada po ~15 min i dochodzi >1 h, więc 50–90 spokojniej", S.piTi, 5, 240, unit = "min", known = S.hasData("piTi")) { v ->
+        m.commitNum("Czas całkowania Ti", "piTi", 5, 240, v)
+    }
+    // [0.31.118] zakres roboczy serw (centrala 3.58.29); starsza centrala nie zgłasza pól -> wiersze "brak odczytu"
+    NumRow("Kąt klapy = 100 %", "° serwa — koniec zakresu roboczego klapy (180 = jak dawniej). Klapa 16×7 cm na sznurku: 36 ≈ połowa powietrza, 72 ≈ 90 %, 81 = pełny otwór — pilnuj luzu sznurka", S.katMaxKlapy, 10, 180, unit = "°", known = S.hasData("katMaxKlapy")) { v ->
+        m.commitNum("Kąt klapy = 100 %", "katMaxKlapy", 10, 180, v)
+    }
+    NumRow("Kąt syberka = 0 %", "° serwa — dolna granica syberka w Auto (0 = jak dawniej; 45 = pół-motylek niżej nie dusi)", S.katMinSyberka, 0, 80, unit = "°", known = S.hasData("katMinSyberka")) { v ->
+        m.commitNum("Kąt syberka = 0 %", "katMinSyberka", 0, 80, v)
+    }
+    if (uzywana("skokKlapy")) NumRow("Skok klapy", "% zakresu roboczego na jedno wywołanie", S.skokKlapy, 1, 100, unit = "%", known = S.hasData("skokKlapy")) { v ->
         m.commitNum("Skok klapy", "skokKlapy", 1, 100, v)
     }
-    NumRow("Skok syberka", "% na jedno wywołanie", S.skokSyberka, 1, 100, known = S.hasData("skokSyberka")) { v ->
+    if (uzywana("skokSyberka")) NumRow("Skok syberka", "% zakresu roboczego na jedno wywołanie", S.skokSyberka, 1, 100, unit = "%", known = S.hasData("skokSyberka")) { v ->
         m.commitNum("Skok syberka", "skokSyberka", 1, 100, v)
     }
-    NumRow("Odchylenie przyspieszające", "°C — powyżej: krok × mnożnik", S.odchylTemp, 1, 50, known = S.hasData("odchylTemp")) { v ->
+    if (uzywana("odchylTemp")) NumRow("Odchylenie przyspieszające", "°C — powyżej: krok × mnożnik", S.odchylTemp, 1, 50, unit = "°C", known = S.hasData("odchylTemp")) { v ->
         m.commitNum("Odchylenie przyspieszające", "odchylTemp", 1, 50, v)
     }
-    NumRow("Mnożnik korekty", "Mnożnik kroku przy dużym odchyleniu", S.mnoznik, 1, 10, known = S.hasData("mnoznik")) { v ->
+    if (uzywana("mnoznik")) NumRow("Mnożnik korekty", "Mnożnik kroku przy dużym odchyleniu", S.mnoznik, 1, 10, known = S.hasData("mnoznik")) { v ->
         m.commitNum("Mnożnik korekty", "mnoznik", 1, 10, v)
+    }
+    // [0.31.120] Diagnostyka regulatora ze statusu "zd" (centrala ≥ 3.58.33 wysyła ją do Firebase; wcześniej tylko LAN /api/status).
+    if (S.hasData("zd")) {
+        val ogrz = if (S.hasData("t_ogrz")) S.fmt1(S.t_ogrz) else "—"
+        val trend = if (S.zdV.isFinite()) String.format(java.util.Locale.US, "%+.2f", S.zdV) else "—"
+        val popr = if (S.zdD.isFinite()) String.format(java.util.Locale.US, "%+.1f", S.zdD) else "—"
+        val ost = if (S.zdOstRuchMin >= 0) "${S.zdOstRuchMin} min temu" else "jeszcze nie było"
+        DiagCard(
+            lbl = "REGULATOR TERAZ" + (if (S.trybRegSerw == 0) " (WYŁ — tylko podgląd)" else if (S.trybRegSerw == 2) " (PI)" else ""),
+            value = "czujnik ${ogrz} °C · wg regulatora ${S.fmt1(S.zdTkor)} °C · za ${S.wyprzedzenieServo} min: ${S.fmt1(S.zdPred)} °C" +
+                (if (S.trybRegSerw == 2 && S.zdU >= 0) " · powietrze ${S.zdU} %" else ""),   // [0.31.124] u regulatora PI (3.58.34)
+            sub = "trend ${trend} °C/h · poprawka czujnika D (maks. po postoju pompy) ${popr} °C · ruchów od startu: ${S.zdRuchy} · ostatni ${ost}. " +
+                (if (S.trybRegSerw == 2) "„Powietrze” to wielkość, którą regulator PI prowadzi płynnie (0 % = klapa 0 i syberek na podłodze, 100 % = klapa na suficie i syberek 90); kąty serw wychodzą z niej z geometrii klapy. " else "") +
+                "„Czujnik” to odczyt na żywo, „wg regulatora” i „za N min” — z ostatniego kroku regulatora (co 60 s). " +
+                "Te same wartości są na wykresie temperatur: „Kocioł wg reg.” (kreskowana), „Oczekiwana” (kropkowana), „Ruchy reg.” (pionowe kreski)."
+        )
+    } else {
+        Note("Podgląd „jak regulator widzi piec” (kocioł wg regulatora, oczekiwana temperatura, ruchy) pojawi się po wgraniu centrali 3.58.33.")
     }
 }
 
@@ -449,7 +570,7 @@ fun MieszadloSheet(m: AppModel) {
         else -> "BRAK ODCZYTU"
     }
 
-    CheckRow(
+    CheckRowEcho(
         "Automatyka włączona",
         "Zezwolenie na cykliczną pracę mieszadła",
         S.mieszadloWlaczony,
@@ -497,12 +618,76 @@ fun MieszadloSheet(m: AppModel) {
             style = Txt.note.copy(fontSize = 9.5.sp), color = Pal.Warn, modifier = Modifier.padding(top = 6.dp)
         )
     }
+    MixerConditionsCard(m)
     SectionHeader("Cykl pracy")
-    NumRow("Czas ON", "s — jak długo przekaźnik załączony", S.mieszadloCzasOn, 1, 255, known = S.hasData("mieszadloCzasOn")) { v ->
+    NumRow("Czas ON", "s — jak długo przekaźnik załączony", S.mieszadloCzasOn, 1, 255, unit = "s", known = S.hasData("mieszadloCzasOn")) { v ->
         m.commitNum("Czas ON", "mieszadloCzasOn", 1, 255, v)
     }
-    NumRow("Czas OFF", "min — przerwa między cyklami", S.mieszadloCzasOff, 1, 180, known = S.hasData("mieszadloCzasOff")) { v ->
+    NumRow("Czas OFF", "min — przerwa między cyklami", S.mieszadloCzasOff, 1, 180, unit = "min", known = S.hasData("mieszadloCzasOff")) { v ->
         m.commitNum("Czas OFF", "mieszadloCzasOff", 1, 180, v)
+    }
+}
+
+/**
+ * [0.31.112] „Dlaczego mieszadło stoi?" — lista warunków automatyki centrali (mieszadlo() w firmware):
+ * automatyka WŁ (sama włącza się przy trocinach > 30 °C) ∧ brak override ∧ (warunek temp. ∨ Rozpalanie)
+ * [0.31.113] warunek temp.: centrala 3.58.25+ → trociny > 35 °C (histereza do 34 °C); starsza → piec ≥ 55 °C
+ * → odliczanie „Czas OFF" od chwili spełnienia warunków → ON na „Czas ON".
+ */
+@Composable
+private fun MixerConditionsCard(m: AppModel) {
+    val S = m.S
+    val mode = m.mixerModePresentation().mode
+    data class W(val ok: Boolean?, val text: String)
+    val autoOk = if (S.hasData("mieszadloWlaczony")) S.mieszadloWlaczony else null
+    val ovr = if (mode == null) null else mode == 0
+    val rozp = S.hasData("rozpalanie") && S.rozpalanie
+    // [0.31.113] reguła temperaturowa wg wersji centrali: 3.58.25+ trociny > 35 °C, starsze piec ≥ 55 °C
+    val rule = MixerRules.tempRule(S.firmware)
+    val tempRow: W = if (rule == MixerRules.TempRule.SAWDUST) {
+        val trKnown = S.hasData("t_trociny") && S.t_trociny.isFinite()
+        // bez historii decyzji centrali: w pasie histerezy 34–35 °C pokazujemy „?” (zależy, czy już pracowało)
+        val ok: Boolean? = when {
+            rozp -> true
+            !trKnown -> null
+            S.t_trociny > MixerRules.SAWDUST_ON_C -> true
+            S.t_trociny <= MixerRules.SAWDUST_ON_C - MixerRules.SAWDUST_HYSTERESIS_C -> false
+            else -> null
+        }
+        W(ok, if (rozp) "Tryb Rozpalanie aktywny (zastępuje próg trocin)"
+            else "Trociny > ${MixerRules.SAWDUST_ON_C.toInt()} °C (trzyma do ${(MixerRules.SAWDUST_ON_C - MixerRules.SAWDUST_HYSTERESIS_C).toInt()} °C)" +
+                (if (trKnown) " — teraz ${S.fmt1(S.t_trociny)} °C" else " — brak odczytu"))
+    } else {
+        val ogrzKnown = S.hasData("t_ogrz") && S.t_ogrz.isFinite()
+        val ok: Boolean? = if (!ogrzKnown && !rozp) null else (rozp || S.t_ogrz >= MixerRules.MIN_BOILER_C)
+        W(ok, if (rozp) "Tryb Rozpalanie aktywny (zastępuje próg pieca)"
+            else "Piec ≥ ${MixerRules.MIN_BOILER_C.toInt()} °C (centrala do 3.58.24; od 3.58.25: trociny > 35 °C)" +
+                (if (ogrzKnown) " — teraz ${S.fmt1(S.t_ogrz)} °C" else " — brak odczytu"))
+    }
+    val rows = listOf(
+        W(autoOk, "Automatyka włączona" + if (autoOk == false) " — włączy się sama, gdy trociny > 30 °C" else ""),
+        W(ovr, when (mode) { 1 -> "Ręczne WYMUSZONE WŁ. — automatyka pominięta"; 2 -> "Ręczne WYMUSZONE WYŁ. — automatyka pominięta"; 0 -> "Brak ręcznego wymuszenia"; else -> "Tryb sterowania nieznany" }),
+        tempRow
+    )
+    val all = rows.all { it.ok == true }
+    SectionHeader("Warunki pracy (automatyka)")
+    Column(
+        Modifier.fillMaxWidth().background(Pal.Surface2, RoundedCornerShape(12.dp)).padding(10.dp, 8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        rows.forEach { w ->
+            Text(
+                (when (w.ok) { true -> "✓ "; false -> "✗ "; null -> "? " }) + w.text,
+                style = Txt.note.copy(fontSize = 10.sp),
+                color = when (w.ok) { true -> Pal.Live; false -> Pal.Warn; null -> Pal.TextDim }
+            )
+        }
+        Text(
+            if (all) "Warunki spełnione: po „Czas OFF” (${if (S.hasData("mieszadloCzasOff")) S.mieszadloCzasOff else "?"} min, liczony od chwili spełnienia warunków) przekaźnik załączy się na „Czas ON” (${if (S.hasData("mieszadloCzasOn")) S.mieszadloCzasOn else "?"} s)."
+            else if (rows.any { it.ok == false }) "Mieszadło NIE ruszy, dopóki wszystkie trzy warunki nie są spełnione. Odliczanie „Czas OFF” zaczyna się od nowa, gdy warunki znów będą spełnione."
+            else "Czekam na pełny status centrali.",
+            style = Txt.note.copy(fontSize = 9.5.sp), color = if (all) Pal.Live else Pal.TextDim
+        )
     }
 }
 
@@ -534,3 +719,67 @@ fun CzasSheet(m: AppModel) {
         modifier = Modifier.fillMaxWidth(), onClick = { m.rtcSync() }
     )
 }
+
+// [0.31.125] Które nastawy regulatora serw mają znaczenie w danym trybie — TA SAMA tabela co w centrali 3.58.35
+// (C++ nastawaRegUzywana, JS regNastawaUzywana). tryb: 0 jak dawniej, 1 zdarzeniowy, 2 PI; inny/nieznany -> wszystko widoczne.
+internal fun regNastawaUzywana(pole: String, tryb: Int): Boolean {
+    if (tryb !in 0..2) return true
+    return when (pole) {
+        "wyprzedzenieServo" -> tryb >= 1
+        "minOdstepServo" -> tryb == 1
+        "piKp", "piTi" -> tryb == 2                 // [0.31.130] centrala 3.58.42
+        "histerServo", "skokKlapy", "skokSyberka", "odchylTemp", "mnoznik" -> tryb <= 1
+        else -> true
+    }
+}
+
+// [0.31.126] Pytanie przed zmianą trybu regulatora. Wyłączenie (0) jest czerwone — po nim serwa ruszają tylko przy zmianie
+// fazy pompy, bez trendu i przewidywania; łatwo to przeoczyć.
+@Composable
+private fun RegTrybConfirmDialog(obecny: Int, nowy: Int, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    val wylaczenie = nowy == 0
+    Dialog(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.fillMaxWidth()
+                .background(Pal.Surface2, RoundedCornerShape(16.dp))
+                .border(1.dp, if (wylaczenie) Pal.Err else Pal.BorderStrong, RoundedCornerShape(16.dp))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(if (wylaczenie) "Wyłączyć regulator serw?" else "Zmienić tryb regulatora?", style = Txt.sheetTitle,
+                color = if (wylaczenie) Pal.Err else Pal.Text)
+            Text(
+                "Obecnie: ${regTrybNazwa(obecny)}\nPo zmianie: ${regTrybNazwa(nowy)}",
+                style = Txt.note.copy(fontSize = 12.sp), color = Pal.Text
+            )
+            Text(
+                when (nowy) {
+                    0 -> "Serwa będą ruszać tylko przy włączeniu/wyłączeniu pompy — bez trendu, przewidywania i sterowania powietrzem. " +
+                        "Centrala (≥ 3.58.36) wyśle o tym ostrzeżenie na Telegram i zapisze zmianę w dzienniku nastaw."
+                    1 -> "Co minutę trend + przewidywanie, jeden krok klapy/syberka, potem przerwa „minimalny odstęp”. Zmiana trafi do dziennika nastaw."
+                    else -> "Regulator PI będzie płynnie prowadził „ile powietrza” (centrala ≥ 3.58.34). Zmiana trafi do dziennika nastaw."
+                },
+                style = Txt.note.copy(fontSize = 10.5.sp), color = Pal.TextDim
+            )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                UstBtn("Anuluj", onClick = onDismiss, modifier = Modifier.weight(1f))
+                UstBtn(if (wylaczenie) "Tak, wyłącz" else "Zmień", onClick = onConfirm, modifier = Modifier.weight(1f),
+                    variant = if (wylaczenie) "danger" else "primary")
+            }
+        }
+    }
+}
+
+internal fun regTrybNazwa(tryb: Int): String = when (tryb) {
+    0 -> "Podstawowy (regulator wyłączony)"
+    1 -> "Trend"
+    2 -> "Ciągły PI"
+    else -> "nieznany"
+}
+
+// nazwy do napisu "schowane: ..." (kolejność jak na ekranie)
+private val REG_NASTAWY_OPIS = listOf(
+    "histerServo" to "histereza", "wyprzedzenieServo" to "wyprzedzenie", "minOdstepServo" to "minimalny odstęp ruchów",
+    "piKp" to "wzmocnienie Kp", "piTi" to "czas całkowania Ti",   // [0.31.130]
+    "skokKlapy" to "skok klapy", "skokSyberka" to "skok syberka", "odchylTemp" to "odchylenie przyspieszające", "mnoznik" to "mnożnik korekty"
+)

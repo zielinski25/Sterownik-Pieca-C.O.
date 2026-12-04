@@ -1,0 +1,98 @@
+FIRMWARE CENTRALI 3.58.30 - co zrobic w 3 krokach (SERWA: REGULATOR ZDARZENIOWY - co minute trend + przewidywanie, korekta czujnika)
+==========================================================================================================================================
+Zmienia sie JEDEN plik: src/main_centrala.cpp
+Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h. Biblioteki: BEZ ZMIAN.
+platformio.ini CENTRALI (env esp32-s3-n16r8): JEDNA LINIA DO DODANIA - patrz KROK 1, pkt 3 (blad linkera
+"dangerous relocation: l32r: literal target out of range" przy budowaniu 01.12).
+
+Ta paczka = 3.58.29 (zakres roboczy serw) + regulator zdarzeniowy. Nic poza regulatorem AUTO serw sie nie zmienia.
+DOMYSLNIE NOWY REGULATOR JEST WYLACZONY (trybRegSerw = 0) - po wgraniu centrala dziala DOKLADNIE jak 3.58.29,
+dopoki nie ustawisz trybRegSerw = 1.
+
+DLACZEGO (01.12)
+----------------
+  Dzisiejszy regulator rusza serwami tylko przy zmianie fazy pompy (co ~21 min) i patrzy na sama temperature,
+  nie na to, dokad ona zmierza. Przy bezwladnosci kotla ~20-30 min reaguje po fakcie -> hustawka.
+  Cztery rundy symulacji (narzedzia/symulator-serw/eksploracja*.py, ~12 000 symulowanych dob, 40+ pomyslow)
+  zgodnie wskazaly "regulator zdarzeniowy": co minute policz trend, przewidz temperature za 30 min i jesli
+  wyjdzie poza pasmo - zrob JEDEN maly krok, a potem odczekaj minimum 15 min i zobacz, co ten krok dal.
+  Dodatkowo czujnik `ogrz` siedzi na pionie: miedzy impulsami pompy woda stoi i stygnie, odczyt spada o 2-5 K
+  i wraca przy pompie. Regulator co minute na surowym odczycie widzialby "spadek 10 K/h" i otwieral klape bez
+  powodu - dlatego ma KOREKTE: uczy sie tego skoku przy kazdym wlaczeniu pompy i dodaje go do odczytu.
+  Decyzja uzytkownika 01.12: "na razie programowo" (zamiast przekladac czujnik).
+  Symulacja (model z impulsem pompy i artefaktem czujnika): kociol RMS 0,85-0,95 K zamiast 1,5-1,75 K,
+  max 58 zamiast 59-63 C, ~30 malych ruchow serw na 12 h.
+
+CO SIE ZMIENIA
+--------------
+  - Nowy parametr "Regulator" (trybRegSerw, 0/1, NVS, DOMYSLNIE 0 = jak dotad).
+    1 = regulator zdarzeniowy: co 60 s: odczyt ogrz -> korekta artefaktu czujnika -> wygladzenie (EMA 0,2)
+    -> nachylenie z ostatnich 30 min -> przewidywana T = T + nachylenie * wyprzedzenie -> jesli > zadana +
+    histereza: JEDEN krok zamykania (klapa, potem syberek; x mnoznik gdy |odchylka| > odchylTemp); jesli
+    < zadana - histereza: JEDEN krok otwierania; po ruchu przerwa co najmniej "Minimalny odstep ruchow".
+  - Nowe nastawy: "Wyprzedzenie" (wyprzedzenieServo, min, 0-120, domyslnie 30) i "Minimalny odstep ruchow"
+    (minOdstepServo, min, 1-60, domyslnie 15). Ustawiasz jak reszte nastaw serw: WWW (okno Serwo na
+    pulpicie, Ustawienia -> Klapa/syberek), /api/ustawienia-set, komenda Firebase "ustaw trybRegSerw 1".
+    (Aplikacja Android 0.31.118 jeszcze tych trzech pol nie pokazuje - ustaw przez WWW albo komende.)
+  - Przy trybRegSerw = 1 stary wyzwalacz (przy zmianie fazy pompy) NIE rusza serwami - jedno zrodlo ruchow.
+  - Krok serwa, kolejnosc klapa->syberek / syberek->klapa, zakres roboczy (katMaxKlapy/katMinSyberka),
+    interlock: bez zmian (wspolna funkcja servoKrokAuto()).
+  - BEZ ZMIAN: Rozpalanie (klapa 180 / syberek 90), pozycja bezpieczna, alarmy (alarm > prog = wszystko
+    zamkniete + pompa), tryb reczny, pompa, mieszadlo, telemetria, historia.
+  - Bramki regulatora: dziala tylko w AUTO (TrybSerwa 1), nie w alarmie, nie w Rozpalaniu, nie gdy zadana
+    < 20 C (nieustawiona), odczyt czujnika poza 0-100 C = minuta bez pomiaru i bez ruchu.
+  - Diagnostyka: /api/status pole "zd" {tkor = odczyt skorygowany, tf = wygladzony, v = trend K/h,
+    pred = przewidywana, d = nauczona poprawka K, tau = min od swiezego odczytu, ruchy, ost_ruch_min},
+    Telegram /status linia "Regulator: ...", log "tag=SERWO-ZD" przy kazdym ruchu (ogrz, tkor, v, pred, D).
+
+KROK 1 - WGRANIE
+----------------
+  1. Kopia zapasowa: Documents\PlatformIO\sterownik-co-esp32\src\main_centrala.cpp -> main_centrala-3.58.29.cpp.bak
+  2. Podmien src\main_centrala.cpp na plik z tej paczki (SHA-256 w SHA256SUMS.txt):
+       powershell: Get-FileHash "$env:USERPROFILE\Documents\PlatformIO\sterownik-co-esp32\src\main_centrala.cpp" -Algorithm SHA256
+  3. platformio.ini -> GOTOWY POPRAWIONY PLIK (Twoj platformio.ini + flaga, nic wiecej):
+     Google Drive -> 01-Aktualne -> platformio.ini (id 1eOx7c8VAJ9u_yHTxn4zIk5rHSUbPbxjV, prywatny - zawiera
+     haslo OTA). Nadpisz nim Documents\PlatformIO\sterownik-co-esp32\platformio.ini.
+     Recznie to samo: w sekcji [env:esp32-s3-n16r8] dopisz do build_flags flage:
+         build_flags =
+             ${env.build_flags}      ; (zostaw to, co juz tam jest - jesli jest)
+             -mtext-section-literals
+     Jesli linii build_flags nie ma - dodaj ja z sama flaga:  build_flags = -mtext-section-literals
+     DLACZEGO: plik main_centrala.cpp jest jedna jednostka kompilacji (2,7 MB zrodla) i jego kod przekroczyl
+     zasieg instrukcji l32r procesora Xtensa (literal musi lezec max 256 KB przed instrukcja). Linker konczy
+     bledem "dangerous relocation: l32r: literal target out of range (try using text-section-literals)" -
+     akurat w FirebaseApp::processAuth(), ale to przypadek: pada funkcja, ktorej literaly wyladowaly
+     najdalej. Flaga -mtext-section-literals kaze kompilatorowi trzymac literaly tuz przy funkcji. Zmiana
+     jest czysto techniczna (uklad kodu w pamieci flash), nie zmienia dzialania programu; dotyczy tez
+     3.58.29 (nigdy nie byla budowana). Po dopisaniu: PlatformIO -> Clean, potem Build (pelna rekompilacja).
+  4. PlatformIO: Build + Upload (env esp32-s3-n16r8) albo OTA jak dotad.
+  Albo patch: main_centrala-v3.58.29-do-v3.58.30.patch (-p1) na plik 3.58.29 (SHA 47c79040...).
+
+KROK 2 - PO 5 MINUTACH (WLACZENIE NOWEGO REGULATORA)
+----------------------------------------------------
+  /version -> "Obecna wersja: v3.58.30"
+  Sprawdz, ze nastawy K3 z 3.58.29 sa ustawione (katMaxKlapy 36, katMinSyberka 45, skokKlapy 33,
+  skokSyberka 10, histerServo 1, odchylTemp 3, mnoznik 2, tempZadServo 55, pompa TROCINIAK 1/20).
+  Potem (WWW -> okno Serwo -> sekcja "Regulator zdarzeniowy" albo komendy Firebase):
+     ustaw wyprzedzenieServo 30
+     ustaw minOdstepServo 15
+     ustaw trybRegSerw 1          <- od tej chwili serwa prowadzi nowy regulator
+  Zalecane: progAlarmTemp 70 (alarm przegrzania = wszystko zamkniete + pompa).
+  Tryb serw AUTO. Nic wiecej nie klikasz - sypiesz jak dotad.
+
+KROK 3 - CO OBSERWOWAC PRZEZ PIERWSZA DOBE
+-----------------------------------------
+  - /api/status -> "zd": po pierwszym cyklu pompy "d" powinno ustawic sie w okolicy 2-5 (tyle K spada
+    odczyt miedzy impulsami u Ciebie); "tkor" przy stojacej pompie powinien byc o "d" wyzszy od t_ogrz
+    i trzymac sie blisko wartosci z chwili pracy pompy.
+  - ruchy serw: w logu "tag=SERWO-ZD" - oczekiwane 1-3 na godzine, nigdy czesciej niz co 15 min,
+    kazdy o jeden krok (klapa 11-12 st. / syberek 4 st., x2 przy odchylce > 3 K).
+  - temperatura kotla (przy pompie): 53-57 C. Jesli regulator "dokłada" za duzo (po dwoch krokach w te sama
+    strone temperatura przestrzeliwuje): podnies minOdstepServo do 20. Jesli reaguje za pozno: wyprzedzenieServo 45.
+  - POWROT DO STAREGO ZACHOWANIA W KAZDEJ CHWILI: ustaw trybRegSerw 0 (bez restartu).
+  - zadana 60 C jest na granicy mozliwosci klapy 36 st. (rownowaga ~60 C) - jesli kiedys chcesz grzac 60,
+    podnies katMaxKlapy do 45-50.
+
+TESTY PC (tests/uruchom_testy.sh, WYNIKI/testy-pc.txt): 42 testy g++ (w tym model kotla z eksploracji 4:
+nowy RMS 0,85 / max 57,9 vs stary 1,51 / 59,3), ASan+UBSan, node --check WWW, parametry we wszystkich
+miejscach, plik = 3.58.29 + patch = generator (bajt w bajt). WSZYSTKO OK.

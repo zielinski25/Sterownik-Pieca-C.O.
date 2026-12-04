@@ -1,0 +1,41 @@
+FIRMWARE CENTRALI 3.58.39 - regulator PI: horyzont przewidywania zalezny od powietrza, trend od 10 probek, EMA 0,4; OTA: zapasowe /releases/latest
+======================================================================================================================================
+Zmienia sie JEDEN plik: src/main_centrala.cpp (= 3.58.38 + patch 16 kawalkow). Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h.
+platformio.ini: ten sam co dla 3.58.30-38 (z flaga -mtext-section-literals). Biblioteki: BEZ ZMIAN.
+3.58.39 ZAWIERA 3.58.34 (PI), 3.58.35, 3.58.36 (dziennik nastaw), 3.58.37 (zd_u na wykresie) i 3.58.38 (DELETE przed ACK, PI po restarcie).
+Serwa, pompa, alarmy, WWW, Telegram (poza "za N min"), Firebase (poza polem "wyprz" w "zd"), checkFirebaseCommands, telemetria,
+dziennik nastaw - bajt w bajt jak 3.58.38 (sprawdza tests/uruchom_testy.sh: WSZYSTKO OK, 162 [OK]).
+
+DLACZEGO (noc 02/03.12 na "Ciagly PI", zadana 55, wyprzedzenie 10)
+--------------------------------------------------------------------
+  Srednia 56,1 C, w +-2 C tylko 74 %, 59 ruchow serw w 7 h (8,5/h): regulator krazyl w cyklu 42-60 min
+  (syberek 0 -> 90 -> 0, powietrze 4 -> 50 -> 4 %, kociol 53 -> 60 -> 53). Z 38 okien 2 h (26.11-03.12): "sila ognia" zmienia sie
+  ~50x w ciagu doby; przy malo powietrza (mocny ogien, kociol trzyma sie sam) przewidywanie 10 min wzmacnia dolki po pompie
+  zamiast pomagac; przy duzo powietrza (slaby ogien) przewidywanie 10+ min jest potrzebne. Symulacje (symulacje/siatka.py, README):
+  1. Horyzont przewidywania w PI = Wyprzedzenie x min(1, powietrze/50 %). Przy >= 50 % powietrza - pelna nastawa, przy 10 % -> 1/5.
+     Tryb "Trend" (1): bez zmian (pelne Wyprzedzenie).
+  2. Trend liczony dopiero od 10 probek w oknie (bylo 3) i skalowany n/31. Po restarcie 02.12 20:22 trzy pierwsze odczyty z dolka
+     po pompie daly -24 K/h -> "za 10 min 51,9" -> skok powietrza 5 -> 42 % -> przestrzal do 62 C. Dotyczy trybow 1 i 2.
+  3. EMA skorygowanego odczytu 0,2 -> 0,4 (mniej opoznienia). Uwaga: na modelu z testu PC (eksploracja 5, z 01/02.12) ta jedna
+     zmiana daje lepsza dokladnosc (RMS 0,80 -> 0,74), ale wiecej malych ruchow (24 -> 39 / 8 h); na modelu z identyfikacji
+     26.11-03.12 - mniej ruchow i mniej bledu. Rozstrzygnie pierwsza noc: jesli ruchow bedzie wiecej niz dzis, w 3.58.40 wraca 0,2.
+  4. OTA: gdy GitHub zwroci pusta liste release (jak 02.12 18:16-19:00: "Brak pola tag_name"), centrala pyta /releases/latest.
+  Nowe pole statusu "zd":{"wyprz":N} = skuteczny horyzont [min]; Telegram /status "za N min" pokazuje to samo; log SERWO-PI ma wyprz=.
+  Symulacja (72 kombinacje): |e| 0,66 vs 0,90 K, najgorszy przypadek 1,86 vs 2,69, przestrzal +1,8 vs +2,4; "plant nocny": ruchy 5,0 vs 9,7/h.
+
+NASTAWY PO WGRANIU
+------------------
+  Wyprzedzenie: 10 (jesli zmienione na 5 - wroc do 10; przy malym powietrzu centrala sama skraca). Zadana 55, Kat klapy 180, syberek 0 - bez zmian.
+
+WGRANIE
+-------
+  Najlepiej gdy kociol NIE rosnie (restart kasuje poprawke/trend regulatora i u; nastawy i tryb zostaja w NVS).
+  1. Kopia: src\main_centrala.cpp -> main_centrala-3.58.38.cpp.bak
+  2. Podmien src\main_centrala.cpp na plik z paczki (SHA-256: f826407ba054f2ecc55616b2b94e51057c810fde1e4bc0048d619a080087a574). platformio.ini zostaje.
+  3. PlatformIO: Build + Upload (env esp32-s3-ota).  Telegram /version -> "Obecna wersja: v3.58.39"
+     (OTA przez Telegram tez mozliwe, gdy release 3.58.39 jest na GitHubie i lista dziala - 03.12 rano dzialala.)
+  Po wgraniu: Telegram /status -> "PI na powietrzu NN % - ... za N min" (N mniejsze od Wyprzedzenia przy malym powietrzu).
+
+TESTY NA PC (opcjonalnie, Linux/WSL: g++, python3, node)
+---------------------------------------------------------
+  cd tests && ./uruchom_testy.sh     -> "WSZYSTKO OK" (wynik z 03.12 w WYNIKI/testy-pc.txt)

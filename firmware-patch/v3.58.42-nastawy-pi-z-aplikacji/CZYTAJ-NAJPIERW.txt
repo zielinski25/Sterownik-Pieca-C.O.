@@ -1,0 +1,28 @@
+FIRMWARE CENTRALI 3.58.42 - nastawy regulatora PI z aplikacji: "piKp" (Kp x 1000) i "piTi" (czas calkowania, min)
+=================================================================================================================
+Zmienia sie JEDEN plik: src/main_centrala.cpp (= 3.58.41 + patch 24 kawalkow). Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h.
+platformio.ini: ten sam co dla 3.58.30-41 (z flaga -mtext-section-literals). Biblioteki: BEZ ZMIAN.
+3.58.42 ZAWIERA 3.58.41 i wszystko wczesniejsze.
+
+CO SIE ZMIENIA
+--------------
+  Kp i Ki regulatora PI (tryb Ciagly PI) nie sa juz stalymi w kodzie, tylko nastawami:
+    piKp  = wzmocnienie x 1000      (5-250, domyslnie 80 = 0,080 jak dotad)
+    piTi  = czas calkowania w min   (5-240, domyslnie 20 jak dotad);  Ki = Kp / Ti
+  Domyslne = dotychczasowe stale, wiec PO WGRANIU REGULATOR DZIALA IDENTYCZNIE, dopoki nic nie zmienisz.
+  Ustawisz w aplikacji 0.31.130 (Serwo -> regulator, tylko gdy tryb = Ciagly PI), na WWW, w Telegramie (/nastawy) albo komenda
+  "ustaw piTi 50". Zmiana dziala od nastepnej minuty, bez resetu regulatora. Kazda zmiana trafia do log_ustawien.
+
+PROPOZYCJA NA PIERWSZA NOC: piTi 20 -> 50 (calka 2,5x wolniejsza), piKp bez zmian. Patrz README.md.
+
+WGRANIE
+-------
+  1. Kopia: src\main_centrala.cpp -> main_centrala-3.58.41.cpp.bak
+  2. Podmien src\main_centrala.cpp na plik z paczki (SHA-256: 108e79a173d1bc7338e48d08211edecd0f1745450862a94857434bbcaa2c8000). platformio.ini zostaje.
+  3. PlatformIO: Build + Upload (env esp32-s3-ota).  Telegram /version -> "Obecna wersja: v3.58.42"
+  Sprawdzenie: Telegram /nastawy (tryb PI) pokazuje "piKp: 80 (x1000) | piTi: 20 min"; w aplikacji 0.31.130 dwa nowe wiersze.
+  Po wgraniu regulator startuje jak po kazdym restarcie (D = 1,0, u z pozycji serw) - najlepiej wgrywac za dnia.
+
+TESTY NA PC (opcjonalnie, Linux/WSL: g++, python3, node)
+---------------------------------------------------------
+  cd tests && ./uruchom_testy.sh     -> "WSZYSTKO OK" (wynik z 03.12 w WYNIKI/testy-pc.txt)

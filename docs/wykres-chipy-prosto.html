@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Co znaczą linie na wykresie pieca — prosto</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --text:#e2e8f0; --muted:#94a3b8; --line:#334155;
+    --ogrz:#ff5f78; --ogrzsr:#ffd166; --bojler:#ffb04a; --zew1:#55d7ff; --zew2:#69e6ad;
+    --tkor:#ffffff; --pred:#e879f9; --tf:#94a3b8; --ruch:#60a5fa; --powrot:#a879ff; --panel:#ffd32a;
+    --pokoj:#c084fc; --trociny:#fb7185; --wilg:#00d4f5; --cisn:#45d98b; --dym:#f06292;
+    --klapa:#ff6fc7; --syberek:#45d98b; --pi:#38bdf8; --pompa:#4ade80; --miesz:#fbbf24;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:18px;line-height:1.5}
+  header{padding:28px 20px 10px;max-width:960px;margin:0 auto}
+  h1{font-size:32px;margin:0 0 6px}
+  h1 small{display:block;font-size:17px;color:var(--muted);font-weight:400;margin-top:4px}
+  main{max-width:960px;margin:0 auto;padding:0 20px 60px}
+  nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
+  nav a{color:var(--text);text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:15px}
+  nav a:hover{border-color:#64748b}
+  h2{font-size:24px;margin:40px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+  h2 .u{font-size:15px;color:var(--muted);font-weight:400;margin-left:8px}
+  .intro{background:var(--card);border-radius:14px;padding:16px 18px;margin:16px 0}
+  .intro ol{margin:8px 0 0 20px;padding:0}
+  .card{background:var(--card);border-radius:14px;padding:14px 16px 12px;margin:12px 0;border-left:6px solid var(--c,#64748b)}
+  .card.off{opacity:.9}
+  .chip{display:inline-flex;align-items:center;gap:8px;background:#0b1220;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:700;font-size:17px;vertical-align:middle}
+  .chip i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--c)}
+  .chip.dash i{border-radius:0;height:3px;width:22px;background:repeating-linear-gradient(90deg,var(--c) 0 6px,transparent 6px 9px)}
+  .chip.dot i{border-radius:0;height:3px;width:22px;background:repeating-linear-gradient(90deg,var(--c) 0 3px,transparent 3px 6px)}
+  .chip.bar i{border-radius:1px;height:16px;width:3px}
+  .tag{font-size:13px;color:var(--muted);margin-left:8px;vertical-align:middle}
+  .tag.on{color:#4ade80}
+  .one{font-size:20px;margin:10px 0 6px;font-weight:600}
+  .story{margin:4px 0 6px;color:#cbd5e1}
+  .look{margin:6px 0 2px;padding:8px 12px;background:#0b1220;border-radius:10px;font-size:16px}
+  .look b{color:#fbbf24}
+  .pic{display:block;max-width:100%;height:auto;margin:10px 0 4px;background:#0b1220;border-radius:10px;padding:6px}
+  .legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;margin:10px 0}
+  .legend div{background:#0b1220;border-radius:10px;padding:8px 10px;font-size:15px}
+  .legend b{display:block;font-size:14px;color:var(--muted);font-weight:400}
+  .big{font-size:20px;background:linear-gradient(135deg,#1e293b,#172033);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+  .big ol{margin:6px 0 0 22px;padding:0}
+  .big li{margin:8px 0}
+  .warn{background:#3b1d1d;border-left:6px solid var(--ogrz)}
+  footer{color:var(--muted);font-size:14px;max-width:960px;margin:0 auto;padding:0 20px 40px}
+  kbd{background:#0b1220;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:15px}
+  @media print{body{background:#fff;color:#111}.card,.intro,.big,.look,.legend div,.chip{background:#f3f4f6;color:#111;border-color:#ddd}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Co znaczą linie na wykresie pieca?
+    <small>Wyjaśnienie „jak dla dziecka”: każdy chip (przycisk nad wykresem) włącza jedną linię. Tu jest napisane, co ta linia opowiada.</small>
+  </h1>
+  <nav>
+    <a href="#jak">Jak czytać wykres</a>
+    <a href="#temp">Temperatury</a>
+    <a href="#reg">Mózg pieca (regulator)</a>
+    <a href="#serwa">Serwa (klapa i syberek)</a>
+    <a href="#pompa">Pompa i mieszadło</a>
+    <a href="#razem">Jeden cykl krok po kroku</a>
+    <a href="#sciaga">Ściąga</a>
+  </nav>
+</header>
+
+<main>
+
+<section id="jak" class="intro">
+  <div class="one">🧭 Najpierw trzy rzeczy o samym wykresie</div>
+  <ol>
+    <li><b>W prawo = czas płynie.</b> Lewo to dawno, prawo to teraz.</li>
+    <li><b>W górę = więcej.</b> Dla temperatury: cieplej. Dla klapy: bardziej otwarta. Dla pompy: włączona.</li>
+    <li><b>Chip zapalony = linia widoczna.</b> Chip wygaszony = linia schowana. Dotknij chipa, żeby włączyć/wyłączyć. Dotknij wykresu, a dymek powie, ile dokładnie było o tej godzinie.</li>
+  </ol>
+  <p style="margin:10px 0 0;color:var(--muted)">Piec wyobraź sobie jak <b>ognisko w piecyku z dwiema klapkami</b>: jedna wpuszcza powietrze do ognia (<b>klapa</b>), druga wypuszcza dym do komina (<b>syberek</b>). Im więcej powietrza, tym mocniej się pali i woda robi się gorętsza. Sterownik to „mózg”, który sam kręci tymi klapkami, żeby woda miała zawsze tyle stopni, ile ustawiłeś (<b>zadana</b>, np. 55 °C).</p>
+</section>
+
+<!-- ───────────────────────── TEMPERATURY ───────────────────────── -->
+<h2 id="temp">🌡️ Temperatury <span class="u">oś w °C (stopnie)</span></h2>
+
+<div class="card" style="--c:var(--ogrz)">
+  <span class="chip"><i></i>Ogrz.</span><span class="tag on">domyślnie włączony</span>
+  <div class="one">Ile stopni ma woda wychodząca z pieca. Najważniejsza linia.</div>
+  <p class="story">To jest „gorączka” pieca mierzona termometrem na rurze. Wszystkie inne linie porównujesz z tą.</p>
+  <div class="look">👀 Patrz: czy trzyma się blisko kreski „zadana” (np. 55). Falowanie ±2 stopnie jest w porządku. Jeśli leci w dół mimo otwartej klapy – kończy się paliwo.</div>
+</div>
+
+<div class="card" style="--c:var(--ogrzsr)">
+  <span class="chip"><i></i>Ogrz. śr.</span><span class="tag on">domyślnie włączony</span>
+  <div class="one">Ta sama temperatura, ale <u>wygładzona</u> (średnia z ostatnich chwil).</div>
+  <p class="story">Jakbyś zamiast jednego spojrzenia na termometr wziął średnią z kilku minut. Z tej uspokojonej liczby sterownik decyduje o pompie i alarmach, bo pojedynczy odczyt czasem „podskakuje”.</p>
+  <div class="look">👀 Gdy czerwona (Ogrz.) szarpie, żółta pokazuje, co „naprawdę” widzi sterowanie pompą.</div>
+</div>
+
+<div class="card" style="--c:var(--bojler)">
+  <span class="chip"><i></i>Bojler</span><span class="tag on">domyślnie włączony</span>
+  <div class="one">Ile stopni ma woda w bojlerze – ta, która leci z kranu pod prysznic.</div>
+  <div class="look">👀 Rośnie, gdy pompa przepycha ciepło z pieca do bojlera. Spada, gdy ktoś się kąpie.</div>
+</div>
+
+<div class="card" style="--c:var(--zew1)">
+  <span class="chip"><i></i>Zew 1</span><span class="tag on">domyślnie włączony</span>
+  &nbsp;<span class="chip" style="--c:var(--zew2)"><i></i>Zew 2</span><span class="tag">domyślnie wyłączony</span>
+  <div class="one">Temperatura na dworze (czujnik 1 i – jeśli jest – czujnik 2).</div>
+  <div class="look">👀 Im zimniej na dworze, tym więcej ciepła ucieka z domu i piec musi pracować mocniej.</div>
+</div>
+
+<!-- ───────────────────────── REGULATOR ───────────────────────── -->
+<h2 id="reg">🧠 Mózg pieca – jak regulator „myśli” <span class="u">też w °C</span></h2>
+<div class="intro">
+  Te linie nie są z żadnego termometru. To <b>myśli sterownika</b> narysowane na wykresie: jak on widzi piec, czego się spodziewa i kiedy zareagował. Dzięki nim widać, <i>dlaczego</i> klapa się ruszyła.
+</div>
+
+<div class="card" style="--c:var(--tkor)">
+  <span class="chip dash"><i></i>Kocioł wg reg.</span><span class="tag on">domyślnie włączony · biała kreskowana</span>
+  <div class="one">Temperatura <u>taka, jaką mózg uważa za prawdziwą</u> = czujnik + mała poprawka.</div>
+  <p class="story">Pompa chodzi 1 minutę, potem stoi 20 minut (tak jest ustawione). Zmierzyliśmy, co robi czerwona linia w takim cyklu (151 cykli z tygodnia):
+  gdy pompa <b>stoi</b>, ogień grzeje stojącą wodę i odczyt <b>rośnie</b>; gdy pompa <b>ruszy</b>, ciepło idzie na kaloryfery
+  i odczyt <b>spada</b> – ale z opóźnieniem: najniżej jest ~13 minut po starcie pompy. Zaraz po tej minucie pracy pompy
+  jest jeszcze krótki <b>podskok o ~1 stopień</b> (najgorętsza woda z góry kotła przelatuje obok czujnika). Cała huśtawka to
+  zwykle 2–4 stopnie w górę i w dół.</p>
+  <p class="story">Mózg uczy się właśnie tego podskoku przy starcie pompy (ok. 0,8 stopnia) i dolicza go do odczytu, gdy pompa stoi.
+  Biała linia = czerwona + ta poprawka. Pierwotnie zakładano, że czujnik „stygnie” w postoju o 2–5 stopni – dane tego nie potwierdzają,
+  dlatego poprawka została zmniejszona (start 1 stopień).</p>
+  <div class="look">👀 Odstęp między białą a czerwoną = ile mózg „dolicza”. Normalnie poniżej 1 stopnia. Jeśli rozjadą się o więcej niż 2 stopnie – mózg nauczył się źle i steruje według wymyślonej temperatury.</div>
+</div>
+
+<div class="card" style="--c:var(--pred)">
+  <span class="chip dot"><i></i>Oczekiwana</span><span class="tag on">domyślnie włączony · różowa kropkowana</span>
+  <div class="one">Gdzie mózg <u>spodziewa się</u> temperatury za kilka minut.</div>
+  <p class="story">Jak kierowca, który hamuje przed zakrętem, a nie w zakręcie. Mózg patrzy, czy temperatura rośnie czy spada i jak szybko, i zgaduje: „za X minut będzie tyle”. X to nastawa <i>Wyprzedzenie serw</i>. Kręci klapą według tej zgadywanki, nie według tego, co jest teraz.</p>
+  <div class="look">👀 Jeśli różowa jest już NAD zadaną, a czerwona jeszcze pod – mózg już przymyka klapę „na zapas”. Jeśli różowa często przestrzeliwuje i potem czerwona tam nie dochodzi – zgaduje za śmiało.</div>
+</div>
+
+<div class="card off" style="--c:var(--tf)">
+  <span class="chip dot"><i></i>Kocioł filtr.</span><span class="tag">domyślnie wyłączony · szara kropkowana</span>
+  <div class="one">Temperatura po „wygładzeniu” – z niej mózg liczy, czy rośnie czy spada.</div>
+  <p class="story">Zanim mózg policzy kierunek zmian, usuwa drobne drgania z pomiaru (jak wygładzenie pisma drżącą ręką). To linia dla ciekawskich – do sprawdzenia, czy wygładzanie nie spóźnia się za bardzo.</p>
+</div>
+
+<div class="card" style="--c:var(--ruch)">
+  <span class="chip bar"><i></i>Ruchy reg.</span><span class="tag on">domyślnie włączony · niebieskie pionowe kreski</span>
+  <div class="one">Każda kreska = „w tej minucie mózg przestawił klapę lub syberek”.</div>
+  <p class="story">To jak pieczątka „byłem tu”. Kreska nie mówi, w którą stronę – to zobaczysz na liniach Klapa/Syberek niżej.</p>
+  <div class="look">👀 Policz kreski w godzinie. Mniej niż ~8 na godzinę = spokojna praca. Dużo kresek obok siebie = mózg się „nerwuje”.</div>
+</div>
+
+<!-- ───────────────────────── INNE CZUJNIKI ───────────────────────── -->
+<h2>🔎 Pozostałe czujniki <span class="u">domyślnie wyłączone</span></h2>
+
+<div class="legend">
+  <div style="border-left:5px solid var(--powrot)"><b>Powrót (°C)</b>Woda wracająca z kaloryferów do pieca. Różnica Ogrz. − Powrót = ile ciepła zabrał dom.</div>
+  <div style="border-left:5px solid var(--panel)"><b>Panel (°C)</b>Kolektor słoneczny na dachu. Zimą prawie nic nie znaczy.</div>
+  <div style="border-left:5px solid var(--pokoj)"><b>Pokój (°C)</b>Termometr w pokoju.</div>
+  <div style="border-left:5px solid var(--trociny)"><b>Trociny (°C)</b>Termometr w zbiorniku z trocinami.</div>
+  <div style="border-left:5px solid var(--wilg)"><b>Wilgotność (%)</b>Ile wilgoci w powietrzu przy czujniku. Osobna oś.</div>
+  <div style="border-left:5px solid var(--cisn)"><b>Ciśnienie (hPa)</b>Ciśnienie powietrza. Gdy spada – komin gorzej ciągnie, piec może dymić.</div>
+  <div style="border-left:5px solid var(--dym)"><b>Dym ADC</b>Surowa liczba z czujnika dymu (0–4095). To NIE są stopnie. Nagły skok = zadymienie.</div>
+</div>
+
+<!-- ───────────────────────── SERWA ───────────────────────── -->
+<h2 id="serwa">🚪 Serwa – dwie klapki pieca <span class="u">oś w % (0 = zamknięte, 100 = otwarte)</span></h2>
+
+<svg class="pic" viewBox="0 0 900 230" role="img" aria-label="Schemat pieca: klapa wpuszcza powietrze, syberek wypuszcza dym do komina">
+  <rect x="300" y="60" width="300" height="150" rx="14" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+  <text x="450" y="150" fill="#e2e8f0" font-size="26" text-anchor="middle" font-weight="700">PIEC 🔥</text>
+  <text x="450" y="185" fill="#94a3b8" font-size="16" text-anchor="middle">tu grzeje się woda</text>
+  <!-- klapa -->
+  <rect x="90" y="110" width="150" height="40" rx="8" fill="#ff6fc7" opacity=".9"/>
+  <text x="165" y="136" fill="#0f172a" font-size="18" text-anchor="middle" font-weight="700">KLAPA</text>
+  <text x="165" y="95" fill="#ff6fc7" font-size="16" text-anchor="middle">wpuszcza powietrze</text>
+  <path d="M245 130 L295 130" stroke="#ff6fc7" stroke-width="5" marker-end="url(#a1)"/>
+  <!-- komin -->
+  <rect x="520" y="10" width="50" height="55" fill="#334155" stroke="#475569" stroke-width="3"/>
+  <!-- syberek -->
+  <rect x="660" y="80" width="160" height="40" rx="8" fill="#45d98b" opacity=".9"/>
+  <text x="740" y="106" fill="#0f172a" font-size="18" text-anchor="middle" font-weight="700">SYBEREK</text>
+  <text x="740" y="65" fill="#45d98b" font-size="16" text-anchor="middle">wypuszcza dym do komina</text>
+  <path d="M605 100 L655 100" stroke="#45d98b" stroke-width="5" marker-end="url(#a2)"/>
+  <text x="165" y="190" fill="#94a3b8" font-size="15" text-anchor="middle">więcej powietrza = mocniejszy ogień</text>
+  <text x="740" y="160" fill="#94a3b8" font-size="15" text-anchor="middle">bardziej otwarty = lepszy ciąg,</text>
+  <text x="740" y="180" fill="#94a3b8" font-size="15" text-anchor="middle">ale więcej ciepła ucieka kominem</text>
+  <defs>
+    <marker id="a1" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6fc7"/></marker>
+    <marker id="a2" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#45d98b"/></marker>
+  </defs>
+</svg>
+
+<div class="card" style="--c:var(--klapa)">
+  <span class="chip"><i></i>Klapa</span><span class="tag on">domyślnie włączony</span>
+  <div class="one">Jak bardzo otwarta jest klapka od powietrza. 0 % = zamknięta, 100 % = otwarta na maksa.</div>
+  <p class="story">Więcej powietrza → ogień mocniejszy → woda cieplejsza. Mózg otwiera, gdy jest za zimno, przymyka, gdy robi się za gorąco.</p>
+  <div class="look">👀 Klapa na 100 % przez długi czas, a Ogrz. nie rośnie = <b>kończy się paliwo</b> (albo ogień przygasł).<br>
+  ℹ️ „100 %” na wykresie to <i>maksimum ustawione w nastawach</i> (kąt max klapy). W widżecie na ekranie i w Telegramie procent liczony jest z pełnego obrotu serwa, więc liczby mogą się trochę różnić – to ta sama klapa.</div>
+</div>
+
+<div class="card" style="--c:var(--syberek)">
+  <span class="chip"><i></i>Syberek</span><span class="tag on">domyślnie włączony</span>
+  <div class="one">Jak bardzo otwarta jest klapka do komina (szyber). 0 % = przymknięty do minimum, 100 % = otwarty.</div>
+  <p class="story">Otwarty = komin mocno ciągnie, ogień dostaje „wiatru”. Przymknięty = ciepło zostaje w piecu, a nie leci do komina. Zwykle idzie w parze z klapą.</p>
+</div>
+
+<div class="card" style="--c:var(--pi)">
+  <span class="chip dash"><i></i>Powietrze PI</span><span class="tag on">domyślnie włączony · niebieska kreskowana</span>
+  <div class="one">Ile powietrza mózg <u>chciałby</u> dać – zanim naprawdę ruszy klapką.</div>
+  <p class="story">Mózg cały czas liczy w głowie liczbę od 0 do 100: „tyle powietrza by się przydało”. Ale klapką rusza dopiero, gdy ta liczba odjedzie od obecnej pozycji wyraźnie (o ≥ 10°) i minęło trochę czasu od ostatniego ruchu – żeby serwo nie kręciło się bez przerwy. Dlatego niebieska linia jest zwykle „o krok przed” różową Klapą.</p>
+  <div class="look">👀 Niebieska na 100 % i temperatura stoi = paliwo się kończy. Niebieska na 0 = jest za gorąco, mózg dusi ogień. Linia jest pusta w trybach „Podstawowy” i „Trend” – tylko tryb „Ciągły PI” ją rysuje.</div>
+</div>
+
+<!-- ───────────────────────── POMPA ───────────────────────── -->
+<h2 id="pompa">🔁 Pompa i mieszadło <span class="u">włączone / wyłączone</span></h2>
+
+<div class="card" style="--c:var(--pompa)">
+  <span class="chip"><i></i>Pompa CO</span><span class="tag on">domyślnie włączony</span>
+  <div class="one">Czy pompa pcha ciepłą wodę do kaloryferów i bojlera.</div>
+  <p class="story">Pompa chodzi 1 minutę i stoi 20 minut (nastawa; według zegara, nie temperatury). Po jej starcie czerwona linia
+  najpierw na chwilę <b>podskakuje</b> (~1 stopień, gorąca woda z góry kotła), a potem przez ~10 minut <b>opada</b> o 2–3 stopnie,
+  bo ciepło poszło na kaloryfery i wraca chłodniejsza woda. Gdy pompa stoi, ogień znów podgrzewa wodę i linia rośnie.
+  Ta huśtawka co 21 minut to normalna praca – to nie jest „brak paliwa”.</p>
+</div>
+
+<div class="card" style="--c:var(--miesz)">
+  <span class="chip bar"><i></i>Mieszadło</span><span class="tag on">domyślnie włączony · żółte pionowe kreski</span>
+  <div class="one">Kreska = mieszadło w zbiorniku trocin zakręciło (co ok. 15 minut).</div>
+  <p class="story">Mieszadło rozluźnia trociny, żeby same zsuwały się do paleniska. To jedyny moment, gdy na ogień może spaść trochę więcej paliwa. Nikt nie dokłada ręcznie.</p>
+</div>
+
+<!-- ───────────────────────── RAZEM ───────────────────────── -->
+<h2 id="razem">🎬 Jeden cykl – krok po kroku</h2>
+<div class="big">
+  <ol>
+    <li>Czerwona <b style="color:var(--ogrz)">Ogrz.</b> rośnie w stronę zadanej (55).</li>
+    <li>Różowa kropkowana <b style="color:var(--pred)">Oczekiwana</b> już przeskoczyła 55 – mózg wie, że zaraz będzie za gorąco.</li>
+    <li>Niebieska kreskowana <b style="color:var(--pi)">Powietrze PI</b> zjeżdża w dół – mózg chce mniej powietrza.</li>
+    <li>Gdy różnica jest dość duża, pojawia się niebieska kreska <b style="color:var(--ruch)">Ruchy reg.</b> i <b style="color:var(--klapa)">Klapa</b> / <b style="color:var(--syberek)">Syberek</b> schodzą niżej.</li>
+    <li>Ogień słabnie, czerwona przestaje rosnąć i zaczyna powoli spadać… i wszystko dzieje się od nowa w drugą stronę.</li>
+  </ol>
+  <p style="margin:10px 0 0;color:var(--muted)">Dobry dzień wygląda tak: czerwona faluje łagodnie koło 55, kresek ruchów jest kilka na godzinę, a biała trzyma się blisko czerwonej.</p>
+</div>
+
+<div class="card warn" style="--c:var(--ogrz)">
+  <div class="one">🚨 Trzy obrazki, które znaczą „coś jest nie tak”</div>
+  <ul style="margin:6px 0 0 20px">
+    <li><b>Klapa 100 % + Powietrze PI 100 % + Ogrz. spada</b> → paliwo się kończy albo ogień zgasł.</li>
+    <li><b>Biała (Kocioł wg reg.) ucieka od czerwonej o ponad 2 stopnie</b> → mózg steruje według złej poprawki; temperatura będzie „pływać”.</li>
+    <li><b>Dym ADC skacze wysoko</b> → zadymienie; sprawdź komin i syberek.</li>
+  </ul>
+</div>
+
+<!-- ───────────────────────── ŚCIĄGA ───────────────────────── -->
+<h2 id="sciaga">📝 Ściąga w jednym zdaniu na chip</h2>
+<div class="legend">
+  <div style="border-left:5px solid var(--ogrz)"><b>Ogrz.</b>Ile stopni ma woda z pieca – teraz.</div>
+  <div style="border-left:5px solid var(--ogrzsr)"><b>Ogrz. śr.</b>To samo, ale uspokojone (średnia).</div>
+  <div style="border-left:5px solid var(--bojler)"><b>Bojler</b>Ciepła woda w kranie.</div>
+  <div style="border-left:5px solid var(--zew1)"><b>Zew 1 / Zew 2</b>Ile stopni na dworze.</div>
+  <div style="border-left:5px solid var(--tkor)"><b>Kocioł wg reg.</b>Temperatura, w którą wierzy mózg (czujnik + mała poprawka, zwykle &lt; 1 °C).</div>
+  <div style="border-left:5px solid var(--pred)"><b>Oczekiwana</b>Gdzie mózg zgaduje, że będzie temperatura za kilka minut.</div>
+  <div style="border-left:5px solid var(--tf)"><b>Kocioł filtr.</b>Wygładzona temperatura do liczenia trendu.</div>
+  <div style="border-left:5px solid var(--ruch)"><b>Ruchy reg.</b>Kreska = mózg przestawił klapki.</div>
+  <div style="border-left:5px solid var(--klapa)"><b>Klapa</b>Jak otwarta jest klapka od powietrza (%).</div>
+  <div style="border-left:5px solid var(--syberek)"><b>Syberek</b>Jak otwarta jest klapka do komina (%).</div>
+  <div style="border-left:5px solid var(--pi)"><b>Powietrze PI</b>Ile powietrza mózg by chciał (%), zanim ruszy klapką.</div>
+  <div style="border-left:5px solid var(--pompa)"><b>Pompa CO</b>Pompa włączona czy nie.</div>
+  <div style="border-left:5px solid var(--miesz)"><b>Mieszadło</b>Kreska = mieszadło zakręciło trocinami.</div>
+  <div style="border-left:5px solid var(--dym)"><b>Dym ADC</b>Czujnik dymu – surowa liczba, nie stopnie.</div>
+</div>
+
+</main>
+<footer>
+  Sterownik Pieca C.O. · aplikacja Android 0.31.129 / centrala 3.58.41 · plik: <kbd>docs/wykres-chipy-prosto.html</kbd> (działa bez internetu, można wydrukować).
+</footer>
+</body>
+</html>

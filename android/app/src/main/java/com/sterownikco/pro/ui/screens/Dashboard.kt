@@ -46,6 +46,7 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sterownikco.pro.core.AppModel
+import com.sterownikco.pro.core.ServoPositionAxis
 import com.sterownikco.pro.core.buildTiles
 import com.sterownikco.pro.ui.components.Banner
 import com.sterownikco.pro.ui.components.Hero
@@ -53,6 +54,7 @@ import com.sterownikco.pro.ui.components.QCard
 import com.sterownikco.pro.ui.components.Sect
 import com.sterownikco.pro.ui.components.SysStrip
 import com.sterownikco.pro.ui.components.Trend
+import com.sterownikco.pro.ui.components.NumPickerDialog
 import com.sterownikco.pro.ui.components.UstBtn
 import com.sterownikco.pro.ui.components.anyAlarm
 import com.sterownikco.pro.ui.icons.AppIcon
@@ -70,11 +72,24 @@ import com.sterownikco.pro.ui.components.Tile
 fun Dashboard(m: AppModel) {
     val rev = m.S.rev.intValue // subskrypcja zmian stanu
     val S = m.S
-    val servoMode = m.servoModePresentation().mode
+    val flapPreview = m.servoPositionPreview(ServoPositionAxis.KLAPA)
+    val syberkaPreview = m.servoPositionPreview(ServoPositionAxis.SYBEREK)
+    val pendingServo = when {
+        flapPreview == null -> syberkaPreview?.let { "syberek" to it }
+        syberkaPreview == null -> "klapa" to flapPreview
+        flapPreview.acceptedAtElapsedMs >= syberkaPreview.acceptedAtElapsedMs -> "klapa" to flapPreview
+        else -> "syberek" to syberkaPreview
+    }
+    val servoMode = if (pendingServo != null) 2 else m.servoModePresentation().mode
     val weatherCode = m.weather?.current?.code ?: -1
     val isDay = m.weather?.current?.isDay ?: (!S.night)
-    val art = remember(rev, servoMode, weatherCode, isDay) { S.art(weatherCode, isDay, servoMode) }
-    val tiles = remember(rev, servoMode, weatherCode, isDay, m.weather, m.weatherBusy) { buildTiles(m, weatherCode, isDay) }
+    val art = remember(rev, servoMode, weatherCode, isDay, flapPreview) {
+        val reported = S.art(weatherCode, isDay, servoMode)
+        flapPreview?.let { reported.copy(klapa = it.targetDegrees.toFloat(), klapaKnown = true) } ?: reported
+    }
+    val tiles = remember(rev, servoMode, weatherCode, isDay, m.weather, m.weatherBusy, flapPreview, syberkaPreview, m.outdoorTileSource, m.netFallback) {
+        buildTiles(m, weatherCode, isDay)
+    }
     val orderIndex = m.dashboardWidgetOrder.withIndex().associate { it.value to it.index }
     val selectedTiles = tiles.filter { it.id in m.dashboardWidgets }
         .sortedBy { orderIndex[it.id] ?: Int.MAX_VALUE }
@@ -157,17 +172,32 @@ fun Dashboard(m: AppModel) {
             )
             val servoKnown = servoMode != null
             val flapKnown = S.hasData("klapa") && S.klapa in 0..180
+            val syberkaKnown = S.hasData("syberka") && S.syberka in 0..90
+            // [0.31.68] „AUTO 100%” było mylące — takiej wielkości nie ma. Serwo ma
+            // TRYB (AUTO / RĘCZNY / BEZPIECZNY) i DWIE niezależne pozycje: klapę
+            // (0..180°) i syberek (0..90°). Duża wartość pokazuje więc sam tryb,
+            // a pod nią stoją obie pozycje — wiadomo, czego dotyczy każdy procent.
+            // Kąt z centrali → procent, bo tylko procent jest porównywalny między
+            // dwoma serwami o różnym zakresie.
             val flapLabel = if (flapKnown) "${Math.round(S.klapa * 100.0 / 180.0)}%" else "—"
+            val syberkaLabel = if (syberkaKnown) "${Math.round(S.syberka * 100.0 / 90.0)}%" else "—"
+            val servoStan = when (servoMode) { 1 -> "AUTO"; 2 -> "RĘCZNY"; 3 -> "BEZPIECZNY"; else -> "" }
             QCard(
                 title = "SERWO", icon = "servo",
-                value = if (!servoKnown) "—" else when (servoMode) {
-                    1 -> "AUTO ($flapLabel)"
-                    2 -> "RĘCZNY ($flapLabel)"
-                    3 -> "BEZPIECZNY"
-                    else -> "—"
+                value = when {
+                    pendingServo != null -> "CEL ${pendingServo.second.requestedPercent}%"
+                    !servoKnown -> "—"
+                    else -> servoStan
                 },
-                sub = if (flapKnown) "klapa ${S.klapa}°" else "brak prawidłowego odczytu pozycji",
-                state = if (!servoKnown) "warn" else when (servoMode) { 1 -> "ok"; 2 -> "warn"; 3 -> "err"; else -> "" },
+                sub = when {
+                    pendingServo != null -> "${pendingServo.first} ${pendingServo.second.targetDegrees}° · czekam"
+                    !servoKnown -> "oczekiwanie na stan"
+                    else -> "klapa $flapLabel · syberek $syberkaLabel"
+                },
+                subCompact = true,
+                // AUTO = normalna praca, więc ramka neutralna — tak jak POMPA i MIESZADŁO.
+                // Kolor dopiero gdy coś odbiega: RĘCZNY = żółty, BEZPIECZNY = czerwony.
+                state = if (!servoKnown || pendingServo != null) "warn" else when (servoMode) { 2 -> "warn"; 3 -> "err"; else -> "" },
                 onClick = { m.openSheet("serwo") }
             )
             val mixerKnown = S.hasData("mieszadlo")
@@ -273,57 +303,16 @@ private fun ServoIgnitionButton(m: AppModel) {
 
 @Composable
 private fun BoilerSetpointDialog(m: AppModel, onDismiss: () -> Unit) {
-    var value by remember {
-        mutableStateOf(if (m.S.hasData("tempZadServo")) m.S.tempZadServo.toString() else "")
-    }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    fun submit() {
-        val degrees = value.toIntOrNull()
-        if (degrees == null || degrees !in 0..100) {
-            error = "Wpisz temperaturę od 0 do 100 °C."
-            return
-        }
-        m.commitNum("Temperatura zadana pieca", "tempZadServo", 0, 100, degrees)
+    // [0.31.127] wybór z listy zamiast wpisywania; dotknięcie wartości = wysyłka (bez przycisku „Ustaw”)
+    val current = if (m.S.hasData("tempZadServo")) m.S.tempZadServo else 55
+    NumPickerDialog(
+        name = "Temperatura zadana pieca",
+        desc = "°C — do tej temperatury serwa regulują klapę i syberek",
+        current = current, min = 0, max = 100, step = 1, unitSp = " °C",
+        onDismiss = onDismiss
+    ) { v ->
+        m.commitNum("Temperatura zadana pieca", "tempZadServo", 0, 100, v)
         onDismiss()
-    }
-
-    Dialog(onDismissRequest = onDismiss) {
-        Column(
-            Modifier.fillMaxWidth()
-                .background(Pal.Surface2, RoundedCornerShape(16.dp))
-                .border(1.dp, Pal.BorderStrong, RoundedCornerShape(16.dp))
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Text("Temperatura pieca", style = Txt.sheetTitle)
-            OutlinedTextField(
-                value = value,
-                onValueChange = { input ->
-                    value = input.filter { it.isDigit() }.take(3)
-                    error = null
-                },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                label = { Text("Temperatura zadana (°C)") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { submit() }),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = Pal.Cyan,
-                    unfocusedBorderColor = Pal.Border,
-                    focusedContainerColor = Color(0xFF040911),
-                    unfocusedContainerColor = Color(0xFF040911),
-                    focusedTextColor = Pal.White,
-                    unfocusedTextColor = Pal.White,
-                    cursorColor = Pal.Cyan
-                )
-            )
-            error?.let { Text(it, style = Txt.note.copy(fontSize = 11.sp), color = Pal.Err) }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                UstBtn("Anuluj", onClick = onDismiss, modifier = Modifier.weight(1f))
-                UstBtn("Ustaw", onClick = { submit() }, modifier = Modifier.weight(1f), variant = "primary")
-            }
-        }
     }
 }
 

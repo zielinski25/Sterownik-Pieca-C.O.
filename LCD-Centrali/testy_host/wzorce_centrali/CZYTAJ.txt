@@ -16,7 +16,7 @@ Kto z nich korzysta
 -------------------
 - Testy panelu (../symulator_panelu.cpp, scenariusze wykresy_*): udawana
   centrala odsyla panelowi dokladnie te pliki.
-- Testy centrali (firmware-patch/v3.58.5-panel-wykresy-po-restarcie/tests/):
+- Testy centrali (firmware-patch/archiwum/v3.58.5-panel-wykresy-po-restarcie/tests/):
   przy kazdym uruchomieniu wypisuja te same odpowiedzi od nowa i porownuja je
   z tymi plikami bajt po bajcie.
 Dzieki temu panel jest testowany na tym, co centrala naprawde wysyla. Gdy
@@ -55,7 +55,7 @@ Format (pelny opis: komentarz przy historiaPanelZbudujCsv() w centrali)
 
 Jak odswiezyc (tylko po SWIADOMEJ zmianie formatu odpowiedzi w centrali)
 ------------------------------------------------------------------------
-  cd firmware-patch/v3.58.5-panel-wykresy-po-restarcie/tests
+  cd firmware-patch/archiwum/v3.58.5-panel-wykresy-po-restarcie/tests
   AKTUALIZUJ_WZORCE=1 ./uruchom_testy.sh
   cd ../../../LCD-Centrali/testy_host && ./uruchom_testy.sh
 Nie poprawiaj tych plikow recznie - testy centrali zglosza wtedy roznice.

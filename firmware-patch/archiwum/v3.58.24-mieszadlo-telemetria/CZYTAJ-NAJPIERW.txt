@@ -1,0 +1,45 @@
+FIRMWARE CENTRALI 3.58.24 - co zrobic w 3 krokach (MIESZADLO W TELEMETRII: bit 3 pola state)
+=========================================================================================
+Zmienia sie JEDEN plik: src/main_centrala.cpp
+Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h. Biblioteki i platformio.ini: BEZ ZMIAN
+(platformio.ini CENTRALI: env esp32-s3-n16r8!).
+
+Ta paczka = 3.58.23 (wgrana, dziala od 28.11) + JEDNA RZECZ: probka minutowa do Firebase dostaje
+bit 3 pola "state" = mieszadlo. Bit jest ustawiony, gdy przekaznik mieszadla jest zalaczony w chwili
+probki ALBO byl zalaczony od poprzedniej probki (zatrzask) - dzieki temu 30-sekundowy cykl ON przy
+probce co 60 s zawsze trafia na wykres (bez zatrzasku lapalby sie losowo co druga). Patch wzgledem
+3.58.23: 8 hunkow, 13 linii kodu (+ komentarze). Dzialanie pieca, pompy, serw, mieszadla, DHT22, WWW,
+LCD: BEZ ZMIAN. Bity 0 (pompa), 1 (alarm dymu), 2 (czujnik dymu) i ABI probki 80 B: BEZ ZMIAN.
+
+Aplikacja Android 0.31.112 rysuje mieszadlo na wykresie POMPA (zolta linia obok zielonej pompy).
+Bez tej wersji centrali aplikacja pokaze mieszadlo tylko "na zywo" (ze statusu, gdy jest otwarta),
+a w historii z chmury mieszadlo bedzie zawsze STOI.
+
+KROK 1 - WGRANIE
+----------------
+  1. Kopia zapasowa: Documents\PlatformIO\sterownik-co-esp32\src\main_centrala.cpp -> main_centrala-3.58.23.cpp.bak
+  2. Podmien src\main_centrala.cpp na plik z tej paczki (SHA-256 zaczyna sie od c188528e, pelna w SHA256SUMS.txt):
+       powershell: Get-FileHash "$env:USERPROFILE\Documents\PlatformIO\sterownik-co-esp32\src\main_centrala.cpp" -Algorithm SHA256
+  3. PlatformIO: Build + Upload (env esp32-s3-n16r8) albo OTA jak dotad.
+  Albo patch: main_centrala-v3.58.23-do-v3.58.24.patch (-p1) na plik 3.58.23 (SHA 16883587...).
+
+KROK 2 - PO 5 MINUTACH
+----------------------
+  /version  -> "Obecna wersja: v3.58.24"
+  Firebase: w nowych rekordach /piec/telemetry/1m/v1/... pole "state" ma wartosc 8 lub 9 (9 = pompa+mieszadlo),
+  gdy mieszadlo pracowalo w ostatniej minucie. Przy piecu < 55 C mieszadlo nie rusza (patrz nizej), wiec
+  state = 0/1 to normalne.
+  Aplikacja 0.31.112: Wykresy -> POMPA -> seria "Mieszadlo" (zolta).
+
+KROK 3 - GDYBY COS
+------------------
+  Przywroc main_centrala-3.58.23.cpp.bak i wgraj. Nic w NVS sie nie zmienia.
+
+KIEDY MIESZADLO W OGOLE RUSZA (automatyka, bez zmian od wczesniejszych wersji)
+------------------------------------------------------------------------------
+  1. "Automatyka wlaczona" (mieszadloWlaczony) = TAK. Wlacza sie SAMA, gdy swiezy odczyt temperatury
+     trocin > 30 C; reczne wylaczenie trzyma, az trociny ostygna <= 30 C.
+  2. Brak recznego override (Wymus WL / Wymus WYL z aplikacji lub WWW - trwa 60 min, "Auto" konczy od razu).
+  3. Piec (t_ogrz) >= 55 C  ALBO  aktywny tryb Rozpalanie.  <-- przy 43,5 C mieszadlo NIE RUSZY.
+  4. Dopiero gdy 1-3 sa spelnione, liczy sie "Czas OFF" (domyslnie 10 min) - liczony OD NOWA od chwili,
+     gdy warunki zaczely byc spelnione. Po nim przekaznik ON na "Czas ON" (domyslnie 30 s), potem znow OFF.

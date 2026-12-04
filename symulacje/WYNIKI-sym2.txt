@@ -1,0 +1,199 @@
+wariant                                       | obiekt  | scen. | |e| | std | ±2% | max+ | max- | ruchy/h
+A dzis 3.58.41 (kp.08 ki.004 wyprz30*u D1)    | tauF 8  | noc   | 1.57| 1.99|  79 | +5.0 | -2.7 |  8.4
+A dzis 3.58.41 (kp.08 ki.004 wyprz30*u D1)    | tauF 8  | dzien | 4.56| 2.87|  25 | +2.1 | -8.4 |  8.7
+A dzis 3.58.41 (kp.08 ki.004 wyprz30*u D1)    | tauF 8  | zasyp | 1.71| 2.18|  75 | +5.7 | -2.5 |  8.1
+A dzis 3.58.41 (kp.08 ki.004 wyprz30*u D1)    | tauF 25 | noc   | 1.32| 1.55|  77 | +3.6 | -2.6 |  7.8
+A dzis 3.58.41 (kp.08 ki.004 wyprz30*u D1)    | tauF 25 | dzien | 5.25| 2.45|   7 | +0.1 | -9.3 |  8.3
+A dzis 3.58.41 (kp.08 ki.004 wyprz30*u D1)    | tauF 25 | zasyp | 1.91| 2.19|  66 | +5.7 | -2.5 |  7.8
+A dzis 3.58.41 (kp.08 ki.004 wyprz30*u D1)    | tauF 40 | noc   | 2.02| 2.15|  62 | +5.7 | -2.6 |  8.4
+A dzis 3.58.41 (kp.08 ki.004 wyprz30*u D1)    | tauF 40 | dzien | 5.69| 2.87|   7 | +0.4 | -10.6 |  8.4
+A dzis 3.58.41 (kp.08 ki.004 wyprz30*u D1)    | tauF 40 | zasyp | 2.95| 3.05|  53 | +8.7 | -2.2 |  8.3
+   SREDNIA A                                  |         |       | 3.00| 2.37|  50 | +4.1 | -4.8 |  8.2
+
+B A + wyprz 0 (Tpred=Tf)                      | tauF 8  | noc   | 2.18| 2.52|  51 | +5.6 | -3.4 |  7.9
+B A + wyprz 0 (Tpred=Tf)                      | tauF 8  | dzien | 4.73| 3.58|  29 | +3.9 | -8.6 |  8.7
+B A + wyprz 0 (Tpred=Tf)                      | tauF 8  | zasyp | 2.56| 2.91|  46 | +6.9 | -3.4 |  7.7
+B A + wyprz 0 (Tpred=Tf)                      | tauF 25 | noc   | 2.44| 2.76|  46 | +5.9 | -3.9 |  8.4
+B A + wyprz 0 (Tpred=Tf)                      | tauF 25 | dzien | 5.60| 3.03|   9 | +1.2 | -9.9 | 10.2
+B A + wyprz 0 (Tpred=Tf)                      | tauF 25 | zasyp | 3.44| 3.77|  38 | +9.5 | -4.0 |  8.0
+B A + wyprz 0 (Tpred=Tf)                      | tauF 40 | noc   | 3.26| 3.45|  33 | +7.9 | -4.1 |  8.2
+B A + wyprz 0 (Tpred=Tf)                      | tauF 40 | dzien | 6.01| 3.49|   8 | +1.6 | -11.0 |  9.7
+B A + wyprz 0 (Tpred=Tf)                      | tauF 40 | zasyp | 4.44| 4.51|  30 | +11.5 | -4.3 |  8.1
+   SREDNIA B                                  |         |       | 3.85| 3.33|  32 | +6.0 | -5.8 |  8.5
+
+C B + D 0 (bez poprawki czujnika)             | tauF 8  | noc   | 2.15| 2.51|  52 | +5.7 | -3.4 |  7.3
+C B + D 0 (bez poprawki czujnika)             | tauF 8  | dzien | 4.73| 3.62|  29 | +4.0 | -8.6 |  8.4
+C B + D 0 (bez poprawki czujnika)             | tauF 8  | zasyp | 2.54| 2.90|  46 | +6.8 | -3.4 |  7.6
+C B + D 0 (bez poprawki czujnika)             | tauF 25 | noc   | 2.44| 2.75|  44 | +5.9 | -3.8 |  8.3
+C B + D 0 (bez poprawki czujnika)             | tauF 25 | dzien | 5.59| 3.03|   9 | +1.2 | -9.8 |  9.9
+C B + D 0 (bez poprawki czujnika)             | tauF 25 | zasyp | 3.38| 3.71|  38 | +9.2 | -4.0 |  8.0
+C B + D 0 (bez poprawki czujnika)             | tauF 40 | noc   | 3.22| 3.40|  34 | +7.9 | -4.0 |  7.9
+C B + D 0 (bez poprawki czujnika)             | tauF 40 | dzien | 5.99| 3.50|   9 | +1.6 | -10.9 |  9.8
+C B + D 0 (bez poprawki czujnika)             | tauF 40 | zasyp | 4.43| 4.47|  30 | +11.3 | -4.3 |  8.2
+   SREDNIA C                                  |         |       | 3.83| 3.32|  32 | +6.0 | -5.8 |  8.4
+
+D C + ki .002                                 | tauF 8  | noc   | 2.25| 2.65|  55 | +5.6 | -3.9 |  6.2
+D C + ki .002                                 | tauF 8  | dzien | 5.03| 3.84|  25 | +4.7 | -8.9 |  7.7
+D C + ki .002                                 | tauF 8  | zasyp | 2.40| 2.78|  50 | +6.3 | -3.8 |  6.4
+D C + ki .002                                 | tauF 25 | noc   | 2.25| 2.58|  50 | +5.2 | -4.0 |  6.4
+D C + ki .002                                 | tauF 25 | dzien | 5.55| 2.99|  10 | +1.0 | -10.0 |  9.0
+D C + ki .002                                 | tauF 25 | zasyp | 3.01| 3.37|  41 | +8.3 | -3.9 |  6.6
+D C + ki .002                                 | tauF 40 | noc   | 2.88| 3.16|  39 | +7.1 | -4.0 |  6.9
+D C + ki .002                                 | tauF 40 | dzien | 5.97| 3.45|   9 | +1.4 | -11.2 |  9.1
+D C + ki .002                                 | tauF 40 | zasyp | 3.94| 4.11|  35 | +10.7 | -3.9 |  6.5
+   SREDNIA D                                  |         |       | 3.70| 3.22|  35 | +5.6 | -6.0 |  7.2
+
+E C + ki .001                                 | tauF 8  | noc   | 2.12| 2.47|  57 | +5.1 | -3.6 |  5.0
+E C + ki .001                                 | tauF 8  | dzien | 5.32| 3.86|  20 | +4.2 | -9.2 |  6.5
+E C + ki .001                                 | tauF 8  | zasyp | 2.27| 2.63|  52 | +5.5 | -3.7 |  5.2
+E C + ki .001                                 | tauF 25 | noc   | 1.97| 2.31|  60 | +4.6 | -3.8 |  5.2
+E C + ki .001                                 | tauF 25 | dzien | 5.58| 2.88|   9 | +0.4 | -10.3 |  7.1
+E C + ki .001                                 | tauF 25 | zasyp | 2.47| 2.80|  52 | +6.8 | -3.6 |  5.3
+E C + ki .001                                 | tauF 40 | noc   | 2.64| 2.85|  44 | +6.3 | -3.8 |  5.9
+E C + ki .001                                 | tauF 40 | dzien | 6.00| 3.31|   9 | +0.9 | -11.4 |  7.3
+E C + ki .001                                 | tauF 40 | zasyp | 3.50| 3.57|  37 | +9.4 | -3.3 |  5.7
+   SREDNIA E                                  |         |       | 3.54| 2.96|  38 | +4.8 | -5.9 |  5.9
+
+F C + ki .001 kp .06                          | tauF 8  | noc   | 2.41| 2.83|  54 | +5.4 | -4.1 |  4.8
+F C + ki .001 kp .06                          | tauF 8  | dzien | 5.68| 4.41|  19 | +5.6 | -9.5 |  6.9
+F C + ki .001 kp .06                          | tauF 8  | zasyp | 2.59| 3.01|  49 | +6.2 | -4.1 |  4.7
+F C + ki .001 kp .06                          | tauF 25 | noc   | 2.27| 2.72|  52 | +5.0 | -4.2 |  4.4
+F C + ki .001 kp .06                          | tauF 25 | dzien | 5.66| 3.15|  10 | +0.9 | -10.6 |  7.7
+F C + ki .001 kp .06                          | tauF 25 | zasyp | 2.85| 3.28|  43 | +7.3 | -4.4 |  5.1
+F C + ki .001 kp .06                          | tauF 40 | noc   | 2.89| 3.27|  42 | +6.7 | -4.4 |  5.3
+F C + ki .001 kp .06                          | tauF 40 | dzien | 6.06| 3.61|  10 | +1.5 | -11.7 |  7.7
+F C + ki .001 kp .06                          | tauF 40 | zasyp | 3.69| 3.97|  37 | +9.7 | -4.2 |  5.6
+   SREDNIA F                                  |         |       | 3.79| 3.36|  35 | +5.4 | -6.4 |  5.8
+
+G C + ki .001 kp .12                          | tauF 8  | noc   | 1.96| 2.17|  68 | +5.2 | -2.8 |  5.5
+G C + ki .001 kp .12                          | tauF 8  | dzien | 5.04| 3.09|  23 | +2.0 | -9.1 |  6.0
+G C + ki .001 kp .12                          | tauF 8  | zasyp | 1.97| 2.21|  68 | +5.0 | -2.8 |  6.1
+G C + ki .001 kp .12                          | tauF 25 | noc   | 1.55| 1.75|  72 | +4.1 | -2.9 |  5.6
+G C + ki .001 kp .12                          | tauF 25 | dzien | 5.77| 2.45|   7 | -0.6 | -10.0 |  6.8
+G C + ki .001 kp .12                          | tauF 25 | zasyp | 2.05| 2.19|  62 | +6.1 | -2.3 |  5.5
+G C + ki .001 kp .12                          | tauF 40 | noc   | 2.39| 2.32|  50 | +6.2 | -2.6 |  6.5
+G C + ki .001 kp .12                          | tauF 40 | dzien | 6.25| 2.80|   6 | -0.4 | -11.0 |  6.4
+G C + ki .001 kp .12                          | tauF 40 | zasyp | 3.34| 2.93|  38 | +9.0 | -1.7 |  6.2
+   SREDNIA G                                  |         |       | 3.37| 2.43|  44 | +4.1 | -5.0 |  6.1
+
+H C + ki .0005 kp .08                         | tauF 8  | noc   | 2.23| 2.45|  57 | +5.3 | -3.3 |  4.3
+H C + ki .0005 kp .08                         | tauF 8  | dzien | 6.02| 3.52|  16 | +1.8 | -10.3 |  4.9
+H C + ki .0005 kp .08                         | tauF 8  | zasyp | 2.28| 2.51|  55 | +5.0 | -3.7 |  4.5
+H C + ki .0005 kp .08                         | tauF 25 | noc   | 1.77| 2.09|  62 | +4.1 | -3.5 |  4.0
+H C + ki .0005 kp .08                         | tauF 25 | dzien | 6.33| 2.71|   6 | -0.9 | -11.0 |  5.2
+H C + ki .0005 kp .08                         | tauF 25 | zasyp | 2.18| 2.44|  57 | +5.8 | -3.2 |  4.3
+H C + ki .0005 kp .08                         | tauF 40 | noc   | 2.51| 2.60|  50 | +5.9 | -3.4 |  5.0
+H C + ki .0005 kp .08                         | tauF 40 | dzien | 6.59| 3.07|   7 | -0.3 | -11.8 |  5.3
+H C + ki .0005 kp .08                         | tauF 40 | zasyp | 3.38| 3.16|  38 | +8.8 | -2.6 |  5.5
+   SREDNIA H                                  |         |       | 3.70| 2.73|  39 | +3.9 | -5.9 |  4.8
+
+I E + alpha .2                                | tauF 8  | noc   | 2.27| 2.61|  54 | +5.4 | -3.7 |  4.9
+I E + alpha .2                                | tauF 8  | dzien | 5.45| 4.09|  20 | +4.9 | -9.2 |  6.4
+I E + alpha .2                                | tauF 8  | zasyp | 2.39| 2.73|  50 | +5.8 | -3.8 |  5.5
+I E + alpha .2                                | tauF 25 | noc   | 2.12| 2.48|  57 | +4.9 | -4.0 |  5.0
+I E + alpha .2                                | tauF 25 | dzien | 5.66| 2.98|   9 | +0.6 | -10.5 |  7.1
+I E + alpha .2                                | tauF 25 | zasyp | 2.68| 3.01|  46 | +7.3 | -3.7 |  5.2
+I E + alpha .2                                | tauF 40 | noc   | 2.81| 3.02|  39 | +6.6 | -3.9 |  5.7
+I E + alpha .2                                | tauF 40 | dzien | 6.08| 3.43|   9 | +1.1 | -11.5 |  7.1
+I E + alpha .2                                | tauF 40 | zasyp | 3.71| 3.74|  35 | +9.9 | -3.4 |  5.8
+   SREDNIA I                                  |         |       | 3.69| 3.12|  35 | +5.2 | -6.0 |  5.9
+
+J E + odstep 10                               | tauF 8  | noc   | 2.27| 2.62|  56 | +5.5 | -3.5 |  3.8
+J E + odstep 10                               | tauF 8  | dzien | 5.54| 4.14|  18 | +5.1 | -9.2 |  4.7
+J E + odstep 10                               | tauF 8  | zasyp | 2.44| 2.81|  51 | +6.2 | -3.6 |  3.9
+J E + odstep 10                               | tauF 25 | noc   | 2.08| 2.42|  57 | +4.9 | -3.8 |  4.0
+J E + odstep 10                               | tauF 25 | dzien | 5.68| 2.95|   9 | +0.5 | -10.5 |  4.8
+J E + odstep 10                               | tauF 25 | zasyp | 2.64| 3.00|  49 | +7.5 | -3.6 |  3.9
+J E + odstep 10                               | tauF 40 | noc   | 2.77| 2.97|  41 | +6.7 | -3.8 |  4.3
+J E + odstep 10                               | tauF 40 | dzien | 6.10| 3.40|   8 | +1.0 | -11.7 |  4.6
+J E + odstep 10                               | tauF 40 | zasyp | 3.74| 3.74|  35 | +10.2 | -3.3 |  4.4
+   SREDNIA J                                  |         |       | 3.70| 3.12|  36 | +5.3 | -5.9 |  4.3
+
+K A + ki .001 (wyprz zostaje)                 | tauF 8  | noc   | 1.86| 2.17|  70 | +5.3 | -2.7 |  6.4
+K A + ki .001 (wyprz zostaje)                 | tauF 8  | dzien | 5.24| 3.11|  21 | +1.7 | -9.2 |  6.4
+K A + ki .001 (wyprz zostaje)                 | tauF 8  | zasyp | 1.97| 2.28|  68 | +5.3 | -2.8 |  6.4
+K A + ki .001 (wyprz zostaje)                 | tauF 25 | noc   | 1.43| 1.69|  74 | +3.8 | -2.7 |  6.0
+K A + ki .001 (wyprz zostaje)                 | tauF 25 | dzien | 5.85| 2.44|   7 | -1.0 | -10.1 |  6.8
+K A + ki .001 (wyprz zostaje)                 | tauF 25 | zasyp | 1.84| 2.12|  66 | +5.6 | -2.5 |  6.2
+K A + ki .001 (wyprz zostaje)                 | tauF 40 | noc   | 2.14| 2.20|  61 | +5.6 | -2.5 |  6.8
+K A + ki .001 (wyprz zostaje)                 | tauF 40 | dzien | 6.33| 2.79|   6 | -0.8 | -11.3 |  6.6
+K A + ki .001 (wyprz zostaje)                 | tauF 40 | zasyp | 2.95| 2.86|  46 | +8.4 | -1.9 |  6.8
+   SREDNIA K                                  |         |       | 3.29| 2.41|  47 | +3.8 | -5.1 |  6.5
+
+L A + ki .002 (wyprz zostaje)                 | tauF 8  | noc   | 1.72| 2.13|  74 | +5.1 | -2.7 |  6.7
+L A + ki .002 (wyprz zostaje)                 | tauF 8  | dzien | 4.83| 3.12|  22 | +2.5 | -8.7 |  7.3
+L A + ki .002 (wyprz zostaje)                 | tauF 8  | zasyp | 1.86| 2.25|  70 | +5.5 | -2.7 |  7.1
+L A + ki .002 (wyprz zostaje)                 | tauF 25 | noc   | 1.39| 1.65|  74 | +3.8 | -2.8 |  7.1
+L A + ki .002 (wyprz zostaje)                 | tauF 25 | dzien | 5.38| 2.48|   8 | -0.2 | -9.6 |  7.6
+L A + ki .002 (wyprz zostaje)                 | tauF 25 | zasyp | 1.96| 2.28|  64 | +6.0 | -2.7 |  6.9
+L A + ki .002 (wyprz zostaje)                 | tauF 40 | noc   | 2.06| 2.17|  60 | +5.7 | -2.7 |  7.9
+L A + ki .002 (wyprz zostaje)                 | tauF 40 | dzien | 5.82| 2.91|   7 | +0.2 | -10.8 |  7.5
+L A + ki .002 (wyprz zostaje)                 | tauF 40 | zasyp | 3.02| 3.05|  47 | +8.9 | -2.1 |  7.7
+   SREDNIA L                                  |         |       | 3.12| 2.45|  47 | +4.2 | -5.0 |  7.3
+
+M K + D 0                                     | tauF 8  | noc   | 1.89| 2.17|  71 | +5.4 | -2.6 |  6.1
+M K + D 0                                     | tauF 8  | dzien | 5.22| 3.14|  21 | +1.9 | -9.1 |  6.3
+M K + D 0                                     | tauF 8  | zasyp | 2.00| 2.29|  67 | +5.4 | -2.8 |  6.2
+M K + D 0                                     | tauF 25 | noc   | 1.44| 1.69|  74 | +3.9 | -2.7 |  5.9
+M K + D 0                                     | tauF 25 | dzien | 5.80| 2.43|   7 | -0.9 | -10.0 |  6.8
+M K + D 0                                     | tauF 25 | zasyp | 1.89| 2.16|  65 | +5.7 | -2.6 |  6.1
+M K + D 0                                     | tauF 40 | noc   | 2.14| 2.17|  60 | +5.6 | -2.5 |  6.7
+M K + D 0                                     | tauF 40 | dzien | 6.31| 2.79|   7 | -0.8 | -11.2 |  6.8
+M K + D 0                                     | tauF 40 | zasyp | 2.99| 2.87|  45 | +8.5 | -1.9 |  6.9
+   SREDNIA M                                  |         |       | 3.30| 2.41|  46 | +3.9 | -5.0 |  6.4
+
+N M + kp .12                                  | tauF 8  | noc   | 2.29| 2.15|  67 | +6.0 | -1.6 |  7.8
+N M + kp .12                                  | tauF 8  | dzien | 5.48| 2.74|  17 | +0.2 | -9.2 |  6.8
+N M + kp .12                                  | tauF 8  | zasyp | 2.16| 2.14|  66 | +5.8 | -1.6 |  7.7
+N M + kp .12                                  | tauF 25 | noc   | 1.37| 1.41|  76 | +3.7 | -2.0 |  7.8
+N M + kp .12                                  | tauF 25 | dzien | 6.59| 2.08|   4 | -2.3 | -10.2 |  7.3
+N M + kp .12                                  | tauF 25 | zasyp | 1.82| 1.81|  65 | +5.4 | -1.7 |  7.5
+N M + kp .12                                  | tauF 40 | noc   | 2.24| 1.89|  60 | +5.5 | -1.5 |  8.1
+N M + kp .12                                  | tauF 40 | dzien | 7.13| 2.45|   4 | -2.4 | -11.5 |  7.2
+N M + kp .12                                  | tauF 40 | zasyp | 3.34| 2.52|  38 | +8.3 | -1.2 |  7.8
+   SREDNIA N                                  |         |       | 3.60| 2.13|  44 | +3.3 | -4.5 |  7.6
+
+O A + wyprz 10 staly, ki .001, D 0            | tauF 8  | noc   | 2.13| 2.45|  63 | +5.6 | -3.1 |  5.1
+O A + wyprz 10 staly, ki .001, D 0            | tauF 8  | dzien | 5.07| 3.41|  22 | +2.8 | -9.1 |  6.2
+O A + wyprz 10 staly, ki .001, D 0            | tauF 8  | zasyp | 2.17| 2.48|  63 | +5.5 | -3.1 |  5.4
+O A + wyprz 10 staly, ki .001, D 0            | tauF 25 | noc   | 1.60| 1.89|  70 | +4.0 | -3.2 |  5.4
+O A + wyprz 10 staly, ki .001, D 0            | tauF 25 | dzien | 5.53| 2.67|   8 | +0.1 | -10.0 |  7.0
+O A + wyprz 10 staly, ki .001, D 0            | tauF 25 | zasyp | 2.07| 2.35|  58 | +5.9 | -3.0 |  5.2
+O A + wyprz 10 staly, ki .001, D 0            | tauF 40 | noc   | 2.33| 2.46|  53 | +5.8 | -3.1 |  6.1
+O A + wyprz 10 staly, ki .001, D 0            | tauF 40 | dzien | 5.97| 3.05|   7 | +0.4 | -11.1 |  6.6
+O A + wyprz 10 staly, ki .001, D 0            | tauF 40 | zasyp | 3.13| 3.13|  42 | +8.6 | -2.7 |  6.2
+   SREDNIA O                                  |         |       | 3.33| 2.65|  43 | +4.3 | -5.4 |  5.9
+
+P M + alpha 1/21 (jak srednia z cyklu)        | tauF 8  | noc   | 2.27| 2.47|  51 | +5.5 | -3.3 |  5.4
+P M + alpha 1/21 (jak srednia z cyklu)        | tauF 8  | dzien | 5.45| 3.98|  19 | +4.8 | -9.1 |  6.2
+P M + alpha 1/21 (jak srednia z cyklu)        | tauF 8  | zasyp | 2.46| 2.64|  52 | +6.2 | -3.2 |  5.9
+P M + alpha 1/21 (jak srednia z cyklu)        | tauF 25 | noc   | 2.28| 2.52|  50 | +5.7 | -3.7 |  6.1
+P M + alpha 1/21 (jak srednia z cyklu)        | tauF 25 | dzien | 5.76| 2.79|   7 | +0.1 | -10.3 |  5.4
+P M + alpha 1/21 (jak srednia z cyklu)        | tauF 25 | zasyp | 3.00| 3.16|  43 | +8.6 | -3.1 |  6.6
+P M + alpha 1/21 (jak srednia z cyklu)        | tauF 40 | noc   | 3.14| 3.11|  35 | +7.6 | -3.7 |  6.7
+P M + alpha 1/21 (jak srednia z cyklu)        | tauF 40 | dzien | 6.27| 3.22|   7 | +0.5 | -11.5 |  5.2
+P M + alpha 1/21 (jak srednia z cyklu)        | tauF 40 | zasyp | 4.16| 3.78|  32 | +11.1 | -2.5 |  6.8
+   SREDNIA P                                  |         |       | 3.87| 3.07|  33 | +5.6 | -5.6 |  6.0
+
+R A + kp .04 (tylko kp)                       | tauF 8  | noc   | 1.85| 2.17|  65 | +5.2 | -3.0 |  7.9
+R A + kp .04 (tylko kp)                       | tauF 8  | dzien | 4.82| 3.30|  22 | +3.2 | -8.4 |  8.6
+R A + kp .04 (tylko kp)                       | tauF 8  | zasyp | 2.06| 2.40|  60 | +5.8 | -2.9 |  7.7
+R A + kp .04 (tylko kp)                       | tauF 25 | noc   | 2.00| 2.31|  53 | +5.0 | -3.4 |  8.5
+R A + kp .04 (tylko kp)                       | tauF 25 | dzien | 5.43| 2.72|   9 | +0.6 | -9.6 |  8.8
+R A + kp .04 (tylko kp)                       | tauF 25 | zasyp | 2.74| 3.16|  46 | +7.8 | -3.3 |  8.5
+R A + kp .04 (tylko kp)                       | tauF 40 | noc   | 2.73| 3.04|  45 | +7.0 | -3.7 |  8.5
+R A + kp .04 (tylko kp)                       | tauF 40 | dzien | 5.89| 3.20|   9 | +1.0 | -10.9 |  8.9
+R A + kp .04 (tylko kp)                       | tauF 40 | zasyp | 3.70| 3.97|  40 | +10.1 | -3.6 |  8.4
+   SREDNIA R                                  |         |       | 3.47| 2.92|  39 | +5.1 | -5.4 |  8.4
+
+S A + ki .002 kp .06                          | tauF 8  | noc   | 1.89| 2.31|  67 | +5.2 | -3.2 |  6.4
+S A + ki .002 kp .06                          | tauF 8  | dzien | 4.99| 3.42|  19 | +3.4 | -8.7 |  7.8
+S A + ki .002 kp .06                          | tauF 8  | zasyp | 2.07| 2.46|  64 | +5.7 | -3.2 |  6.9
+S A + ki .002 kp .06                          | tauF 25 | noc   | 1.72| 2.01|  66 | +4.4 | -3.5 |  6.6
+S A + ki .002 kp .06                          | tauF 25 | dzien | 5.32| 2.60|   8 | +0.2 | -9.6 |  7.7
+S A + ki .002 kp .06                          | tauF 25 | zasyp | 2.39| 2.76|  55 | +7.0 | -3.3 |  7.2
+S A + ki .002 kp .06                          | tauF 40 | noc   | 2.39| 2.65|  52 | +6.5 | -3.5 |  7.5
+S A + ki .002 kp .06                          | tauF 40 | dzien | 5.80| 3.06|   9 | +0.6 | -10.9 |  7.7
+S A + ki .002 kp .06                          | tauF 40 | zasyp | 3.33| 3.51|  43 | +9.7 | -3.1 |  7.8
+   SREDNIA S                                  |         |       | 3.32| 2.75|  43 | +4.7 | -5.4 |  7.3
+

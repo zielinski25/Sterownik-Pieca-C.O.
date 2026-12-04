@@ -1,0 +1,44 @@
+FIRMWARE CENTRALI 3.58.26 - co zrobic w 3 krokach (WWW: IKONA TROCINIAKA - kociol z lejem na trociny)
+====================================================================================================
+Zmienia sie JEDEN plik: src/main_centrala.cpp
+Plikow .h NIE ruszaj. NIE nadpisuj src\secrets.h. Biblioteki i platformio.ini: BEZ ZMIAN
+(platformio.ini CENTRALI: env esp32-s3-n16r8!).
+
+Ta paczka = 3.58.25 (mieszadlo wg trocin > 35 C + telemetria mieszadla) + NOWA IKONA TROCINIAKA na
+stronie WWW. Zero zmian w sterowaniu - poza HTML plik jest bajt w bajt taki sam jak 3.58.25 (test B).
+Na centrali jest 3.58.23 -> wgraj od razu 3.58.26 (zawiera 3.58.24 i 3.58.25).
+
+CO SIE ZMIENIA
+--------------
+  - Nowa ilustracja ILU.trociny: korpus i drzwiczki jak kafelek "Piec C.O.", a nad nim trapezowy lej
+    (zasobnik) wypelniony trocinami. Plomien i poswiata wg temperatury trocin: brak odczytu = zgaszony,
+    <= 30 C slaby, 30-35 C sredni, > 35 C pelny z iskrami (prog pracy mieszadla), > 50 C ciemniejszy.
+    Podglad: WYNIKI\podglad-ikony.png (od lewej: Piec C.O. dla porownania, trociniak 20 / 40 / 60 C).
+  - Ustawienia -> czujnik "Temperatura podajnika / trocin": ta ikona zamiast emoji drewienka.
+    (Na pulpicie WWW nie ma kafelka trocin - jest tylko w aplikacji; tam ikona to Android 0.31.115.)
+  - Patch wzgledem 3.58.25: 4 hunki, tylko HTML/JS + naglowek + numer wersji.
+
+KROK 1 - WGRANIE
+----------------
+  1. Kopia zapasowa: Documents\PlatformIO\sterownik-co-esp32\src\main_centrala.cpp -> main_centrala-3.58.23.cpp.bak
+  2. Podmien src\main_centrala.cpp na plik z tej paczki (SHA-256 zaczyna sie od 19f546c3, pelna w SHA256SUMS.txt):
+       powershell: Get-FileHash "$env:USERPROFILE\Documents\PlatformIO\sterownik-co-esp32\src\main_centrala.cpp" -Algorithm SHA256
+  3. PlatformIO: Build + Upload (env esp32-s3-n16r8) albo OTA jak dotad.
+  Albo patch: main_centrala-v3.58.25-do-v3.58.26.patch (-p1) na plik 3.58.25 (SHA 07550ac6...).
+
+KROK 2 - PO 5 MINUTACH
+----------------------
+  /version -> "Obecna wersja: v3.58.26"
+  WWW http://192.168.100.151 -> Ustawienia -> czujniki -> "Temperatura podajnika / trocin": kociol z lejem.
+  (Przegladarka moze trzymac stara strone w pamieci - Ctrl+F5.)
+  Mieszadlo: jak w 3.58.25 (trociny > 35 C, /logi tag=MIESZADLO zdarzenie=warunek_trociny).
+
+KROK 3 - GDYBY COS
+------------------
+  Przywroc main_centrala-3.58.23.cpp.bak i wgraj. Nic w NVS sie nie zmienia.
+
+TESTY NA PC (Linux / WSL, wymaga node): tests/uruchom_testy.sh -> WYNIKI/testy-pc.txt (WSZYSTKO OK):
+  A. caly <script> WWW przechodzi node --check; IIFE ILU uruchomione w node - 31 sprawdzen ILU.trociny
+     (lej, korpus jak Piec C.O., plomien wg temperatury, domkniecia tagow, klucze, ico 22 px, ILU.ogrz bez zmian),
+  B. wersja/naglowek, czujnik z fallbackiem na emoji, 3.58.25 + patch = ten plik, poza HTML plik identyczny,
+  C. testy paczek 3.58.25 / 3.58.24 / 3.58.23 na tym pliku (warunek trocin 19/19, bit mieszadla 11/11, DHT 100 %).

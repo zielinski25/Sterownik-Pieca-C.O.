@@ -1,0 +1,75 @@
+--- a/src/main_centrala.cpp
++++ b/src/main_centrala.cpp
+@@ -1,3 +1,16 @@
++// FIRMWARE_VERSION v3.58.25 -> v3.58.26 (2026-11-30) — WWW: IKONA TROCINIAKA (kocioł z lejem na trociny).
++//
++// [v3.58.26 IKONA-TROCINIAK] — 2026-11-30
++// Tylko strona WWW (HTML w PROGMEM), zero zmian w sterowaniu:
++//   - nowa ilustracja ILU.trociny — korpus i drzwiczki jak Piec C.O. (ILU.ogrz),
++//     nad nim trapezowy lej (zasobnik) wypełniony trocinami; płomień i poświata
++//     zależą od t_trociny (≤30 °C słabo, 30–35 °C średnio, >35 °C pełny = próg
++//     pracy mieszadła z 3.58.25); klucz odświeżania troc_cold/warm/work/hot;
++//   - Ustawienia → czujnik „Temperatura podajnika / trocin” ma tę ikonę zamiast
++//     emoji 🪵 (ALL_SENSORS.ico = ILU.trociny.ico()); w aplikacji Android
++//     0.31.115 ten sam rysunek jest na kafelku „Temperatura trocin”.
++// Bez zmian: mieszadło (3.58.25), telemetria (3.58.24), pompa, serwa, DHT22, LCD.
++//
+ // FIRMWARE_VERSION v3.58.24 -> v3.58.25 (2026-11-30) — MIESZADŁO: WARUNEK PRACY = TROCINY > 35 °C (zamiast piec ≥ 55 °C).
+ //
+ // [v3.58.25 MIESZADLO-TROCINY-PRACA] — 2026-11-30
+@@ -7042,7 +7055,7 @@
+ // falszywie; tutaj celowo stala kompilacyjna, zeby tego uniknac).
+ // v1.1.0: system logow FS (log_krytyczny.txt, logCircularTrimA, priorytet
+ // log_a/log_b) + interlock AUTO — pelny opis w CHANGELOG na samej gorze pliku.
+-static const char* FIRMWARE_VERSION = "v3.58.25";
++static const char* FIRMWARE_VERSION = "v3.58.26";
+ 
+ // ════════════════════════════════════════════════════════
+ // [PUNKT 6 — Telegram] Bot statusu/sterowania, wzorowany na architekturze
+@@ -12223,6 +12236,37 @@
+   };
+ 
+   // ═══════════════════════════════════════════════════════════════════════════
++  // 2b. TROCINIAK — kocioł jak Piec C.O. + lej na trociny u góry  [v3.58.26 IKONA-TROCINIAK]
++  // ═══════════════════════════════════════════════════════════════════════════
++  ILU.trociny = {
++    svg: s => {
++      const t = (s && typeof s.t_trociny === 'number') ? s.t_trociny : NaN;
++      const known = Number.isFinite(t);
++      const flameOp = !known ? '0' : t <= 30 ? '.25' : t <= 35 ? '.6' : '1';
++      const flameColor = !known ? '#64748b' : t > 50 ? '#ea580c' : '#fb923c';
++      return '<svg viewBox="0 0 24 24" fill="none" xmlns="' + NS + '">'
++        + '<circle class="piec-glow" cx="12" cy="15" r="8.5" fill="url(#gl-ember)" opacity="' + flameOp + '"/>'
++        + '<path d="M5.2 2.6h13.6l-3.4 5.2H8.6Z" fill="#1e293b" stroke="#475569" stroke-width="1.1" stroke-linejoin="round"/>'
++        + '<path d="M7.3 3.7h9.4l-2.3 3.2H9.6Z" fill="#b45309" opacity=".9"/>'
++        + '<circle cx="9.4" cy="3.1" r=".45" fill="#d97706"/><circle cx="12" cy="2.7" r=".5" fill="#f59e0b"/><circle cx="14.6" cy="3.1" r=".45" fill="#d97706"/>'
++        + '<rect x="10.6" y="7.6" width="2.8" height="1.8" fill="#334155"/>'
++        + '<path d="M5.5 20.5h13a1 1 0 0 0 1-1v-9.2a1 1 0 0 0-1-1h-13a1 1 0 0 0-1 1v9.2a1 1 0 0 0 1 1Z" fill="#131c2e" stroke="#475569" stroke-width="1.2"/>'
++        + '<rect x="7" y="10.6" width="10" height="1.6" rx=".5" fill="#334155"/>'
++        + '<rect x="7" y="13" width="10" height="5.8" rx="1" fill="#080d19" stroke="#334155" stroke-width=".8"/>'
++        + '<g class="flames-group" style="opacity:' + flameOp + '" transform="translate(1.2 3.6) scale(.9)">'
++        + '<path class="plomien-zew" d="M12 16.5c-1.8 0-3.2-1.3-3.2-3.2 0-1.5 1-2.7 1.5-4.2.3 1 1 1.5 1 1.5-.3-1.5.6-3.2 1.7-3.7-.6 1.5 0 2.7.8 3.5.8.8 1.4 1.8 1.4 2.8 0 1.9-1.3 3.3-3.2 3.3Z" fill="#c2410c"/>'
++        + '<path class="plomien-sr" d="M12.1 15.6c-1.2 0-2.1-.9-2.1-2.1 0-1 .7-1.7 1-2.7.2.7.7 1 .7 1-.2-1 .4-2.1 1.1-2.4-.4 1 0 1.7.5 2.2.6.6.9 1.2.9 1.9 0 1.2-.9 2.1-2.1 2.1Z" fill="' + flameColor + '"/>'
++        + '<path class="plomien-wew" d="M12.1 14.5c-.6 0-1.1-.4-1.1-1.1 0-.6.3-.9.5-1.5.1.3.4.6.4.6-.1-.6.2-1.1.6-1.3-.2.6 0 .9.3 1.2.3.3.5.6.5 1 0 .7-.5 1.1-1.2 1.1Z" fill="#fde047"/>'
++        + '</g>'
++        + (known && t > 35 ? '<circle class="iskra i1" cx="10.9" cy="14.4" r=".35" fill="#fed7aa"/><circle class="iskra i2" cx="13.1" cy="13.9" r=".3" fill="#fde047"/>' : '')
++        + '</svg>';
++    },
++    // statyczna ikona 22 px do list (Ustawienia → czujniki): pełny płomień, bez animacji zależnej od stanu
++    ico: () => ILU.trociny.svg({ t_trociny: 40 }).replace('<svg ', '<svg width="22" height="22" style="vertical-align:middle" '),
++    key: s => { const t = s && s.t_trociny; return !Number.isFinite(t) ? 'troc_unknown' : 'troc_' + (t > 50 ? 'hot' : t > 35 ? 'work' : t > 30 ? 'warm' : 'cold'); }
++  };
++
++  // ═══════════════════════════════════════════════════════════════════════════
+   // 3. BOJLER C.W.U. (ZASOBNIK Z WRZĄCĄ WODĄ I BĄBELKAMI)
+   // ═══════════════════════════════════════════════════════════════════════════
+   ILU.bojler = {
+@@ -14533,7 +14577,7 @@
+     { id: 'ogrz', name: 'Piec C.O. (kocioł)', bus: 'DS18B20 płaszcza kotła · 1-Wire', unit: '°C', min: 10, max: 99, step: 0.5, key: 't_ogrz', ico: '🔥' },
+     { id: 'panel', name: 'Panel słoneczny (solary)', bus: 'Kolektor glikolowy · 1-Wire / PT1000', unit: '°C', min: 0, max: 140, step: 0.5, key: 't_panel', ico: '☀️' },
+     { id: 'ogrz_powrot', name: 'Temperatura powrotu kotła', bus: 'Przylgowy powrót C.O. · 1-Wire', unit: '°C', min: 10, max: 95, step: 0.5, key: 't_powrot', ico: '🔄' },
+-    { id: 'ogrz_trociny', name: 'Temperatura podajnika / trocin', bus: 'Zasobnik paliwa · 1-Wire', unit: '°C', min: 0, max: 90, step: 0.5, key: 't_trociny', ico: '🪵' },
++    { id: 'ogrz_trociny', name: 'Temperatura podajnika / trocin', bus: 'Zasobnik paliwa · 1-Wire', unit: '°C', min: 0, max: 90, step: 0.5, key: 't_trociny', ico: (ILU.trociny && ILU.trociny.ico) ? ILU.trociny.ico() : '🪵' },
+     { id: 'cisnienie', name: 'Ciśnienie atmosferyczne', bus: 'Barometr cyfrowy BMP280 · I²C', unit: 'hPa', min: 900, max: 1100, step: 1, key: 'cisnienie', ico: '⏱️' },
+     { id: 'wilgotnosc', name: 'Wilgotność powietrza', bus: 'Higrometr cyfrowy BME280 · I²C', unit: '%', min: 10, max: 100, step: 1, key: 'wilgotnosc', ico: '💦' },
+     { id: 'dym', name: 'Czujnik dymu i spalin', bus: 'Przetwornik optyczny MQ-2 · ADC', unit: 'ADC', min: 0, max: 4095, step: 1, key: 'dym', ico: '🛡️' }

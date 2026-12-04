@@ -1,0 +1,144 @@
+=== A. g++: regulator zdarzeniowy 3.58.30 (wycinek z /home/user/Sterownik-Pieca-C.O./firmware-patch/v3.58.30-regulator-zdarzeniowy/src/main_centrala.cpp) ===
+    zapisano /tmp/centrala_35830_test/regulator_wycinek.h (278 linii)
+      A. servo() przy trybRegSerw=0 — logika 3.58.29 bez zmian (wspolny servoKrokAuto)
+        [OK] klapa 180, 57 C: -> 25
+        [OK] klapa 180, 59 C (x2): -> 14
+        [OK] klapa 0: syberek 90 -> 86
+        [OK] klapa 0, syberek 45 (podloga): brak ruchu
+        [OK] 53 C: syberek 45 -> 49
+        [OK] 53 C, syberek 90: klapa 0 -> 11
+        [OK] klapa 36 (sufit), 53 C: brak ruchu
+        [OK] 55.5 C w pasmie: brak ruchu
+        [OK] blokada dymu po Rozpalaniu: otwieranie zablokowane
+        [OK] blokada dymu: zamykanie dozwolone (20 -> 9)
+        [OK] trybRegSerw=1: servo() nie rusza serwami
+        [OK] TrybSerwa RECZNY: servo() nic
+      B. regulator zdarzeniowy — bramki i odstep (sygnal syntetyczny, bez modelu)
+        [OK] 59 C stale (odchyl 4 > 3 -> x2): 40 min -> 3 ruchy (klapa 36 -> 14 -> 0, syberek 90 -> 82)
+        [OK] odstepy miedzy ruchami >= 15 min
+        [OK] 58 C (odchyl 3, nie > 3): krok x1 -> 25, drugi dopiero po 15 min
+        [OK] 55 C stale: brak ruchow
+        [OK] 54 C rosnie 2 K/h: zamyka z WYPRZEDZENIEM (zanim T przekroczy 56), jeden krok 36 -> 25
+        [OK] czujnik -1: brak pomiarow i ruchow
+        [OK] czujnik 127 C: ignorowany
+        [OK] alarm: brak ruchow
+        [OK] Rozpalanie: brak ruchow
+        [OK] RECZNY: brak ruchow
+        [OK] zadana 0 (nieustawiona): brak ruchow
+        [OK] trybRegSerw=0: regulator spi, stan czysty
+        [OK] 51 C: otwiera syberek 45 -> 53 (x2), kolejne co 15 min
+        [OK] wszystkie odstepy >= minOdstepServo
+        [OK] minOdstepServo 5: >= 6 ruchow w 40 min
+        [OK] wyprzedzenie 0, T 54 -> 55.5: brak ruchu (bez przewidywania)
+      C. korekta artefaktu czujnika — uczenie D i skorygowany odczyt
+        [OK] po 8 cyklach: D nauczone 3.28 K (prawda 3.5, start 3.0)
+        [OK] skorygowany odczyt 54.71 C przy surowym 51.78 (prawda 55.0)
+        [OK] nachylenie z korekta -0.12 K/h (bez korekty bylaby pila -10 K/h)
+        [OK] RECZNY: regulator mierzy, ale nie rusza
+        [OK] pompa ciagle ON: odczyt swiezy, poprawka 0
+      D. model kotla (eksploracja 4, artefakt 3.5 K, impuls 1.5 K): nowy vs stary, 6 losowan x 2 scenariusze
+        [OK] NOWY: RMS 0.85, max 57.9 C, 36 ruchow/12 h | STARY: RMS 1.51, max 59.3 C, 18 ruchow
+        [OK] najmniejszy odstep miedzy ruchami w symulacji: 15.0 min (>= 15)
+        [OK] moc +80 %: RMS 0.89, max 57.3
+        [OK] start przegrzany 62 C, klapa 0: RMS 0.70, max po 2 h 56.7
+        [OK] czujnik bez artefaktu (w kotle): RMS 0.81 — korekta nie szkodzi
+        [OK] artefakt 5 K: RMS 1.07
+        [OK] rozpalanie od 30 C: max 56.6 (bez przestrzelenia > 58)
+        [OK] log ruchu: tag=SERWO-ZD ... pred= ... D=
+          przyklad logu: tag=SERWO-ZD lvl=INFO zdarzenie=ruch kierunek=zamknij ogrz=54.7 tkor=57.8 tf=53.8 v=4.94 pred=56.2 zad=55 D=3.41 tau=20 klapa=25 syberek=90 ruchy=1
+          JSON: {"tryb":1,"tkor":54.3,"tf":54.4,"v":-2.37,"pred":53.2,"d":3.63,"tau":5,"n":31,"ruchy":29,"ost_ruch_min":7}
+          Telegram: 🧭 <b>Regulator:</b> zdarzeniowy — skoryg. 54.3°C, trend -2.4 K/h, za 30 min 53.2°C, poprawka 3.6 K, ruchów 29
+        [OK] JSON diagnostyki poprawny (bez nan)
+      WYNIK: 42 OK, 0 bledow
+    [ASan+UBSan]   WYNIK: 42 OK, 0 bledow
+
+=== B. WWW (node --check), znaczniki 3.58.30, parametry wszedzie ===
+    wyciete: <script> (416343 B)
+    [OK] node --check: caly <script> WWW bez bledow skladni
+    [OK] FIRMWARE_VERSION = "v3.58.30"
+    [OK] naglowek i historia zmian 3.58.30
+    [OK] domyslne: trybRegSerw 0 (= jak 3.58.29), wyprzedzenieServo 30, minOdstepServo 15
+    [OK] NVS "trybRegSerw" (<= 15 znakow): zapis + odczyt
+    [OK] NVS "wyprzServo" (<= 15 znakow): zapis + odczyt
+    [OK] NVS "minOdstepServo" (<= 15 znakow): zapis + odczyt
+    [OK] clamp po odczycie NVS
+    [OK] ustawParametrPieca: 3 galezie (wspolne dla /api/ustawienia-set i Firebase "ustaw")
+    [OK] trybRegSerw w /api/ustawienia-get, /piec/status i logu nastaw
+    [OK] WWW: trybRegSerw w Ustawieniach, oknie Serwo i panelu
+    [OK] wyprzedzenieServo w /api/ustawienia-get, /piec/status i logu nastaw
+    [OK] WWW: wyprzedzenieServo w Ustawieniach, oknie Serwo i panelu
+    [OK] minOdstepServo w /api/ustawienia-get, /piec/status i logu nastaw
+    [OK] WWW: minOdstepServo w Ustawieniach, oknie Serwo i panelu
+    [OK] WWW: numericRules/integerKeys/stan/demo znaja 3 parametry
+    [OK] WWW: ustLoad i dpUstawWartosci wczytuja 3 parametry
+    [OK] /api/status: diagnostyka "zd"
+    [OK] Telegram /status: linia regulatora
+    [OK] harmonogram: regulatorZdarzeniowy co 5 s
+    [OK] servo(): przy trybRegSerw=1 nic, inaczej jeden krok przez servoKrokAuto()
+    [OK] servoKrokAuto(): 4 ruchy, interlock, kolejnosc, zakres roboczy 3.58.29 — 1:1
+    [OK] regulatorZdarzeniowy(): bramki alarm/Rozpalanie/AUTO/zadana/tryb
+    [OK] regulatorZdarzeniowy(): odstep, wyprzedzenie, korekta, jeden krok
+    [OK] Rozpalanie (180/90) i pozycja bezpieczna bez zmian
+    [OK] pompa 3.58.27/28 nietknieta, servo() nadal wolane przy zmianie fazy (sam sprawdza tryb)
+    WSZYSTKO OK (B)
+
+=== B2. plik = 3.58.29 + patch = zastosuj_zmiany.py, SHA ===
+    [OK] zastosuj_zmiany.py(3.58.29) == 3.58.30 (bajt w bajt)
+    [OK] 3.58.29 + patch == 3.58.30 (bajt w bajt)
+    [OK] SHA256SUMS.txt zgodne
+
+=== C. testy 3.58.29 na pliku 3.58.30 (regresja; dopuszczalne tylko celowe roznice) ===
+    [3.58.29] brak FIRMWARE_VERSION = "v3.58.29"
+    [3.58.29]     BLAD: test_servo_zakres
+    [3.58.29]     [OK] node --check: caly <script> WWW bez bledow skladni
+    [3.58.29]     BLAD: FIRMWARE_VERSION = "v3.58.29"
+    [3.58.29]     BLAD: naglowek i historia zmian 3.58.29
+    [3.58.29]     [OK] katMaxKlapy=180 / katMinSyberka=0 (domyslne = jak 3.58.28), zakresy 10-180 / 0-80
+    [3.58.29]     [OK] NVS "katMaxKlapy"/"katMinSyberka" (<= 15 znakow): zapis + odczyt + clamp
+    [3.58.29]     [OK] ustawParametrPieca: galezie katMaxKlapy/katMinSyberka (wspolne dla /api/ustawienia-set i Firebase "ustaw")
+    [3.58.29]     [OK] /api/ustawienia-get i /piec/status (ja) zawieraja oba parametry
+    [3.58.29]     [OK] log ustawien zawiera oba parametry
+    [3.58.29]     [OK] WWW: pola w Ustawieniach, w oknie Serwo na pulpicie i w panelu (numInput)
+    [3.58.29]     [OK] WWW: numericRules/integerKeys/stan/demo znaja oba parametry
+    [3.58.29]     [OK] WWW: pasek % pozycji wzgledem zakresu roboczego
+    [3.58.29]     [OK] WWW: suwaki, karta serw i pasek statusu w % zakresu roboczego (zadnego /1.8 ani /.9 w JS)
+    [3.58.29]     [OK] servo(): kroki z zakresu roboczego (krokKlapyStopnie/krokSyberkaStopnie)
+    [3.58.29]     [OK] servo(): sufit kMax / podloga sMin / baza przy powrocie ze 180 i z ponizej podlogi
+    [3.58.29]     [OK] servo(): interlock, kolejnosc klapa->syberek / syberek->klapa i "else if" z 21.4 bez zmian
+    [3.58.29]     [OK] servo_manual(): komendy % -> kat w zakresie roboczym
+    [3.58.29]     [OK] Rozpalanie (180/90) i pozycja bezpieczna (0/90) bez zmian
+    [3.58.29]     [OK] Rozpalanie: krok syberka nadal z pelnego 0-90 (nietkniete)
+    [3.58.29]     [OK] Telegram /status pokazuje zakres roboczy
+    [3.58.29]     [OK] pompa 3.58.27/28 (prog Trociniaka 40) nietknieta
+    [3.58.29]     BLAD: patch nie daje identycznego pliku
+    [3.58.29]     [OK] SHA256SUMS.txt zgodne
+    [3.58.29]     [3.58.28]     BLAD: test_trociniak_prog
+    [3.58.29]     [3.58.28]     BLAD: test_telemetria_pompa
+    [3.58.29]     [3.58.28]     [OK] node --check: caly <script> WWW bez bledow skladni
+    [3.58.29]     [3.58.28]     BLAD: FIRMWARE_VERSION = "v3.58.28"
+    [3.58.29]     [3.58.28]     BLAD: naglowek i historia zmian 3.58.28 (+ 3.58.27)
+    [3.58.29]     [3.58.28]     [OK] tempMinTrociniak = 40 (domyslny 40), zakres 20-60, histereza 2 C
+    [3.58.29]     [3.58.28]     [OK] WWW: demo i opis strategii mowia 40 °C
+    [3.58.29]     [3.58.28]     [OK] NVS "tempMinTroc" (<= 15 znakow): zapis w ustawParametrPieca, odczyt w wczytajUstawieniach
+    [3.58.29]     [3.58.28]     [OK] ustawParametrPieca: galaz tempMinTrociniak (walidacja 20-60) — wspolna dla /api/ustawienia-set i Firebase "ustaw"
+    [3.58.29]     [3.58.28]     [OK] /api/ustawienia-get i /piec/status (ja) zawieraja tempMinTrociniak
+    [3.58.29]     [3.58.28]     [OK] log ustawien zawiera tempMinTrociniak
+    [3.58.29]     [3.58.28]     [OK] WWW: pole Temp MIN cyklu w Ustawieniach, w oknie Pompa na pulpicie i w panelu (numInput)
+    [3.58.29]     [3.58.28]     [OK] WWW: numericRules/integerKeys/stan znaja tempMinTrociniak
+    [3.58.29]     [3.58.28]     [OK] Wybor 1: decyzja przez trociniakBlokadaZimna(), bez TEMP_MIN_POMPY/HISTEREZA_POMPY
+    [3.58.29]     [3.58.28]     [OK] Wybor 1: przy wejsciu w blokade pompa STOP + reset cyklu, log blokada_zimna/zwolniona
+    [3.58.29]     [3.58.28]     [OK] Wybor 3 (Auto) i rozpalanie nadal na TEMP_MIN_POMPY = 55
+    [3.58.29]     [3.58.28]     [OK] zatrzask pompy: deklaracja, ustawienie w pompaUstaw(), uzycie i kasowanie przy probce (4 wystapienia)
+    [3.58.29]     [3.58.28]     [OK] mieszadlo (3.58.25), bit mieszadla (3.58.24) i ikona (3.58.26) nietkniete
+    [3.58.29]     [3.58.28]     [OK] znaczniki [v3.58.27 przy kazdej zmianie (14)
+    [3.58.29]     [3.58.28]     BLAD: SHA po patchu c93053880080b5e58a0ef9a4028add2663b8e65990d611712702ed1377bf99bd, plik 67094cfad0845af9c8b4eed94479c0a660ee7aeb8683783dbf2e9cc793f04728
+    [3.58.29]     [3.58.28]     BLAD: usuniete linie (46) = wylacznie linie z dawnym 30
+    [3.58.29]     [3.58.28]     BLAD: kazda dodana linia kodu zawiera 40 (364 dodanych, 295 obcych)
+    [3.58.29]     [3.58.28]         BLAD: FIRMWARE_VERSION = "v3.58.26"
+    [3.58.29]     [3.58.28]         BLAD: naglowek i historia zmian 3.58.26
+    [3.58.29]     [3.58.28]         BLAD: SHA po patchu 19f546c34576d706758d83be6a9e34db97bff90de1ada026c16c792f23004a69, plik 67094cfad0845af9c8b4eed94479c0a660ee7aeb8683783dbf2e9cc793f04728
+    [3.58.29]     [3.58.28]         BLAD: poza HTML i naglowkiem plik identyczny z 3.58.25 (zero zmian w sterowaniu)
+    [3.58.29]     [3.58.28]     BLAD: testy 3.58.26/3.58.25 (ikona=1, mieszadlo=0, js=1, inne=3, niezaliczen 4, dopuszczalnych 3)
+    (celowe: FIRMWARE_VERSION/naglowek 3.58.30, servo() rozbite na servo()+servoKrokAuto() -> wycinek 3.58.29 i liczniki w servo() nie pasuja)
+
+WSZYSTKO OK

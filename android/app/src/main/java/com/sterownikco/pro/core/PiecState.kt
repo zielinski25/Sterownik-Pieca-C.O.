@@ -18,6 +18,7 @@ class PiecState {
     var online = false
     var night = false
     var t_zewn = Double.NaN
+    var t_zewn_2 = Double.NaN // DHT22 — wyłącznie diagnostyka
     var t_ogrz = Double.NaN
     var t_ogrz_sr = Double.NaN
     var t_bojler = Double.NaN
@@ -37,6 +38,9 @@ class PiecState {
     var alarm_dym_wyciszenie_ms = 0L
     var alarm_ogrz_wyciszony = false
     var alarm_ogrz_wyciszenie_ms = 0L
+    var alarm_sound_dym = ""
+    var alarm_sound_ogrz = ""
+    var alarm_sound_both = ""
 
     // ── urządzenia ──────────────────────────────────────────────────────────
     var pompa = false
@@ -51,6 +55,15 @@ class PiecState {
     var trybSerwa = 0
     var klapa = 0
     var syberka = 0
+    // [0.31.22] Bufor offline — pola z /piec/status (firmware v3.54.0+).
+    // spoolRt = 1 wlaczony / 0 wylaczony; reszta to liczniki od startu centrali.
+    var spoolRt = 0
+    // [0.31.64] Zapis historii na flash centrali (firmware v3.57.4+).
+    // histFs = 1 zapis wlaczony / 0 wylaczony (ustawienie w NVS centrali).
+    var histFs = 0
+    var spoolPages = 0
+    var spoolSpill = 0
+    var spoolReplay = 0
     var wybor = 0
     var pompa_override_min = 0
     var mieszadlo_override_min = 0
@@ -71,11 +84,26 @@ class PiecState {
     var wifi_quality = 0
     var ping_ms = 0
 
+    // ── [v0.31.33 CLOUD-MARK] stan wysyłki telemetrii (pola tel_* z /piec/status) ──
+    /** seq ostatniej próbki, którą chmura POTWIERDZIŁA (0 = od restartu nic). */
+    var tel_cloud_seq = 0L
+    /** unix tej próbki; 0 = brak. */
+    var tel_cloud_ts = 0L
+    /** ile sekund temu potwierdzono ostatnią próbkę; -1 = brak danych. */
+    var tel_cloud_ago = -1L
+    /** ile próbek czeka w kolejce sterownika. */
+    var tel_ring = 0L
+    /** true = w tej chwili leci (lub czeka na ponowienie) paczka do chmury. */
+    var tel_pending = false
+    /** czy firmware w ogóle przysyła te pola (starsze wersje nie przysyłają). */
+    var tel_known = false
+
     // ── ustawienia ESP: 0 jest wyłącznie wartością wewnętrzną; UI sprawdza hasData ─
     var czasOn = 0
     var czasOff = 0
     var tempOn = 0
     var tempOff = 0
+    var tempMinTrociniak = 0   // [0.31.116] prog °C pieca dla cyklu Trociniaka (centrala 3.58.27)
     var antystopWlaczony = false
     var antystopDni = 0
     var mieszadloWlaczony = false
@@ -85,8 +113,24 @@ class PiecState {
     var histerServo = 0
     var skokKlapy = 0
     var skokSyberka = 0
+    var katMaxKlapy = 0     // [0.31.118] ° serwa = 100 % klapy (centrala 3.58.29; 0 = brak odczytu -> 180)
+    var katMinSyberka = 0   // [0.31.118] ° serwa = 0 % syberka (centrala 3.58.29; 0 = brak odczytu lub 0)
     var odchylTemp = 0
     var mnoznik = 0
+    var trybRegSerw = 0        // [0.31.119] 0 = ruch przy zmianie fazy pompy (jak dawniej), 1 = regulator zdarzeniowy (centrala 3.58.30), 2 = PI na powietrzu (3.58.34) [0.31.124]
+    var wyprzedzenieServo = 0  // [0.31.119] min — o ile do przodu regulator przewiduje temperaturę (0–120)
+    var minOdstepServo = 0     // [0.31.119] min — minimalna przerwa między ruchami serw (1–60)
+    var piKp = 0               // [0.31.130] wzmocnienie PI × 1000 (5–250; 80 = 0,080) — centrala 3.58.42
+    var piTi = 0               // [0.31.130] czas całkowania PI, min (5–240; 20 = jak dawniej) — centrala 3.58.42
+    // [0.31.120] Diagnostyka regulatora zdarzeniowego z obiektu "zd" statusu (centrala ≥ 3.58.33 w Firebase; hasData("zd")).
+    var zdTkor = Double.NaN    // kocioł wg regulatora (odczyt + poprawka artefaktu), °C
+    var zdTf = Double.NaN      // po filtrze EMA, °C
+    var zdPred = Double.NaN    // przewidywanie za wyprzedzenieServo min, °C
+    var zdV = Double.NaN       // trend, °C/h (centrala: nachylenie °C/min × 60)
+    var zdD = Double.NaN       // D — nauczona amplituda poprawki artefaktu (maks. po postoju pompy), °C; bieżąca poprawka = Tkor − surowa
+    var zdRuchy = 0            // licznik ruchów serw od startu centrali
+    var zdOstRuchMin = -1      // minuty od ostatniego ruchu (-1 = jeszcze nie było)
+    var zdU = -1               // [0.31.124] powietrze wg regulatora PI 0–100 % (centrala 3.58.34, tylko trybRegSerw 2; -1 = brak)
     var progAlarmTemp = 0
     var progAlarmDym = 0
     var dymCzasOn = 0
@@ -101,6 +145,13 @@ class PiecState {
     /** Pola potwierdzone rzeczywistym, poprawnym odczytem z ostatniej odpowiedzi. */
     private val receivedFields = mutableSetOf<String>()
     fun hasData(key: String): Boolean = key in receivedFields
+
+    // [0.31.118] Zakres roboczy serw (centrala 3.58.29): 100 % klapy = katMaxKlapy, 0 % syberka = katMinSyberka.
+    // Starsza centrala nie wysyła tych pól -> 180 / 0, czyli skalowanie jak dotąd.
+    fun klapaMaxDeg(): Int = if (hasData("katMaxKlapy") && katMaxKlapy in 10..180) katMaxKlapy else 180
+    fun syberekMinDeg(): Int = if (hasData("katMinSyberka") && katMinSyberka in 0..80) katMinSyberka else 0
+    fun klapaPercent(deg: Int): Int = servoPercent(deg, 0, klapaMaxDeg())
+    fun syberekPercent(deg: Int): Int = servoPercent(deg, syberekMinDeg(), 90)
     fun hasAllData(vararg keys: String): Boolean = keys.all(::hasData)
 
     /** Bufor miniwykresu — dopisywane wyłącznie przy trzech poprawnych pomiarach. */
@@ -116,6 +167,7 @@ class PiecState {
 
     fun valOf(@Suppress("UNUSED_PARAMETER") pole: String, key: String): Double = if (!hasData(key)) Double.NaN else when (key) {
         "t_zewn" -> t_zewn
+        "t_zewn_2" -> t_zewn_2
         "t_ogrz" -> t_ogrz
         "t_ogrz_sr" -> t_ogrz_sr
         "t_bojler" -> t_bojler
@@ -133,6 +185,7 @@ class PiecState {
         receivedFields.remove(key)
         when (key) {
             "t_zewn" -> t_zewn = Double.NaN
+            "t_zewn_2" -> t_zewn_2 = Double.NaN
             "t_ogrz" -> t_ogrz = Double.NaN
             "t_ogrz_sr" -> t_ogrz_sr = Double.NaN
             "t_bojler" -> t_bojler = Double.NaN
@@ -157,6 +210,7 @@ class PiecState {
             tZewn = artValue(valOf("zewn", "t_zewn")),
             tOgrz = artValue(valOf("ogrz", "t_ogrz")),
             tBojler = artValue(valOf("bojler", "t_bojler")),
+            tTrociny = artValue(valOf("ogrz_trociny", "t_trociny")),
             tPanel = artValue(valOf("panel", "t_panel")),
             tPokoj = artValue(valOf("pokoj", "t_pokoj")),
             alarmOgrz = alarm_ogrzewanie,
@@ -185,13 +239,14 @@ class PiecState {
 
         // Każdy snapshot jest nowym obrazem statusu. Brak pola ma oznaczać
         // BRAK DANYCH, a nie zachowanie poprzedniego odczytu jako świeżego.
-        listOf("t_ogrz", "t_ogrz_sr", "t_bojler", "t_zewn", "t_panel", "t_pokoj", "t_powrot", "t_trociny", "cisnienie", "wilgotnosc", "dym")
+        listOf("t_ogrz", "t_ogrz_sr", "t_bojler", "t_zewn", "t_zewn_2", "t_panel", "t_pokoj", "t_powrot", "t_trociny", "cisnienie", "wilgotnosc", "dym")
             .forEach { clearSensorValue(it) }
         online = false; night = false
         dym_wlaczony = false; dym_swiezy = false; dym_alarm = false
         alarm_ogrzewanie = false; alarm_panel = false
         alarm_dym_wyciszony = false; alarm_dym_wyciszenie_ms = 0L
         alarm_ogrz_wyciszony = false; alarm_ogrz_wyciszenie_ms = 0L
+        alarm_sound_dym = ""; alarm_sound_ogrz = ""; alarm_sound_both = ""
         pompa = false; mieszadlo = false; rozpalanie = false
         rozpalanie_potwierdzone = false; rozpalanie_pozostalo_s = 0
         rozpalanie_serwa_aktywne = false; rozpalanie_serwa_dostepne = false
@@ -199,13 +254,18 @@ class PiecState {
         antystopWlaczony = false; mieszadloWlaczony = false; rtc_ok = false
         tryb_serwa = 0; trybSerwa = 0; klapa = 0; syberka = 0; wybor = 0
         pompa_override_min = 0; mieszadlo_override_min = 0; serwo_override_min = 0
-        czasOn = 0; czasOff = 0; tempOn = 0; tempOff = 0; antystopDni = 0
+        czasOn = 0; czasOff = 0; tempOn = 0; tempOff = 0; antystopDni = 0; tempMinTrociniak = 0
         mieszadloCzasOn = 0; mieszadloCzasOff = 0; tempZadServo = 0; histerServo = 0
-        skokKlapy = 0; skokSyberka = 0; odchylTemp = 0; mnoznik = 0
+        skokKlapy = 0; skokSyberka = 0; odchylTemp = 0; mnoznik = 0; katMaxKlapy = 0; katMinSyberka = 0
+        trybRegSerw = 0; wyprzedzenieServo = 0; minOdstepServo = 0; piKp = 0; piTi = 0
+        zdTkor = Double.NaN; zdTf = Double.NaN; zdPred = Double.NaN; zdV = Double.NaN; zdD = Double.NaN; zdRuchy = 0; zdOstRuchMin = -1; zdU = -1
+        receivedFields.remove("zd")
         progAlarmTemp = 0; progAlarmDym = 0; dymCzasOn = 0; dymCzasOff = 0
         dymCzasStabilizacji = 0; dymProgTemp = 0; dymTrybPracy = 0
         dzien = 0; miesiac = 0; rok = 0; uptime = Double.NaN
         wifi_rssi = 0; wifi_quality = 0; ping_ms = 0
+        tel_cloud_seq = 0; tel_cloud_ts = 0; tel_cloud_ago = -1; tel_ring = 0
+        tel_pending = false; tel_known = false
         ip = ""; firmware = ""; wifi_ssid = ""
 
         fun readNumber(key: String, min: Double, max: Double, integer: Boolean = false): Double? {
@@ -239,6 +299,17 @@ class PiecState {
             else { receivedFields.add(key); assign(value.trim()) }
         }
 
+        fun soundId(key: String, assign: (String) -> Unit) {
+            val value = if (d.has(key) && !d.isNull(key)) d.opt(key) as? String else null
+            val normalized = value?.trim()?.lowercase()
+            if (normalized.isNullOrBlank() || normalized !in AlarmSoundSync.SOUND_IDS) {
+                receivedFields.remove(key)
+            } else {
+                receivedFields.add(key)
+                assign(normalized)
+            }
+        }
+
         fun intField(key: String, min: Int, max: Int, assign: (Int) -> Unit) {
             assign(readNumber(key, min.toDouble(), max.toDouble(), integer = true)?.toInt() ?: 0)
         }
@@ -258,13 +329,14 @@ class PiecState {
             if (active) sym[pole] = SymEntry(remaining)
         }
 
-        sensor("t_ogrz", 10.0, 99.0) { t_ogrz = it }
-        sensor("t_ogrz_sr", 10.0, 99.0) { t_ogrz_sr = it }
-        sensor("t_bojler", 10.0, 95.0) { t_bojler = it }
+        sensor("t_ogrz", 0.0, 99.0) { t_ogrz = it }
+        sensor("t_ogrz_sr", 0.0, 99.0) { t_ogrz_sr = it }
+        sensor("t_bojler", 0.0, 95.0) { t_bojler = it }
         sensor("t_zewn", -25.0, 45.0) { t_zewn = it }
-        sensor("t_panel", 0.0, 140.0) { t_panel = it }
+        sensor("t_zewn_2", -40.0, 80.0) { t_zewn_2 = it }
+        sensor("t_panel", -10.0, 140.0) { t_panel = it }
         sensor("t_pokoj", 8.0, 45.0) { t_pokoj = it }
-        sensor("t_powrot", 10.0, 95.0) { t_powrot = it }
+        sensor("t_powrot", 0.0, 95.0) { t_powrot = it }
         sensor("t_trociny", 0.0, 90.0) { t_trociny = it }
         sensor("cisnienie", 900.0, 1100.0) { cisnienie = it }
         sensor("wilgotnosc", 10.0, 100.0) { wilgotnosc = it }
@@ -280,7 +352,21 @@ class PiecState {
         flag("alarm_dym_wyciszony") { alarm_dym_wyciszony = it }
         flag("alarm_ogrz_wyciszony") { alarm_ogrz_wyciszony = it }
         longField("alarm_dym_wyciszenie_ms", -1L, 3_600_000L) { alarm_dym_wyciszenie_ms = it }
+        // [v0.31.33 CLOUD-MARK] „ostatnia próbka w chmurze" — tylko odczyt, bez wpływu
+        // na logikę. `longField` woła przypisanie także przy braku pola, dlatego
+        // najpierw sprawdzamy, czy firmware w ogóle przysyła te pola (starsze nie).
+        if (d.has("tel_cloud_seq") && !d.isNull("tel_cloud_seq")) {
+            tel_known = true
+            longField("tel_cloud_seq", 0L, 4_000_000_000L) { tel_cloud_seq = it }
+            longField("tel_cloud_ts", 0L, 4_000_000_000L) { tel_cloud_ts = it }
+            longField("tel_cloud_ago", -1L, 4_000_000_000L) { tel_cloud_ago = it }
+            longField("tel_ring", 0L, 100_000L) { tel_ring = it }
+            flag("tel_pending") { tel_pending = it }
+        }
         longField("alarm_ogrz_wyciszenie_ms", -1L, 3_600_000L) { alarm_ogrz_wyciszenie_ms = it }
+        soundId("alarm_sound_dym") { alarm_sound_dym = it }
+        soundId("alarm_sound_ogrz") { alarm_sound_ogrz = it }
+        soundId("alarm_sound_both") { alarm_sound_both = it }
         flag("pompa") { pompa = it }
         flag("mieszadlo") { mieszadlo = it }
         flag("rozpalanie") { rozpalanie = it }
@@ -303,6 +389,11 @@ class PiecState {
 
         intField("klapa", 0, 180) { klapa = it }
         intField("syberka", 0, 90) { syberka = it }
+        intField("spool_rt", 0, 1) { spoolRt = it }
+        intField("hist_fs", 0, 1) { histFs = it }
+        intField("spool_pages", 0, 9_999_999) { spoolPages = it }
+        intField("spool_spill", 0, 9_999_999) { spoolSpill = it }
+        intField("spool_replay", 0, 9_999_999) { spoolReplay = it }
         intField("wybor", 1, 3) { wybor = it }
         intField("pompa_override_min", 0, 1440) { pompa_override_min = it }
         intField("mieszadlo_override_min", 0, 1440) { mieszadlo_override_min = it }
@@ -311,6 +402,7 @@ class PiecState {
         intField("czasOff", 1, 255) { czasOff = it }
         intField("tempOn", 0, 100) { tempOn = it }
         intField("tempOff", 0, 100) { tempOff = it }
+        intField("tempMinTrociniak", 20, 60) { tempMinTrociniak = it }
         intField("antystopDni", 1, 45) { antystopDni = it }
         intField("mieszadloCzasOn", 1, 255) { mieszadloCzasOn = it }
         intField("mieszadloCzasOff", 1, 180) { mieszadloCzasOff = it }
@@ -318,8 +410,29 @@ class PiecState {
         intField("histerServo", 0, 50) { histerServo = it }
         intField("skokKlapy", 1, 100) { skokKlapy = it }
         intField("skokSyberka", 1, 100) { skokSyberka = it }
+        intField("katMaxKlapy", 10, 180) { katMaxKlapy = it }     // [0.31.118]
+        intField("katMinSyberka", 0, 80) { katMinSyberka = it }   // [0.31.118]
         intField("odchylTemp", 1, 50) { odchylTemp = it }
         intField("mnoznik", 1, 10) { mnoznik = it }
+        intField("trybRegSerw", 0, 2) { trybRegSerw = it }              // [0.31.119] centrala 3.58.30; [0.31.124] 2 = PI (3.58.34)
+        intField("wyprzedzenieServo", 0, 120) { wyprzedzenieServo = it } // [0.31.119]
+        intField("minOdstepServo", 1, 60) { minOdstepServo = it }        // [0.31.119]
+        intField("piKp", 5, 250) { piKp = it }                           // [0.31.130] centrala 3.58.42
+        intField("piTi", 5, 240) { piTi = it }                           // [0.31.130]
+        // [0.31.120] "zd":{tryb,tkor,tf,v,pred,d,tau,n,ruchy,ost_ruch_min} — pola null, gdy regulator nie ma jeszcze estymaty.
+        d.optJSONObject("zd")?.let { zd ->
+            fun num(key: String, min: Double, max: Double): Double? =
+                (zd.opt(key) as? Number)?.toDouble()?.takeIf { it.isFinite() && it >= min && it <= max }
+            zdTkor = num("tkor", REG_TEMP_RANGE.start, REG_TEMP_RANGE.endInclusive) ?: Double.NaN
+            zdTf = num("tf", REG_TEMP_RANGE.start, REG_TEMP_RANGE.endInclusive) ?: Double.NaN
+            zdPred = num("pred", REG_TEMP_RANGE.start, REG_TEMP_RANGE.endInclusive) ?: Double.NaN
+            zdV = num("v", -10.0, 10.0) ?: Double.NaN
+            zdD = num("d", -50.0, 50.0) ?: Double.NaN
+            zdRuchy = num("ruchy", 0.0, 1e9)?.toInt() ?: 0
+            zdOstRuchMin = num("ost_ruch_min", 0.0, 1e7)?.toInt() ?: -1
+            zdU = num("u", 0.0, 100.0)?.toInt() ?: -1   // [0.31.124] tylko przy trybRegSerw 2
+            receivedFields.add("zd")
+        }
         intField("progAlarmTemp", 0, 100) { progAlarmTemp = it }
         intField("progAlarmDym", 0, 4095) { progAlarmDym = it }
         intField("dymCzasOn", 20, 600) { dymCzasOn = it }
@@ -388,4 +501,10 @@ class PiecState {
         val TRYB_NAZWA = mapOf(1 to "AUTO", 2 to "RĘCZNY", 3 to "BEZPIECZNY")
         fun pad2(v: Int) = if (v < 10) "0$v" else "$v"
     }
+}
+
+/** [0.31.118] % pozycji serwa względem zakresu roboczego [minDeg, maxDeg], obcięte do 0..100. */
+internal fun servoPercent(deg: Int, minDeg: Int, maxDeg: Int): Int {
+    val span = (maxDeg - minDeg).coerceAtLeast(1)
+    return Math.round((deg - minDeg) * 100.0 / span).toInt().coerceIn(0, 100)
 }

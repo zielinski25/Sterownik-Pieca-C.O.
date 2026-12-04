@@ -171,4 +171,58 @@ class TelemetryChartTest {
         assertEquals(1, merged.size)
         assertEquals(33.0, merged.single().t_ogrz!!, 0.001)
     }
+
+    /** [0.31.112] bit 3 `state` = mieszadło; poziom PRACA 85 (niżej niż pompa), brak pola state → nieznany. */
+    @Test
+    fun mixerSeriesMapsStateBit3AndStaysBelowPump() {
+        val both = pumpPoint(state = PUMP_ON_STATE_BIT or MIXER_ON_STATE_BIT)
+        val onlyMixer = pumpPoint(state = MIXER_ON_STATE_BIT)
+        val none = pumpPoint(state = 0L)
+        val unknown = pumpPoint(state = 0L, stateKnown = false)
+        assertEquals(true, both.mixerOn); assertEquals(true, both.pumpOn)
+        assertEquals(true, onlyMixer.mixerOn); assertEquals(false, onlyMixer.pumpOn)
+        assertEquals(MIXER_ON_LEVEL, ChartSeries.value(onlyMixer, "mieszadlo")!!, 0.001)
+        assertTrue(MIXER_ON_LEVEL >= 50.0 && MIXER_ON_LEVEL < 100.0)
+        assertEquals(0.0, ChartSeries.value(none, "mieszadlo")!!, 0.001)
+        assertNull(unknown.mixerOn)
+        assertNull(ChartSeries.value(unknown, "mieszadlo"))
+        assertTrue(ChartSeries.PUMP.any { it.ch == "mieszadlo" && it.group == "pump" })
+        assertTrue(onlyMixer.copy(pumpOn = null).hasValues())
+    }
+
+    /** [0.31.112] reguły automatyki mieszadła jak w firmware: auto ∧ !override ∧ (piec ≥ 55 ∨ rozpalanie). */
+    @Test
+    fun mixerRulesMirrorFirmware() {
+        assertTrue(MixerRules.workAllowed(true, false, 55.0, false))
+        assertTrue(MixerRules.workAllowed(true, false, 20.0, true))
+        assertTrue(!MixerRules.workAllowed(true, false, 43.5, false))   // screen 30.11: piec 43,5 °C → stoi
+        assertTrue(!MixerRules.workAllowed(false, false, 70.0, false))
+        assertTrue(!MixerRules.workAllowed(true, true, 70.0, false))
+        assertTrue(!MixerRules.workAllowed(true, false, null, false))
+    }
+
+    /** [0.31.113] centrala 3.58.25+: trociny > 35 °C z histerezą 1 °C; wybór reguły po polu fw. */
+    @Test
+    fun mixerSawdustRuleMirrorsFirmware35825() {
+        assertEquals(MixerRules.TempRule.BOILER, MixerRules.tempRule("v3.58.24"))
+        assertEquals(MixerRules.TempRule.SAWDUST, MixerRules.tempRule("v3.58.25"))
+        assertEquals(MixerRules.TempRule.SAWDUST, MixerRules.tempRule("3.59.0"))
+        assertEquals(MixerRules.TempRule.BOILER, MixerRules.tempRule(""))
+        assertEquals(MixerRules.TempRule.BOILER, MixerRules.tempRule(null))
+        // próg > 35 (nie >=), histereza do <= 34
+        assertTrue(!MixerRules.sawdustAllowed(false, true, 35.0))
+        assertTrue(MixerRules.sawdustAllowed(false, true, 35.1))
+        assertTrue(MixerRules.sawdustAllowed(true, true, 34.5))
+        assertTrue(!MixerRules.sawdustAllowed(true, true, 34.0))
+        // stary / brak odczytu nie zmienia decyzji
+        assertTrue(!MixerRules.sawdustAllowed(false, false, 80.0))
+        assertTrue(MixerRules.sawdustAllowed(true, false, 10.0))
+        assertTrue(MixerRules.sawdustAllowed(true, true, null))
+        assertTrue(!MixerRules.sawdustAllowed(false, true, Double.NaN))
+        // screen 30.11: piec 43,5 °C bez znaczenia — trociny 40 °C → pracuje
+        assertTrue(MixerRules.workAllowedSawdust(true, false, 40.0, true, false, false))
+        assertTrue(!MixerRules.workAllowedSawdust(true, true, 40.0, true, false, false))
+        assertTrue(!MixerRules.workAllowedSawdust(false, false, 40.0, true, false, false))
+        assertTrue(MixerRules.workAllowedSawdust(true, false, 20.0, true, false, true))
+    }
 }

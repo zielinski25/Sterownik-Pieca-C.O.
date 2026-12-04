@@ -25,6 +25,7 @@ data class ArtState(
     val tZewn: Float = Float.NaN,
     val tOgrz: Float = Float.NaN,
     val tBojler: Float = Float.NaN,
+    val tTrociny: Float = Float.NaN,
     val tPanel: Float = Float.NaN,
     val tPokoj: Float = Float.NaN,
     val alarmOgrz: Boolean = false,
@@ -73,8 +74,9 @@ object Ilu {
     private fun tempLabel(v: Float): String = if (v.isFinite()) String.format(Locale.US, "%.1f", v) else "—"
 
     // ── 1. ZEWNĘTRZNA (dynamiczna pogoda meteo w kafelku) ──────────────────
-    private const val SUN24 = "<circle cx=\"12\" cy=\"12\" r=\"4.2\" fill=\"#ffd166\" class=\"sun-pulse\"/>" +
-        "<g class=\"sun-spin\" stroke=\"#ffd166\" stroke-width=\"1.2\" stroke-linecap=\"round\">" +
+    // [0.31.107] klasy zw-sun/zw-rays: oś obrotu 12,12 (sun-spin/sun-pulse mają oś kolektora 19.5,4.5 — słońce „tańczyło")
+    private const val SUN24 = "<circle cx=\"12\" cy=\"12\" r=\"4.2\" fill=\"#ffd166\" class=\"zw-sun\"/>" +
+        "<g class=\"zw-rays\" stroke=\"#ffd166\" stroke-width=\"1.2\" stroke-linecap=\"round\">" +
         "<line x1=\"12\" y1=\"3.5\" x2=\"12\" y2=\"5.5\"/><line x1=\"12\" y1=\"18.5\" x2=\"12\" y2=\"20.5\"/>" +
         "<line x1=\"3.5\" y1=\"12\" x2=\"5.5\" y2=\"12\"/><line x1=\"18.5\" y1=\"12\" x2=\"20.5\" y2=\"12\"/>" +
         "<line x1=\"6\" y1=\"6\" x2=\"7.5\" y2=\"7.5\"/><line x1=\"16.5\" y1=\"16.5\" x2=\"18\" y2=\"18\"/>" +
@@ -142,6 +144,37 @@ object Ilu {
                 "<rect x=\"7\" y=\"7.5\" width=\"10\" height=\"2.2\" rx=\".6\" fill=\"#334155\"/>" +
                 "<rect x=\"7\" y=\"11\" width=\"10\" height=\"6.5\" rx=\"1\" fill=\"#080d19\" stroke=\"#334155\" stroke-width=\".8\"/>" +
                 "<g class=\"flames-group\" style=\"opacity:" + flameOp + "\">" +
+                "<path class=\"plomien-zew\" d=\"M12 16.5c-1.8 0-3.2-1.3-3.2-3.2 0-1.5 1-2.7 1.5-4.2.3 1 1 1.5 1 1.5-.3-1.5.6-3.2 1.7-3.7-.6 1.5 0 2.7.8 3.5.8.8 1.4 1.8 1.4 2.8 0 1.9-1.3 3.3-3.2 3.3Z\" fill=\"#c2410c\"/>" +
+                "<path class=\"plomien-sr\" d=\"M12.1 15.6c-1.2 0-2.1-.9-2.1-2.1 0-1 .7-1.7 1-2.7.2.7.7 1 .7 1-.2-1 .4-2.1 1.1-2.4-.4 1 0 1.7.5 2.2.6.6.9 1.2.9 1.9 0 1.2-.9 2.1-2.1 2.1Z\" fill=\"$flameColor\"/>" +
+                "<path class=\"plomien-wew\" d=\"M12.1 14.5c-.6 0-1.1-.4-1.1-1.1 0-.6.3-.9.5-1.5.1.3.4.6.4.6-.1-.6.2-1.1.6-1.3-.2.6 0 .9.3 1.2.3.3.5.6.5 1 0 .7-.5 1.1-1.2 1.1Z\" fill=\"#fde047\"/>" +
+                "</g>" + iskra
+        )
+    }
+
+    // ── 2b. TROCINIAK (kocioł jak Piec C.O. + lej na trociny u góry) ──────────
+    // [0.31.115] Ikona kafelka „Temperatura trocin": ten sam korpus i drzwiczki co
+    // Piec C.O., a nad nim trapezowy lej (zasobnik) wypełniony trocinami. Płomień
+    // i poświata zależą od temperatury trocin (próg pracy mieszadła 35 °C).
+    fun trociny(s: ArtState): String {
+        val t = s.tTrociny
+        val flameOp = if (!t.isFinite()) "0" else if (t <= 30f) ".25" else if (t <= 35f) ".6" else "1"
+        val flameColor = if (!t.isFinite()) "#64748b" else if (t > 50f) "#ea580c" else "#fb923c"
+        val iskra = if (t.isFinite() && t > 35f)
+            "<circle class=\"iskra i1\" cx=\"10.9\" cy=\"14.4\" r=\".35\" fill=\"#fed7aa\"/>" +
+                "<circle class=\"iskra i2\" cx=\"13.1\" cy=\"13.9\" r=\".3\" fill=\"#fde047\"/>" else ""
+        return svg1(
+            "<circle class=\"piec-glow\" cx=\"12\" cy=\"15\" r=\"8.5\" fill=\"url(#gl-ember)\" opacity=\"" + flameOp + "\"/>" +
+                // lej na trociny (trapez) + trociny w środku + kilka ziaren nad krawędzią
+                "<path d=\"M5.2 2.6h13.6l-3.4 5.2H8.6Z\" fill=\"#1e293b\" stroke=\"#475569\" stroke-width=\"1.1\" stroke-linejoin=\"round\"/>" +
+                "<path d=\"M7.3 3.7h9.4l-2.3 3.2H9.6Z\" fill=\"#b45309\" opacity=\".9\"/>" +
+                "<circle cx=\"9.4\" cy=\"3.1\" r=\".45\" fill=\"#d97706\"/><circle cx=\"12\" cy=\"2.7\" r=\".5\" fill=\"#f59e0b\"/><circle cx=\"14.6\" cy=\"3.1\" r=\".45\" fill=\"#d97706\"/>" +
+                // szyjka leja do kotła
+                "<rect x=\"10.6\" y=\"7.6\" width=\"2.8\" height=\"1.8\" fill=\"#334155\"/>" +
+                // korpus kotła (jak Piec C.O., niżej i niższy)
+                "<path d=\"M5.5 20.5h13a1 1 0 0 0 1-1v-9.2a1 1 0 0 0-1-1h-13a1 1 0 0 0-1 1v9.2a1 1 0 0 0 1 1Z\" fill=\"#131c2e\" stroke=\"#475569\" stroke-width=\"1.2\"/>" +
+                "<rect x=\"7\" y=\"10.6\" width=\"10\" height=\"1.6\" rx=\".5\" fill=\"#334155\"/>" +
+                "<rect x=\"7\" y=\"13\" width=\"10\" height=\"5.8\" rx=\"1\" fill=\"#080d19\" stroke=\"#334155\" stroke-width=\".8\"/>" +
+                "<g class=\"flames-group\" style=\"opacity:" + flameOp + "\" transform=\"translate(1.2 3.6) scale(.9)\">" +
                 "<path class=\"plomien-zew\" d=\"M12 16.5c-1.8 0-3.2-1.3-3.2-3.2 0-1.5 1-2.7 1.5-4.2.3 1 1 1.5 1 1.5-.3-1.5.6-3.2 1.7-3.7-.6 1.5 0 2.7.8 3.5.8.8 1.4 1.8 1.4 2.8 0 1.9-1.3 3.3-3.2 3.3Z\" fill=\"#c2410c\"/>" +
                 "<path class=\"plomien-sr\" d=\"M12.1 15.6c-1.2 0-2.1-.9-2.1-2.1 0-1 .7-1.7 1-2.7.2.7.7 1 .7 1-.2-1 .4-2.1 1.1-2.4-.4 1 0 1.7.5 2.2.6.6.9 1.2.9 1.9 0 1.2-.9 2.1-2.1 2.1Z\" fill=\"$flameColor\"/>" +
                 "<path class=\"plomien-wew\" d=\"M12.1 14.5c-.6 0-1.1-.4-1.1-1.1 0-.6.3-.9.5-1.5.1.3.4.6.4.6-.1-.6.2-1.1.6-1.3-.2.6 0 .9.3 1.2.3.3.5.6.5 1 0 .7-.5 1.1-1.2 1.1Z\" fill=\"#fde047\"/>" +
@@ -362,6 +395,7 @@ object Ilu {
         "zewn" -> zewn(s)
         "ogrz" -> ogrz(s)
         "bojler" -> bojler(s)
+        "trociny" -> trociny(s)
         "panel" -> panel(s)
         "pompa" -> pompa(s, s.pompa)
         "pompa2" -> pompa(s, s.pompa2)
@@ -381,6 +415,7 @@ object Ilu {
         "zewn" -> "w_" + s.weatherCode + "_" + (if (s.night) "n" else "d")
         "ogrz" -> if (!s.tOgrz.isFinite()) "ogrz_unknown" else "ogrz_" + (if (s.alarmOgrz) "a" else "o") + "_" + (if (s.tOgrz > 40) "hot" else "cold")
         "bojler" -> if (!s.tBojler.isFinite()) "boj_unknown" else "boj_" + Math.round(if (s.tBojler > 0f) s.tBojler / 5f else 10.0f)
+        "trociny" -> if (!s.tTrociny.isFinite()) "troc_unknown" else "troc_" + (if (s.tTrociny > 50f) "hot" else if (s.tTrociny > 35f) "work" else if (s.tTrociny > 30f) "warm" else "cold")
         "panel" -> "sol_" + (if (s.night) "n" else "d") + (if (s.alarmPanel) "a" else "o")
         "pompa" -> "pmp_" + (if (s.pompa) "on" else "off")
         "pompa2" -> "pmp2_" + (if (s.pompa2) "on" else "off")
@@ -519,6 +554,9 @@ object Ilu {
         m["sun-pulse"] = Anim(sx = 1f + .12f * pulse(cyc(t, 2.8)), sy = 1f + .12f * pulse(cyc(t, 2.8)), pivotX = 19.5f, pivotY = 4.5f)
         m["w-sun"] = Anim(sx = 1f + .12f * pulse(cyc(t, 3.0)), sy = 1f + .12f * pulse(cyc(t, 3.0)), pivotX = 34f, pivotY = 34f)
         m["w-rays"] = Anim(rotDeg = 360f * (t / 18f) % 360f, pivotX = 34f, pivotY = 34f)
+        // [0.31.107] słońce kafelka Zewnętrzna: jak w zakładce Pogoda — tarcza pulsuje w miejscu, promienie krążą wokół niej
+        m["zw-sun"] = Anim(sx = 1f + .12f * pulse(cyc(t, 3.0)), sy = 1f + .12f * pulse(cyc(t, 3.0)), pivotX = 12f, pivotY = 12f)
+        m["zw-rays"] = Anim(rotDeg = 360f * (t / 18f) % 360f, pivotX = 12f, pivotY = 12f)
         m["star"] = Anim(alpha = lerp(.35f, 1f, pulse(cyc(t, 2.3))))
         m["zs1"] = m.getValue("star")
         m["st1"] = Anim(alpha = lerp(.35f, 1f, pulse(cyc(t, 2.1))))

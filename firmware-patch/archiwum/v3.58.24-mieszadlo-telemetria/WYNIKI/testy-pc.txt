@@ -1,0 +1,56 @@
+=== A. bit mieszadla w stateBits (wycinek z ../src/main_centrala.cpp) ===
+    zapisano /tmp/centrala_35824_test/mieszadlo_wycinek.h (25 linii)
+    MIESZADLO-TELEMETRIA: 11 sprawdzen, 0 bledow
+    [ASan+UBSan] MIESZADLO-TELEMETRIA: 11 sprawdzen, 0 bledow
+
+=== B. znaczniki 3.58.24; plik = 3.58.23 + patch ===
+    [OK] FIRMWARE_VERSION = "v3.58.24"
+    [OK] naglowek i historia zmian 3.58.24
+    [OK] zatrzask i stala bitu 3 zadeklarowane raz
+    [OK] telemetryBuildSnapshot(): bit mieszadla ustawiany raz
+    [OK] kazde z 3 zalaczen przekaznika (WWW manual, automatyka, Firebase mieszadlo_wl) notuje zatrzask
+    [OK] znaczniki [v3.58.24: 8 (naglowek, changelog, zatrzask, blok, 3 zalaczenia, probka)
+    [OK] ABI probki i bit pompy bez zmian
+    [OK] 3.58.23 + patch = ten plik (SHA c188528e0970d73810ba45cdd7e86c98d4bcbf654565a9ed2b85488347fdfd16)
+    [OK] HTML strony WWW identyczny jak w 3.58.23
+    [OK] 8 hunkow; jedyna usunieta linia kodu = FIRMWARE_VERSION (jest 8 hunkow, -1/+13 linii kodu)
+    [OK] kazda dodana linia kodu dotyczy zatrzasku / bitu mieszadla (13 linii)
+
+=== C. testy paczki 3.58.23 (A, B, B2, C, D) na tym pliku ===
+        ZEW2-FILTR: 130 sprawdzen, 0 bledow
+        [ASan+UBSan] ZEW2-FILTR: 130 sprawdzen, 0 bledow
+        WILGOTNOSC(): 87 sprawdzen, 0 bledow, 64 odczytow DHT, 2 linii logu
+        [ASan+UBSan] WILGOTNOSC(): 87 sprawdzen, 0 bledow, 64 odczytow DHT, 2 linii logu
+        TELEMETRIA-DHT: 25 sprawdzen, 0 bledow
+        [ASan+UBSan] TELEMETRIA-DHT: 25 sprawdzen, 0 bledow
+        BLAD: naglowek i historia zmian 3.58.23
+        BLAD: SHA po patchu 16883587884738df91768cf90b0d8e6caaf115782aadb15a5b423da7cfedf3a5, plik 60b517318d50162a2ffaa4949a1d0e681f94841d5c9dce2f4dcb8e57e2f2b150
+        BLAD: kod od konca bloku ZEW2-FILTR do wilgotnosc() identyczny jak w 3.58.22 (poza FIRMWARE_VERSION i stalymi DHT_LOG_*)
+        BLAD: kod za wilgotnosc() identyczny jak w 3.58.22 (telemetria dht_kod/dht_surowa, Firebase, reszta)
+              BLAD [test_zew2_filtr.cpp:196] wariant 16 zglaszany
+              BLAD [test_zew2_filtr.cpp:198] +409.5 -> -0.1 (U2 12-bit)
+              BLAD [test_zew2_filtr.cpp:199] +408.8 -> -0.8 (log z ESPHome #5322)
+              BLAD [test_zew2_filtr.cpp:200] +404.4 -> -5.2 (0x0FCC, test ESPHome PR #22615)
+              BLAD [test_zew2_filtr.cpp:201] +369.6 -> -40.0 (granica)
+              BLAD [test_zew2_filtr.cpp:225] U2 12-bit: kazda z 400 wartosci odkodowana co do 0,1 C i przechodzi zew2RamkaPoprawna()
+            ZEW2-FILTR: 125 sprawdzen, 6 bledow
+            [ASan+UBSan] ZEW2-FILTR: 125 sprawdzen, 6 bledow
+              BLAD [251] WARN o klonie U2 (wariant 16) przy pierwszym wykryciu
+              BLAD [282] +408.8 -> -0.8, RH 91.5 przyjeta
+              BLAD [284] +407.9 -> -1.7, nic INVALID
+              BLAD [285] licznik u2=6 (4 ramki 16-bit + 2 ramki 12-bit)
+              BLAD [346] 10 zwyklych ramek po 30. probie -> dokladnie 1 linia (proba podzielna przez 10)
+              BLAD [348] tresc linii: proba=<wielokrotnosc 10> kod=0 surowa=-0.5 t=-0.5 rh=90.0 ramka=ok decyzja=0
+            WILGOTNOSC(): 85 sprawdzen, 6 bledow, 63 odczytow DHT, 2 linii logu
+            [ASan+UBSan] WILGOTNOSC(): 85 sprawdzen, 6 bledow, 63 odczytow DHT, 2 linii logu
+            TELEMETRIA-DHT: 25 sprawdzen, 0 bledow
+            [ASan+UBSan] TELEMETRIA-DHT: 25 sprawdzen, 0 bledow
+            BLAD: stale: pierwsze 30 prob, potem co 10., zmiana max raz na 10 min
+            BLAD: warunek: pierwsze 30 / co 10. / zmiana ok<->zla
+            BLAD: filtr, odniesienie DS i dekoder z 3.58.20/21 bez zmian
+            BLAD: naglowek i historia zmian 3.58.22
+        BLEDOW: 5
+    BLEDOW: 3
+    [OK] testy 3.58.23: A/B/B2 w 100 % (ZEW2 130, WILGOTNOSC 87, TELEMETRIA-DHT 25 sprawdzen), D zaliczone; w C dokladnie 4 niezaliczenia i wszystkie sa skutkiem celowych zmian 3.58.24 (SHA, naglowek, zatrzask/bit mieszadla)
+
+WSZYSTKO OK

@@ -1,0 +1,85 @@
+--- a/src/main_centrala.cpp
++++ b/src/main_centrala.cpp
+@@ -1,3 +1,24 @@
++// FIRMWARE_VERSION v3.58.24 -> v3.58.25 (2026-11-30) — MIESZADŁO: WARUNEK PRACY = TROCINY > 35 °C (zamiast piec ≥ 55 °C).
++//
++// [v3.58.25 MIESZADLO-TROCINY-PRACA] — 2026-11-30
++// Dotąd automatyka mieszadła (cykl Czas ON / Czas OFF) ruszała tylko, gdy
++// piec (t_ogrz) miał ≥ 55 °C (TEMP_MIN_POMPY) albo trwało Rozpalanie — przy
++// piecu 43,5 °C i gorących trocinach mieszadło stało. Decyzja użytkownika
++// 30.11: warunkiem ma być temperatura TROCINIAKA.
++//   - praca dozwolona = automatyka WŁ ∧ brak ręcznego wymuszenia ∧
++//     (trociny > 35,0 °C ∨ Rozpalanie) — próg MIESZADLO_TROCINY_PRACA_C;
++//   - histereza 1 °C: po załączeniu warunek trzyma, aż trociny spadną
++//     do ≤ 34,0 °C (inaczej wahnięcie o 0,1 °C wokół progu w kółko zerowałoby
++//     odliczanie Czas OFF i mieszadło nigdy by nie ruszyło);
++//   - liczy się wyłącznie ŚWIEŻY, zaakceptowany odczyt trocin (ten sam
++//     warunek co dla auto-włączenia przy > 30 °C); stary/błędny odczyt nie
++//     zmienia decyzji (mieszadloTrocinyPracaDozwolona() zwraca poprzednią);
++//   - piec (t_ogrz) nie wpływa już na mieszadło; TEMP_MIN_POMPY zostaje dla
++//     pompy i Wyboru 3 bez zmian;
++//   - log: tag=MIESZADLO zdarzenie=warunek_trociny stan=1/0 przy każdej zmianie.
++// Bez zmian: auto-WŁ przy trocinach > 30 °C (MieszadloTrocinyAuto.h), Czas ON /
++// Czas OFF, override, telemetria (bit 3 z 3.58.24), pompa, serwa, DHT22, WWW, LCD.
++//
+ // FIRMWARE_VERSION v3.58.23 -> v3.58.24 (2026-11-30) — MIESZADŁO W TELEMETRII MINUTOWEJ (bit 3 pola state).
+ //
+ // [v3.58.24 MIESZADLO-TELEMETRIA] — 2026-11-30
+@@ -7021,7 +7042,7 @@
+ // falszywie; tutaj celowo stala kompilacyjna, zeby tego uniknac).
+ // v1.1.0: system logow FS (log_krytyczny.txt, logCircularTrimA, priorytet
+ // log_a/log_b) + interlock AUTO — pelny opis w CHANGELOG na samej gorze pliku.
+-static const char* FIRMWARE_VERSION = "v3.58.24";
++static const char* FIRMWARE_VERSION = "v3.58.25";
+ 
+ // ════════════════════════════════════════════════════════
+ // [PUNKT 6 — Telegram] Bot statusu/sterowania, wzorowany na architekturze
+@@ -24590,6 +24611,20 @@
+ // probki minutowej". Ustawiany wszedzie tam, gdzie mieszadlo_przekaznik idzie
+ // na HIGH; kasowany przez telemetryMieszadloBit() przy budowie probki.
+ static volatile bool g_mieszadloByloOdProbki = false;
++// [v3.58.25 MIESZADLO-TROCINY-PRACA] Warunek pracy automatyki: trociny > 35 °C
++// (start) z histereza 1 °C (stop przy <= 34 °C). Stary/bledny odczyt nie zmienia
++// decyzji — funkcja czysta, testowana na PC (tests/test_mieszadlo_trociny.cpp).
++// --- MIESZADLO-TROCINY-PRACA-POCZATEK ---
++static constexpr float MIESZADLO_TROCINY_PRACA_C = 35.0f;
++static constexpr float MIESZADLO_TROCINY_PRACA_HISTEREZA_C = 1.0f;
++static bool g_mieszadloTrocinyPracaOk = false;
++static inline bool mieszadloTrocinyPracaDozwolona(bool poprzednio, bool odczytSwiezy, float trocinyC) {
++  if (!odczytSwiezy || !isfinite(trocinyC)) return poprzednio;
++  if (trocinyC > MIESZADLO_TROCINY_PRACA_C) return true;
++  if (trocinyC <= MIESZADLO_TROCINY_PRACA_C - MIESZADLO_TROCINY_PRACA_HISTEREZA_C) return false;
++  return poprzednio;
++}
++// --- MIESZADLO-TROCINY-PRACA-KONIEC ---
+ // --- MIESZADLO-TELEMETRIA-POCZATEK ---
+ static inline void mieszadloZanotujZalaczenie() { g_mieszadloByloOdProbki = true; }
+ // [v3.58.24 MIESZADLO-TELEMETRIA] Bit 3 pola state probki: 1 gdy mieszadlo
+@@ -34951,12 +34986,26 @@
+   // Samo wygasniecie (czyszczenie flagi + log) obsluguje
+   // obslugaWygasanSymulacjiElementow() (wpieta w loop(), patrz nizej) — tu
+   // wystarczy prosty warunek obecnosci, bez ponownego sprawdzania millis().
++  // [v3.58.25 MIESZADLO-TROCINY-PRACA] Warunek temperaturowy liczony PRZED
++  // override'em, zeby po jego wygasnieciu decyzja byla aktualna, nie sprzed 60 min.
++  {
++    const bool poprzednio = g_mieszadloTrocinyPracaOk;
++    g_mieszadloTrocinyPracaOk = mieszadloTrocinyPracaDozwolona(poprzednio, trocinySwieze, temperaturaTrociny);
++    if (g_mieszadloTrocinyPracaOk != poprzednio) {
++      char linia[96];
++      snprintf(linia, sizeof(linia), "tag=MIESZADLO zdarzenie=warunek_trociny stan=%d trociny=%.1f prog=%.0f",
++               g_mieszadloTrocinyPracaOk ? 1 : 0, (double)temperaturaTrociny, (double)MIESZADLO_TROCINY_PRACA_C);
++      zapiszLog(String(linia));
++    }
++  }
++
+   if (mieszadloManualOverrideUntil != 0) {
+     return;
+   }
+ 
++  // [v3.58.25 MIESZADLO-TROCINY-PRACA] trociny > 35 °C (z histereza) zamiast piec >= TEMP_MIN_POMPY
+   bool pracaDozwolona = automatWlaczonySnapshot &&
+-      ((rozpalanieTrybAktywny && rozpalanieAktywne) || temperaturaOgrzewania >= TEMP_MIN_POMPY);
++      ((rozpalanieTrybAktywny && rozpalanieAktywne) || g_mieszadloTrocinyPracaOk);
+ 
+   if (!pracaDozwolona) {
+     if (mieszadloAktywnyStan) {

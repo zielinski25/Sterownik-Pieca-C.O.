@@ -1,0 +1,68 @@
+--- a/main_centrala.cpp
++++ b/main_centrala.cpp
+@@ -1,3 +1,16 @@
++// FIRMWARE_VERSION v3.58.27 -> v3.58.28 (2026-11-30) — Trociniak: domyślny próg cyklu 40 °C (zamiast 30 °C).
++//
++// [v3.58.28 TROCINIAK-PROG-40] — 2026-11-30
++// Decyzja użytkownika 30.11 (po 3.58.27): „dla Kopciucha 50, dla Trociniaka 40 °C min”.
++//   - TEMP_MIN_TROCINIAK_DOMYSLNY = 40 (było 30): wartość startowa i wartość po
++//     clampie NVS; zakres 20–60 i histereza +2 °C bez zmian. Kto już zapisał
++//     własny próg w NVS ("tempMinTroc"), zachowuje go.
++//   - Kopciuch: brak zmian w kodzie — 50 °C to nastawa Temp ON (Temp OFF np. 48),
++//     ustawiana w aplikacji / WWW jak dotąd (domyślne NVS 60/50 dotyczą tylko
++//     świeżej centrali).
++//   - opis strategii w panelu WWW: „domyślnie 40 °C”.
++// Bez zmian: reszta 3.58.27 (parametr, zatrzask pompy), mieszadło, ikona, serwa, DHT22, LCD.
++//
+ // FIRMWARE_VERSION v3.58.26 -> v3.58.27 (2026-11-30) — POMPA: TROCINIAK (Wybor 1) CYKA OD USTAWIALNEGO PROGU (domyślnie 30 °C) + zatrzask pompy w telemetrii.
+ //
+ // [v3.58.27 TROCINIAK-PROG-POMPY] — 2026-11-30
+@@ -7081,7 +7094,7 @@
+ // falszywie; tutaj celowo stala kompilacyjna, zeby tego uniknac).
+ // v1.1.0: system logow FS (log_krytyczny.txt, logCircularTrimA, priorytet
+ // log_a/log_b) + interlock AUTO — pelny opis w CHANGELOG na samej gorze pliku.
+-static const char* FIRMWARE_VERSION = "v3.58.27";
++static const char* FIRMWARE_VERSION = "v3.58.28";
+ 
+ // ════════════════════════════════════════════════════════
+ // [PUNKT 6 — Telegram] Bot statusu/sterowania, wzorowany na architekturze
+@@ -13859,7 +13872,7 @@
+       pompa_override_min: 0, mieszadlo_override_min: 0, serwo_override_min: 0,
+       rtc_ok: true, dzien: new Date().getDate(), miesiac: new Date().getMonth() + 1, rok: new Date().getFullYear(),
+       ip: '', firmware: '', uptime: 0, wifi_rssi: NaN, wifi_quality: NaN, ping_ms: NaN, wifi_ssid: '',
+-      czasOn: 10, czasOff: 30, tempOn: 60, tempOff: 50, tempMinTrociniak: 30, antystopWlaczony: true, antystopDni: 10,
++      czasOn: 10, czasOff: 30, tempOn: 60, tempOff: 50, tempMinTrociniak: 40, antystopWlaczony: true, antystopDni: 10,
+       mieszadloWlaczony: true, mieszadloCzasOn: 30, mieszadloCzasOff: 5,
+       tempZadServo: 60, histerServo: 2, skokKlapy: 10, skokSyberka: 10, odchylTemp: 5, mnoznik: 2,
+       progAlarmTemp: 80, progAlarmDym: 1000, dymCzasOn: 30, dymCzasOff: 120,
+@@ -14850,7 +14863,7 @@
+     // ─── PANELE POMPY: Interaktywna prezentacja Trociniak (czasowy) vs Kopciuch (temperaturowy) ───
+     pompa: () => showSheet('Pompa C.O. — Strategia i sterowanie', 'pump', () => {
+       const b = h('div');
+-      b.appendChild(note('Wybierz strategię pracy pompy. TROCINIAK: cykl Czas ON / Czas OFF, gdy piec ma co najmniej „Temp MIN cyklu” (domyślnie 30 °C). KOPCIUCH: start przy Temp ON, stop przy Temp OFF. AUTO: osobny tryb — pompa przy piecu > 55 °C aż do ustabilizowania powrotu, potem przerwa Czas OFF; poniżej 55 °C stoi.'));
++      b.appendChild(note('Wybierz strategię pracy pompy. TROCINIAK: cykl Czas ON / Czas OFF, gdy piec ma co najmniej „Temp MIN cyklu” (domyślnie 40 °C). KOPCIUCH: start przy Temp ON, stop przy Temp OFF. AUTO: osobny tryb — pompa przy piecu > 55 °C aż do ustabilizowania powrotu, potem przerwa Czas OFF; poniżej 55 °C stoi.'));
+ 
+       // Karty wyboru strategii z bogatą grafiką
+       const selector = h('div', 'pump-strat-selector');
+@@ -24654,10 +24667,10 @@
+ // TEMP_MIN_POMPY (55) zostaje dla Wyboru 3 (Auto) i rozpalania. Logika decyzji
+ // wydzielona do funkcji czystej — testowana na PC (tests/test_trociniak_prog.cpp).
+ // --- TROCINIAK-PROG-POCZATEK ---
+-byte tempMinTrociniak = 30;                          // °C pieca, 20-60, NVS "tempMinTroc"
++byte tempMinTrociniak = 40;                          // °C pieca, 20-60, NVS "tempMinTroc" ([v3.58.28] domyslnie 40)
+ static const byte TEMP_MIN_TROCINIAK_MIN = 20;
+ static const byte TEMP_MIN_TROCINIAK_MAX = 60;
+-static const byte TEMP_MIN_TROCINIAK_DOMYSLNY = 30;
++static const byte TEMP_MIN_TROCINIAK_DOMYSLNY = 40;   // [v3.58.28] bylo 30
+ static const float HISTEREZA_TROCINIAK = 2.0f;
+ // Zwraca nowy stan blokady "za zimno" dla Wyboru 1: blokada wlacza sie ponizej
+ // progu, zwalnia dopiero powyzej prog + histereza; pomiedzy — bez zmiany.
+@@ -36707,7 +36720,7 @@
+   portEXIT_CRITICAL(&ustawieniaMux);
+ 
+   if (Wybor == 1 && Czas_ON_snap != 0 && Czas_OFF_snap != 0) {
+-    // [v3.58.27 TROCINIAK-PROG-POMPY] prog ustawialny (tempMinTrociniak, dom. 30 °C)
++    // [v3.58.27 TROCINIAK-PROG-POMPY] prog ustawialny (tempMinTrociniak, dom. 40 °C od 3.58.28)
+     // z histereza +2 °C zamiast stalego TEMP_MIN_POMPY 55 °C (+5 °C).
+     const bool blokadaPoprzednio = pompaBlokowanaZNiskiejTemp;
+     pompaBlokowanaZNiskiejTemp = trociniakBlokadaZimna(blokadaPoprzednio, temperaturaOgrzewania, tempMinTrociniak);

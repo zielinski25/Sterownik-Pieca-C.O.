@@ -1,0 +1,276 @@
+ETAP 1 – 3099 konfiguracji × 12 dób = 37188 symulacji
+(44 s)
+
+== 0 baza 3.58.29 K3 (3 konfiguracji)
+   nastawy (poza K3)                                                        RMS  w±2K%   min   max ruchy
+   hist=0                                                                  1.11     92  51.5  58.5    28
+   (K3)                                                                    1.16     90  52.0  57.9    12
+   hist=2                                                                  1.42     83  51.4  58.4     6
+
+== P predykcja (108 konfiguracji)
+   nastawy (poza K3)                                                        RMS  w±2K%   min   max ruchy
+   lead=30                                                                 0.71     98  52.4  56.9    16
+   lead=45, alpha=0.6                                                      0.72     98  52.2  56.9    14
+   lead=20                                                                 0.73     98  52.4  57.2    14
+   odchyl=4, lead=45, alpha=0.6                                            0.74     98  52.2  57.0    14
+   najgorsza: hist=2, lead=5, alpha=0.4                                    2.27     55  49.2  59.9    10
+
+== B blokada trendu (15 konfiguracji)
+   nastawy (poza K3)                                                        RMS  w±2K%   min   max ruchy
+   hist=0, trend=0.5                                                       0.78     98  52.3  57.1    21
+   hist=0, trend=0                                                         0.86     96  52.3  57.9    18
+   hist=0, trend=1                                                         0.93     95  52.3  57.8    23
+   hist=0, trend=3                                                         1.00     94  52.3  58.5    26
+   najgorsza: hist=2, trend=0                                              1.47     80  51.6  58.4     5
+
+== H asym. histereza (12 konfiguracji)
+   nastawy (poza K3)                                                        RMS  w±2K%   min   max ruchy
+   hist_g=1, hist_d=0                                                      1.11     93  52.0  58.0    18
+   hist_g=0, hist_d=1                                                      1.19     89  51.7  57.2    20
+   hist_g=2, hist_d=1                                                      1.35     86  52.6  58.4     8
+   hist_g=1, hist_d=2                                                      1.37     84  51.6  57.8    10
+   najgorsza: hist_g=0, hist_d=3                                           1.97     60  50.2  57.6    12
+
+== A asym. kroki (66 konfiguracji)
+   nastawy (poza K3)                                                        RMS  w±2K%   min   max ruchy
+   skokK_o=33, skokS_o=20                                                  1.17     90  52.0  57.9    13
+   skokK=50, skokK_o=50, skokS_o=20                                        1.18     91  52.0  58.3    11
+   skokK_o=20, skokS_o=20                                                  1.19     90  51.8  57.6    14
+   skokK_o=50, skokS_o=10                                                  1.19     90  52.1  58.3    13
+   najgorsza: skokK=50, skokS=20, skokK_o=20, skokS_o=5                    2.03     61  49.1  57.6    19
+
+== R krok proporcjonalny (24 konfiguracji)
+   nastawy (poza K3)                                                        RMS  w±2K%   min   max ruchy
+   hist=0, kp=8                                                            1.16     91  51.0  57.7    27
+   hist=0, kp=6                                                            1.18     91  51.4  57.7    28
+   hist=0, kp=12                                                           1.18     90  51.2  57.4    27
+   hist=0, kp=24                                                           1.24     87  51.8  57.9    24
+   najgorsza: hist=2, kp=2                                                 1.75     71  51.4  59.0    10
+
+== K kolejność serw (18 konfiguracji)
+   nastawy (poza K3)                                                        RMS  w±2K%   min   max ruchy
+   hist=0, kolejnosc=razem                                                 1.04     95  52.2  58.0    26
+   kolejnosc=razem                                                         1.18     91  51.6  58.5    12
+   hist=0, skokS=33, kolejnosc=razem                                       1.18     89  51.7  57.9    24
+   hist=0, skokS=20, kolejnosc=razem                                       1.19     89  51.6  57.8    25
+   najgorsza: hist=2, kolejnosc=syberek                                    1.72     69  51.5  59.0    10
+
+== M min. uchylenie klapy (36 konfiguracji)
+   nastawy (poza K3)                                                        RMS  w±2K%   min   max ruchy
+   hist=0, k_min=9                                                         0.97     93  52.2  57.1    28
+   hist=0, k_min=6                                                         1.06     93  51.5  57.4    27
+   hist=0, k_min=12                                                        1.06     93  51.9  57.2    28
+   hist=0, skokS=20, k_min=12                                              1.10     92  51.3  57.4    28
+   najgorsza: hist=2, skokS=33, k_min=12                                   1.64     72  51.7  58.4     9
+
+== D debounce (12 konfiguracji)
+   nastawy (poza K3)                                                        RMS  w±2K%   min   max ruchy
+   hist=0, odchyl=2, debounce=2                                            1.50     81  51.1  58.2    21
+   hist=2, odchyl=2, debounce=2                                            1.52     79  51.7  58.4     7
+   odchyl=2, debounce=2                                                    1.61     75  51.8  58.3    13
+   hist=2, debounce=2                                                      1.65     73  51.2  59.2     6
+   najgorsza: hist=2, odchyl=6, debounce=2                                 1.82     70  50.9  60.3     7
+
+== T timer (60 konfiguracji)
+   nastawy (poza K3)                                                        RMS  w±2K%   min   max ruchy
+   hist=0, skokS=5, odchyl=4, co 5 min                                     0.83     96  52.3  56.9   104
+   hist=0, skokS=5, co 5 min                                               0.83     96  52.3  56.9   104
+   hist=0, skokK=20, skokS=5, co 5 min                                     0.88     97  52.4  57.9   109
+   hist=0, skokK=20, skokS=5, odchyl=4, co 5 min                           0.89     96  52.4  57.9   108
+   najgorsza: hist=2, skokK=5, odchyl=4, co 5 min                          1.92     66  51.1  59.4    42
+
+== E powrót do równowagi (9 konfiguracji)
+   nastawy (poza K3)                                                        RMS  w±2K%   min   max ruchy
+   hist=0, skokK=50                                                        1.05     93  52.0  58.3    26
+   hist=0                                                                  1.11     92  51.5  58.5    28
+   (K3)                                                                    1.12     92  52.0  57.9    12
+   hist=0, skokK=20                                                        1.16     89  52.0  58.0    28
+   najgorsza: hist=2, skokK=20                                             1.61     75  51.4  58.8     9
+
+== PI referencja (3.58.30) (18 konfiguracji)
+   nastawy (poza K3)                                                        RMS  w±2K%   min   max ruchy
+   Kp=0.06, Ki=0.04, lead_min=20                                           0.70     97  52.6  57.3    30
+   Kp=0.04, Ki=0.04, lead_min=30                                           0.70     97  52.6  57.3    31
+   Kp=0.03, Ki=0.04, lead_min=30                                           0.71     98  52.7  57.3    30
+   Kp=0.06, Ki=0.04, lead_min=30                                           0.73     95  52.4  57.2    32
+   najgorsza: Kp=0.03, Ki=0.015, lead_min=20                               1.08     93  52.5  58.1    26
+
+== S siatka wspólna (162 konfiguracji)
+   nastawy (poza K3)                                                        RMS  w±2K%   min   max ruchy
+   hist=0, skokK=10, skokS=5, trend=0, lead=10, kp=6, co 7 min             0.60     97  52.3  56.3    79
+   hist=0, skokK=10, skokS=5, trend=1, lead=10, kp=6, co 7 min             0.62     97  52.3  56.3    85
+   hist=0, skokK=10, skokS=5, trend=0, lead=10, kp=8, co 7 min             0.62     97  52.3  56.3    80
+   hist=0, skokK=10, skokS=5, lead=10, kp=6, co 7 min                      0.64     97  52.3  56.3    91
+   najgorsza: skokK=10, co 7 min                                           1.33     86  52.1  57.7    46
+
+== Z predykcja strojona (21 min) (810 konfiguracji)
+   nastawy (poza K3)                                                        RMS  w±2K%   min   max ruchy
+   lead=30, skokS=20                                                       0.70     98  52.4  56.9    17
+   lead=30, skokS=20, odchyl=2                                             0.71     97  52.3  57.7    17
+   lead=20, skokS=20, odchyl=2                                             0.71     97  52.3  57.2    14
+   lead=30, skokS=5                                                        0.71     98  52.4  56.9    16
+   najgorsza: hist=2, lead=15, skokK=20, odchyl=4                          1.39     88  51.7  58.7     8
+
+== X kombinacje (56)
+   X A+B+T: hist=0, skokS=5, odchyl=4, skokK_o=33, skokS_o=20, trend=0.5,  0.64     98  52.4  56.9    81
+   X A+T: hist=0, skokS=5, odchyl=4, skokK_o=33, skokS_o=20, co 5 min      0.66     98  52.3  56.6   108
+   X A+P: skokK_o=33, skokS_o=20, lead=30                                  0.71     98  52.4  56.9    16
+   X B+P: trend=0.5, lead=30                                               0.71     98  52.4  56.9    16
+   X A+B+P: skokK_o=33, skokS_o=20, trend=0.5, lead=30                     0.71     98  52.4  56.9    16
+   X B+T: hist=0, skokS=5, odchyl=4, trend=0.5, co 5 min                   0.72     98  52.4  56.4    76
+   X H+P+R: hist_g=1, hist_d=0, lead=30, kp=8                              0.72     97  52.3  57.7    23
+   X P+R: lead=30, kp=8                                                    0.74     97  52.3  57.6    17
+
+ETAP 2 – odporność: 34 finalistów × 12 przypadków × 12 dób = 4896 symulacji
+
+RANKING ODPORNOŚCI (średnia z 12 przypadków; max/min = najgorsze)
+lp    RMS    max   min   w±2K%  ruchy  wariant
+1     0.86   57.8  48.5  93     73     S siatka wspólna | hist=0, skokK=10, skokS=5, trend=0, lead=10, kp=6, co 7 min
+2     0.87   58.1  49.1  94     74     X A+B+T | hist=0, skokS=5, odchyl=4, skokK_o=33, skokS_o=20, trend=0.5, co 5 min
+3     0.87   58.3  48.5  93     72     S siatka wspólna | hist=0, skokK=10, skokS=5, trend=0, lead=10, kp=8, co 7 min
+4     0.88   57.8  48.5  93     78     S siatka wspólna | hist=0, skokK=10, skokS=5, trend=1, lead=10, kp=6, co 7 min
+5     0.89   59.4  49.0  94     30     PI referencja (3.58.30) | Kp=0.06, Ki=0.04, lead_min=20
+6     0.89   59.4  49.0  94     30     PI referencja (3.58.30) | Kp=0.04, Ki=0.04, lead_min=30
+7     0.91   57.8  48.5  93     84     S siatka wspólna | hist=0, skokK=10, skokS=5, lead=10, kp=6, co 7 min
+8     0.94   59.0  49.1  93     103    X A+T | hist=0, skokS=5, odchyl=4, skokK_o=33, skokS_o=20, co 5 min
+9     0.98   58.5  48.9  93     17     Z predykcja strojona (21 min) | lead=30, skokS=20
+10    0.99   58.2  49.1  93     15     Z predykcja strojona (21 min) | lead=20, skokS=20, odchyl=2
+11    0.99   58.9  48.9  92     17     Z predykcja strojona (21 min) | lead=30, skokS=20, odchyl=2
+12    0.99   58.5  48.9  93     17     X A+P | skokK_o=33, skokS_o=20, lead=30
+13    1.00   58.4  49.1  93     15     P predykcja | lead=45, alpha=0.6
+14    1.00   58.5  48.9  93     17     P predykcja | lead=30
+15    1.03   58.6  48.9  92     17     Z predykcja strojona (21 min) | lead=30, skokS=5
+16    1.16   61.4  49.1  89     19     B blokada trendu | hist=0, trend=0.5
+17    1.16   61.4  49.1  89     17     B blokada trendu | hist=0, trend=0
+18    1.21   58.7  49.1  89     98     T timer | hist=0, skokS=5, co 5 min
+19    1.22   59.2  49.1  88     98     T timer | hist=0, skokS=5, odchyl=4, co 5 min
+20    1.31   58.9  49.1  86     26     K kolejność serw | hist=0, kolejnosc=razem
+21    1.41   60.6  49.1  83     25     E powrót do równowagi | hist=0, skokK=50
+22    1.42   59.3  49.1  83     13     A asym. kroki | skokK=50, skokK_o=50, skokS_o=20
+23    1.42   59.6  49.1  83     14     K kolejność serw | kolejnosc=razem
+24    1.43   61.9  49.1  81     27     M min. uchylenie klapy | hist=0, k_min=9
+25    1.45   60.4  49.1  81     26     E powrót do równowagi | hist=0
+26    1.47   60.4  49.1  81     14     A asym. kroki | skokK_o=33, skokS_o=20
+27    1.47   61.4  49.1  80     26     M min. uchylenie klapy | hist=0, k_min=6
+28    1.49   60.7  49.1  81     26     R krok proporcjonalny | hist=0, kp=8
+29    1.53   61.2  49.1  80     19     H asym. histereza | hist_g=1, hist_d=0
+30    1.54   60.4  49.1  79     26     R krok proporcjonalny | hist=0, kp=6
+31    1.56   60.3  49.1  78     15     0 baza 3.58.29 K3 | (K3)
+32    1.56   60.3  49.1  77     20     H asym. histereza | hist_g=0, hist_d=1
+33    1.74   60.9  49.1  71     9      D debounce | hist=2, odchyl=2, debounce=2
+34    1.87   62.2  49.1  68     21     D debounce | hist=0, odchyl=2, debounce=2
+
+SZCZEGÓŁY (RMS w każdym przypadku) – 8 najlepszych + baza
+przypadek                    #1     #2     #3     #4     #5     #6     #7     #8     #9    
+nominalnie                     0.60   0.64   0.62   0.62   0.70   0.70   0.64   0.66   1.16
+klapa nasyca się przy 35°      0.56   0.63   0.57   0.61   0.65   0.65   0.61   0.69   1.25
+klapa nasyca się przy 60°      0.71   0.72   0.74   0.74   0.82   0.82   0.74   0.73   1.15
+moc +40 %                      0.63   0.68   0.67   0.67   0.60   0.60   0.72   1.00   1.61
+moc +80 %                      0.60   0.99   0.56   0.61   0.68   0.67   0.68   1.28   2.10
+moc −40 %                      2.31   2.10   2.32   2.31   2.22   2.22   2.32   2.10   2.12
+ogień wolniejszy (tau 30)      0.94   0.91   1.00   1.04   0.80   0.80   1.07   0.93   1.82
+przeciek klapy 0,60            0.64   0.70   0.63   0.65   0.76   0.76   0.68   0.70   1.35
+start przegrzany 62 °C         0.72   0.67   0.72   0.72   0.69   0.70   0.76   0.77   1.90
+start zimny 45 °C, klapa 0     0.72   0.73   0.72   0.73   0.74   0.75   0.76   0.72   1.35
+czujnik szumi 1,0 K            0.90   0.80   0.97   0.88   0.96   0.96   0.95   0.80   1.30
+zakłócenia ±45 %               0.96   0.90   0.97   0.97   1.02   1.02   0.99   0.91   1.59
+najgorsze max                  57.8   58.1   58.3   57.8   59.4   59.4   57.8   59.0   60.3
+  #1 S siatka wspólna | hist=0, skokK=10, skokS=5, trend=0, lead=10, kp=6, co 7 min
+  #2 X A+B+T | hist=0, skokS=5, odchyl=4, skokK_o=33, skokS_o=20, trend=0.5, co 5 min
+  #3 S siatka wspólna | hist=0, skokK=10, skokS=5, trend=0, lead=10, kp=8, co 7 min
+  #4 S siatka wspólna | hist=0, skokK=10, skokS=5, trend=1, lead=10, kp=6, co 7 min
+  #5 PI referencja (3.58.30) | Kp=0.06, Ki=0.04, lead_min=20
+  #6 PI referencja (3.58.30) | Kp=0.04, Ki=0.04, lead_min=30
+  #7 S siatka wspólna | hist=0, skokK=10, skokS=5, lead=10, kp=6, co 7 min
+  #8 X A+T | hist=0, skokS=5, odchyl=4, skokK_o=33, skokS_o=20, co 5 min
+  #9 0 baza 3.58.29 K3 | (K3)
+
+PEŁNE NASTAWY FINALISTÓW (wszystko, co różni się od czystego 3.58.29 z K3):
+  0 baza 3.58.29 K3 | (K3)
+      {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2}
+  P predykcja | lead=30
+      {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'lead': 30, 'alpha': 1.0}
+  P predykcja | lead=45, alpha=0.6
+      {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'lead': 45, 'alpha': 0.6}
+  B blokada trendu | hist=0, trend=0.5
+      {'hist': 0, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'trend': 0.5}
+  B blokada trendu | hist=0, trend=0
+      {'hist': 0, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'trend': 0.0}
+  H asym. histereza | hist_g=1, hist_d=0
+      {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'hist_g': 1, 'hist_d': 0}
+  H asym. histereza | hist_g=0, hist_d=1
+      {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'hist_g': 0, 'hist_d': 1}
+  A asym. kroki | skokK_o=33, skokS_o=20
+      {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'skokK_o': 33, 'skokS_o': 20}
+  A asym. kroki | skokK=50, skokK_o=50, skokS_o=20
+      {'hist': 1, 'skokK': 50, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'skokK_o': 50, 'skokS_o': 20}
+  R krok proporcjonalny | hist=0, kp=8
+      {'hist': 0, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'kp': 8}
+  R krok proporcjonalny | hist=0, kp=6
+      {'hist': 0, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'kp': 6}
+  K kolejność serw | hist=0, kolejnosc=razem
+      {'hist': 0, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'kolejnosc': 'razem'}
+  K kolejność serw | kolejnosc=razem
+      {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'kolejnosc': 'razem'}
+  M min. uchylenie klapy | hist=0, k_min=9
+      {'hist': 0, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'k_min': 9}
+  M min. uchylenie klapy | hist=0, k_min=6
+      {'hist': 0, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'k_min': 6}
+  D debounce | hist=0, odchyl=2, debounce=2
+      {'hist': 0, 'skokK': 33, 'skokS': 10, 'odchyl': 2, 'mnoznik': 2, 'debounce': 2}
+  D debounce | hist=2, odchyl=2, debounce=2
+      {'hist': 2, 'skokK': 33, 'skokS': 10, 'odchyl': 2, 'mnoznik': 2, 'debounce': 2}
+  T timer | hist=0, skokS=5, odchyl=4, co 5 min
+      {'hist': 0, 'skokK': 33, 'skokS': 5, 'odchyl': 4, 'mnoznik': 2}  (decyzja co 5 min)
+  T timer | hist=0, skokS=5, co 5 min
+      {'hist': 0, 'skokK': 33, 'skokS': 5, 'odchyl': 3, 'mnoznik': 2}  (decyzja co 5 min)
+  E powrót do równowagi | hist=0, skokK=50
+      {'hist': 0, 'skokK': 50, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'rownowaga': True}
+  E powrót do równowagi | hist=0
+      {'hist': 0, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'rownowaga': True}
+  PI referencja (3.58.30) | Kp=0.06, Ki=0.04, lead_min=20
+      {'Kp': 0.06, 'Ki': 0.04, 'lead_min': 20}
+  PI referencja (3.58.30) | Kp=0.04, Ki=0.04, lead_min=30
+      {'Kp': 0.04, 'Ki': 0.04, 'lead_min': 30}
+  S siatka wspólna | hist=0, skokK=10, skokS=5, trend=0, lead=10, kp=6, co 7 min
+      {'hist': 0, 'skokK': 10, 'skokS': 5, 'odchyl': 3, 'mnoznik': 2, 'trend': 0.0, 'lead': 10, 'kp': 6}  (decyzja co 7 min)
+  S siatka wspólna | hist=0, skokK=10, skokS=5, trend=1, lead=10, kp=6, co 7 min
+      {'hist': 0, 'skokK': 10, 'skokS': 5, 'odchyl': 3, 'mnoznik': 2, 'trend': 1.0, 'lead': 10, 'kp': 6}  (decyzja co 7 min)
+  S siatka wspólna | hist=0, skokK=10, skokS=5, trend=0, lead=10, kp=8, co 7 min
+      {'hist': 0, 'skokK': 10, 'skokS': 5, 'odchyl': 3, 'mnoznik': 2, 'trend': 0.0, 'lead': 10, 'kp': 8}  (decyzja co 7 min)
+  S siatka wspólna | hist=0, skokK=10, skokS=5, lead=10, kp=6, co 7 min
+      {'hist': 0, 'skokK': 10, 'skokS': 5, 'odchyl': 3, 'mnoznik': 2, 'trend': None, 'lead': 10, 'kp': 6}  (decyzja co 7 min)
+  Z predykcja strojona (21 min) | lead=30, skokS=20
+      {'hist': 1, 'lead': 30, 'skokK': 33, 'skokS': 20, 'odchyl': 3, 'mnoznik': 2}
+  Z predykcja strojona (21 min) | lead=30, skokS=20, odchyl=2
+      {'hist': 1, 'lead': 30, 'skokK': 33, 'skokS': 20, 'odchyl': 2, 'mnoznik': 2}
+  Z predykcja strojona (21 min) | lead=20, skokS=20, odchyl=2
+      {'hist': 1, 'lead': 20, 'skokK': 33, 'skokS': 20, 'odchyl': 2, 'mnoznik': 2}
+  Z predykcja strojona (21 min) | lead=30, skokS=5
+      {'hist': 1, 'lead': 30, 'skokK': 33, 'skokS': 5, 'odchyl': 3, 'mnoznik': 2}
+  X A+B+T | hist=0, skokS=5, odchyl=4, skokK_o=33, skokS_o=20, trend=0.5, co 5 min
+      {'hist': 0, 'skokK': 33, 'skokS': 5, 'odchyl': 4, 'mnoznik': 2, 'skokK_o': 33, 'skokS_o': 20, 'trend': 0.5}  (decyzja co 5 min)
+  X A+T | hist=0, skokS=5, odchyl=4, skokK_o=33, skokS_o=20, co 5 min
+      {'hist': 0, 'skokK': 33, 'skokS': 5, 'odchyl': 4, 'mnoznik': 2, 'skokK_o': 33, 'skokS_o': 20}  (decyzja co 5 min)
+  X A+P | skokK_o=33, skokS_o=20, lead=30
+      {'hist': 1, 'skokK': 33, 'skokS': 10, 'odchyl': 3, 'mnoznik': 2, 'skokK_o': 33, 'skokS_o': 20, 'lead': 30, 'alpha': 1.0}
+
+razem 50 s
+
+
+DODATEK – predykcja 30 min na nastawach K3 (bez timera, bez nowych kroków) vs K3; wszystkie 12 przypadków
+przypadek                     K3 (3.58.29)                K3 + predykcja 30 min       K3 + predykcja 20 min       K3 + predykcja 30, skokS 2  K3 hist 0 + predykcja 30  
+nominalnie                    RMS 1.16 max 57.9 ruchy  12  RMS 0.71 max 56.9 ruchy  16  RMS 0.73 max 57.2 ruchy  14  RMS 0.70 max 56.9 ruchy  17  RMS 0.81 max 57.0 ruchy  31
+klapa nasyca się przy 35°     RMS 1.25 max 58.3 ruchy  14  RMS 0.73 max 57.6 ruchy  19  RMS 0.72 max 57.2 ruchy  15  RMS 0.71 max 57.6 ruchy  19  RMS 0.75 max 57.2 ruchy  32
+klapa nasyca się przy 60°     RMS 1.15 max 57.3 ruchy  11  RMS 0.85 max 56.7 ruchy  15  RMS 0.89 max 56.8 ruchy  13  RMS 0.84 max 56.7 ruchy  15  RMS 0.88 max 56.8 ruchy  29
+moc +40 %                     RMS 1.61 max 59.0 ruchy  21  RMS 0.81 max 57.2 ruchy  19  RMS 0.88 max 57.9 ruchy  18  RMS 0.78 max 57.2 ruchy  19  RMS 0.93 max 58.7 ruchy  34
+moc +80 %                     RMS 2.10 max 60.3 ruchy  24  RMS 0.97 max 58.3 ruchy  21  RMS 1.06 max 58.8 ruchy  20  RMS 0.86 max 58.4 ruchy  22  RMS 0.97 max 58.4 ruchy  34
+moc −40 %                     RMS 2.12 max 57.3 ruchy   2  RMS 2.20 max 56.2 ruchy   4  RMS 2.13 max 56.3 ruchy   3  RMS 2.20 max 56.2 ruchy   4  RMS 2.34 max 56.3 ruchy  10
+ogień wolniejszy (tau 30)     RMS 1.82 max 59.8 ruchy  19  RMS 0.92 max 57.3 ruchy  18  RMS 0.99 max 57.9 ruchy  16  RMS 0.91 max 57.3 ruchy  18  RMS 1.03 max 57.3 ruchy  30
+przeciek klapy 0,60           RMS 1.35 max 58.3 ruchy  16  RMS 0.87 max 57.6 ruchy  17  RMS 0.93 max 57.7 ruchy  15  RMS 0.81 max 57.6 ruchy  18  RMS 0.83 max 58.1 ruchy  31
+start przegrzany 62 °C        RMS 1.90 max 58.2 ruchy  20  RMS 0.85 max 57.2 ruchy  19  RMS 1.13 max 57.1 ruchy  18  RMS 0.82 max 57.2 ruchy  20  RMS 0.96 max 57.1 ruchy  33
+start zimny 45 °C, klapa 0    RMS 1.35 max 58.0 ruchy  15  RMS 0.86 max 57.2 ruchy  16  RMS 0.88 max 57.1 ruchy  14  RMS 0.84 max 57.2 ruchy  16  RMS 0.87 max 57.0 ruchy  30
+czujnik szumi 1,0 K           RMS 1.30 max 58.8 ruchy  15  RMS 1.12 max 58.5 ruchy  24  RMS 1.03 max 57.6 ruchy  22  RMS 1.12 max 58.5 ruchy  24  RMS 1.21 max 58.5 ruchy  31
+zakłócenia ±45 %              RMS 1.59 max 59.3 ruchy  13  RMS 1.12 max 56.9 ruchy  16  RMS 1.22 max 57.5 ruchy  14  RMS 1.10 max 56.9 ruchy  17  RMS 1.14 max 57.0 ruchy  28
+
+wykres: eksploracja-predykcja.png
