@@ -69,3 +69,59 @@ grzeje wody — wtedy regulator powinien pracować klapą; (c) filtr MA21 w firm
    rozstrzygnąć hipotezę (b) — i dopiero wtedy ma sens zmiana firmware (zakres regulatora od klapy).
 3. **Firmware — nic do czasu wyniku testu.** Wszystkie wcześniejsze propozycje (`zdTrzymajMin`, `piFiltrMin`) zawieszone.
 4. Poza regulatorem: hydraulika (bojler / powrót / pokój 12–16 °C) — zdjęcie i dotyk rur po powrocie.
+
+---
+# UZUPEŁNIENIE (05.12, późniejsze) — czy „górki/dołki po pompie same się korygują” i symulacja na prawdziwych zakłóceniach
+
+## H. Dołek po pompie NIE koryguje się sam — to prawdziwe wychłodzenie wody (164 cykle)
+| odchyłka w min 11–17 (dołek) | n | odchyłka po 20 min |
+|---|---|---|
+| −9…−2 °C | 39 | **−3,2** (std 1,7) |
+| −2…−1 | 41 | −0,65 |
+| −1…0 | 37 | +1,3 |
+| > 0 | 47 | +2,8 |
+Korelacja dołek → stan po 20 min: **+0,91, nachylenie 1,4** (1,0 = dołek zostaje w całości). Tylko średni ślad (+1,2 / −0,6 °C)
+jest przejściowy; wszystko ponad to zostaje i pogłębia się. **Regulator ma na to reagować** — ignorowanie zabiera mu 12–15 min.
+* Wielkość dołka tłumaczy w 51 % różnica kocioł − powrót (dołek ≈ 11,4 − 0,79·(T−powrót)); przy 12 °C różnicy ~−1 °C, przy 16 °C ~−1,3.
+* **Mechanizm (profil fazowy wszystkich czujników):** powrót po 1-minutowej pompie **rośnie przez 8 min do +5,8 °C** i wraca po 17 min;
+  szczyt powrotu = kocioł − 10 °C (r 0,85). Po wyłączeniu pompy woda **dalej krąży grawitacyjnie ~15 min** krótką pętlą (woda
+  z kotła wraca na powrót tylko 10 °C chłodniejsza — grzejniki schłodziłyby ją bardziej; najkrótsza pętla bez zaworu to gałąź
+  bojlera, ale z danych nie da się tego rozstrzygnąć — zdjęcie rur). Kocioł w tym czasie traci ciepło — to jest „dołek”.
+  Bojler w cyklu +0,05 °C, trociny −0,3, pokój 0.
+
+## I. Symulacja „na resztach” (`sym_replay.py`, `WYNIKI-replay.txt`) — prawdziwe zakłócenia, modelowany tylko wpływ powietrza
+Zamiast sztucznego śladu pompy: z danych wyjęto wszystko, czego model nie tłumaczy powietrzem (ogień, pompa, dokładanie) i
+puszczono te same zakłócenia z innym regulatorem. **Sprawdzian:** replay z rzeczywistymi nastawami odtwarza pomiar każdej nocy
+(std T 1,94/1,92/2,09 vs zmierzone 1,86/1,92/2,05; pasmo 1,42/0,85/1,76 vs 1,33/0,84/1,74; std u 14/19/32 vs 13/19/33).
+Trzy warianty siły powietrza (M1 wolny ogień, M3 szybki, M5 silne powietrze) — wyniki (śr. std T z 3 nocy / % czasu w ±2 °C / ruchy/h):
+| wariant | M1 | M3 | M5 | ruchy/h |
+|---|---|---|---|---|
+| **A 80/50, wyprz 10 (dziś)** | **2,04 / 60 %** | 2,00 / 64 % | 2,03 / 63 % | 8,0 |
+| B 80/50, wyprz 0 | 2,13 / 60 % | 2,11 / 62 % | 2,17 / 61 % | 7,3 |
+| C 130/50, wyprz 0 | 1,96 / 60 % | 1,92 / 62 % | 1,93 / 63 % | 8,6 |
+| D trzymaj 12 min po pompie | 2,13 / 52 % | 2,16 / 56 % | 2,21 / 53 % | 6,8 |
+| E zamroź 12 min po pompie | 2,26 / 47 % | 2,23 / 53 % | 2,39 / 49 % | 4,4 |
+| F steruj tylko w min 15–20 po pompie | 2,33 / 48 % | 2,32 / 50 % | 2,55 / 44 % | 3,1 |
+| G jw. z Kp 160 | 2,16 / 42 % | 2,16 / 47 % | 2,38 / 38 % | 4,1 |
+| H MA21 130/100 | 2,19 / 50 % | 2,05 / 59 % | 2,18 / 52 % | 7,3 |
+| L 200/50, wyprz 0 | 1,82 / 56 % | 1,79 / 60 % | 1,83 / 58 % | 9,5 |
+**Każdy wariant „nie reaguj na pompę” (D–G) jest gorszy od dzisiejszego** we wszystkich trzech modelach: +0,1…+0,5 °C std,
+czas w ±2 °C spada z 60 % do 42–53 %. Zyskuje tylko liczba ruchów serw. Odpowiedź na pytanie: **nie — dołki nie są artefaktem
+pompy, który sam zniknie; regulator ma na nie reagować.** Filtr MA21 też przegrywa (opóźnienie na prawdziwym, niezawracającym
+w tym modelu zakłóceniu) — wycofuję propozycję `piFiltrMin`. `wyprzedzenieServo 0` (B) w replayu lekko gorsze niż 10 — nie zmieniać.
+
+## J. Kp — pytanie pozostaje OTWARTE (uczciwie)
+Replay mówi: Kp 140 na nocy 03/04 dałoby 1,56 zamiast 1,92, a Kp 80 na nocy 04/05 dałoby 2,28 zamiast 2,05 — czyli **gorszy wynik
+nocy 04/05 to trudniejsza noc, nie Kp**. Zakłócenie niezależne od powietrza (suma 60-min): 02/03 std 3,5 °C, 03/04 **2,3**, 04/05 2,9
+— najlepsza noc była też najspokojniejsza. Ale wpływ powietrza w replayu jest z modelu, którego nie da się zweryfikować w pętli
+zamkniętej (model tłumaczy ~0 % wariancji minutowej ΔT). Pomiar mówi „80 lepsze”, model „140 lepsze”, a jedno i drugie jest
+zmieszane z paliwem. **Rozstrzygnięcie tylko testem naprzemiennym:** przez 3 noce zmieniać piKp 80 ↔ 140 co 3 h (22, 01, 04),
+reszta bez zmian; porównanie par godzin z tej samej nocy usuwa wpływ paliwa.
+
+## K. Zalecenia po uzupełnieniu (zastępują pkt G)
+1. Nastawy teraz: **piKp 80 / piTi 50 / wyprzedzenieServo 10** (bez zmian — nic nie udowodniło, że coś innego jest lepsze).
+2. Test naprzemienny Kp 80 ↔ 140 co 3 h przez 3 noce (ustawianie z aplikacji; mogę dać harmonogram).
+3. Test ręczny klapa/syberek (pkt G.2) — nadal najcenniejszy brakujący pomiar.
+4. Firmware: bez zmian. `zdTrzymajMin`, `piFiltrMin`, „steruj tylko poza pompą” — **wycofane na podstawie replayu**.
+5. Hydraulika: po pompie przez 15 min krąży grawitacyjnie krótka pętla (powrót +5,8 °C) — przy zdjęciu rur sprawdzić, czy to
+   gałąź bojlera; zawór zwrotny/klapa grawitacyjna na tej gałęzi zlikwidowałaby większość dołka.
