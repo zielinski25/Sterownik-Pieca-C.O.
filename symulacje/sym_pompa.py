@@ -68,7 +68,7 @@ def odegraj(dat, kp, ti, wyprz, war, profil=1.0, alpha=0.4, zad=ZAD, zwroc=False
     for i in range(n):
         if gap[i]: Tt = Tm_real[i]; tp = 0.0; F = (leak0 + (1 - leak0) * Ur[i]) * G[i]
         pompa = bool(P[i]); tp = 0.0 if pompa else tp + 1
-        tm = Tt + profil * PROFIL[min(int(tp), 20)]
+        tm = Tt + profil * (PROFIL_AMP[i] if PROFIL_AMP is not None else 1.0) * PROFIL[min(int(tp), 20)]
         reg.krok(i, round(tm * 4) / 4, pompa)
         u = u_z_pozycji(reg.k, reg.s)
         F += ((leak0 + (1 - leak0) * u) * G[i] - F) / tauF
@@ -82,6 +82,7 @@ def odegraj(dat, kp, ti, wyprz, war, profil=1.0, alpha=0.4, zad=ZAD, zwroc=False
     return (r, (ts, Tmeas, Ttrue, Us)) if zwroc else r
 
 _D = None
+PROFIL_AMP = None
 def _init(d):
     global _D; _D = d
 def _praca(a):
