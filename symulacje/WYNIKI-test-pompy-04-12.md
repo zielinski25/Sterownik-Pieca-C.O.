@@ -26,3 +26,18 @@ Konsekwencje:
    (powyżej wkładu) albo wkład 45 °C — nie strojenie PI.
 3. Do ustalenia z użytkownikiem (nie odpowiedział 04.12): zawór termostatyczny/mieszający na powrocie i jego
    nastawa; czy grzejniki grzały się w czasie testu; bypass / wężownica bojlera w pętli.
+
+## Uzupełnienie (04.12 wieczór): „do bojlera idzie zwykła rura, bez zaworów i zwrotników”
+Hipoteza zaworu ochrony powrotu odpada. Dane wskazują za to na **hydrauliczne zwarcie przez gałąź bojlera**:
+* pokój (czujnik w środku pokoju, 2,5 m) przez 4 dni **11,8–15,0 °C** przy zewn. ≈ 0 °C i zasilaniu 50–60 °C — grzejniki
+  prawie nie grzeją;
+* bojler: +0,85 °C/h gdy pompa pracuje, +0,38 °C/h grawitacyjnie przy pompie stojącej ⇒ gałąź bojlera jest otwarta i
+  przepływowa; przy teście pompy bojler 54,5 = zasilanie 54,8 — woda przez niego krąży, a ciepła już nie oddaje;
+* pompa ciągła: powrót = zasilanie − 1 °C po 3 min ⇒ woda wraca prawie nieschłodzona, czyli idzie najkrótszą drogą
+  (gruba rura grawitacyjna do bojlera i z powrotem), omijając grzejniki.
+Skutek dla regulacji: piec nie ma gdzie oddać ciepła → przy powietrzu 4 % temperatura rośnie, przegrzania do 68 °C,
+żadna nastawa PI tego nie zmieni (siatka 1092 nastaw: `WYNIKI-siatka.md`).
+Do sprawdzenia ręką przy pracującej pompie: które rury są gorące — do bojlera czy do grzejników; czy grzejniki są
+ciepłe na zasilaniu i chłodne na powrocie (zapowietrzenie / zakręcone zawory), czy chłodne całe (woda tam nie dochodzi).
+Środek zaradczy klasyczny: zawór (kulowy do przydławienia lub zwrotny grawitacyjny) na gałęzi bojlera, żeby pompa
+tłoczyła przez grzejniki, a bojler grzał się grawitacyjnie / w ograniczonym stopniu.
