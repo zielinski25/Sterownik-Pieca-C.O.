@@ -57,3 +57,10 @@ ale mocne nastawy nie rozbiegają się (ruch/h 11,5 vs 10,4).
 Ograniczenia: model liniowy w powietrzu (0,32·G), zakłócenia paliwa G w oknach 2 h (gładsze od prawdziwych), artefakt
 pompy uśredniony — wynik to ranking i rzędy wielkości, nie dokładne wartości. Pierwsza wersja (liniowe odtwarzanie różnicowe
 na modelu A z testu skokowego) odrzucona: K 157 °C/u dawało absurd (−140 °C) przy zamykaniu powietrza.
+
+## Weryfikacja na danych (05.12) — zalecenie WYCOFANE
+Noc 04/05.12 piec chodził z piKp ~130–150 / Ti 50 (odczytane z telemetrii, `WYNIKI-noc-04-05-i-05-12.md`): pasmo 1,58
+(noc wcześniej przy 80/50: 0,86), powietrze 4–100 % zamiast 4–57 %, corr(u,T) −0,93 — regulator kopiuje dołki po pompie.
+Model premiował wysokie Kp, bo jego artefakt pompy ma kształt zgodny z korektą D regulatora; prawdziwy jest inny i większy.
+**Aktualne zalecenie: piKp 80 / piTi 50 / wyprzedzenie 10.** Ranking siatki pozostaje ważny tylko w jednym punkcie:
+huśtawka i przegrzania nie zależą od nastaw.
