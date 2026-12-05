@@ -194,3 +194,21 @@ ucieczki > 5 °C 6,5 → 5,3 %, o 7 % mniej ruchów serw. Różnice są małe, a
 i w pomiarze. Ryzyko: Ti 30 to krok w stronę Ti 20 z nocy 02/03 (wolne wahania 1,49); jeśli po nocy pasmo (std średniej 21-min)
 wyjdzie > 1,2 — wrócić do `piTi 50` i zostawić tylko `wyprzedzenieServo 0` (79 %, drugi wybór).
 Pozostałe 5 % czasu poza ±5 °C to paliwo (pkt L) — tam pomoże tylko „Dołóż” i „Zrzut ciepła”, nie PI.
+
+---
+# O. Eksport 05.12 23:41 (`google_drive/akwarium-367be-default-rtdb-05-2043-export.json`) — pierwsze godziny na 80/30/0
+* **Nastawy potwierdzone z telemetrii** (regresja regulatora): od ~13:30 `piKp 78 / piTi 30 / zadana 55,0` (R² 0,92–0,94),
+  `wyprzedzenieServo 0` od 13:17 (`zd_pred` = `zd_tf`). Wcześniej 05.12 06–12: 138 / 59 / 54,8.
+* **14:00–17:00: paliwo się kończyło** — powietrze 97 % (≥ 90 % przez 91 % czasu), T 53,5 → 48,0, trociny 74 → 69,8; dokładanie
+  15:50 i 16:32 (czujnik dymu 611 / 763), potem T do 61,8 (17:xx). Komunikat „Dołóż” (pkt L) odezwałby się **14:28**.
+  21:00–22:00 znów: T 54,3 → 50,5 przy powietrzu 20 → 94 %, trociny −5 — ogień słabnie.
+* Wieczory 17:00–23:41 (ta sama pora, inne paliwo — porównanie orientacyjne):
+  | dzień | nastawy | T śr | std | pasmo | w ±3 °C | min–max | u śr / std | ruchy/h |
+  |---|---|---|---|---|---|---|---|---|
+  | 02.12 | 80/20/10 | 56,1 | 2,82 | 2,07 | 74 % | 50,0–64,5 | 26 / 26 % | 8,4 |
+  | 03.12 | 80/50/10 | 57,3 | 1,73 | 0,62 | 74 % | 54,0–63,3 | 13 / 9 % | 8,8 |
+  | 04.12 | ~140/50/10 | 56,6 | 1,39 | 0,67 | 90 % | 53,5–60,8 | 20 / 18 % | 10,1 |
+  | **05.12** | **80/30/0** | 55,3 | 2,41 | **2,34** | 79 % | 50,5–61,8 | 45 / 27 % | **6,8** |
+  Za wcześnie na wnioski: w tych 6,5 h były dwa zdarzenia paliwowe (zasyp 16:32 → 61,8; słabnięcie 21:00 → 50,5), które
+  robią całe „pasmo”. Mniej ruchów serw (6,8/h) zgodnie z symulacją. **Rozstrzyga noc 22–06**: jeśli pasmo > 1,2 → `piTi 50`
+  (zostawić `wyprzedzenieServo 0`); jeśli ≤ 1,0 — zostaje 80/30/0.
