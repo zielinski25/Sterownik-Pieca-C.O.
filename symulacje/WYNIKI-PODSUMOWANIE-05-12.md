@@ -125,3 +125,29 @@ reszta bez zmian; porównanie par godzin z tej samej nocy usuwa wpływ paliwa.
 4. Firmware: bez zmian. `zdTrzymajMin`, `piFiltrMin`, „steruj tylko poza pompą” — **wycofane na podstawie replayu**.
 5. Hydraulika: po pompie przez 15 min krąży grawitacyjnie krótka pętla (powrót +5,8 °C) — przy zdjęciu rur sprawdzić, czy to
    gałąź bojlera; zawór zwrotny/klapa grawitacyjna na tej gałęzi zlikwidowałaby większość dołka.
+
+---
+# L. CEL WŁAŚCIWY: żeby kocioł nie uciekał do 40 ani do 80 °C (05.12, na pytanie użytkownika)
+Skoki ±2–3 °C to objaw; liczy się, czy temperatura główna trzyma się w paśmie. Pomiar z 5 dni (6428 min):
+| zakres | czas | |
+|---|---|---|
+| < 45 °C | 6,3 % (6,7 h) | wszystko 01–02.12 |
+| 45–50 | 11,0 % (11,8 h) | głównie 01–02.12 |
+| **50–65** | **81,8 %** | |
+| 65–70 | 0,9 % (1,0 h) | 04.12 10:35–14:19, zadana wtedy 58 |
+| > 70 | **0 %** (max 67,8) | |
+Od wieczora 02.12 (PI + regularna obsługa): **min 51,5, max 67,8** — kocioł nie uciekł ani razu poza 50–68.
+
+**Ucieczki w dół (5 epizodów, do 37,5 °C):** za każdym razem powietrze było na **95–99 % przez godziny** (02.12 08:26–15:10:
+405 min przy 99 %, trociny 67→56) — **paliwo się skończyło / przestało się palić.** Żadna nastawa tego nie naprawi; regulator już
+dał wszystko. Powietrze przekroczyło 90 % na 27 / 38 / 321 min przed spadkiem poniżej 48 °C — jest czas na komunikat.
+**Ucieczki w górę (4 epizody, do 67,8):** za każdym razem regulator był **już na minimum** (klapa 0°, powietrze 5–9 %) i ogień
+palił sam (świeży zasyp w dzień, 67 % mocy niezależne od serw). Zamknąć bardziej się nie da.
+
+**Co z tego wynika — dwie proste rzeczy, obie settable z aplikacji, bez ruszania PI:**
+1. **„Dołóż” (Telegram + aplikacja):** powietrze ≥ 90 % przez ≥ 30 min **i** temperatura spada → komunikat; powtórka co godzinę.
+   W danych zadziałałby 01.12 ~19:00, 02.12 ~03:00 i ~08:30 — na 1–5 h przed 41 / 43 / 37 °C. Zero ryzyka, zero wpływu na regulację.
+2. **„Zrzut ciepła”:** gdy T > zadana + 8 (np. 63) i regulator na minimum → pompa ciągła, aż T < zadana + 4. Z testu 04.12: pompa
+   ciągła w 3 min wyrównuje powrót do zasilania −1 °C i oddaje ciepło do domu/bojlera (pokój 12–16 °C — jest gdzie). Firmware ma
+   już wymuszenie pompy przy alarmie przegrzania (wysoki próg) — to ten sam mechanizm z niższym, nastawialnym progiem.
+Reszta (piKp/piTi/wyprzedzenie, pompa-dołek) decyduje o ±2 °C wokół 55 — i tam PI już robi, co może.
