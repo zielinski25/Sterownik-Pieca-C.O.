@@ -168,3 +168,29 @@ pompy (21 punktów po fazie, EMA 0,2) i odejmuje go od odczytu; na resztę reagu
 **Wynik: obojętny** (±0,05 °C std, ±2 °C o 3–5 pkt gorzej, ruchy serw o 10 % mniej). Nie szkodzi, nie pomaga — bo nie ma czego
 odejmować: reakcja na cykl pompy to 1 % pracy regulatora. Jeśli użytkownik chce — wariant jest gotowy do firmware (zastąpiłby
 wymyśloną poprawkę D, która i tak nic nie robi) jako opcja `zdProfilPompy 0/1`; nie zmieni zachowania temperatury.
+
+---
+# N. DECYZJA — co będzie najlepsze (przegląd nastaw wg właściwego kryterium)
+Dotąd porównywałem nastawy po „std” — a std nagradza tłumienie drobnych wahnięć i przez to pchało w górę Kp, wbrew pomiarowi.
+Kryterium użytkownika to **trzymać temperaturę główną**: czas w ±3 °C od zadanej, brak ucieczek > 5 °C. `sym_final.py` → `WYNIKI-final.txt`:
+216 replayów (prawdziwe zakłócenia; 3 noce + cały okres PI 02.12 20:20 → 05.12 13:00; 3 modele siły powietrza; piKp 50–220, piTi 30–120, wyprzedzenie 0/10/20).
+
+| nastawy piKp/piTi/wyprz | czas w ±3 °C (śr.) | najgorszy przypadek | > 5 °C od zadanej | std u | ruchy/h |
+|---|---|---|---|---|---|
+| **80 / 30 / 0** | **81 %** | **72 %** | **5,3 %** | 18 % | 7,8 |
+| 110 / 30 / 0 | 80 % | 70 % | 5,2 % | 20 % | 8,4 |
+| 50 / 30 / 10 | 80 % | 72 % | 5,5 % | 17 % | 7,2 |
+| 80 / 50 / 0 | 79 % | 69 % | 6,0 % | 17 % | 7,5 |
+| 80 / 50 / 10 (dziś) | 77 % | 65 % | 6,5 % | 19 % | 8,4 |
+| 50 / 50 / 10 (04.12) | 77 % | 67 % | 6,2 % | 15 % | 6,7 |
+| 140 / 50 / 10 (noc 04/05) | 70 % | **48 %** | 9,1 % | 25 % | 10,0 |
+Średnie brzegowe (czas w ±3 °C): piKp 50: 75 · 80: 74 · 110: 69 · 140: 64 · 180: 60 · 220: 56 — **im wyżej Kp, tym gorzej**;
+piTi 30: 74 · 50: 69 · 80: 64 · 120: 59; wyprzedzenie 0: 71 · 10: 67 · 20: 61.
+**Teraz model i pomiar mówią to samo:** Kp 140 jest gorsze (pomiar: noc 04/05 najgorsza; model: 70 % / najgorszy przypadek 48 %),
+przewidywanie szkodzi (pomiar: `zd_pred` przewiduje gorzej niż odczyt; model: 0 > 10 > 20). To zamyka pytanie z pkt J.
+
+**Decyzja: `piKp 80`, `piTi 30`, `wyprzedzenieServo 0`.** Zysk wobec dziś: +4 pkt czasu w ±3 °C, najgorszy przypadek +7 pkt,
+ucieczki > 5 °C 6,5 → 5,3 %, o 7 % mniej ruchów serw. Różnice są małe, ale kierunek jest zgodny w 3 modelach, w najgorszym przypadku
+i w pomiarze. Ryzyko: Ti 30 to krok w stronę Ti 20 z nocy 02/03 (wolne wahania 1,49); jeśli po nocy pasmo (std średniej 21-min)
+wyjdzie > 1,2 — wrócić do `piTi 50` i zostawić tylko `wyprzedzenieServo 0` (79 %, drugi wybór).
+Pozostałe 5 % czasu poza ±5 °C to paliwo (pkt L) — tam pomoże tylko „Dołóż” i „Zrzut ciepła”, nie PI.
