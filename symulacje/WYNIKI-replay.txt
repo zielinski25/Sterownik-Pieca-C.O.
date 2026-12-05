@@ -79,3 +79,32 @@ I MA21 80/50 wyprz 0                 |  1.93 |  2.33 |  3.24 |   2.50 |     1.97
 J 50/50 wyprz 10                     |  1.99 |  2.59 |  2.90 |   2.49 |     1.62 |    54 |  15.8 |   6.4
 K 80/100 wyprz 0                     |  1.91 |  2.28 |  2.59 |   2.26 |     1.40 |    54 |  16.1 |   6.9
 L 200/50 wyprz 0                     |  1.75 |  1.70 |  2.03 |   1.83 |     1.40 |    58 |  23.2 |   9.8
+=== WARIANT „NIE ATAKUJ SKŁADOWEJ CYKLICZNEJ” (uczony ślad pompy odejmowany od odczytu) vs dziś — replay na prawdziwych zakłóceniach ===
+--- M1 wolny ogień ---
+wariant                                  | 02/03 | 03/04 | 04/05 | śr std | śr pasmo | śr ±2 | std u | ruchy/h
+A dziś 80/50/10 (poprawka D)             |  1.90 |  1.92 |  2.28 |   2.04 |     1.30 |    60 |  19.8 |   8.0
+A0 80/50/10 bez poprawki D               |  1.88 |  1.93 |  2.33 |   2.05 |     1.31 |    55 |  20.5 |   8.5
+P profil cykliczny, 80/50/10             |  1.84 |  2.10 |  2.32 |   2.09 |     1.32 |    55 |  20.1 |   7.2
+P profil cykliczny, 80/50/0              |  1.85 |  2.36 |  2.37 |   2.19 |     1.35 |    56 |  18.4 |   6.5
+P profil cykliczny, 130/50/10            |  1.84 |  1.65 |  2.27 |   1.92 |     1.27 |    53 |  25.2 |   8.9
+P profil cykliczny, 130/50/0             |  1.77 |  1.84 |  2.39 |   2.00 |     1.34 |    54 |  22.4 |   8.0
+C 130/50/0 bez profilu                   |  1.87 |  1.70 |  2.31 |   1.96 |     1.32 |    60 |  21.5 |   8.6
+--- M3 szybki ogień ---
+wariant                                  | 02/03 | 03/04 | 04/05 | śr std | śr pasmo | śr ±2 | std u | ruchy/h
+A dziś 80/50/10 (poprawka D)             |  1.75 |  1.93 |  2.32 |   2.00 |     1.34 |    64 |  18.4 |   8.1
+A0 80/50/10 bez poprawki D               |  1.69 |  1.94 |  2.31 |   1.98 |     1.32 |    59 |  18.6 |   8.6
+P profil cykliczny, 80/50/10             |  1.63 |  2.02 |  2.38 |   2.01 |     1.32 |    60 |  18.6 |   7.6
+P profil cykliczny, 80/50/0              |  1.65 |  2.20 |  2.57 |   2.14 |     1.43 |    57 |  17.3 |   6.4
+P profil cykliczny, 130/50/10            |  1.68 |  1.70 |  2.22 |   1.87 |     1.29 |    56 |  23.7 |   8.9
+P profil cykliczny, 130/50/0             |  1.67 |  1.80 |  2.25 |   1.91 |     1.30 |    59 |  20.3 |   7.9
+C 130/50/0 bez profilu                   |  1.79 |  1.75 |  2.22 |   1.92 |     1.32 |    62 |  19.8 |   8.5
+--- M5 silne powietrze ---
+wariant                                  | 02/03 | 03/04 | 04/05 | śr std | śr pasmo | śr ±2 | std u | ruchy/h
+A dziś 80/50/10 (poprawka D)             |  1.80 |  1.94 |  2.35 |   2.03 |     1.37 |    63 |  18.3 |   8.2
+A0 80/50/10 bez poprawki D               |  1.78 |  1.91 |  2.37 |   2.02 |     1.36 |    57 |  18.6 |   8.4
+P profil cykliczny, 80/50/10             |  1.61 |  2.02 |  2.47 |   2.03 |     1.36 |    60 |  18.2 |   7.2
+P profil cykliczny, 80/50/0              |  1.67 |  2.20 |  2.75 |   2.21 |     1.56 |    55 |  17.3 |   6.4
+P profil cykliczny, 130/50/10            |  1.75 |  1.70 |  2.23 |   1.89 |     1.37 |    55 |  23.3 |   9.3
+P profil cykliczny, 130/50/0             |  1.71 |  1.75 |  2.28 |   1.91 |     1.30 |    60 |  19.7 |   7.7
+C 130/50/0 bez profilu                   |  1.82 |  1.74 |  2.21 |   1.93 |     1.32 |    63 |  19.3 |   8.0
+profil (nauczony w replayu nocy 03/04 — sprawdzenie, że uczy się realnego śladu):

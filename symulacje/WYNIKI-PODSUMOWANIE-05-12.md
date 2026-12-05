@@ -151,3 +151,20 @@ palił sam (świeży zasyp w dzień, 67 % mocy niezależne od serw). Zamknąć b
    ciągła w 3 min wyrównuje powrót do zasilania −1 °C i oddaje ciepło do domu/bojlera (pokój 12–16 °C — jest gdzie). Firmware ma
    już wymuszenie pompy przy alarmie przegrzania (wysoki próg) — to ten sam mechanizm z niższym, nastawialnym progiem.
 Reszta (piKp/piTi/wyprzedzenie, pompa-dołek) decyduje o ±2 °C wokół 55 — i tam PI już robi, co może.
+
+---
+# M. Dokładnie to, o co prosi użytkownik: regulator NIE atakuje składowej cyklicznej (pompa), reaguje tylko na resztę
+**Ile regulator dziś „atakuje” cykl pompy (dane od 02.12 20:20, średnia wg fazy cyklu):** składowa cykliczna T = 1,78 °C
+(szczyt–dołek), w powietrzu **±3,2 % (6,5 % szczyt–dołek) = 1 % wariancji ruchu powietrza**. 99 % tego, co regulator robi, to
+reakcja na zmiany niecykliczne. `zd_pred` ma składową cykliczną 1,1 °C — przewidywanie jej nie powiększa.
+**Symulacja (replay, prawdziwe zakłócenia, 3 noce × 3 modele):** wariant „profil cykliczny” — regulator uczy się średniego śladu
+pompy (21 punktów po fazie, EMA 0,2) i odejmuje go od odczytu; na resztę reaguje normalnie (klasa `Profil` w `sym_replay.py`).
+| wariant | M1 std / ±2 / ruchy | M3 | M5 |
+|---|---|---|---|
+| A dziś 80/50/10 | 2,04 / 60 % / 8,0 | 2,00 / 64 % / 8,1 | 2,03 / 63 % / 8,2 |
+| **P profil cykliczny 80/50/10** | 2,09 / 55 % / 7,2 | 2,01 / 60 % / 7,6 | 2,03 / 60 % / 7,2 |
+| P profil 130/50/10 | 1,92 / 53 % / 8,9 | 1,87 / 56 % / 8,9 | 1,89 / 55 % / 9,3 |
+| C 130/50/0 bez profilu | 1,96 / 60 % / 8,6 | 1,92 / 62 % / 8,5 | 1,93 / 63 % / 8,0 |
+**Wynik: obojętny** (±0,05 °C std, ±2 °C o 3–5 pkt gorzej, ruchy serw o 10 % mniej). Nie szkodzi, nie pomaga — bo nie ma czego
+odejmować: reakcja na cykl pompy to 1 % pracy regulatora. Jeśli użytkownik chce — wariant jest gotowy do firmware (zastąpiłby
+wymyśloną poprawkę D, która i tak nic nie robi) jako opcja `zdProfilPompy 0/1`; nie zmieni zachowania temperatury.

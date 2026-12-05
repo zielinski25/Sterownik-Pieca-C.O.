@@ -77,3 +77,43 @@ if __name__ == '__main__':
         for nm, (kp, ti, wy, war, kl) in W.items():
             rr = [replay(m, r, kp / 1000, ti, wy, war, a, b, klasa=kl) for a, b in NOCE.values()]
             print(f"{nm:36s} | " + ' | '.join(f"{x['std']:5.2f}" for x in rr) + f" | {np.mean([x['std'] for x in rr]):6.2f} | {np.mean([x['pasmo'] for x in rr]):8.2f} | {np.mean([x['w2'] for x in rr]):5.0f} | {np.mean([x['ustd'] for x in rr]):5.1f} | {np.mean([x['ruchy'] for x in rr]):5.1f}")
+
+class Profil(PIw):
+    """[05.12] wariant użytkownika: regulator NIE atakuje składowej cyklicznej (okres pompy) — uczy się średniego śladu pompy
+    po fazie (21 punktów, EMA) i odejmuje go od odczytu; na resztę (niecykliczną) reaguje normalnie. Zastępuje poprawkę D."""
+    def __init__(self, *a, ucz=0.2, lim=2.5, **kw):
+        super().__init__(*a, bez_d=True, **kw); self.Pr = np.zeros(21); self.ucz = ucz; self.lim = lim; self.ost = []; self.B = None; self.ph = 99
+    def krok(self, t, Tsur, pompa):
+        if pompa and not self.pp:
+            self.ph = 0; self.B = float(np.mean(self.ost[-3:])) if len(self.ost) >= 3 else Tsur
+        elif self.ph < 99: self.ph += 1
+        if self.ph <= 20 and self.B is not None:
+            dev = Tsur - self.B; e = dev - self.Pr[self.ph]
+            self.Pr[self.ph] += (self.ucz if abs(e) < self.lim else 0.05) * e
+            Tin = Tsur - self.Pr[self.ph]
+        else:
+            Tin = Tsur
+        if not pompa: self.ost.append(Tsur); self.ost = self.ost[-5:]
+        return PIw.krok(self, t, Tin, pompa)
+
+if __name__ == '__main__' and '--profil' in sys.argv:
+    NOCE = {'02/03': noc(2, 3), '03/04': noc(3, 4), '04/05': noc(4, 5)}
+    print('\n=== WARIANT „NIE ATAKUJ SKŁADOWEJ CYKLICZNEJ” (uczony ślad pompy odejmowany od odczytu) vs dziś — replay na prawdziwych zakłóceniach ===')
+    for mnm, m in (('M1 wolny ogień', model()), ('M3 szybki ogień', model(tauF=10.0)), ('M5 silne powietrze', model(tauF=20.0, leak0=0.4))):
+        r, _ = reszty(m)
+        print(f'--- {mnm} ---'); print(f"{'wariant':40s} | " + ' | '.join(f'{nn:>5s}' for nn in NOCE) + ' | śr std | śr pasmo | śr ±2 | std u | ruchy/h')
+        for nm, (kp, ti, wy, war, kl) in {
+            'A dziś 80/50/10 (poprawka D)': (80, 50, 10, {}, PIw),
+            'A0 80/50/10 bez poprawki D': (80, 50, 10, dict(bez_d=True), PIw),
+            'P profil cykliczny, 80/50/10': (80, 50, 10, {}, Profil),
+            'P profil cykliczny, 80/50/0': (80, 50, 0, {}, Profil),
+            'P profil cykliczny, 130/50/10': (130, 50, 10, {}, Profil),
+            'P profil cykliczny, 130/50/0': (130, 50, 0, {}, Profil),
+            'C 130/50/0 bez profilu': (130, 50, 0, {}, PIw),
+        }.items():
+            rr = [replay(m, r, kp / 1000, ti, wy, war, a, b, klasa=kl) for a, b in NOCE.values()]
+            print(f"{nm:40s} | " + ' | '.join(f"{x['std']:5.2f}" for x in rr) + f" | {np.mean([x['std'] for x in rr]):6.2f} | {np.mean([x['pasmo'] for x in rr]):8.2f} | {np.mean([x['w2'] for x in rr]):5.0f} | {np.mean([x['ustd'] for x in rr]):5.1f} | {np.mean([x['ruchy'] for x in rr]):5.1f}")
+    # ile nauczony profil ma wspólnego ze zmierzonym
+    a, b = NOCE['03/04']; m = model(); r, _ = reszty(m)
+    reg_out = replay(m, r, 0.08, 50, 10, {}, a, b, klasa=Profil)
+    print('profil (nauczony w replayu nocy 03/04 — sprawdzenie, że uczy się realnego śladu):')
