@@ -212,3 +212,20 @@ Pozostałe 5 % czasu poza ±5 °C to paliwo (pkt L) — tam pomoże tylko „Do�
   Za wcześnie na wnioski: w tych 6,5 h były dwa zdarzenia paliwowe (zasyp 16:32 → 61,8; słabnięcie 21:00 → 50,5), które
   robią całe „pasmo”. Mniej ruchów serw (6,8/h) zgodnie z symulacją. **Rozstrzyga noc 22–06**: jeśli pasmo > 1,2 → `piTi 50`
   (zostawić `wyprzedzenieServo 0`); jeśli ≤ 1,0 — zostaje 80/30/0.
+
+---
+# P. Noc 05/06 na 80/30/0 — eksport 06.12 13:42 (`google_drive/…-06-1342-export.json`; luka w danych 23:41–01:00)
+| noc | nastawy | T śr | std | pasmo | w ±3 °C | w ±2 °C | min–max | u śr / std | klapa > 0 | ruchy/h | zewn |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 02/03 | 80/20/10 | 56,2 | 1,91 | 1,49 | 85 % | 70 % | 52,8–63,0 | 15 / 13 % | 9 % | 8,6 | −4,6 |
+| 03/04 | 80/50/10 | 56,1 | 1,83 | 0,86 | 86 % | 71 % | 52,8–61,8 | 25 / 18 % | 29 % | 7,8 | +5,5 |
+| 04/05 | ~140/50/10 | 55,4 | 1,93 | 1,58 | 88 % | 69 % | 51,5–60,5 | 40 / 31 % | 44 % | 10,5 | +4,8 |
+| **05/06** | **80/30/0** | 54,8 | **1,52** | 1,21 | **96 %** | **86 %** | **52,3–59,3** | 69 / 13 % | 100 % | **4,8** | +4,4 |
+Nastawy z regresji: piKp 81 / piTi 30 / zad 55,1, wyprzedzenie 0 (R² 0,88). Poza ±5 °C: 0 % czasu. Godzinowe std 0,5–0,9
+(wyjątek 03:00: 2,0, wahnięcie 52,5–59,3). Pasmo 1,21 = dokładnie na progu reguły (> 1,2 → Ti 50), ale liczone na krótszej nocy
+(luka 80 min) i wszystkie pozostałe miary — te, o które chodzi (czas w ±3/±2, zakres min–max, ruchy serw) — są **najlepsze z czterech nocy**.
+**Decyzja: zostaje 80/30/0.** Zastrzeżenie: ogień był całą noc słaby (powietrze 59–79 %, klapa 30–49°, regulator **100 % czasu
+w zakresie klapy**, nie syberka) — czyli w strefie, gdzie wg pkt D regulator realnie działa. Przy mocnym paliwie (zakres syberka)
+może być inaczej — potrzebna druga noc. Pokój 16,4 → 17,1 (najcieplej w całym okresie).
+**06.12 06:00–13:42: paliwo się kończy** — powietrze ≥ 90 % przez 86 % czasu, klapa 78 → 146°, T 54 → 50,9 (12:00), trociny 77 → 73,6.
+„Dołóż” odezwałoby się ~06:30. Na 13:42 kocioł 51, powietrze 100 % — dołożyć.
