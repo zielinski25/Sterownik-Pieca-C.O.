@@ -377,7 +377,7 @@ p("SPRAWDZENIE TORU SYGNALOWEGO (wer. 4, po korekcie plamek): przy wlasnym Rf na
 
 # ------------------------------------------------------------------ 9. PTFE
 pdf.add_page()
-h1("9. Biala referencja: PTFE (teflon) 4 mm i 1 mm")
+h1("9. Biala referencja: PTFE (teflon) 4 mm + folia 0,1-0,25 mm")
 p("PTFE spiekane jest standardem swiata jako bialy wzorzec odbicia rozproszonego - to ten sam material, "
   "z ktorego robi sie Spectralon (Labsphere). Dane porownawcze producentow:", 8.5)
 table([
@@ -388,8 +388,20 @@ table([
     ["Bialy papier / karton", "80 - 90 %, nierowno", "nie powtarzalny - odrzucone"],
 ], [58, 46, 82], size=8.0)
 p("Zastosowanie u nas: (1) krazek 4 mm jako 'zero' czyli 100% odbicia - referencja przed kazda seria pomiarowa; "
-  "(2) arkusz 1 mm jako rozpraszacz (diffuser) pod soczewka, dociskany pierscieniem - bez kleju, bo klej "
+  "(2) cienka folia jako rozpraszacz (diffuser) na drodze wiazki, mocowana pierscieniem - bez kleju, bo klej "
   "zmienia odbicie i z czasem zolknie.", 8.5)
+pdf.set_fill_color(252, 232, 232)
+pdf.set_draw_color(180, 30, 30)
+pdf.set_font("DejaVu", "B", 8.6)
+pdf.multi_cell(0, 4.8,
+    "WER. 4 - GRUBOSC ROZPRASZACZA: 0,1-0,25 mm, NIE 1 mm.\n"
+    "Zmierzone transmisje PTFE: 0,109 mm -> 42,5 %; 0,259 mm -> 28,2 %; "
+    "0,522 mm -> 17,9 %; 1,057 mm -> 9,0 %. Arkusz 1 mm przepuszcza wiec tylko 9 % - "
+    "na Ch3 zostaje 2,8 uA z 79 uA i kanal przestaje byc uzyteczny. Folia "
+    "0,1-0,25 mm daje 28-42 %, czyli 22-33 uA na Ch3.\n"
+    "Jesli folia ma tylko rozpraszac wiazke laserowa, to i tak trzeba ja zostawic - "
+    "ale wtedy trzeba PRZELICZYC Rf dla Ch3. Rachunek: dokument 03, rozdz. 8.4.",
+    border=1, fill=True, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
 h2("Zasady obchodzenia sie z PTFE (potwierdzone w praktyce)")
 bullet([
     "Tylko material bialy, nie srutowany, nie barwiony, bez rowkow po cieciu laserowym.",
@@ -402,8 +414,10 @@ bullet([
 h1("10. Soczewka - SPRAWDZONA RAY TRACINGIEM I ODRZUCONA")
 p("Poprzednia wersja karty miala soczewke akrylowa fi 25 mm, f = +42 mm (AstroMedia) "
   "jako element zbierajacy swiatlo, z szacunkiem sprawnosci 5%. Ten szacunek byl "
-  "zgadywany. Zostal sprawdzony ray tracingiem Monte Carlo (400 000 promieni, "
-  "dokumentacja/mc_optyka.py) i okazal sie 9x zawyzony, a sama soczewka - szkodliwa.", 8.5)
+  "zgadywany. Zostal sprawdzony ray tracingiem Monte Carlo (dokumentacja/mc_optyka.py) "
+  "i okazal sie 10x zawyzony, a sama soczewka - szkodliwa. Wartosci w tabeli sa "
+  "policzone dla plamki fi 30 mm (zalozenie wer. 3) i sluza tylko do POROWNANIA "
+  "wariantow miedzy soba. Absolutne sprawnosci dla realnych plamek sa w rozdz. 12.", 8.5)
 table([
     ["Wariant", "Zbior [% polkuli]", "Wzgledem samego BPW34"],
     ["samo BPW34, 12 mm nad ziarnem", "0,553", "1,00 (odniesienie)"],
@@ -412,8 +426,10 @@ table([
     ["+ stozek skupiajacy fi 20 -> fi 3,2", "0,689", "1,24"],
     ["+ light guide 8 x 8 x 4 mm", "0,607", "1,10"],
 ], [74, 46, 52], size=8.0)
-p("Dlaczego soczewka nie dziala: plamka na ziarnie ma fi 30 mm, a detektor 2,65 mm. "
-  "Zeby soczewka pomogla, musialaby zobrazowac plamke w skali 1:11 - czyli lezec "
+p("Dlaczego soczewka nie dziala: plamka na ziarnie ma od fi 9,7 do fi 41,6 mm "
+  "na roznych kanalach (rozdz. 12), a detektor 2,65 mm. Zaden z tych przypadkow "
+  "nie zmienia wniosku: zeby soczewka "
+  "pomogla, musialaby zobrazowac plamke w skali 1:4 do 1:16 - czyli lezec "
   "42 mm od ziarna (swoja ogniskowa) i miec srednice wieksza od plamki. Nasza lezy "
   "10 mm od ziarna, praktycznie na nim, wiec kazdy punkt plamki rozlewa sie po "
   "calej powierzchni soczewki, a detektor 2 mm za nia lapie waski wycinek. To jest "
