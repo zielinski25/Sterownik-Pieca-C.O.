@@ -10,9 +10,14 @@ __pycache__/
 # Wzorem jest secrets.h.example, ktory JEST w gicie.
 secrets.h
 
-# Dokumentacja czujnika NIR - trzymana TYLKO na Google Drive, nie w repo.
-# Folder: "Space" (11X4qOgFSswfAxH2a5Q-F0RmHgYxPty8l)
-dokumentacja/
+# Dokumentacja czujnika NIR - W REPO od 7.12.2026 (decyzja: git jako
+# trzecia kopia, bo chmury ograniczaja liczbe wgranych plikow).
+# Kopie w chmurze (te same pliki, co do bajta):
+#   Google Drive: folder 11X4qOgFSswfAxH2a5Q-F0RmHgYxPty8l ("wer. 3")
+#   Dropbox:      /Czujnik NIR - dokumentacja (wer. 3)
+# Oba miejsca sa lustrem - zmiana w jednym wymaga zmiany w pozostalych.
+# Uwaga: dokumentacja/ zawiera 2.1 MB (PDF-y z obrazkami), to swiadome.
 
-# (skrypty generujace i PDF-y: patrz Google Drive
-#  "Space/03 - SKRYPTY generatorow (PY)" oraz "Space/00-02")
+# Nie wersjonujemy jednak smieci z tych katalogow:
+dokumentacja/**/__pycache__/
+dokumentacja/**/*.pyc

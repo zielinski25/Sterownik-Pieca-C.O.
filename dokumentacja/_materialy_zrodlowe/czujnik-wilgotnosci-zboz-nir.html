@@ -1,0 +1,3412 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analizator wilgotności zbóż NIT 880–1050 nm — Edycja PL (polskie sklepy, zamienniki THT, schematy)</title>
+<style>
+  :root {
+    --bg: #f6f5f0;
+    --surface: #ffffff;
+    --surface-2: #f1efe8;
+    --border: #ddd8cb;
+    --border-strong: #bfb8a6;
+    --ink: #1b222c;
+    --ink-muted: #525d6d;
+    --ink-soft: #6f7a89;
+    --accent: #a63429;        /* NIR infrared crimson */
+    --accent-soft: #fdf1ef;
+    --wheat: #b37412;         /* grain amber */
+    --wheat-soft: #fef7e7;
+    --teal: #0f6e6e;          /* analog/electronics */
+    --teal-soft: #ecf7f6;
+    --navy: #1d3557;
+    --navy-soft: #eef3f9;
+    --ok: #1e7e45;
+    --ok-soft: #eaf7ef;
+    --warn: #9a5b00;
+    --warn-soft: #fff6e0;
+    --mono: ui-monospace, "Cascadia Mono", "JetBrains Mono", Consolas, Menlo, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --radius: 10px;
+    --shadow: 0 1px 3px rgba(27,34,44,0.06), 0 4px 14px rgba(27,34,44,0.04);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    font-size: 15px;
+  }
+
+  /* Top Sticky Nav */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255,255,255,0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    color: var(--ink);
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .brand-badge {
+    background: var(--accent);
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    font-weight: 700;
+  }
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 5px 9px;
+    border-radius: 6px;
+    transition: background .15s, color .15s;
+  }
+  .nav-links a:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+  .btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all .15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: var(--surface-2); border-color: var(--ink-muted); }
+  .btn-primary {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #142740; border-color: #142740; }
+  .btn-accent {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-accent:hover { background: #892920; border-color: #892920; }
+  .btn-sm { padding: 4px 9px; font-size: 12px; }
+
+  /* Container */
+  .wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 18px 64px;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #1d2b3a 0%, #26394d 58%, #3c2627 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 30px 32px;
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(214,82,66,0.28) 0%, rgba(214,82,66,0) 70%);
+    pointer-events: none;
+  }
+  .hero-kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #f3c87b;
+    margin-bottom: 8px;
+  }
+  .hero h1 {
+    margin: 0 0 10px;
+    font-size: clamp(22px, 3vw, 31px);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    margin: 0 0 18px;
+    color: #dce3ec;
+    max-width: 820px;
+    font-size: 15px;
+  }
+  .hero code {
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 0.88em;
+    border: 1px solid rgba(255,255,255,0.22);
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 12px;
+  }
+  .kpi {
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 9px;
+    padding: 12px 14px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #cbd5e1;
+    margin-bottom: 3px;
+  }
+  .kpi-val {
+    font-size: 18px;
+    font-weight: 700;
+    font-family: var(--mono);
+    color: #fff;
+  }
+  .kpi-sub {
+    font-size: 11.5px;
+    color: #f3c87b;
+    margin-top: 2px;
+  }
+
+  /* Section */
+  section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 26px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 2px solid var(--surface-2);
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .sec-num {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 99px;
+    margin-right: 8px;
+  }
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: -0.015em;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  h3 {
+    margin: 18px 0 8px;
+    font-size: 16px;
+    color: var(--navy);
+  }
+  .sec-note {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+
+  /* Pills / Segmented controls */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .tab {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--ink-muted);
+    padding: 7px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    font-family: var(--sans);
+  }
+  .tab:hover { color: var(--ink); border-color: var(--ink-muted); }
+  .tab.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+  }
+  .tab.active-wheat {
+    background: var(--wheat);
+    border-color: var(--wheat);
+    color: #fff;
+  }
+  .tab.active-accent {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .tab.active-teal {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: #fff;
+  }
+
+  /* Callouts */
+  .callout {
+    border-left: 4px solid var(--navy);
+    background: var(--navy-soft);
+    padding: 12px 15px;
+    border-radius: 0 8px 8px 0;
+    margin: 14px 0;
+    font-size: 13.5px;
+  }
+  .callout-warn {
+    border-left-color: var(--wheat);
+    background: var(--warn-soft);
+  }
+  .callout-danger {
+    border-left-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .callout-ok {
+    border-left-color: var(--ok);
+    background: var(--ok-soft);
+  }
+  .callout strong { color: var(--ink); }
+
+  /* Two-column grids */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 18px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+  }
+  .card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 14px 16px;
+  }
+  .card h4 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .card p, .card ul {
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  .card ul { padding-left: 18px; margin-top: 6px; }
+  .card li { margin-bottom: 3px; }
+
+  /* SVG Box */
+  .svg-box {
+    background: #fcfbf8;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px;
+    overflow-x: auto;
+  }
+  .svg-box svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-width: 560px;
+  }
+  .svg-caption {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  /* Chamber info strip */
+  .info-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .info-pill {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+  }
+  .info-pill span {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    letter-spacing: 0.04em;
+  }
+  .info-pill b {
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  /* BOM Toolbar & Table */
+  .bom-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 14px;
+    margin-bottom: 12px;
+  }
+  .bom-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+  .bom-controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+  input[type="number"], select, input[type="text"] {
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 5px 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .rate-input { width: 70px; text-align: right; }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    background: var(--navy);
+    color: #fff;
+    font-weight: 600;
+    text-align: left;
+    padding: 9px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tbody tr:hover { background: #faf9f4; }
+  tbody tr.cat-row td {
+    background: var(--surface-2);
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 6px 10px;
+  }
+  tbody tr.bought {
+    background: var(--ok-soft);
+    opacity: 0.72;
+  }
+  tbody tr.bought td.item-name { text-decoration: line-through; }
+  .num { text-align: right; font-family: var(--mono); white-space: nowrap; }
+  .center { text-align: center; }
+  .code-tag {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 99px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .b-req { background: var(--accent-soft); color: var(--accent); }
+  .b-rec { background: var(--wheat-soft); color: var(--wheat); }
+  .b-opt { background: var(--teal-soft); color: var(--teal); }
+  .b-test { background: var(--navy-soft); color: var(--navy); }
+  .b-pl { background: var(--ok-soft); color: var(--ok); }
+  .b-sub { background: var(--teal-soft); color: var(--teal); }
+  .b-imp { background: var(--warn-soft); color: var(--warn); }
+  .b-laser { background: #fde2e1; color: #8c1d18; border: 1px solid #f5b5b2; }
+  .sku-link {
+    color: var(--navy);
+    font-family: var(--mono);
+    font-weight: 700;
+    font-size: 11.8px;
+    text-decoration: none;
+    border-bottom: 1px dashed var(--navy);
+  }
+  .sku-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .shop-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--teal);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .shop-card.shop-imp { border-top-color: var(--wheat); }
+  .shop-card.shop-rs { border-top-color: var(--navy); }
+  .shop-card.shop-total { border-top-color: var(--accent); background: var(--accent-soft); border-color: #ebc2bd; }
+  .shop-card span { display: block; font-size: 11px; color: var(--ink-muted); font-weight: 600; }
+  .shop-card b { display: block; font-family: var(--mono); font-size: 17px; color: var(--ink); margin: 2px 0; }
+  .shop-card small { display: block; font-size: 10.5px; color: var(--ink-soft); line-height: 1.3; }
+  .avoid-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .avoid-pill {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: #fff;
+    border: 1px solid #e6b8b3;
+    color: #8c1d18;
+    padding: 2px 7px;
+    border-radius: 5px;
+    text-decoration: line-through;
+  }
+  .sub-text {
+    display: block;
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  /* Summary Box */
+  .summary-bar {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+    background: var(--navy-soft);
+    border: 1px solid #c5d4e8;
+    border-radius: 9px;
+    padding: 14px 16px;
+  }
+  .sum-item span {
+    display: block;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+  .sum-item b {
+    font-family: var(--mono);
+    font-size: 18px;
+    color: var(--navy);
+  }
+  .sum-item small {
+    display: block;
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+
+  /* Calculators */
+  .calc-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 15px 18px;
+    margin-top: 14px;
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    align-items: end;
+  }
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .field input, .field select { width: 100%; }
+  .calc-out {
+    background: #fff;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    padding: 8px 11px;
+    font-family: var(--mono);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .calc-out small {
+    display: block;
+    font-family: var(--sans);
+    font-weight: 400;
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+
+  /* Code block */
+  .code-wrap {
+    position: relative;
+    background: #171e29;
+    color: #e6edf5;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid #2b3648;
+  }
+  .code-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 14px;
+    background: #202a38;
+    border-bottom: 1px solid #2f3c4f;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: #b7c4d4;
+  }
+  pre {
+    margin: 0;
+    padding: 14px 16px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 12.3px;
+    line-height: 1.5;
+    max-height: 520px;
+  }
+
+  /* Steps checklist */
+  .step-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .step-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 12px 14px;
+  }
+  .step-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--ok);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .step-item.done { background: var(--ok-soft); border-color: #b4dfc4; }
+  .step-item.done b { text-decoration: line-through; color: var(--ok); }
+
+  footer {
+    font-size: 12px;
+    color: var(--ink-soft);
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    margin-top: 12px;
+  }
+  footer a { color: var(--navy); }
+  footer ul { padding-left: 18px; columns: 2; column-gap: 24px; }
+  @media (max-width: 720px) {
+    section { padding: 16px 14px; }
+    .hero { padding: 20px 18px; }
+    footer ul { columns: 1; }
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all .2s;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* Print styles */
+  @media print {
+    body { background: #fff; font-size: 11px; }
+    .topbar, .no-print, .toast { display: none !important; }
+    .wrap { max-width: 100%; padding: 0; }
+    section, .hero { box-shadow: none; break-inside: avoid-page; margin-bottom: 12px; border: 1px solid #bbb; }
+    .hero { background: #1d2b3a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    pre { max-height: none; font-size: 9.5px; }
+    thead th { background: #1d3557 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .svg-box svg { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-badge">NIT · EDYCJA PL</span>
+      <span>Czujnik wilgotności zbóż — DIY</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#komora">Komora 3D</a>
+      <a href="#widmo">Pasma NIR</a>
+      <a href="#koszyki-pl"><strong>Polskie sklepy (PL)</strong></a>
+      <a href="#bom">BOM ref.</a>
+      <a href="#pasywne">Zestaw R / C</a>
+      <a href="#schematy">Schematy</a>
+      <a href="#pinout">Pinout ESP32</a>
+      <a href="#kalibracja">Kalibracja ISO</a>
+      <a href="#kod">Kod ESP32</a>
+      <a href="#etapy">Etapy</a>
+      <button class="btn btn-primary btn-sm no-print" onclick="window.print()">Drukuj / PDF</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-kicker">Dokumentacja konstrukcyjna DIY · Edycja PL (TME · msalamon · Botland · RS PL · Allegro)</div>
+    <h1>Analizator wilgotności całych ziaren zbóż</h1>
+    <p>
+      Stacjonarna komora na szklankę ziarna (~200–250 ml) z <strong>wymiennymi wkładkami kuwety</strong>,
+      obsługująca <strong>pszenicę, jęczmień, żyto, pszenżyto, owies, mokrą kukurydzę oraz rzepak</strong>.
+      Wersja z <strong>gotowymi koszykami w polskich sklepach</strong> i zamiennikami <strong>THT (DIP-8 — bez lutowania SMD!)</strong>:
+      <code>LMC6482IN/NOPB</code> / <code>MCP6002-I/P</code> zamiast <code>OPA380</code> oraz <code>5× 20 MΩ</code> zamiast pojedynczego <code>100 MΩ</code>.
+    </p>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Technika pomiaru</div>
+        <div class="kpi-val">NIT (transmisja)</div>
+        <div class="kpi-sub">Prześwietla wnętrze ziarna</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Pasma LED (PL / ref.)</div>
+        <div class="kpi-val">880·940·970·1050</div>
+        <div class="kpi-sub">Woda (970/980) + olej (930/940)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Detektor + TIA (THT!)</div>
+        <div class="kpi-val">BPW34 + LMC6482</div>
+        <div class="kpi-sub">DIP-8 bez SMD · Ib = 20 fA typ.</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Szczeliny kuwety</div>
+        <div class="kpi-val">6–7 / 18 / 28 mm</div>
+        <div class="kpi-sub">3 wkładki 3D + wzorzec PTFE</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Etap 1 w Polsce (brutto)</div>
+        <div class="kpi-val">~184 / 258 zł</div>
+        <div class="kpi-sub">Elektronika / komplet z 3D+IPA</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. KOMORA OPTYCZNA -->
+  <section id="komora">
+    <div class="sec-head">
+      <h2><span class="sec-num">01</span> Przekrój komory optycznej (druk 3D)</h2>
+      <span class="sec-note">Kliknij gatunek, aby zobaczyć zalecaną grubość szczeliny i zakres wzmacniacza</span>
+    </div>
+
+    <div class="tabs no-print" id="chamberTabs">
+      <button class="tab active-wheat" data-mode="wheat">Zboża podstawowe (18 mm)</button>
+      <button class="tab" data-mode="corn">Mokra kukurydza (28 mm)</button>
+      <button class="tab" data-mode="rape">Rzepak (6–7 mm)</button>
+      <button class="tab" data-mode="ptfe">Wzorzec ZERO — PTFE (4 mm)</button>
+    </div>
+
+    <div class="svg-box">
+      <svg id="chamberSvg" viewBox="0 0 920 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Przekrój komory pomiarowej NIT">
+        <defs>
+          <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#475569" stroke-width="1.2" opacity="0.35"/>
+          </pattern>
+          <linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#c93b2b" stop-opacity="0.36"/>
+            <stop offset="50%" stop-color="#c93b2b" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#c93b2b" stop-opacity="0.10"/>
+          </linearGradient>
+          <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#a63429"/>
+          </marker>
+          <marker id="arrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 2 L 9 5 L 0 8 z" fill="#1d3557"/>
+          </marker>
+        </defs>
+
+        <!-- Tło -->
+        <rect x="0" y="0" width="920" height="390" fill="#fcfbf8"/>
+
+        <!-- Klapka górna + mikrowyłącznik -->
+        <rect x="365" y="24" width="190" height="14" rx="3" fill="#2b3648"/>
+        <text x="460" y="17" text-anchor="middle" font-size="12" font-weight="700" fill="#1b222c">Szczelna klapka górna (wsyp ~250 ml)</text>
+        <rect x="556" y="26" width="22" height="14" rx="2" fill="#a63429"/>
+        <line x1="578" y1="33" x2="625" y2="33" stroke="#a63429" stroke-width="1.5" stroke-dasharray="3,2"/>
+        <text x="631" y="37" font-size="11" fill="#a63429" font-weight="600">Mikrowyłącznik (blokuje LED!)</text>
+
+        <!-- Lej wsypowy -->
+        <polygon points="370,38 550,38 518,96 402,96" fill="#ebe6d9" stroke="#2b3648" stroke-width="2.5"/>
+        <text x="460" y="72" text-anchor="middle" font-size="11.5" fill="#525d6d">Lej zasypowy (czarny matowy PLA/PETG)</text>
+
+        <!-- Obudowa główna (lewa i prawa ścianka druk 3D) -->
+        <rect x="52" y="96" width="816" height="222" rx="8" fill="none" stroke="#2b3648" stroke-width="4"/>
+
+        <!-- Kaseta nadawcza (lewa) -->
+        <rect x="64" y="108" width="290" height="198" rx="6" fill="#eef3f9" stroke="#1d3557" stroke-width="1.8"/>
+        <text x="209" y="129" text-anchor="middle" font-size="13" font-weight="700" fill="#1d3557">KASETA NADAWCZA (LED)</text>
+
+        <!-- Płytka sterownika LED -->
+        <rect x="82" y="145" width="76" height="122" rx="4" fill="#1e5631" stroke="#143a21" stroke-width="1.5"/>
+        <text x="120" y="196" text-anchor="middle" font-size="10.5" fill="#e6f4ea" font-weight="700">4× źródło</text>
+        <text x="120" y="211" text-anchor="middle" font-size="10.5" fill="#e6f4ea" font-weight="700">prądowe</text>
+        <text x="120" y="226" text-anchor="middle" font-size="9.5" fill="#c3e6cb">BC337+BC547</text>
+
+        <!-- Diody LED -->
+        <g id="ledsGroup">
+          <rect x="192" y="150" width="28" height="16" rx="3" fill="#64748b"/>
+          <circle cx="220" cy="158" r="7" fill="#c93b2b"/>
+          <text x="235" y="162" font-size="11" font-family="monospace" fill="#1b222c" font-weight="700">910 nm (ref 1)</text>
+
+          <rect x="192" y="180" width="28" height="16" rx="3" fill="#64748b"/>
+          <circle cx="220" cy="188" r="7" fill="#d97706"/>
+          <text x="235" y="192" font-size="11" font-family="monospace" fill="#1b222c" font-weight="700">930 nm (olej)</text>
+
+          <rect x="192" y="210" width="28" height="22" rx="3" fill="#475569"/>
+          <circle cx="220" cy="221" r="9" fill="#a63429"/>
+          <text x="235" y="220" font-size="11" font-family="monospace" fill="#a63429" font-weight="700">970 nm (H₂O)</text>
+          <text x="235" y="232" font-size="9.5" fill="#a63429">3× szeregowo!</text>
+
+          <rect x="192" y="246" width="28" height="16" rx="3" fill="#64748b"/>
+          <circle cx="220" cy="254" r="7" fill="#7c2d12"/>
+          <text x="235" y="258" font-size="11" font-family="monospace" fill="#1b222c" font-weight="700">1050 nm (ref 2)</text>
+
+          <!-- Przewody sterownik -> LED -->
+          <line x1="158" y1="158" x2="192" y2="158" stroke="#1d3557" stroke-width="1.5"/>
+          <line x1="158" y1="188" x2="192" y2="188" stroke="#1d3557" stroke-width="1.5"/>
+          <line x1="158" y1="221" x2="192" y2="221" stroke="#a63429" stroke-width="2"/>
+          <line x1="158" y1="254" x2="192" y2="254" stroke="#1d3557" stroke-width="1.5"/>
+        </g>
+
+        <!-- Opcjonalna fotodioda monitorująca -->
+        <rect x="292" y="276" width="46" height="18" rx="2" fill="#fff" stroke="#0f6e6e" stroke-width="1.2"/>
+        <text x="315" y="288" text-anchor="middle" font-size="9" fill="#0f6e6e" font-weight="700">PD mon.</text>
+        <text x="190" y="290" font-size="9.5" fill="#525d6d">Krótki dyfuzor / wiązka Ø22 mm</text>
+
+        <!-- Dynamiczna wiązka NIR -->
+        <polygon id="svgBeamLeft" points="338,162 418,170 418,242 338,250" fill="url(#beamGrad)"/>
+        <polygon id="svgBeamRight" points="502,170 612,165 612,247 502,242" fill="url(#beamGrad)"/>
+
+        <!-- Ścianki wymienne (wkładka 3D) -->
+        <rect id="svgSpacerL" x="354" y="96" width="60" height="222" fill="url(#hatch)" stroke="#334155" stroke-width="1.8"/>
+        <rect id="svgSpacerR" x="506" y="96" width="60" height="222" fill="url(#hatch)" stroke="#334155" stroke-width="1.8"/>
+        <!-- Otwór optyczny we wkładkach -->
+        <rect id="svgHoleL" x="354" y="168" width="60" height="76" fill="#fcfbf8" stroke="#334155" stroke-width="1.2"/>
+        <rect id="svgHoleR" x="506" y="168" width="60" height="76" fill="#fcfbf8" stroke="#334155" stroke-width="1.2"/>
+
+        <!-- Dwa szkiełka mikroskopowe -->
+        <rect id="svgGlassL" x="414" y="148" width="6" height="116" fill="#bae6fd" stroke="#0284c7" stroke-width="1.2"/>
+        <rect id="svgGlassR" x="500" y="148" width="6" height="116" fill="#bae6fd" stroke="#0284c7" stroke-width="1.2"/>
+
+        <!-- Ziarno / próbka w komorze (aktualizowane przez JS) -->
+        <rect id="svgGrainBox" x="420" y="96" width="80" height="222" fill="#e6c47a" stroke="#854d0e" stroke-width="1.5"/>
+        <g id="svgGrainDots"></g>
+
+        <!-- Strzałka wymiarowa d -->
+        <line id="svgDimLine" x1="420" y1="336" x2="500" y2="336" stroke="#1d3557" stroke-width="2" marker-start="url(#arrDark)" marker-end="url(#arrDark)"/>
+        <text id="svgDimLabel" x="460" y="355" text-anchor="middle" font-size="13" font-family="monospace" font-weight="700" fill="#1d3557">d = 18 mm</text>
+
+        <!-- Zasuwka dolna -->
+        <rect x="386" y="315" width="148" height="10" rx="2" fill="#475569"/>
+        <rect x="534" y="312" width="22" height="16" rx="3" fill="#1d3557"/>
+        <text x="645" y="324" font-size="10.5" fill="#525d6d">Zasuwka dolna (przesyp ×5)</text>
+
+        <!-- Etykieta szkiełek -->
+        <text x="417" y="138" text-anchor="end" font-size="10" fill="#0369a1" font-weight="700">Szkiełko 1 mm</text>
+        <text x="503" y="138" text-anchor="start" font-size="10" fill="#0369a1" font-weight="700">Szkiełko 1 mm</text>
+
+        <!-- Strzałki kierunku światła -->
+        <line x1="358" y1="206" x2="404" y2="206" stroke="#a63429" stroke-width="2.2" marker-end="url(#arrRed)"/>
+        <line x1="516" y1="206" x2="594" y2="206" stroke="#a63429" stroke-width="2.2" marker-end="url(#arrRed)"/>
+
+        <!-- Kaseta odbiorcza (prawa) - EKRAN METALOWY -->
+        <rect x="576" y="108" width="278" height="198" rx="6" fill="#ecf7f6" stroke="#0f6e6e" stroke-width="2.5" stroke-dasharray="7,4"/>
+        <text x="715" y="129" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f6e6e">EKRAN METALOWY → GND</text>
+
+        <!-- Soczewka skupiająca -->
+        <ellipse cx="614" cy="206" rx="9" ry="38" fill="#bae6fd" stroke="#0369a1" stroke-width="1.8"/>
+        <text x="614" y="261" text-anchor="middle" font-size="10" fill="#0369a1" font-weight="700">Soczewka</text>
+        <text x="614" y="272" text-anchor="middle" font-size="9.5" fill="#525d6d">Ø22, f≈25 mm</text>
+
+        <!-- Promienie skupione na BPW34 -->
+        <polygon points="623,172 686,198 686,214 623,240" fill="#c93b2b" opacity="0.18"/>
+
+        <!-- Fotodioda BPW34 -->
+        <rect x="686" y="191" width="16" height="30" rx="2" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+        <rect x="684" y="196" width="4" height="20" fill="#38bdf8"/>
+        <text x="694" y="238" text-anchor="middle" font-size="10.5" font-family="monospace" font-weight="700" fill="#1b222c">BPW34</text>
+        <text x="694" y="249" text-anchor="middle" font-size="9" fill="#525d6d">7,02 mm²</text>
+
+        <!-- Płytka TIA OPA380 -->
+        <line x1="702" y1="201" x2="730" y2="201" stroke="#0f6e6e" stroke-width="2"/>
+        <line x1="702" y1="211" x2="730" y2="211" stroke="#0f6e6e" stroke-width="2"/>
+        <rect x="730" y="164" width="108" height="84" rx="5" fill="#fff" stroke="#0f6e6e" stroke-width="2"/>
+        <text x="784" y="186" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f6e6e">TIA OPA380</text>
+        <text x="784" y="203" text-anchor="middle" font-size="10" font-family="monospace" fill="#1b222c">Rf: 100k–100M</text>
+        <text x="784" y="218" text-anchor="middle" font-size="10" font-family="monospace" fill="#1b222c">Cf: 10 pF C0G</text>
+        <text x="784" y="235" text-anchor="middle" font-size="9.5" fill="#525d6d">→ ADS1115 + ESP32</text>
+
+        <!-- Czujnik temperatury DS18B20 -->
+        <circle cx="540" cy="285" r="7" fill="#b37412"/>
+        <text x="588" y="291" font-size="10.5" font-weight="700" fill="#9a5b00">● DS18B20 (temp. ziarna)</text>
+        <line x1="547" y1="285" x2="582" y2="285" stroke="#b37412" stroke-width="1.4"/>
+
+        <!-- Uwaga na dole -->
+        <text x="64" y="378" font-size="11" fill="#525d6d">Ścianki 3D: czarny matowy PLA/PETG, 100% wypełnienia, min. 4–5 obrysów (cienki PLA przepuszcza IR!).</text>
+        <text x="855" y="378" text-anchor="end" font-size="11" fill="#525d6d">Opcja pod zasuwką: kubek na wadze HX711</text>
+      </svg>
+    </div>
+
+    <div class="info-strip" id="chamberInfo"></div>
+
+    <div class="callout callout-danger">
+      <strong>Bezpieczeństwo oczu:</strong> Promieniowanie <strong>890–970 nm</strong> jest niewidzialne dla oka, ale
+      <strong>skupia się na siatkówce</strong> (w przeciwieństwie do 1450 nm). Nie patrz bezpośrednio w pracujące diody LED — zamontuj
+      mikrowyłącznik pod górną klapką odcinający diody po jej otwarciu.
+    </div>
+  </section>
+
+  <!-- 2. WIDMO I DOBÓR FAL -->
+  <section id="widmo">
+    <div class="sec-head">
+      <h2><span class="sec-num">02</span> Dobór długości fal i zasada pomiaru różnicowego</h2>
+      <span class="sec-note">Poglądowy schemat położeń pasm w zakresie krzemu (800–1100 nm)</span>
+    </div>
+
+    <div class="svg-box">
+      <svg viewBox="0 0 900 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Poglądowy wykres pasm absorpcji wody i oleju w zakresie 800-1100 nm">
+        <rect width="900" height="285" fill="#fcfbf8"/>
+        <!-- Siatka -->
+        <g stroke="#e2ddd1" stroke-width="1">
+          <line x1="75" y1="35" x2="845" y2="35"/>
+          <line x1="75" y1="82" x2="845" y2="82"/>
+          <line x1="75" y1="129" x2="845" y2="129"/>
+          <line x1="75" y1="176" x2="845" y2="176"/>
+          <line x1="75" y1="225" x2="845" y2="225"/>
+        </g>
+        <!-- Osie -->
+        <line x1="75" y1="28" x2="75" y2="225" stroke="#334155" stroke-width="2"/>
+        <line x1="75" y1="225" x2="855" y2="225" stroke="#334155" stroke-width="2"/>
+        <text x="465" y="268" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">Długość fali λ [nm]  (skala liniowa 800 – 1100 nm)</text>
+        <text x="24" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="#334155" transform="rotate(-90 24 130)">Absorbancja / Czułość (poglądowo)</text>
+
+        <!-- Skala X: 800nm=75, 1100nm=825 -> 2.5 px/nm -->
+        <g font-family="monospace" font-size="11" fill="#525d6d" text-anchor="middle">
+          <text x="75" y="244">800</text>
+          <text x="200" y="244">850</text>
+          <text x="325" y="244">900</text>
+          <text x="450" y="244">950</text>
+          <text x="575" y="244">1000</text>
+          <text x="700" y="244">1050</text>
+          <text x="825" y="244">1100</text>
+        </g>
+
+        <!-- Pasma emisji LED (FWHM prostokąty z zaokrągleniem) -->
+        <!-- 910 nm (x=350, FWHM 44nm -> ±55px) -->
+        <rect x="305" y="38" width="90" height="187" fill="#1d3557" opacity="0.10"/>
+        <line x1="350" y1="38" x2="350" y2="225" stroke="#1d3557" stroke-width="2" stroke-dasharray="5,3"/>
+        <text x="350" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="#1d3557">910 nm (Ref 1)</text>
+
+        <!-- 930 nm (x=400, FWHM 60nm) -->
+        <rect x="368" y="54" width="64" height="171" fill="#d97706" opacity="0.11"/>
+        <line x1="400" y1="54" x2="400" y2="225" stroke="#b37412" stroke-width="2" stroke-dasharray="5,3"/>
+        <text x="408" y="50" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b37412">930 nm (Olej)</text>
+
+        <!-- 970 nm (x=500, FWHM 46nm) -->
+        <rect x="448" y="38" width="104" height="187" fill="#a63429" opacity="0.13"/>
+        <line x1="500" y1="38" x2="500" y2="225" stroke="#a63429" stroke-width="2.5"/>
+        <text x="500" y="31" text-anchor="middle" font-size="11.5" font-weight="700" fill="#a63429">970 nm (WODA H₂O)</text>
+
+        <!-- 1050 nm (x=700) -->
+        <rect x="655" y="38" width="90" height="187" fill="#1d3557" opacity="0.10"/>
+        <line x1="700" y1="38" x2="700" y2="225" stroke="#1d3557" stroke-width="2" stroke-dasharray="5,3"/>
+        <text x="700" y="31" text-anchor="middle" font-size="11" font-weight="700" fill="#1d3557">1050 nm (Ref 2)</text>
+
+        <!-- Poglądowa krzywa czułości krzemu BPW34 -->
+        <path d="M 75,78 Q 220,52 325,58 Q 450,74 530,115 Q 640,175 740,208 L 825,222"
+              fill="none" stroke="#0f6e6e" stroke-width="2.5" stroke-dasharray="8,4"/>
+        <text x="195" y="50" font-size="11" font-weight="700" fill="#0f6e6e">Czułość fotodiody Si (BPW34)</text>
+
+        <!-- Poglądowy pik oleju (~930 nm) -->
+        <path d="M 320,200 Q 370,196 400,158 Q 430,196 480,202"
+              fill="none" stroke="#d97706" stroke-width="2.3"/>
+
+        <!-- Poglądowa krzywa absorpcji wody (970 nm, 2v1+v3) -->
+        <path d="M 75,212 Q 240,204 350,198 Q 425,190 468,140 Q 500,82 532,140 Q 585,186 700,180 Q 775,178 825,168"
+              fill="none" stroke="#a63429" stroke-width="3"/>
+
+        <!-- Linia bazowa 910 - 1050 nm i strzałka dA_H2O -->
+        <line x1="350" y1="198" x2="700" y2="180" stroke="#1d3557" stroke-width="1.8" stroke-dasharray="4,3"/>
+        <circle cx="350" cy="198" r="4.5" fill="#1d3557"/>
+        <circle cx="700" cy="180" r="4.5" fill="#1d3557"/>
+        <circle cx="500" cy="111" r="5" fill="#a63429"/>
+        <circle cx="500" cy="190" r="4" fill="#1d3557"/>
+        <line x1="500" y1="117" x2="500" y2="185" stroke="#a63429" stroke-width="2.5"/>
+        <rect x="510" y="136" width="112" height="24" rx="4" fill="#fff" stroke="#a63429" stroke-width="1.2"/>
+        <text x="566" y="152" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#a63429">dA_H₂O (sygnał)</text>
+
+        <!-- Legenda -->
+        <g transform="translate(625, 62)" font-size="10.5">
+          <rect x="0" y="0" width="210" height="74" rx="5" fill="#fff" stroke="#ddd8cb"/>
+          <line x1="10" y1="18" x2="34" y2="18" stroke="#a63429" stroke-width="3"/>
+          <text x="42" y="22" fill="#1b222c">Pasmo wody ~970 nm (~0,45 cm⁻¹)</text>
+          <line x1="10" y1="38" x2="34" y2="38" stroke="#d97706" stroke-width="2.3"/>
+          <text x="42" y="42" fill="#1b222c">Pasmo lipidów/oleju ~930 nm</text>
+          <line x1="10" y1="58" x2="34" y2="58" stroke="#0f6e6e" stroke-width="2.5" stroke-dasharray="6,3"/>
+          <text x="42" y="62" fill="#1b222c">Czułość krzemu (koniec ~1100 nm)</text>
+        </g>
+      </svg>
+      <div class="svg-caption">Uwaga: wykres ma charakter poglądowy (schematyczny) — ilustruje położenie pasm i wyznaczanie głębokości piku <code>dA_H₂O</code> nad linią bazową 910–1050 nm.</div>
+    </div>
+
+    <div class="grid-3" style="margin-top:14px;">
+      <div class="card">
+        <h4>Dlaczego 970 nm zamiast 1450 nm?</h4>
+        <p>Pasmo 1450 nm ma absorpcję ponad 60× silniejszą (~26 cm⁻¹ vs ~0,45 cm⁻¹) — nasyca się w ułamku mm wody i mierzy głównie <strong>łuskę</strong>. Pasmo 970 nm wnika na centymetry i przechodzi przez <strong>całe ziarno</strong>.</p>
+      </div>
+      <div class="card">
+        <h4>Po co dwie referencje (910 + 1050)?</h4>
+        <p>Różne odmiany zbóż, wielkość ziaren, upakowanie i zabrudzenie szkiełek pochylają całą krzywą widma. Dwie referencje po obu stronach 970 nm wycinają nachylenie tła znacznie lepiej niż jedna.</p>
+      </div>
+      <div class="card">
+        <h4>Po co 930 nm dla rzepaku?</h4>
+        <p>Rzepak zawiera 34–55% oleju (lipidów), który ma charakterystyczną cechę absorpcji w okolicy ~930 nm, tuż obok zbocza piku wody. Kanał 930 nm pozwala modelowi regresji oddzielić olej od wilgoci.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. POLSKIE SKLEPY — GOTOWE KOSZYKI I ZAMIENNIKI (PL) -->
+  <section id="koszyki-pl">
+    <div class="sec-head">
+      <h2><span class="sec-num">03</span> Zakupy w polskich sklepach — gotowe koszyki i zamienniki (PL)</h2>
+      <span class="sec-note">TME.eu · sklep.msalamon.pl · Botland.com.pl · RS Components PL · Allegro.pl</span>
+    </div>
+
+    <div class="callout callout-ok" style="margin-top:0;">
+      <strong>~90% projektu kupisz od ręki w Polsce i bez lutowania SMD!</strong>
+      Wzmacniacz <code>OPA380AID</code> (SOIC-8) zastępują w TME dwa świetne układy w obudowie <strong>DIP-8 (THT)</strong>:
+      <code>LMC6482IN/NOPB</code> (<strong><code>Ib = 20 fA</code> typ.</strong> — jeszcze niższy prąd polaryzacji!) oraz budżetowy
+      <code>MCP6002-I/P</code> (<strong>2,02 zł brutto</strong> — offset znosi się w pomiarze <code>ON−OFF</code>).
+      Zamiast jednego rezystora <code>100 MΩ</code> łączysz <strong>5× <code>20 MΩ</code> Vishay VR37 szeregowo</strong> w powietrzu.
+    </div>
+
+    <div class="tabs no-print" id="plVariantTabs">
+      <button class="tab active-teal" data-plvar="pl_etap1">Etap 1: 100% Polska — start / test (880 + 940 nm)</button>
+      <button class="tab" data-plvar="pl_mix">Docelowy MIESZANY (polecany): PL + 3× LED970L (Thorlabs)</button>
+      <button class="tab" data-plvar="pl_100">100% Polska z laserem 980 nm (klasa 3B!) + RS 1050 nm</button>
+    </div>
+
+    <div class="bom-toolbar no-print">
+      <div class="bom-controls">
+        <label>Sklep (koszyk):
+          <select id="plShopFilter">
+            <option value="ALL">Wszystkie sklepy</option>
+            <option value="TME">1. TME.eu (Łódź)</option>
+            <option value="msalamon">2. sklep.msalamon.pl</option>
+            <option value="Botland">3. Botland.com.pl</option>
+            <option value="Allegro">4. Allegro.pl / druk 3D</option>
+            <option value="RS PL">5. RS Components PL (Warszawa)</option>
+            <option value="Thorlabs">6. Thorlabs (import EU — LED 970 nm)</option>
+          </select>
+        </label>
+        <label style="cursor:pointer;">
+          <input type="checkbox" id="plIncludeOpt"> Dolicz opcje dodatkowe (HX711, belka 1 kg, OLED, waga 0,01 g)
+        </label>
+      </div>
+      <div class="bom-controls">
+        <button class="btn btn-primary btn-sm" onclick="copyTmeQuickBuy()">Kopiuj koszyk TME (SYMBOL;ILOŚĆ)</button>
+        <button class="btn btn-sm" onclick="exportPlBomCSV(false)">Pobierz BOM PL (.CSV)</button>
+        <button class="btn btn-sm" onclick="resetPlChecks()">Wyczyść ptaszki</button>
+      </div>
+    </div>
+
+    <div id="plLaserWarn" class="callout callout-danger" style="display:none;">
+      <strong>UWAGA — LASER IR KLASY 3B (<code>LCU982561A</code>, 965–990 nm, 25 mW):</strong>
+      Wiązka jest całkowicie niewidzialna i może <strong>trwale uszkodzić wzrok</strong> nawet po odbiciu!
+      Wymaga: (1) szczelnej zamkniętej komory z <strong>mikrowyłącznikiem na klapce</strong> odcinającym zasilanie lasera,
+      (2) <strong>matówki / dyfuzora</strong> rozpraszającego punkt lasera na całe okno Ø20–25 mm (żeby mierzyć wiele ziaren, nie 1 punkt),
+      (3) <strong>dedykowanego sterownika prądowego do diod laserowych</strong> z miękkim startem i zabezpieczeniem ESD (nie podłączaj wprost bez ograniczenia prądu!).
+    </div>
+
+    <div class="table-wrap">
+      <table id="plBomTable">
+        <thead>
+          <tr>
+            <th class="center no-print" style="width:36px;">Mam</th>
+            <th>Sklep</th>
+            <th>Symbol / Link</th>
+            <th>Element (zamiast czego w ref. BOM)</th>
+            <th>Typ</th>
+            <th class="num">Szt.</th>
+            <th class="num">Cena/szt.</th>
+            <th class="num">Razem (szac. brutto)</th>
+            <th>Uwagi / MOQ</th>
+          </tr>
+        </thead>
+        <tbody id="plBomBody"></tbody>
+      </table>
+    </div>
+
+    <div class="shop-grid" id="plShopSummary"></div>
+
+    <h3 style="margin-top:22px;">Jedyne wąskie gardło w Polsce: pasmo wody <code>970 nm</code> — 3 drogi wyboru</h3>
+    <p style="font-size:13.5px; color:var(--ink-muted); margin-top:4px;">
+      Katalog diod LED IR w <strong>TME</strong> kończy się na <strong>950 nm</strong> (brak klasycznych LED 970 / 1050 nm). Wybierz jedną z trzech opcji:
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Opcja</th>
+            <th>Źródło pasma wody</th>
+            <th>Źródło referencji 1050 nm</th>
+            <th>Plusy</th>
+            <th>Minusy / uwagi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>A. Mieszana</strong><br><span class="badge b-pl">Polecana</span></td>
+            <td><code>LED970L</code> × 3 szt. (Thorlabs, 970 nm, 5 mW, TO-18 THT, ~8,86 USD netto/szt.)</td>
+            <td>RS PL <code>173-6259</code> (<code>OIS-170-1050-X-T</code>, SMD 0805) <em>lub</em> razem z Thorlabs <code>LED1050E</code> (THT, 22,62 USD)</td>
+            <td>Najwyższa dokładność NIT, bezpieczne diody LED THT, zero problemu z plamką lasera.</td>
+            <td>1 przesyłka z zagranicy (Thorlabs EU) + VAT/kurier.</td>
+          </tr>
+          <tr>
+            <td><strong>B. 100% PL (laser)</strong><br><span class="badge b-laser">Klasa 3B</span></td>
+            <td><code>LCU982561A</code> (Laser Components, <strong>965–990 nm, 25 mW</strong>, TO-18 THT — TME / Allegro ~113 zł)</td>
+            <td>RS PL <code>173-6259</code> (<code>OIS-170-1050-X-T</code>, 1050 nm, ≥3,5 mW, SMD 0805 — oddział Warszawa)</td>
+            <td>Wszystko w PL; 25 mW przebije grubą mokrą kukurydzę i ciemny rzepak.</td>
+            <td>Poważne zagrożenie dla oczu, konieczny dyfuzor + sterownik laserowy + blokada klapki.</td>
+          </tr>
+          <tr>
+            <td><strong>C. RS PL 1300/1450 nm</strong><br><span class="badge b-imp">Inny detektor</span></td>
+            <td>OSA Opto <code>1450 nm</code> (~37,80 zł netto) + <code>1300 nm</code> RS <code>173-6367</code> (~96,60 zł brutto)</td>
+            <td>— (odbicie powierzchniowe zamiast transmisji NIT)</td>
+            <td>Dostępne w polskim oddziale RS Components.</td>
+            <td><strong>NIE działa z fotodiodą krzemową <code>BPW34</code>!</strong> Wymaga drogiej fotodiody InGaAs i w całym ziarnie mierzy tylko łuskę.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout callout-warn" style="margin-top:14px;">
+      <strong>Uwaga o cenach, MOQ i stanach magazynowych:</strong>
+      Część cen TME została odczytana z kart katalogowych w USD netto — kalkulator przelicza je wg kursu z sekcji <code>03b</code> (domyślnie 4,00 zł/USD) i dolicza <strong>+23% VAT</strong>, aby dać realistyczną kwotę brutto. Przed opłaceniem zweryfikuj bieżące ceny, stany i minimalne ilości (MOQ: <code>LL-503HIRT2E-1CC</code> min. 2 szt., <code>VR37</code> 20 MΩ min. 10 szt., <code>CC-10/100</code> min. 100 szt.). W przypadku RS PL <code>173-6259</code> sprawdź bieżącą wycenę na stronie produktu.
+      <div style="margin-top:8px;">
+        <strong>Symbole WYCOFANE lub z brakiem stanu (0 szt.) — NIE kupuj tych wariantów:</strong>
+        <div class="avoid-list">
+          <span class="avoid-pill" title="Wycofana w TME — kup BAT85S-TR">BAT85.133</span>
+          <span class="avoid-pill" title="0 szt. w TME — kup TSAL6400">SFH4545</span>
+          <span class="avoid-pill" title="Wycofana w TME">VSMB10940X01</span>
+          <span class="avoid-pill" title="0 szt. SMD — kup MCP6002-I/P (DIP-8)">MCP6002-I/SN</span>
+          <span class="avoid-pill" title="0 szt. SMD — kup LMC6482IN/NOPB (DIP-8)">LMC6482AIMX/NOPB</span>
+          <span class="avoid-pill" title="0 szt. — kup BC547B-DIO">BC547B-LGE</span>
+          <span class="avoid-pill" title="0 szt. — kup BC337-40-DIO">BC337-40BK-DIO</span>
+          <span class="avoid-pill" title="0 szt. w TME — sprawdź inny 10 pF C0G/NP0">CCT-10P/50V</span>
+          <span class="avoid-pill" title="Wycofana w TME">HM-1590Z060</span>
+          <span class="avoid-pill" title="Chwilowo brak na msalamon — weź 38-pin!">ESP32 30-pin (msalamon)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3B. INTERAKTYWNY SPIS CZĘŚCI REFERENCYJNY (THORLABS / OPA380) -->
+  <section id="bom">
+    <div class="sec-head">
+      <h2><span class="sec-num">03b</span> Oryginalny spis części referencyjny (Thorlabs / OPA380)</h2>
+      <span class="sec-note">Wersja katalogowa bazowa — kurs USD tu ustawiony przelicza też pozycje USD w tabeli PL powyżej</span>
+    </div>
+
+    <div class="tabs no-print" id="variantTabs">
+      <button class="tab" data-var="test">Etap 1: Test światła (940 nm)</button>
+      <button class="tab" data-var="tri">Wersja 3-LED (zboża + kukurydza)</button>
+      <button class="tab active-accent" data-var="full">Wersja pełna 4-LED + 3×970 nm (+ rzepak)</button>
+    </div>
+
+    <div class="bom-toolbar no-print">
+      <div class="bom-controls">
+        <label>Kategoria:
+          <select id="catFilter">
+            <option value="ALL">Wszystkie kategorie</option>
+            <option value="opto">Optoelektronika (LED + PD)</option>
+            <option value="tia">Elektronika analogowa (TIA)</option>
+            <option value="drv">Sterownik prądowy LED</option>
+            <option value="dig">Cyfrowa, ADC i zasilanie</option>
+            <option value="pass">Pasywne (R, C, złącza)</option>
+            <option value="mech">Mechanika, optyka, ekran</option>
+            <option value="opt">Opcje dodatkowe (waga, OLED)</option>
+          </select>
+        </label>
+        <label>Kurs USD → PLN:
+          <input type="number" id="usdRate" class="rate-input" value="4.00" step="0.05" min="1" max="15">
+          <span>zł</span>
+        </label>
+        <label style="cursor:pointer;">
+          <input type="checkbox" id="includeOpt"> Dolicz opcje dodatkowe do sumy
+        </label>
+      </div>
+      <div class="bom-controls">
+        <button class="btn btn-sm" onclick="exportBomCSV(true)">Kopiuj CSV</button>
+        <button class="btn btn-sm" onclick="exportBomCSV(false)">Pobierz .CSV</button>
+        <button class="btn btn-sm" onclick="resetChecks()">Wyczyść ptaszki</button>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="bomTable">
+        <thead>
+          <tr>
+            <th class="center no-print" style="width:36px;">Mam</th>
+            <th>Lp.</th>
+            <th>Element / Oznaczenie</th>
+            <th>Model / Wartość / Parametry</th>
+            <th>Rola w układzie</th>
+            <th class="center">Status</th>
+            <th class="num">Szt.</th>
+            <th class="num">Cena/szt.</th>
+            <th class="num">Razem PLN</th>
+            <th>Gdzie kupić</th>
+          </tr>
+        </thead>
+        <tbody id="bomBody"></tbody>
+      </table>
+    </div>
+
+    <div class="summary-bar" id="bomSummary"></div>
+
+    <div class="callout callout-warn" style="margin-top:14px;">
+      <strong>Uwaga o cenach:</strong> Ceny elementów Thorlabs i DigiKey/Mouser/Octopart to orientacyjne ceny katalogowe netto za 1 szt. w USD (bez VAT i kosztów wysyłki kurierskiej). Zmień kurs USD powyżej, żeby dopasować przeliczenie. Przy <code>OPA380AID</code> (obudowa SMD SOIC-8) pamiętaj o <strong>adapterze SOIC-8 → DIP-8</strong>, jeśli montujesz na płytce uniwersalnej.
+    </div>
+  </section>
+
+  <!-- 3C. ŚCIĄGAWKA REZYSTORÓW I KONDENSATORÓW -->
+  <section id="pasywne">
+    <div class="sec-head">
+      <h2><span class="sec-num">03c</span> Szybka lista zakupowa: rezystory, kondensatory i diody</h2>
+      <span class="sec-note">Wersja pełna 4-kanałowa (z polskimi zamiennikami TME w nawiasach)</span>
+    </div>
+    <div class="grid-3">
+      <div class="card">
+        <h4>Rezystory (1%, metalizowane THT 0,25 W)</h4>
+        <ul>
+          <li><code>10 Ω</code> — 4 szt. (prąd LED ~65 mA)</li>
+          <li><code>13 Ω</code> — 4 szt. (prąd LED ~50 mA — bezpieczny start)</li>
+          <li><code>470 Ω</code> — 4 szt. (bazy Q1 z GPIO 3,3 V)</li>
+          <li><code>1 kΩ</code> — 2 szt. (dzielnik V_bias + ochrona AIN0)</li>
+          <li><code>4,7 kΩ</code> — 1 szt. (pull-up dla DS18B20)</li>
+          <li><code>18 kΩ</code> — 1 szt. (dzielnik V_bias = +0,26 V z 5 V)</li>
+          <li><code>100 kΩ</code> — 1 szt. (Rf zakres 1: PTFE / mocne światło)</li>
+          <li><code>1 MΩ</code> — 1 szt. (Rf zakres 2: cienka próbka)</li>
+          <li><code>10 MΩ</code> — 2 szt. (TME: <code>VR37000001005JA100</code>, 0,5 W ±5%)</li>
+          <li><code>100 MΩ</code> → <strong>5× <code>20 MΩ</code> szeregowo!</strong> (TME: <code>VR37000002005JA100</code>, paczka min. 10 szt.; tolerancja ±5% znosi się w ilorazie kanałów na tym samym Rf)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Kondensatory</h4>
+        <ul>
+          <li><code>10 pF (C0G / NP0, 50–100 V)</code> — 2 szt. (<strong>Cf w TIA — koniecznie C0G/NP0!</strong> W TME <code>CC-10/100</code> ma MOQ 100 szt. — lub kup 2 szt. na Allegro / w lokalnym sklepie)</li>
+          <li><code>4,7 pF (C0G / NP0)</code> — 2 szt. (opcjonalnie pod szybsze zakresy Rf; dla <code>LMC6482/MCP6002</code> na 100 kΩ możesz też mieć <code>15–22 pF C0G</code>)</li>
+          <li><code>100 nF (MLCC X7R)</code> — 8 szt. (odsprzęganie zasilania przy każdym scalaku i dzielniku V_bias)</li>
+          <li><code>10 µF (elektrolit/tantal 16 V)</code> — 4 szt. (filtr LDO + dzielnik V_bias + ADS1115)</li>
+          <li><code>100 µF (elektrolit 16–25 V)</code> — 2 szt. (bufor impulsów prądu LED na szynie +5V / +9V)</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Półprzewodniki pomocnicze (symbole TME)</h4>
+        <ul>
+          <li><code>BC337-40-DIO</code> — 4 szt. (klucz główny źródła prądowego LED, TO-92)</li>
+          <li><code>BC547B-DIO</code> — 4 szt. (stabilizacja prądu LED, TO-92)</li>
+          <li><code>BAT85S-TR</code> — 2 szt. (dioda Schottky’ego Vishay DO-35 — <em>nie kupuj wycofanej BAT85.133!</em>)</li>
+          <li><code>1N4007</code> — 1 szt. (ochrona przed odwrotną polaryzacją zasilacza 9–12 V)</li>
+          <li><code>L7805CV</code> — 1 szt. (stabilizator liniowy +5 V <strong>tylko</strong> dla części analogowej TIA)</li>
+          <li><strong>Podstawka DIP-8 precyzyjna</strong> — 1 szt. (łatwa zamiana <code>MCP6002-I/P</code> ↔ <code>LMC6482IN/NOPB</code>!)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. SCHEMATY IDEOWE -->
+  <section id="schematy">
+    <div class="sec-head">
+      <h2><span class="sec-num">04</span> Schematy ideowe elektroniki i kalkulatory</h2>
+      <span class="sec-note">Dwa osobne bloki: sterownik impulsowy LED oraz ekranowany wzmacniacz TIA</span>
+    </div>
+
+    <h3>4A. Impulsowy sterownik stałoprądowy LED (zbuduj 4 identyczne kanały)</h3>
+    <div class="svg-box">
+      <svg viewBox="0 0 880 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schemat źródła prądowego LED BC337 i BC547">
+        <rect width="880" height="270" fill="#fcfbf8"/>
+
+        <!-- Lewy schemat: 1 kanał pojedynczy (+5V) -->
+        <rect x="20" y="16" width="460" height="238" rx="8" fill="#fff" stroke="#ddd8cb"/>
+        <text x="38" y="38" font-size="13" font-weight="700" fill="#1d3557">Kanały 910 / 930 / 1050 nm (z szyny +5 V)</text>
+
+        <!-- Szyna +5V -->
+        <line x1="250" y1="56" x2="375" y2="56" stroke="#a63429" stroke-width="2.5"/>
+        <text x="312" y="50" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#a63429">+5 V (z buforem 100 µF)</text>
+
+        <!-- LED symbol -->
+        <line x1="305" y1="56" x2="305" y2="74" stroke="#1b222c" stroke-width="2"/>
+        <polygon points="293,74 317,74 305,94" fill="#fdf1ef" stroke="#a63429" stroke-width="2"/>
+        <line x1="292" y1="94" x2="318" y2="94" stroke="#a63429" stroke-width="2.2"/>
+        <line x1="322" y1="78" x2="334" y2="70" stroke="#a63429" stroke-width="1.5"/>
+        <line x1="324" y1="86" x2="336" y2="78" stroke="#a63429" stroke-width="1.5"/>
+        <text x="344" y="83" font-family="monospace" font-size="11" font-weight="700" fill="#a63429">LED NIR</text>
+        <text x="344" y="96" font-size="10" fill="#525d6d">Vf ≈ 1,3 V</text>
+        <line x1="305" y1="94" x2="305" y2="118" stroke="#1b222c" stroke-width="2"/>
+
+        <!-- Q1 (BC337) -->
+        <circle cx="297" cy="134" r="18" fill="#eef3f9" stroke="#1d3557" stroke-width="1.6"/>
+        <line x1="289" y1="124" x2="289" y2="144" stroke="#1d3557" stroke-width="2.6"/>
+        <line x1="289" y1="129" x2="305" y2="118" stroke="#1d3557" stroke-width="2"/>
+        <line x1="289" y1="139" x2="305" y2="150" stroke="#1d3557" stroke-width="2"/>
+        <polygon points="300,143 305,150 296,149" fill="#1d3557"/>
+        <text x="322" y="132" font-family="monospace" font-size="11" font-weight="700" fill="#1d3557">Q1: BC337-40</text>
+        <text x="322" y="145" font-size="9.5" fill="#525d6d">(C↑, B←, E↓)</text>
+
+        <!-- GPIO + R_base -->
+        <rect x="38" y="123" width="84" height="22" rx="4" fill="#eef3f9" stroke="#1d3557" stroke-width="1.4"/>
+        <text x="80" y="138" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#1d3557">ESP32 GPIO</text>
+        <line x1="122" y1="134" x2="148" y2="134" stroke="#1b222c" stroke-width="2"/>
+        <rect x="148" y="126" width="52" height="16" fill="#fef7e7" stroke="#b37412" stroke-width="1.8"/>
+        <text x="174" y="121" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#b37412">470 Ω</text>
+        <line x1="200" y1="134" x2="289" y2="134" stroke="#1b222c" stroke-width="2"/>
+        <circle cx="228" cy="134" r="3.5" fill="#1b222c"/>
+
+        <!-- Q2 (BC547) stabilizacja prądu -->
+        <line x1="228" y1="134" x2="228" y2="174" stroke="#1b222c" stroke-width="2"/>
+        <circle cx="220" cy="190" r="18" fill="#ecf7f6" stroke="#0f6e6e" stroke-width="1.6"/>
+        <line x1="212" y1="180" x2="212" y2="200" stroke="#0f6e6e" stroke-width="2.6"/>
+        <line x1="212" y1="185" x2="228" y2="174" stroke="#0f6e6e" stroke-width="2"/>
+        <line x1="212" y1="195" x2="228" y2="206" stroke="#0f6e6e" stroke-width="2"/>
+        <polygon points="223,199 228,206 219,205" fill="#0f6e6e"/>
+        <text x="186" y="185" text-anchor="end" font-family="monospace" font-size="11" font-weight="700" fill="#0f6e6e">Q2: BC547B</text>
+        <text x="186" y="198" text-anchor="end" font-size="9.5" fill="#525d6d">ogranicznik</text>
+
+        <!-- Połączenie emiter Q1 -> baza Q2 (z łukiem nad przewodem kolektora Q2!) + R_set -->
+        <line x1="305" y1="150" x2="305" y2="174" stroke="#1b222c" stroke-width="2"/>
+        <circle cx="305" cy="166" r="3.5" fill="#1b222c"/>
+        <path d="M 305,166 H 234 A 6,6 0 0 0 222,166 H 194 V 190 H 212" fill="none" stroke="#0f6e6e" stroke-width="1.8"/>
+
+        <!-- R_set -->
+        <rect x="297" y="174" width="16" height="42" fill="#fef7e7" stroke="#b37412" stroke-width="1.8"/>
+        <text x="322" y="193" font-family="monospace" font-size="11" font-weight="700" fill="#b37412">R_set (13 Ω → 50 mA)</text>
+        <text x="322" y="207" font-size="9.5" fill="#525d6d">I_LED ≈ 0,65 V / R_set</text>
+
+        <!-- GND -->
+        <line x1="305" y1="216" x2="305" y2="232" stroke="#1b222c" stroke-width="2"/>
+        <line x1="228" y1="206" x2="228" y2="232" stroke="#1b222c" stroke-width="2"/>
+        <line x1="205" y1="232" x2="335" y2="232" stroke="#1b222c" stroke-width="2.5"/>
+        <text x="270" y="246" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#1b222c">GND (masa mocy LED)</text>
+
+        <!-- Prawy schemat: 3x LED970L szeregowo (+9V..+12V) -->
+        <rect x="500" y="16" width="360" height="238" rx="8" fill="#fdf1ef" stroke="#e4b4ae"/>
+        <text x="518" y="38" font-size="13" font-weight="700" fill="#a63429">Kanał 970 nm: 3× LED970L szeregowo</text>
+        <text x="518" y="54" font-size="11" fill="#525d6d">3× więcej światła dla rzepaku i mokrej kukurydzy</text>
+
+        <line x1="590" y1="74" x2="730" y2="74" stroke="#a63429" stroke-width="2.5"/>
+        <text x="660" y="68" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="700" fill="#a63429">+9 V lub +12 V (zasilacz)</text>
+
+        <!-- 3 diody szeregowo -->
+        <line x1="650" y1="74" x2="650" y2="88" stroke="#1b222c" stroke-width="2"/>
+        <polygon points="639,88 661,88 650,104" fill="#fff" stroke="#a63429" stroke-width="2"/>
+        <line x1="638" y1="104" x2="662" y2="104" stroke="#a63429" stroke-width="2"/>
+        <text x="670" y="100" font-family="monospace" font-size="10.5" fill="#1b222c">LED970L #1 (1,3 V)</text>
+
+        <line x1="650" y1="104" x2="650" y2="118" stroke="#1b222c" stroke-width="2"/>
+        <polygon points="639,118 661,118 650,134" fill="#fff" stroke="#a63429" stroke-width="2"/>
+        <line x1="638" y1="134" x2="662" y2="134" stroke="#a63429" stroke-width="2"/>
+        <text x="670" y="130" font-family="monospace" font-size="10.5" fill="#1b222c">LED970L #2 (1,3 V)</text>
+
+        <line x1="650" y1="134" x2="650" y2="148" stroke="#1b222c" stroke-width="2"/>
+        <polygon points="639,148 661,148 650,164" fill="#fff" stroke="#a63429" stroke-width="2"/>
+        <line x1="638" y1="164" x2="662" y2="164" stroke="#a63429" stroke-width="2"/>
+        <text x="670" y="160" font-family="monospace" font-size="10.5" fill="#1b222c">LED970L #3 (1,3 V)</text>
+
+        <line x1="650" y1="164" x2="650" y2="188" stroke="#1b222c" stroke-width="2"/>
+        <rect x="572" y="188" width="156" height="32" rx="5" fill="#fff" stroke="#1d3557" stroke-width="1.6"/>
+        <text x="650" y="208" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#1d3557">→ do kolektora Q1</text>
+        <text x="680" y="238" text-anchor="middle" font-size="10.5" fill="#525d6d">ΣVf ≈ 3,9 V typ. (max 4,8 V) · ten sam układ Q1+Q2!</text>
+
+        <!-- Mikrowyłącznik klapki (notatka) -->
+        <rect x="518" y="88" width="106" height="58" rx="4" fill="#fff6e0" stroke="#b37412" stroke-width="1.2"/>
+        <text x="571" y="106" text-anchor="middle" font-size="9.5" font-weight="700" fill="#9a5b00">ZABEZPIECZENIE</text>
+        <text x="571" y="120" text-anchor="middle" font-size="9" fill="#525d6d">Wspólne zasilanie LED</text>
+        <text x="571" y="132" text-anchor="middle" font-size="9" fill="#525d6d">puść przez styk klapki!</text>
+      </svg>
+    </div>
+
+    <!-- Kalkulator R_set -->
+    <div class="calc-box no-print">
+      <strong style="font-size:13.5px; color:var(--navy);">Kalkulator rezystora <code>R_set</code> sterownika LED</strong>
+      <div class="calc-grid" style="margin-top:8px;">
+        <div class="field">
+          <label for="calcRset">Rezystor R_set [Ω]</label>
+          <input type="number" id="calcRset" value="13" step="0.5" min="6.8" max="100">
+        </div>
+        <div class="field">
+          <label for="calcVs">Napięcie zasilania LED [V]</label>
+          <select id="calcVs">
+            <option value="5">5 V (1× LED w gałęzi)</option>
+            <option value="9" selected>9 V (3× LED970L szeregowo)</option>
+            <option value="12">12 V (3× LED970L szeregowo)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="calcNled">Liczba LED szeregowo</label>
+          <select id="calcNled">
+            <option value="1">1 szt. (ΣVf ≈ 1,3 V)</option>
+            <option value="3" selected>3 szt. (ΣVf ≈ 3,9 V)</option>
+          </select>
+        </div>
+        <div class="calc-out" id="outIled">—</div>
+        <div class="calc-out" id="outPq1">—</div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:26px;">4B. Wzmacniacz transimpedancyjny TIA (<code>BPW34</code> + <code>OPA380AID</code>) + ochrona <code>ADS1115</code></h3>
+    <div class="svg-box">
+      <svg viewBox="0 0 920 350" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schemat wzmacniacza transimpedancyjnego OPA380 z BPW34 i ADS1115">
+        <rect width="920" height="350" fill="#fcfbf8"/>
+
+        <!-- Ekran metalowy -->
+        <rect x="24" y="22" width="586" height="304" rx="10" fill="#f3faf9" stroke="#0f6e6e" stroke-width="2.5" stroke-dasharray="8,5"/>
+        <text x="42" y="44" font-size="12" font-weight="700" fill="#0f6e6e">METALOWA PUSZKA EKRANUJĄCA → połączona z GND w 1 punkcie</text>
+
+        <!-- Kondensator Cf -->
+        <polyline points="240,164 240,74 345,74" fill="none" stroke="#0f6e6e" stroke-width="2"/>
+        <line x1="345" y1="60" x2="345" y2="88" stroke="#0f6e6e" stroke-width="3"/>
+        <line x1="357" y1="60" x2="357" y2="88" stroke="#0f6e6e" stroke-width="3"/>
+        <polyline points="357,74 495,74 495,184" fill="none" stroke="#0f6e6e" stroke-width="2"/>
+        <text x="351" y="54" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#0f6e6e">Cf = 10 pF (C0G/NP0!)</text>
+
+        <!-- Bank przełączanych rezystorów Rf -->
+        <polyline points="240,120 278,120" fill="none" stroke="#1b222c" stroke-width="1.8"/>
+        <rect x="278" y="99" width="154" height="44" rx="5" fill="#fef7e7" stroke="#b37412" stroke-width="1.8"/>
+        <text x="355" y="116" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#b37412">Rf (zworka / kontaktron)</text>
+        <text x="355" y="132" text-anchor="middle" font-family="monospace" font-size="10" fill="#1b222c">100k | 1M | 10M | 100M Ω</text>
+        <polyline points="432,120 495,120" fill="none" stroke="#1b222c" stroke-width="1.8"/>
+        <circle cx="240" cy="120" r="3.5" fill="#1b222c"/>
+        <circle cx="495" cy="120" r="3.5" fill="#1b222c"/>
+
+        <!-- Ostrzeżenie słupek teflonowy -->
+        <rect x="148" y="96" width="84" height="44" rx="4" fill="#fdf1ef" stroke="#a63429" stroke-width="1.2"/>
+        <text x="190" y="112" text-anchor="middle" font-size="9" font-weight="700" fill="#a63429">WĘZEŁ −IN (pA)</text>
+        <text x="190" y="124" text-anchor="middle" font-size="8.5" fill="#525d6d">Umyć IPA! Przy 100M</text>
+        <text x="190" y="134" text-anchor="middle" font-size="8.5" fill="#525d6d">lutować w powietrzu</text>
+
+        <!-- Fotodioda BPW34 (tryb fotowoltaiczny: K -> -IN, A -> +IN) -->
+        <line x1="115" y1="164" x2="296" y2="164" stroke="#1b222c" stroke-width="2.2"/>
+        <circle cx="240" cy="164" r="3.8" fill="#a63429"/>
+        <!-- Dioda pionowo: Anoda na dole, Katoda na górze! -->
+        <line x1="115" y1="164" x2="115" y2="178" stroke="#1b222c" stroke-width="2"/>
+        <line x1="99" y1="178" x2="131" y2="178" stroke="#1d3557" stroke-width="2.5"/>
+        <polygon points="101,202 129,202 115,178" fill="#dbeafe" stroke="#1d3557" stroke-width="2"/>
+        <line x1="115" y1="202" x2="115" y2="218" stroke="#1b222c" stroke-width="2"/>
+        <!-- Strzałki padającego światła -->
+        <line x1="68" y1="184" x2="92" y2="191" stroke="#a63429" stroke-width="1.8"/>
+        <polygon points="94,192 86,193 89,186" fill="#a63429"/>
+        <line x1="68" y1="196" x2="92" y2="203" stroke="#a63429" stroke-width="1.8"/>
+        <polygon points="94,204 86,205 89,198" fill="#a63429"/>
+        <text x="139" y="182" font-family="monospace" font-size="10" font-weight="700" fill="#1d3557">K (katoda)</text>
+        <text x="139" y="205" font-family="monospace" font-size="10" font-weight="700" fill="#1d3557">A (anoda)</text>
+        <text x="72" y="171" font-size="10" font-weight="700" fill="#a63429">NIR</text>
+        <text x="64" y="220" font-family="monospace" font-size="11" font-weight="700" fill="#1b222c">BPW34</text>
+
+        <!-- OPA380AID (trójkąt wzmacniacza) -->
+        <polygon points="296,144 296,226 420,184" fill="#fff" stroke="#1d3557" stroke-width="2.5"/>
+        <text x="308" y="169" font-family="monospace" font-size="15" font-weight="700" fill="#a63429">−</text>
+        <text x="282" y="158" font-family="monospace" font-size="9.5" fill="#525d6d">pin 2</text>
+        <text x="308" y="208" font-family="monospace" font-size="15" font-weight="700" fill="#0f6e6e">+</text>
+        <text x="282" y="218" font-family="monospace" font-size="9.5" fill="#525d6d">pin 3</text>
+        <text x="352" y="183" text-anchor="middle" font-family="monospace" font-size="12" font-weight="700" fill="#1d3557">OPA380</text>
+        <text x="352" y="197" text-anchor="middle" font-size="9.5" fill="#525d6d">SOIC-8</text>
+        <text x="424" y="177" font-family="monospace" font-size="9.5" fill="#525d6d">pin 6</text>
+
+        <!-- Zasilanie OPA380: pin 7 (+5V LDO) i pin 4 (GND) -->
+        <line x1="348" y1="162" x2="348" y2="148" stroke="#a63429" stroke-width="2"/>
+        <text x="374" y="156" font-family="monospace" font-size="9.5" font-weight="700" fill="#a63429">pin 7: +5V LDO</text>
+        <text x="455" y="156" font-size="8.5" fill="#525d6d">(+100nF+10µF)</text>
+        <line x1="348" y1="208" x2="348" y2="236" stroke="#1b222c" stroke-width="2"/>
+        <line x1="336" y1="236" x2="360" y2="236" stroke="#1b222c" stroke-width="2.5"/>
+        <text x="372" y="232" font-family="monospace" font-size="9.5" fill="#525d6d">pin 4: GND</text>
+
+        <!-- Wyjście OPA380 -->
+        <line x1="420" y1="184" x2="626" y2="184" stroke="#1b222c" stroke-width="2.2"/>
+        <circle cx="495" cy="184" r="3.8" fill="#1b222c"/>
+        <text x="550" y="176" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#1b222c">Vout = V_bias + I_ph·Rf</text>
+
+        <!-- Szyna V_bias (+0,26 V) -->
+        <polyline points="115,218 205,218 205,204 296,204" fill="none" stroke="#0f6e6e" stroke-width="2"/>
+        <circle cx="115" cy="218" r="3.5" fill="#0f6e6e"/>
+        <line x1="115" y1="218" x2="115" y2="274" stroke="#0f6e6e" stroke-width="2"/>
+
+        <!-- Dzielnik V_bias: +5V LDO -> 18k -> V_bias -> 1k -> GND + 10uF||100nF -->
+        <text x="52" y="256" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#a63429">+5V LDO</text>
+        <polyline points="52,262 52,281 64,281" fill="none" stroke="#a63429" stroke-width="1.8"/>
+        <rect x="64" y="274" width="38" height="14" fill="#fef7e7" stroke="#b37412" stroke-width="1.4"/>
+        <text x="83" y="299" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#b37412">18 kΩ</text>
+        <line x1="102" y1="281" x2="132" y2="281" stroke="#0f6e6e" stroke-width="2"/>
+        <circle cx="115" cy="281" r="3.5" fill="#0f6e6e"/>
+
+        <rect x="132" y="274" width="34" height="14" fill="#fef7e7" stroke="#b37412" stroke-width="1.4"/>
+        <text x="149" y="299" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#b37412">1 kΩ</text>
+        <polyline points="166,281 180,281 180,292" fill="none" stroke="#1b222c" stroke-width="1.8"/>
+        <line x1="170" y1="292" x2="190" y2="292" stroke="#1b222c" stroke-width="2.2"/>
+        <text x="180" y="305" text-anchor="middle" font-family="monospace" font-size="8.5">GND</text>
+
+        <!-- Filtr V_bias -->
+        <line x1="205" y1="218" x2="205" y2="262" stroke="#0f6e6e" stroke-width="1.8"/>
+        <circle cx="205" cy="218" r="3.5" fill="#0f6e6e"/>
+        <line x1="194" y1="262" x2="216" y2="262" stroke="#0f6e6e" stroke-width="2.5"/>
+        <line x1="194" y1="270" x2="216" y2="270" stroke="#0f6e6e" stroke-width="2.5"/>
+        <line x1="205" y1="270" x2="205" y2="292" stroke="#1b222c" stroke-width="1.8"/>
+        <line x1="195" y1="292" x2="215" y2="292" stroke="#1b222c" stroke-width="2"/>
+        <text x="224" y="269" font-family="monospace" font-size="9.5" fill="#0f6e6e">10 µF || 100 nF</text>
+        <text x="224" y="282" font-size="9" fill="#525d6d">V_bias ≈ +0,26 V</text>
+
+        <!-- Linia V_bias do AIN1 -->
+        <polyline points="205,248 730,248" fill="none" stroke="#0f6e6e" stroke-width="1.8" stroke-dasharray="5,2"/>
+        <circle cx="205" cy="248" r="3.2" fill="#0f6e6e"/>
+        <text x="515" y="242" font-family="monospace" font-size="10" fill="#0f6e6e">odniesienie V_bias →</text>
+
+        <!-- Ochrona wejścia ADS1115 (1k + BAT85 do +3,3V) -->
+        <rect x="626" y="176" width="46" height="16" fill="#fef7e7" stroke="#b37412" stroke-width="1.8"/>
+        <text x="649" y="170" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#b37412">1 kΩ</text>
+        <line x1="672" y1="184" x2="730" y2="184" stroke="#1b222c" stroke-width="2.2"/>
+        <circle cx="696" cy="184" r="3.5" fill="#1b222c"/>
+        <!-- Dioda Schottky BAT85 do +3.3V -->
+        <line x1="696" y1="184" x2="696" y2="148" stroke="#a63429" stroke-width="1.8"/>
+        <polygon points="687,148 705,148 696,133" fill="#fdf1ef" stroke="#a63429" stroke-width="1.8"/>
+        <line x1="686" y1="133" x2="706" y2="133" stroke="#a63429" stroke-width="2"/>
+        <line x1="696" y1="133" x2="696" y2="112" stroke="#a63429" stroke-width="1.8"/>
+        <text x="696" y="106" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#a63429">+3,3 V</text>
+        <text x="652" y="142" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#a63429">BAT85</text>
+        <text x="652" y="153" text-anchor="middle" font-size="8.5" fill="#525d6d">(clamp)</text>
+
+        <!-- Moduł ADS1115 (zasilany 3,3V!) -->
+        <rect x="730" y="138" width="166" height="148" rx="8" fill="#eef3f9" stroke="#1d3557" stroke-width="2.2"/>
+        <text x="813" y="162" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#1d3557">ADS1115</text>
+        <text x="813" y="176" text-anchor="middle" font-size="10" fill="#525d6d">16-bit ADC · VDD = 3,3 V</text>
+
+        <text x="740" y="188" font-family="monospace" font-size="10.5" font-weight="700" fill="#1b222c">AIN0</text>
+        <text x="740" y="252" font-family="monospace" font-size="10.5" font-weight="700" fill="#0f6e6e">AIN1</text>
+
+        <rect x="746" y="200" width="134" height="32" rx="4" fill="#fff" stroke="#c5d4e8"/>
+        <text x="813" y="214" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d3557">Pomiar różnicowy</text>
+        <text x="813" y="226" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#0f6e6e">AIN0 − AIN1 = I_ph·Rf</text>
+
+        <text x="813" y="274" text-anchor="middle" font-family="monospace" font-size="10" fill="#1d3557">I²C 3,3V → ESP32 (0x48)</text>
+
+        <!-- Notatka pinout OPA380 NC -->
+        <text x="42" y="317" font-size="10" fill="#525d6d">OPA380AID (SOIC-8): piny 1, 5, 8 = NC (niepodłączone). Zakres liniowy wyjścia przy +5V: ~0,1 V .. 4,4 V (przycięte do 3,3 V przed ADS1115).</text>
+      </svg>
+    </div>
+
+    <!-- Kalkulator TIA -->
+    <div class="calc-box no-print">
+      <strong style="font-size:13.5px; color:var(--navy);">Kalkulator wzmacniacza TIA (<code>Vout = 0,26 V + I_ph × Rf</code>)</strong>
+      <div class="calc-grid" style="margin-top:8px;">
+        <div class="field">
+          <label for="calcRf">Rezystor sprzężenia Rf</label>
+          <select id="calcRf">
+            <option value="100000">100 kΩ (wzorzec PTFE)</option>
+            <option value="1000000">1 MΩ (dużo światła)</option>
+            <option value="10000000" selected>10 MΩ (zboża 18 mm)</option>
+            <option value="100000000">100 MΩ (rzepak / kukurydza)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="calcIph">Prąd fotodiody I_ph [nA]</label>
+          <input type="number" id="calcIph" value="45" step="1" min="0.1" max="50000">
+        </div>
+        <div class="field">
+          <label for="calcCf">Kondensator Cf [pF]</label>
+          <input type="number" id="calcCf" value="10" step="1" min="2" max="100">
+        </div>
+        <div class="calc-out" id="outVdiff">—</div>
+        <div class="calc-out" id="outTau">—</div>
+        <div class="calc-out" id="outPga">—</div>
+      </div>
+    </div>
+
+    <div class="callout callout-ok" style="margin-top:14px;">
+      <strong>Alternatywa jeszcze prostsza:</strong> Jeśli zasilisz <strong>OPA380 / LMC6482 / MCP6002 z czystego LDO +3,3 V</strong> (specyfikacja dopuszcza: <code>OPA380</code> 2,7–5,5 V, <code>LMC6482</code> 3,0–15,5 V, <code>MCP6002</code> 1,8–6,0 V),
+      dioda <code>BAT85S-TR</code> nie jest wymagana, bo wzmacniacz nie przekroczy ~3,2 V (dla dzielnika 18 kΩ / 1 kΩ z 3,3 V: <code>V_bias ≈ +0,17 V</code>).
+      Zasilanie <strong>+5 V (<code>L7805CV</code>) + clamp <code>BAT85S-TR</code></strong> daje jednak pełną liniowość dla <code>ADS1115</code> aż do ~3,0 V.
+    </div>
+
+    <h3 id="schemat-dip8" style="margin-top:26px;">
+      4C. Wersja POLSKA (THT DIP-8 — bez SMD!): <code>BPW34-O / FA</code> + <code>LMC6482IN/NOPB</code> lub <code>MCP6002-I/P</code>
+      <span class="badge b-pl" style="margin-left:6px; vertical-align:middle;">Polecany w PL (TME)</span>
+    </h3>
+    <p style="font-size:13.5px; color:var(--ink-muted); margin-top:4px;">
+      Oba układy z TME mają <strong>2 wzmacniacze w jednej obudowie DIP-8 (PDIP-8)</strong> i identyczny rozkład nóżek — włóż je w <strong>podstawkę DIP-8</strong>,
+      żeby zacząć od taniego <code>MCP6002-I/P</code> (2 zł), a potem wpiąć docelowy <code>LMC6482IN/NOPB</code> (<code>Ib = 20 fA</code> typ.).
+      <strong>UWAGA: inny pinout niż <code>OPA380</code> (SOIC-8)!</strong> Kanał B pracuje jako aktywny bufor <code>V_bias</code> (nic nie „wisi” w powietrzu).
+    </p>
+    <div class="svg-box">
+      <svg viewBox="0 0 940 432" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Schemat wzmacniacza TIA THT na podwójnym wzmacniaczu LMC6482IN lub MCP6002-I/P w obudowie DIP-8">
+        <rect width="940" height="432" fill="#fcfbf8"/>
+
+        <!-- Ekran metalowy -->
+        <rect x="20" y="18" width="600" height="340" rx="10" fill="#f3faf9" stroke="#0f6e6e" stroke-width="2.5" stroke-dasharray="8,5"/>
+        <text x="36" y="38" font-size="11.5" font-weight="700" fill="#0f6e6e">METALOWA PUSZKA EKRANUJĄCA (TME: ALU-G0123 / blacha) → GND w 1 punkcie</text>
+
+        <!-- Kondensator Cf -->
+        <polyline points="218,152 218,66 332,66" fill="none" stroke="#0f6e6e" stroke-width="2"/>
+        <line x1="332" y1="54" x2="332" y2="78" stroke="#0f6e6e" stroke-width="3"/>
+        <line x1="344" y1="54" x2="344" y2="78" stroke="#0f6e6e" stroke-width="3"/>
+        <polyline points="344,66 486,66 486,172" fill="none" stroke="#0f6e6e" stroke-width="2"/>
+        <text x="338" y="49" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#0f6e6e">Cf = 10 pF (C0G/NP0! · na 100kΩ ew. 15–22 pF)</text>
+
+        <!-- Bank przełączanych rezystorów Rf -->
+        <polyline points="218,108 260,108" fill="none" stroke="#1b222c" stroke-width="1.8"/>
+        <rect x="260" y="88" width="184" height="40" rx="5" fill="#fef7e7" stroke="#b37412" stroke-width="1.8"/>
+        <text x="352" y="104" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#b37412">Rf (zworka: 100k | 1M | 10M | 100M)</text>
+        <text x="352" y="119" text-anchor="middle" font-family="monospace" font-size="9" fill="#1b222c">100M = 5× 20MΩ VR37 szeregowo</text>
+        <polyline points="444,108 486,108" fill="none" stroke="#1b222c" stroke-width="1.8"/>
+        <circle cx="218" cy="108" r="3.5" fill="#1b222c"/>
+        <circle cx="486" cy="108" r="3.5" fill="#1b222c"/>
+
+        <!-- Ostrzeżenie węzeł -IN A -->
+        <rect x="128" y="86" width="82" height="44" rx="4" fill="#fdf1ef" stroke="#a63429" stroke-width="1.2"/>
+        <text x="169" y="101" text-anchor="middle" font-size="8.5" font-weight="700" fill="#a63429">WĘZEŁ −IN A</text>
+        <text x="169" y="113" text-anchor="middle" font-size="8" fill="#525d6d">Umyć IPA! 5×20M</text>
+        <text x="169" y="123" text-anchor="middle" font-size="8" fill="#525d6d">w powietrzu</text>
+
+        <!-- Fotodioda BPW34-O / BPW34FA -->
+        <line x1="96" y1="152" x2="290" y2="152" stroke="#1b222c" stroke-width="2.2"/>
+        <circle cx="218" cy="152" r="3.8" fill="#a63429"/>
+        <line x1="96" y1="152" x2="96" y2="166" stroke="#1b222c" stroke-width="2"/>
+        <line x1="81" y1="166" x2="111" y2="166" stroke="#1d3557" stroke-width="2.5"/>
+        <polygon points="83,189 109,189 96,166" fill="#dbeafe" stroke="#1d3557" stroke-width="2"/>
+        <line x1="96" y1="189" x2="96" y2="205" stroke="#1b222c" stroke-width="2"/>
+        <!-- Strzałki NIR -->
+        <line x1="50" y1="171" x2="73" y2="178" stroke="#a63429" stroke-width="1.8"/>
+        <polygon points="76,179 68,180 71,173" fill="#a63429"/>
+        <line x1="50" y1="183" x2="73" y2="190" stroke="#a63429" stroke-width="1.8"/>
+        <polygon points="76,191 68,192 71,185" fill="#a63429"/>
+        <text x="53" y="160" font-size="9.5" font-weight="700" fill="#a63429">NIR</text>
+        <text x="117" y="170" font-family="monospace" font-size="9.5" font-weight="700" fill="#1d3557">K (kat.)</text>
+        <text x="117" y="192" font-family="monospace" font-size="9.5" font-weight="700" fill="#1d3557">A (an.)</text>
+        <text x="34" y="213" font-family="monospace" font-size="10" font-weight="700" fill="#1b222c">BPW34-O</text>
+        <text x="34" y="224" font-size="8.5" fill="#525d6d">(lub FA)</text>
+
+        <!-- KANAŁ A (TIA) -->
+        <polygon points="290,134 290,210 404,172" fill="#fff" stroke="#1d3557" stroke-width="2.5"/>
+        <text x="301" y="157" font-family="monospace" font-size="14" font-weight="700" fill="#a63429">−</text>
+        <text x="255" y="147" font-family="monospace" font-size="9.5" font-weight="700" fill="#1d3557">pin 2</text>
+        <text x="301" y="196" font-family="monospace" font-size="14" font-weight="700" fill="#0f6e6e">+</text>
+        <text x="255" y="187" font-family="monospace" font-size="9.5" font-weight="700" fill="#1d3557">pin 3</text>
+        <text x="342" y="169" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="700" fill="#1d3557">KANAŁ A</text>
+        <text x="342" y="182" text-anchor="middle" font-size="9" fill="#0f6e6e">(TIA)</text>
+        <text x="410" y="165" font-family="monospace" font-size="9.5" font-weight="700" fill="#a63429">pin 1</text>
+
+        <!-- Zasilanie DIP-8 na kanale A -->
+        <line x1="340" y1="150" x2="340" y2="136" stroke="#a63429" stroke-width="2"/>
+        <text x="346" y="143" font-family="monospace" font-size="9" font-weight="700" fill="#a63429">pin 8: +5V LDO (+100nF+10µF)</text>
+        <line x1="340" y1="194" x2="340" y2="213" stroke="#1b222c" stroke-width="2"/>
+        <line x1="329" y1="213" x2="351" y2="213" stroke="#1b222c" stroke-width="2.5"/>
+        <text x="357" y="213" font-family="monospace" font-size="9" fill="#525d6d">pin 4: GND</text>
+
+        <!-- Wyjście kanału A -> clamp -> AIN0 -->
+        <line x1="404" y1="172" x2="642" y2="172" stroke="#1b222c" stroke-width="2.2"/>
+        <circle cx="486" cy="172" r="3.8" fill="#1b222c"/>
+        <text x="554" y="163" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#1b222c">Vout = V_bias + I_ph·Rf</text>
+
+        <!-- KANAŁ B (AKTYWNY BUFOR V_bias) -->
+        <!-- Dzielnik +5V -> 18k -> 1k -> GND -->
+        <text x="50" y="258" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#a63429">+5V LDO</text>
+        <polyline points="50,263 50,278 60,278" fill="none" stroke="#a63429" stroke-width="1.8"/>
+        <rect x="60" y="271" width="42" height="14" fill="#fef7e7" stroke="#b37412" stroke-width="1.4"/>
+        <text x="81" y="297" text-anchor="middle" font-family="monospace" font-size="9" font-weight="700" fill="#b37412">18 kΩ</text>
+        <line x1="102" y1="278" x2="290" y2="278" stroke="#0f6e6e" stroke-width="2"/>
+        <circle cx="118" cy="278" r="3.4" fill="#0f6e6e"/>
+
+        <!-- Rezystor 1k pionowo do GND -->
+        <line x1="118" y1="278" x2="118" y2="290" stroke="#0f6e6e" stroke-width="1.8"/>
+        <rect x="111" y="290" width="14" height="30" fill="#fef7e7" stroke="#b37412" stroke-width="1.4"/>
+        <text x="131" y="309" font-family="monospace" font-size="9" font-weight="700" fill="#b37412">1 kΩ</text>
+        <line x1="118" y1="320" x2="118" y2="332" stroke="#1b222c" stroke-width="1.8"/>
+        <line x1="108" y1="332" x2="128" y2="332" stroke="#1b222c" stroke-width="2.2"/>
+
+        <!-- Kondensatory filtrujące PRZED buforem (pin 5!) -->
+        <circle cx="192" cy="278" r="3.4" fill="#0f6e6e"/>
+        <line x1="192" y1="278" x2="192" y2="298" stroke="#0f6e6e" stroke-width="1.8"/>
+        <line x1="181" y1="298" x2="203" y2="298" stroke="#0f6e6e" stroke-width="2.5"/>
+        <line x1="181" y1="306" x2="203" y2="306" stroke="#0f6e6e" stroke-width="2.5"/>
+        <line x1="192" y1="306" x2="192" y2="332" stroke="#1b222c" stroke-width="1.8"/>
+        <line x1="182" y1="332" x2="202" y2="332" stroke="#1b222c" stroke-width="2.2"/>
+        <text x="192" y="346" text-anchor="middle" font-family="monospace" font-size="8.5" font-weight="700" fill="#0f6e6e">10µF || 100nF</text>
+        <text x="192" y="269" text-anchor="middle" font-size="8" font-weight="700" fill="#1e7e45">filtr PRZED pinem 5!</text>
+
+        <!-- Trójkąt Kanał B (wtórnik napięciowy) -->
+        <polygon points="290,258 290,326 392,292" fill="#fff" stroke="#0f6e6e" stroke-width="2.3"/>
+        <text x="301" y="282" font-family="monospace" font-size="13.5" font-weight="700" fill="#0f6e6e">+</text>
+        <text x="255" y="272" font-family="monospace" font-size="9.5" font-weight="700" fill="#0f6e6e">pin 5</text>
+        <text x="301" y="313" font-family="monospace" font-size="13.5" font-weight="700" fill="#a63429">−</text>
+        <text x="234" y="313" font-family="monospace" font-size="9.5" font-weight="700" fill="#0f6e6e">pin 6</text>
+        <text x="336" y="289" text-anchor="middle" font-family="monospace" font-size="10" font-weight="700" fill="#0f6e6e">KANAŁ B</text>
+        <text x="336" y="301" text-anchor="middle" font-size="8.5" fill="#525d6d">(bufor 1×)</text>
+        <text x="398" y="285" font-family="monospace" font-size="9.5" font-weight="700" fill="#0f6e6e">pin 7</text>
+
+        <!-- Pętla sprzężenia wtórnika (pin 7 -> pin 6) -->
+        <line x1="392" y1="292" x2="742" y2="292" stroke="#0f6e6e" stroke-width="2"/>
+        <circle cx="444" cy="292" r="3.6" fill="#0f6e6e"/>
+        <polyline points="444,292 444,339 272,339 272,309 290,309" fill="none" stroke="#0f6e6e" stroke-width="1.8"/>
+
+        <!-- Rozprowadzenie sztywnego V_bias do anody BPW34 i pinu 3 (+IN A) -->
+        <polyline points="444,292 444,230 96,230 96,205" fill="none" stroke="#0f6e6e" stroke-width="2"/>
+        <circle cx="240" cy="230" r="3.5" fill="#0f6e6e"/>
+        <polyline points="240,230 240,192 290,192" fill="none" stroke="#0f6e6e" stroke-width="2"/>
+        <text x="530" y="284" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#0f6e6e">V_bias ≈ +0,26 V →</text>
+        <text x="530" y="306" text-anchor="middle" font-size="8" fill="#525d6d">(bez C bezpośrednio na pin 7!)</text>
+
+        <!-- Ochrona wejścia ADS1115 (1k + BAT85S-TR do +3,3V) -->
+        <rect x="642" y="164" width="44" height="16" fill="#fef7e7" stroke="#b37412" stroke-width="1.8"/>
+        <text x="664" y="158" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#b37412">1 kΩ</text>
+        <line x1="686" y1="172" x2="742" y2="172" stroke="#1b222c" stroke-width="2.2"/>
+        <circle cx="710" cy="172" r="3.5" fill="#1b222c"/>
+        <line x1="710" y1="172" x2="710" y2="138" stroke="#a63429" stroke-width="1.8"/>
+        <polygon points="701,138 719,138 710,123" fill="#fdf1ef" stroke="#a63429" stroke-width="1.8"/>
+        <line x1="700" y1="123" x2="720" y2="123" stroke="#a63429" stroke-width="2"/>
+        <line x1="710" y1="123" x2="710" y2="102" stroke="#a63429" stroke-width="1.8"/>
+        <text x="710" y="96" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#a63429">+3,3 V</text>
+        <text x="667" y="131" text-anchor="middle" font-family="monospace" font-size="9" fill="#a63429">BAT85S-TR</text>
+        <text x="667" y="142" text-anchor="middle" font-size="8" fill="#525d6d">(clamp)</text>
+
+        <!-- Moduł ADS1115 (Embidi EMB-00006) -->
+        <rect x="742" y="132" width="176" height="184" rx="8" fill="#eef3f9" stroke="#1d3557" stroke-width="2.2"/>
+        <text x="830" y="156" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#1d3557">ADS1115</text>
+        <text x="830" y="170" text-anchor="middle" font-size="9.5" fill="#0f6e6e" font-weight="700">Embidi EMB-00006 (PL)</text>
+        <text x="830" y="182" text-anchor="middle" font-size="9" fill="#525d6d">VDD = 3,3 V · filtr ferrytowy</text>
+
+        <text x="752" y="176" font-family="monospace" font-size="10.5" font-weight="700" fill="#1b222c">AIN0</text>
+        <text x="752" y="296" font-family="monospace" font-size="10.5" font-weight="700" fill="#0f6e6e">AIN1</text>
+
+        <rect x="758" y="208" width="144" height="44" rx="4" fill="#fff" stroke="#c5d4e8"/>
+        <text x="830" y="224" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1d3557">Różnicowo + lock-in</text>
+        <text x="830" y="237" text-anchor="middle" font-family="monospace" font-size="9" fill="#0f6e6e">(AIN0−AIN1)_ON − OFF</text>
+        <text x="830" y="247" text-anchor="middle" font-size="7.8" fill="#525d6d">znosi offset 4,5 mV MCP6002!</text>
+
+        <text x="830" y="274" text-anchor="middle" font-family="monospace" font-size="9.5" fill="#1d3557">I²C 3,3V → ESP32 (0x48)</text>
+
+        <!-- Dolny pasek 1: Rzut z góry DIP-8 vs OPA380 -->
+        <rect x="20" y="368" width="440" height="54" rx="7" fill="#fff" stroke="#bfb8a6" stroke-width="1.3"/>
+        <text x="32" y="384" font-size="10" font-weight="700" fill="#1d3557">DIP-8 (rzut z góry) — LMC6482IN/NOPB i MCP6002-I/P:</text>
+        <rect x="32" y="390" width="90" height="24" rx="3" fill="#2b3648"/>
+        <path d="M 32,397 A 5,5 0 0,1 32,407" fill="#fff"/>
+        <text x="77" y="405" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#f3c87b">1..4 ↓ | 8..5 ↑</text>
+        <text x="132" y="399" font-family="monospace" font-size="8.7" fill="#1b222c">1:OUT_A · 2:−IN_A · 3:+IN_A · 4:GND</text>
+        <text x="132" y="412" font-family="monospace" font-size="8.7" fill="#0f6e6e">8:+5V   · 7:OUT_B · 6:−IN_B · 5:+IN_B</text>
+        <text x="355" y="399" font-size="8" font-weight="700" fill="#a63429">≠ OPA380!</text>
+        <text x="355" y="411" font-size="7.5" fill="#525d6d">(tam OUT=6, V+=7)</text>
+
+        <!-- Dolny pasek 2: 5x 20M VR37 w szereg -->
+        <rect x="474" y="368" width="444" height="54" rx="7" fill="#fef7e7" stroke="#b37412" stroke-width="1.3"/>
+        <text x="488" y="384" font-size="10" font-weight="700" fill="#9a5b00">Zamiennik Rf = 100 MΩ z TME: 5× VR37 20 MΩ szeregowo (w powietrzu!)</text>
+        <line x1="490" y1="404" x2="516" y2="404" stroke="#1b222c" stroke-width="1.8"/>
+        <rect x="516" y="397" width="46" height="14" rx="2" fill="#fff" stroke="#b37412" stroke-width="1.4"/>
+        <text x="539" y="407" text-anchor="middle" font-family="monospace" font-size="8">20M</text>
+        <line x1="562" y1="404" x2="578" y2="404" stroke="#1b222c" stroke-width="1.8"/>
+        <rect x="578" y="397" width="46" height="14" rx="2" fill="#fff" stroke="#b37412" stroke-width="1.4"/>
+        <text x="601" y="407" text-anchor="middle" font-family="monospace" font-size="8">20M</text>
+        <line x1="624" y1="404" x2="640" y2="404" stroke="#1b222c" stroke-width="1.8"/>
+        <rect x="640" y="397" width="46" height="14" rx="2" fill="#fff" stroke="#b37412" stroke-width="1.4"/>
+        <text x="663" y="407" text-anchor="middle" font-family="monospace" font-size="8">20M</text>
+        <line x1="686" y1="404" x2="702" y2="404" stroke="#1b222c" stroke-width="1.8"/>
+        <rect x="702" y="397" width="46" height="14" rx="2" fill="#fff" stroke="#b37412" stroke-width="1.4"/>
+        <text x="725" y="407" text-anchor="middle" font-family="monospace" font-size="8">20M</text>
+        <line x1="748" y1="404" x2="764" y2="404" stroke="#1b222c" stroke-width="1.8"/>
+        <rect x="764" y="397" width="46" height="14" rx="2" fill="#fff" stroke="#b37412" stroke-width="1.4"/>
+        <text x="787" y="407" text-anchor="middle" font-family="monospace" font-size="8">20M</text>
+        <line x1="810" y1="404" x2="836" y2="404" stroke="#1b222c" stroke-width="1.8"/>
+        <text x="842" y="407" font-family="monospace" font-size="9" font-weight="700" fill="#1d3557">= 100 MΩ</text>
+      </svg>
+    </div>
+
+    <!-- Krytyczne uwagi montażowe -->
+    <div class="grid-2" style="margin-top:14px;">
+      <div class="card">
+        <h4>5 zasad czystego montażu analogowego</h4>
+        <ul>
+          <li><strong>Umyj płytkę izopropanolem (IPA)!</strong> Pozostałości topnika mają rezystancję dziesiątek MΩ i zafałszują zakresy <code>10 MΩ</code> / <code>100 MΩ</code>.</li>
+          <li><strong>Węzeł <code>−IN</code> (pin 2 OPA380)</strong> przy <code>100 MΩ</code> najlepiej zlutować „w powietrzu” (bez ścieżki na laminacie FR4).</li>
+          <li><strong>Osobne zasilanie liniowe (LDO)</strong> dla <code>OPA380</code> — przetwornica impulsowa i Wi-Fi w ESP32 wprowadzą silny szum.</li>
+          <li><strong>Ekran metalowy</strong> (puszka po herbacie / blacha miedziana / folia miedziana) wokół <code>BPW34</code> + <code>OPA380</code>, uziemiony jednym przewodem do GND.</li>
+          <li><strong>Wspólna masa w gwiazdę:</strong> masa impulsowa diod LED (50–100 mA) nie może płynąć przez ścieżkę masy fotodiody!</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4>Szybki test poprawności po zlutowaniu</h4>
+        <ul>
+          <li>Bez włączonych LED i w ciemnej puszce sprawdź multimetrem: <code>AIN1 ≈ +0,26 V</code> oraz <code>AIN0 ≈ +0,26 V</code> (różnica &lt;2 mV).</li>
+          <li>Poświeć pilotem od TV (940 nm) na <code>BPW34</code> — napięcie na <code>AIN0</code> powinno wyraźnie <strong>rosnąć w górę</strong>. Jeśli spada w stronę 0 V, odwróć biegunowość fotodiody!</li>
+          <li>Zasłoń komorę, odpal komendę <code>m</code> w Serial Monitorze przy włączonym świetle w pokoju — jeśli <code>dark</code> się zmienia, a wynik <code>ON−OFF</code> pływa, masz przeciek światła w obudowie 3D.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. PINOUT ESP32 -->
+  <section id="pinout">
+    <div class="sec-head">
+      <h2><span class="sec-num">05</span> Tabela połączeń (Pinout ESP32)</h2>
+      <span class="sec-note">Bezpieczne piny — nie kolidują z bootowaniem (strapping pins) ani flashem</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Pin ESP32</th>
+            <th>Kierunek</th>
+            <th>Podłączono do</th>
+            <th>Opis / uwagi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="code-tag">GPIO 21</span></td><td>I²C (SDA)</td><td><code>ADS1115 SDA</code> (+ opcj. OLED)</td><td>Logika 3,3 V (ADS1115 zasilany z 3,3 V!)</td></tr>
+          <tr><td><span class="code-tag">GPIO 22</span></td><td>I²C (SCL)</td><td><code>ADS1115 SCL</code> (+ opcj. OLED)</td><td>Adres ADS1115: <code>0x48</code> (pin ADDR → GND)</td></tr>
+          <tr><td><span class="code-tag">GPIO 25</span></td><td>WYJŚCIE</td><td>Sterownik LED ch.0 — <strong>910 nm</strong></td><td>Przez rezystor 470 Ω do bazy Q1 (BC337)</td></tr>
+          <tr><td><span class="code-tag">GPIO 26</span></td><td>WYJŚCIE</td><td>Sterownik LED ch.1 — <strong>930 nm</strong></td><td>Przez rezystor 470 Ω do bazy Q1 (kanał oleju / rzepak)</td></tr>
+          <tr><td><span class="code-tag">GPIO 27</span></td><td>WYJŚCIE</td><td>Sterownik LED ch.2 — <strong>970 nm</strong></td><td>Przez rezystor 470 Ω do bazy Q1 (3× LED970L, +9…12 V)</td></tr>
+          <tr><td><span class="code-tag">GPIO 14</span></td><td>WYJŚCIE</td><td>Sterownik LED ch.3 — <strong>1050 nm</strong></td><td>Przez rezystor 470 Ω do bazy Q1</td></tr>
+          <tr><td><span class="code-tag">GPIO 4</span></td><td>1-Wire</td><td><code>DS18B20</code> (DATA)</td><td>Rezystor pull-up <strong>4,7 kΩ</strong> do +3,3 V</td></tr>
+          <tr><td><span class="code-tag">GPIO 32</span></td><td>WEJŚCIE</td><td>Mikrowyłącznik klapki górnej</td><td><code>INPUT_PULLUP</code>, zwarty do GND gdy klapka zamknięta</td></tr>
+          <tr><td><span class="code-tag">GPIO 33</span></td><td>WEJŚCIE</td><td>Przycisk „POMIAR” <em>(opcja)</em></td><td><code>INPUT_PULLUP</code>, zwarty do GND</td></tr>
+          <tr><td><span class="code-tag">GPIO 18 / 19</span></td><td>CYFROWE</td><td><code>HX711</code> DT / SCK <em>(opcja)</em></td><td>Waga kubka (gęstość nasypowa / masa hektolitrowa)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. KALIBRACJA ISO + KALKULATOR -->
+  <section id="kalibracja">
+    <div class="sec-head">
+      <h2><span class="sec-num">06</span> Kalibracja suszarkowo-wagowa (normy ISO) i kalkulatory</h2>
+      <span class="sec-note">Osobny zestaw współczynników c₀…c₅ dla każdego gatunku!</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Grupa / Gatunek</th>
+            <th>Norma odniesienia</th>
+            <th>Przygotowanie próbki (~5 g)</th>
+            <th>Temperatura suszenia</th>
+            <th>Czas</th>
+            <th>Wkładka kuwety <code>d</code></th>
+            <th>Typowy zakres kalibracji</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Pszenica, jęczmień, żyto, pszenżyto, owies</strong></td>
+            <td><span class="code-tag">ISO 712</span></td>
+            <td>Zmielić (ześrutować)</td>
+            <td class="num">130 ± 3 °C</td>
+            <td class="num">2 h</td>
+            <td class="num">18 mm</td>
+            <td>10 – 22 %</td>
+          </tr>
+          <tr>
+            <td><strong>Kukurydza (ziarno)</strong></td>
+            <td><span class="code-tag">ISO 6540</span></td>
+            <td>Zmielić (ześrutować)</td>
+            <td class="num">130 – 133 °C</td>
+            <td class="num">4 h</td>
+            <td class="num">26 – 30 mm</td>
+            <td>12 – 35 %</td>
+          </tr>
+          <tr>
+            <td><strong>Rzepak</strong></td>
+            <td><span class="code-tag">ISO 665</span></td>
+            <td><strong>Całe nasiona</strong> (nie mielić)</td>
+            <td class="num">105 °C</td>
+            <td class="num">5 h</td>
+            <td class="num">6 – 7 mm</td>
+            <td>6 – 18 %</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p style="font-size:13.5px; color:var(--ink-muted); margin-top:12px;">
+      Norma <strong>ISO 12099</strong> zaleca 30–50 próbek kalibracyjnych + min. 20 walidacyjnych; na start prototypu wystarczy
+      <strong>15–20 próbek na gatunek</strong>. Próbki nawilżone wodą destylowaną w szczelnych słoikach odstaw na
+      <strong>24–48 h w chłodnym miejscu</strong> (okresowo mieszając), aby wilgoć wyrównała się w całym rdzeniu ziarna.
+      Zrób też pomiary w 2–3 temperaturach ziarna (np. 10 °C i 30 °C) do wyznaczenia korekty <code>c₅</code>.
+    </p>
+
+    <div class="grid-2 no-print">
+      <!-- Kalkulator wilgotności z suszarki -->
+      <div class="calc-box">
+        <strong style="font-size:13.5px; color:var(--navy);">Kalkulator wilgotności z ważenia (suszarka)</strong>
+        <div class="calc-grid" style="margin-top:8px;">
+          <div class="field">
+            <label for="mTare">Naczynko puste [g]</label>
+            <input type="number" id="mTare" value="12.50" step="0.01" min="0">
+          </div>
+          <div class="field">
+            <label for="mWet">Naczynko + mokre [g]</label>
+            <input type="number" id="mWet" value="17.50" step="0.01" min="0">
+          </div>
+          <div class="field">
+            <label for="mDry">Naczynko + suche [g]</label>
+            <input type="number" id="mDry" value="16.75" step="0.01" min="0">
+          </div>
+          <div class="calc-out" id="outMc">—</div>
+        </div>
+      </div>
+
+      <!-- Kalkulator nawilżania słoika kalibracyjnego -->
+      <div class="calc-box">
+        <strong style="font-size:13.5px; color:var(--navy);">Ile wody dolać do słoika kalibracyjnego?</strong>
+        <div class="calc-grid" style="margin-top:8px;">
+          <div class="field">
+            <label for="wGrain">Masa suchego ziarna [g]</label>
+            <input type="number" id="wGrain" value="300" step="10" min="10">
+          </div>
+          <div class="field">
+            <label for="mcStart">Obecna wilgotność [%]</label>
+            <input type="number" id="mcStart" value="11.5" step="0.5" min="1" max="50">
+          </div>
+          <div class="field">
+            <label for="mcTarget">Docelowa wilgotność [%]</label>
+            <input type="number" id="mcTarget" value="18.0" step="0.5" min="1" max="50">
+          </div>
+          <div class="calc-out" id="outWater">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:14px;">
+      <strong>Równanie regresji (Excel <code>REGLINP</code> / Python Ridge/PLS):</strong><br>
+      <code style="font-size:13px;">Wilgotność [%] = c₀ + c₁·A(910) + c₂·A(930) + c₃·A(970) + c₄·A(1050) + c₅·(T_ziarna − 20)</code><br>
+      <span style="font-size:12px; color:var(--ink-muted);">Dla wersji 3-LED (bez rzepaku) pomiń składnik <code>c₂·A(930)</code> — na małej liczbie próbek prościej zacząć od <code>c₀ + c₁·dA_H2O + c₂·(T − 20)</code>.</span>
+    </div>
+  </section>
+
+  <!-- 7. KOD ESP32 -->
+  <section id="kod">
+    <div class="sec-head">
+      <h2><span class="sec-num">07</span> Szkielet kodu ESP32 (Arduino C++)</h2>
+      <span class="sec-note">Biblioteki: <code>Adafruit_ADS1X15</code>, <code>OneWire</code>, <code>DallasTemperature</code></span>
+    </div>
+
+    <div class="code-wrap">
+      <div class="code-head">
+        <span>nit_grain_moisture_esp32.ino</span>
+        <button class="btn btn-sm no-print" onclick="copyCode()">Kopiuj kod</button>
+      </div>
+      <pre id="espCode">#include &lt;Wire.h&gt;
+#include &lt;Adafruit_ADS1X15.h&gt;
+#include &lt;OneWire.h&gt;
+#include &lt;DallasTemperature.h&gt;
+#include &lt;math.h&gt;
+
+// =====================================================================
+// WYBIERZ PROFIL DIOD LED (odkomentuj DOKLADNIE JEDNA linie!):
+// =====================================================================
+#define PROFILE_PL_ETAP1   // 100% Polska (TME): 880nm (LL-503) + 940nm (TSAL6400)
+// #define PROFILE_PL_MIX  // Polecany: 880nm + 940nm (TME) + 3x970nm (Thorlabs) + 1050nm (RS PL/Thorlabs)
+// #define PROFILE_PL_LASER// 100% PL z laserem 980nm (LCU982561A, klasa 3B!) + 1050nm (RS PL)
+// #define PROFILE_REF_4LED// Referencyjny Thorlabs: 910 / 930 / 970 / 1050 nm
+
+#if defined(PROFILE_PL_ETAP1)
+  const int   NUM_CH       = 2;
+  const int   PIN_LED[4]   = { 25, 26, -1, -1 }; // 0: 880nm, 1: 940nm
+  const char* NAME_LED[4]  = { "880nm", "940nm", "-", "-" };
+  const float LAMBDA_NM[4] = { 880.0f, 940.0f, 0.0f, 0.0f };
+  const char* PROFILE_NAME = "PL ETAP 1 (TME: 880 + 940 nm)";
+#elif defined(PROFILE_PL_MIX)
+  const int   NUM_CH       = 4;
+  const int   PIN_LED[4]   = { 25, 26, 27, 14 }; // 0:880, 1:940, 2:970, 3:1050
+  const char* NAME_LED[4]  = { "880nm", "940nm", "970nm", "1050nm" };
+  const float LAMBDA_NM[4] = { 880.0f, 940.0f, 970.0f, 1050.0f };
+  const char* PROFILE_NAME = "PL MIESZANY (880/940 TME + 970 + 1050 nm)";
+#elif defined(PROFILE_PL_LASER)
+  const int   NUM_CH       = 4;
+  const int   PIN_LED[4]   = { 25, 26, 27, 14 }; // GPIO27 -> wejscie ENABLE sterownika lasera!
+  const char* NAME_LED[4]  = { "880nm", "940nm", "980nm_L", "1050nm" };
+  const float LAMBDA_NM[4] = { 880.0f, 940.0f, 980.0f, 1050.0f };
+  const char* PROFILE_NAME = "PL 100% LASER (880/940 + 980nm 3B + 1050 nm)";
+#else
+  const int   NUM_CH       = 4;
+  const int   PIN_LED[4]   = { 25, 26, 27, 14 }; // 0:910, 1:930, 2:970, 3:1050
+  const char* NAME_LED[4]  = { "910nm", "930nm", "970nm", "1050nm" };
+  const float LAMBDA_NM[4] = { 910.0f, 930.0f, 970.0f, 1050.0f };
+  const char* PROFILE_NAME = "REF 4-LED Thorlabs (910/930/970/1050 nm)";
+#endif
+
+const int PIN_DS18B20 = 4;
+const int PIN_LID_SW  = 32; // zwarty do GND gdy klapka ZAMKNIETA (ochrona oczu!)
+
+Adafruit_ADS1115 ads;
+OneWire oneWire(PIN_DS18B20);
+DallasTemperature tempSensor(&amp;oneWire);
+
+// --- Wzorzec PTFE i stosunek rezystorow Rf ---
+float refPTFE_mV[4] = { 1000.0f, 1000.0f, 1000.0f, 1000.0f };
+// Przyklad: PTFE mierzone na Rf = 100 kΩ, ziarno na Rf = 10 MΩ -&gt; refGainRatio = 100.0
+// Dla Rf = 100 MΩ (5x 20 MΩ VR37) vs 100 kΩ -&gt; ustaw 1000.0 (komenda 'g')
+float refGainRatio  = 100.0f;
+
+// Przykladowe puste wspolczynniki (WPISZ WLASNE po kalibracji!)
+// Wilgotnosc [%] = c0 + c1*A0 + c2*A1 + c3*A2 + c4*A3 + c5*(T - 20)
+float calPszenica[6] = { 0, 0, 0, 0, 0, 0 };
+
+bool isLidClosed() {
+  return digitalRead(PIN_LID_SW) == LOW;
+}
+
+void allLedsOff() {
+  for (int i = 0; i &lt; NUM_CH; i++) {
+    if (PIN_LED[i] &gt;= 0) digitalWrite(PIN_LED[i], LOW);
+  }
+}
+
+// Usredniony odczyt roznicowy AIN0 - AIN1 w mV (znosi V_bias = +0,26 V)
+float readDiff_mV(int samples) {
+  double sum = 0.0;
+  for (int i = 0; i &lt; samples; i++) {
+    int16_t raw = ads.readADC_Differential_0_1();
+    sum += ads.computeVolts(raw) * 1000.0;
+  }
+  return (float)(sum / samples);
+}
+
+// Detekcja synchroniczna: (LIGHT - srednie DARK przed i po) x cycles
+// Znosi offset DC wzmacniacza (nawet ±4,5 mV w MCP6002-I/P!) i stale swiatlo otoczenia.
+float measureChannel_mV(int ch, int cycles = 15, int settleMs = 25) {
+  if (PIN_LED[ch] &lt; 0) return NAN;
+  double acc = 0.0;
+  for (int c = 0; c &lt; cycles; c++) {
+    if (!isLidClosed()) {
+      allLedsOff();
+      return NAN;
+    }
+    digitalWrite(PIN_LED[ch], LOW);
+    delay(settleMs);
+    float dark1 = readDiff_mV(4);
+
+    digitalWrite(PIN_LED[ch], HIGH);
+    delay(settleMs); // dla Rf=100MΩ, Cf=10pF: tau = 1 ms -&gt; 25 ms daje pelne ustalenie
+    float light = readDiff_mV(4);
+
+    digitalWrite(PIN_LED[ch], LOW);
+    delay(settleMs);
+    float dark2 = readDiff_mV(4);
+
+    acc += (light - 0.5f * (dark1 + dark2));
+  }
+  return (float)(acc / cycles);
+}
+
+// Automatyczny dobor wzmocnienia PGA w ADS1115 (z zapasem na offset MCP6002)
+float measureChannelAuto_mV(int ch) {
+  ads.setGain(GAIN_ONE); // ±4,096 V
+  float v = measureChannel_mV(ch, 3, 25);
+  if (isnan(v)) return NAN;
+
+  if (fabsf(v) &lt; 200.0f)       ads.setGain(GAIN_SIXTEEN); // ±0,256 V (7,8 uV/LSB)
+  else if (fabsf(v) &lt; 420.0f)  ads.setGain(GAIN_EIGHT);   // ±0,512 V
+  else if (fabsf(v) &lt; 860.0f)  ads.setGain(GAIN_FOUR);    // ±1,024 V
+  else if (fabsf(v) &lt; 1750.0f) ads.setGain(GAIN_TWO);     // ±2,048 V
+  else                         ads.setGain(GAIN_ONE);     // ±4,096 V
+
+  return measureChannel_mV(ch, 15, 25);
+}
+
+void setup() {
+  Serial.begin(115200);
+  pinMode(PIN_LID_SW, INPUT_PULLUP);
+  for (int i = 0; i &lt; NUM_CH; i++) {
+    if (PIN_LED[i] &gt;= 0) {
+      pinMode(PIN_LED[i], OUTPUT);
+      digitalWrite(PIN_LED[i], LOW);
+    }
+  }
+  Wire.begin(21, 22);
+  if (!ads.begin(0x48)) {
+    Serial.println("BLAD: Nie wykryto ADS1115 pod adresem 0x48!");
+    while (1) delay(500);
+  }
+  ads.setDataRate(RATE_ADS1115_128SPS); // dobre tlumienie szumu ~7,8 ms/probke
+  tempSensor.begin();
+
+  Serial.print("\n=== NIT Analizator Zboz — ");
+  Serial.print(PROFILE_NAME);
+  Serial.println(" ===");
+  Serial.println("Komendy: 'r' = wzorzec PTFE | 'm' = pomiar ziarna | 'g' = refGainRatio | 'd' = test ciemny/pilot TV");
+  Serial.printf("CSV_HDR;T_C;mV_%s;mV_%s;mV_%s;mV_%s;A0;A1;A2;A3;dA_H2O\n",
+                NAME_LED[0], NAME_LED[1], NAME_LED[2], NAME_LED[3]);
+}
+
+void loop() {
+  if (!Serial.available()) return;
+  char cmd = Serial.read();
+
+  if (cmd == 'd') {
+    // Diagnostyka TIA bez wlaczania LED (sprawdzenie offsetu i test pilotem TV!)
+    allLedsOff();
+    ads.setGain(GAIN_ONE);
+    float rawDiff = readDiff_mV(8);
+    float vAin0 = ads.computeVolts(ads.readADC_SingleEnded(0));
+    float vAin1 = ads.computeVolts(ads.readADC_SingleEnded(1));
+    Serial.printf("DIAG: AIN0=%.4f V | AIN1(V_bias)=%.4f V | (AIN0-AIN1)=%.2f mV | klapka=%s\n",
+                  vAin0, vAin1, rawDiff, isLidClosed() ? "ZAMKNIETA" : "OTWARTA");
+    return;
+  }
+
+  if (cmd == 'r' || cmd == 'm') {
+    if (!isLidClosed()) {
+      allLedsOff();
+      Serial.println("BLOKADA: Zamknij gorna klapke komory (ochrona oczu IR)!");
+      return;
+    }
+  }
+
+  if (cmd == 'r') {
+    Serial.println("--- POMIAR WZORCA PTFE (ustaw zworke Rf np. na 100k) ---");
+    for (int i = 0; i &lt; NUM_CH; i++) {
+      refPTFE_mV[i] = measureChannelAuto_mV(i);
+      Serial.printf("  %s: %.4f mV\n", NAME_LED[i], refPTFE_mV[i]);
+    }
+    allLedsOff();
+  }
+  else if (cmd == 'm') {
+    tempSensor.requestTemperatures();
+    float tempC = tempSensor.getTempCByIndex(0);
+    if (tempC &lt;= -100.0f) tempC = NAN; // brak podlaczonego DS18B20 (OK w Etapie 1)
+
+    float sig[4] = { NAN, NAN, NAN, NAN };
+    float A[4]   = { NAN, NAN, NAN, NAN };
+
+    if (isnan(tempC)) Serial.printf("--- POMIAR ZIARNA (T = brak DS18B20, ratio = %.1fx) ---\n", refGainRatio);
+    else              Serial.printf("--- POMIAR ZIARNA (T = %.2f C, ratio = %.1fx) ---\n", tempC, refGainRatio);
+
+    for (int i = 0; i &lt; NUM_CH; i++) {
+      sig[i] = measureChannelAuto_mV(i);
+      if (isnan(sig[i])) {
+        Serial.println("PRZERWANO: otwarto klapke w trakcie pomiaru!");
+        allLedsOff();
+        return;
+      }
+      if (sig[i] &gt; 2950.0f) {
+        Serial.printf("  %s: PRZESTEROWANIE (%.1f mV) - zmniejsz Rf!\n", NAME_LED[i], sig[i]);
+      } else if (sig[i] &lt;= 0.05f) {
+        Serial.printf("  %s: ZA SLABY SYGNAL (%.4f mV) - zwieksz Rf lub zmniejsz szczeline!\n",
+                      NAME_LED[i], sig[i]);
+      } else if (refPTFE_mV[i] &lt;= 0.05f || isnan(refPTFE_mV[i])) {
+        Serial.printf("  %s: %9.4f mV | brak wzorca PTFE (wpisz najpierw 'r'!)\n", NAME_LED[i], sig[i]);
+      } else {
+        float T = (sig[i] / refGainRatio) / refPTFE_mV[i];
+        A[i] = -log10f(T);
+        Serial.printf("  %s: %9.4f mV | A = %.5f\n", NAME_LED[i], sig[i], A[i]);
+      }
+    }
+    allLedsOff();
+
+    float dA_H2O = NAN;
+    if (NUM_CH == 4 &amp;&amp; !isnan(A[0]) &amp;&amp; !isnan(A[2]) &amp;&amp; !isnan(A[3])) {
+      float slope = (A[3] - A[0]) / (LAMBDA_NM[3] - LAMBDA_NM[0]);
+      float baseW = A[0] + slope * (LAMBDA_NM[2] - LAMBDA_NM[0]);
+      dA_H2O = A[2] - baseW;
+      Serial.printf("  dA_H2O (%.0f vs %.0f-%.0f nm) = %.5f\n",
+                    LAMBDA_NM[2], LAMBDA_NM[0], LAMBDA_NM[3], dA_H2O);
+    } else if (NUM_CH == 2 &amp;&amp; !isnan(A[0]) &amp;&amp; !isnan(A[1])) {
+      dA_H2O = A[1] - A[0]; // Etap 1 test: roznica 940 - 880 nm (tylko pogladowo!)
+      Serial.printf("  dA_test (940 - 880 nm) = %.5f\n", dA_H2O);
+    }
+
+    Serial.printf("CSV;%.2f;%.4f;%.4f;%.4f;%.4f;%.5f;%.5f;%.5f;%.5f;%.5f\n",
+                  tempC, sig[0], sig[1], sig[2], sig[3], A[0], A[1], A[2], A[3], dA_H2O);
+  }
+  else if (cmd == 'g') {
+    if (refGainRatio == 1.0f) refGainRatio = 10.0f;
+    else if (refGainRatio == 10.0f) refGainRatio = 100.0f;
+    else if (refGainRatio == 100.0f) refGainRatio = 1000.0f;
+    else refGainRatio = 1.0f;
+    Serial.printf("Ustawiono refGainRatio (Rf_ziarno / Rf_PTFE) = %.1fx\n", refGainRatio);
+  }
+}</pre>
+    </div>
+  </section>
+
+  <!-- 8. PLAN BUDOWY KROK PO KROKU -->
+  <section id="etapy">
+    <div class="sec-head">
+      <h2><span class="sec-num">08</span> Plan budowy krok po kroku (checklista)</h2>
+      <span class="sec-note">Najpierw tani test światła, potem droższe diody LED!</span>
+    </div>
+
+    <ul class="step-list" id="stepList">
+      <li class="step-item" data-step="s1">
+        <input type="checkbox">
+        <div>
+          <b>Etap 1 — Zamów koszyki w Polsce i zmontuj TIA DIP-8 + diody 880/940 nm (~184 zł elektronika + alu; ~258 zł komplet z optyką, PTFE, IPA i drukiem 3D)</b><br>
+          <span class="sub-text">Polutuj <code>BPW34-O</code> (lub <code>BPW34FA</code>) + <strong>podstawkę DIP-8</strong> (wg <a href="#schemat-dip8">schematu 4C</a> — najpierw włóż tani <code>MCP6002-I/P</code> za 2 zł, potem docelowy <code>LMC6482IN/NOPB</code>!). Umyj IPA, podłącz <code>ADS1115 EMB-00006</code> i <code>ESP32 38-pin</code>. Sprawdź komendą <code>d</code> napięcie <code>V_bias ≈ 0,26 V</code> i polaryzację pilotem TV.</span>
+        </div>
+      </li>
+      <li class="step-item" data-step="s2">
+        <input type="checkbox">
+        <div>
+          <b>Etap 2 — Wydrukuj komorę 3D + 3 wkładki (6–7 / 18 / 28 mm) i sprawdź światłoszczelność</b><br>
+          <span class="sub-text">Czarny matowy PLA/PETG, 100% wypełnienia. Przetestuj prześwietlanie diodami <code>LL-503HIRT2E-1CC</code> (880 nm) i <code>TSAL6400</code> (940 nm) na pszenicy, mokrej kukurydzy i rzepaku — dobierz zakres <code>Rf</code> (dla 100 MΩ zlutuj <code>5× 20 MΩ VR37</code> w powietrzu!) i sprawdź, czy światło nie omija ziarna bokiem.</span>
+        </div>
+      </li>
+      <li class="step-item" data-step="s3">
+        <input type="checkbox">
+        <div>
+          <b>Etap 3 — Dołóż docelowy kanał wody 970/980 nm oraz referencję 1050 nm</b><br>
+          <span class="sub-text">Polecane: <strong>3× <code>LED970L</code></strong> (Thorlabs) + <strong><code>1050 nm</code></strong> (RS Polska <code>173-6259</code> SMD 0805 lub Thorlabs <code>LED1050E</code> THT). Alternatywa 100% PL: laser <code>LCU982561A</code> (965–990 nm, klasa 3B — <em>koniecznie dyfuzor + sterownik laserowy + mikrowyłącznik klapki!</em>). W kodzie ESP32 przełącz <code>#define PROFILE_PL_MIX</code> (lub <code>PROFILE_PL_LASER</code>).</span>
+        </div>
+      </li>
+      <li class="step-item" data-step="s4">
+        <input type="checkbox">
+        <div>
+          <b>Etap 4 — Zbierz próbki i skalibruj osobno każdy gatunek</b><br>
+          <span class="sub-text">15–20 słoików na gatunek (odstawić na 24–48 h po nawilżeniu). Każdy słoik zmierz ×5 z przesypem. Oznacz wilgotność wzorcową (skup/Infratec lub suszarka wg ISO 712 / 6540 / 665). Wylicz <code>c₀…c₅</code> w Excelu/Pythonie.</span>
+        </div>
+      </li>
+      <li class="step-item" data-step="s5">
+        <input type="checkbox">
+        <div>
+          <b>Etap 5 — (Opcja) Dodaj wyświetlacz OLED, przycisk i wagę kubka HX711</b><br>
+          <span class="sub-text">Dołożenie tensometru 500 g/1 kg daje automatyczny pomiar gęstości nasypowej (kg/hl) i dodatkowo poprawia dokładność modelu dla zbóż o różnej dorodności.</span>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <footer>
+    <strong>Źródła techniczne i katalogi wykorzystane w projekcie:</strong>
+    <ul>
+      <li>Thorlabs <a href="https://www.thorlabs.com/thorproduct.cfm?partnumber=LED970L" target="_blank" rel="noopener">LED970L (970 nm, 5 mW, TO-18)</a> oraz <a href="https://www.thorlabs.com/item/LED1050E" target="_blank" rel="noopener">LED1050E (1050 nm, 2,5 mW)</a></li>
+      <li>Texas Instruments <a href="https://www.ti.com/lit/gpn/OPA380" target="_blank" rel="noopener">OPA380</a> oraz <a href="https://www.mouser.com/datasheet/2/405/lmc6482-557768.pdf" target="_blank" rel="noopener">LMC6482 (DIP-8, Ib = 20 fA typ.) Datasheet</a></li>
+      <li>Polskie sklepy: <a href="https://www.tme.eu/pl/" target="_blank" rel="noopener">TME.eu (Łódź)</a> · <a href="https://sklep.msalamon.pl/produkt/przetwornik-adc-16-bit-4-kanalowy-ads1115/" target="_blank" rel="noopener">sklep.msalamon.pl (ADS1115 Embidi)</a> · <a href="https://botland.com.pl/" target="_blank" rel="noopener">Botland.com.pl</a> · <a href="https://pl.rs-online.com/web/p/diody-na-podczerwien/1736259/" target="_blank" rel="noopener">RS Polska (OIS-170-1050-X-T)</a></li>
+      <li>FOSS <a href="https://www.fossanalytics.com/en/products/infratec-sofia" target="_blank" rel="noopener">Infratec (NIT 850–1050 nm)</a> i <a href="https://www.fossanalytics.com/en-gb/news-articles/grain/from-barley-to-chickpeas" target="_blank" rel="noopener">dobór grubości kuwety dla zbóż i rzepaku</a></li>
+      <li>Tech-LED <a href="https://tech-led.com/970-nm-leds-for-moisture-and-water-absorption-sensing/" target="_blank" rel="noopener">970 nm LEDs for Moisture Sensing Guide</a></li>
+      <li>Hamamatsu <a href="https://www.hamamatsu.com/content/dam/hamamatsu-photonics/sites/documents/99_SALES_LIBRARY/ssd/compound_kird9004e.pdf" target="_blank" rel="noopener">Technical Note: TIA i detekcja synchroniczna</a></li>
+      <li>Normy suszarkowo-wagowe: ISO 712 (zboża), ISO 6540 (kukurydza), ISO 665 (rzepak), ISO 12099 (kalibracja NIR)</li>
+    </ul>
+    <p style="margin-top:10px;">Dokument samodzielny (działa w pełni offline). Wygenerowany na potrzeby projektu DIY analizatora wilgotności zbóż NIT.</p>
+  </footer>
+</main>
+
+<div class="toast" id="toast">Skopiowano!</div>
+
+<script>
+// ===================== 1. INTERAKTYWNA KOMORA 3D =====================
+const CHAMBER_MODES = {
+  wheat: {
+    dLabel: "d = 18 mm",
+    gapPx: 80,
+    fill: "#e6c47a",
+    stroke: "#854d0e",
+    dotColor: "#c59333",
+    dotR: 3.6,
+    dotType: "ellipse",
+    info: [
+      ["Szczelina kuwety d", "18 mm"],
+      ["Gatunki", "Pszenica, jęczmień, żyto, owies"],
+      ["Zalecane Rf", "10 MΩ (1–10 MΩ)"],
+      ["Norma suszenia", "ISO 712 (130°C / 2h)"],
+      ["Waga próbki", "~180–220 ml (×5 przesyp)"]
+    ]
+  },
+  corn: {
+    dLabel: "d = 28 mm",
+    gapPx: 120,
+    fill: "#f3c64f",
+    stroke: "#9a5b00",
+    dotColor: "#d97706",
+    dotR: 6.2,
+    dotType: "ellipse",
+    info: [
+      ["Szczelina kuwety d", "26 – 30 mm"],
+      ["Gatunki", "Kukurydza sucha i mokra (do 35%)"],
+      ["Zalecane Rf", "10 – 100 MΩ (3× LED970L!)"],
+      ["Norma suszenia", "ISO 6540 (130–133°C / 4h)"],
+      ["Uwaga", "Mokra >25% może się zawieszać"]
+    ]
+  },
+  rape: {
+    dLabel: "d = 6–7 mm",
+    gapPx: 34,
+    fill: "#2c2f36",
+    stroke: "#0f172a",
+    dotColor: "#4b5563",
+    dotR: 2.0,
+    dotType: "circle",
+    info: [
+      ["Szczelina kuwety d", "6 – 7 mm"],
+      ["Gatunki", "Rzepak (34–55% oleju)"],
+      ["Zalecane Rf", "100 MΩ (+ kanał 930 nm!)"],
+      ["Norma suszenia", "ISO 665 (105°C / 5h, całe)"],
+      ["Uwaga", "Ciemne nasiona mocno tłumią IR"]
+    ]
+  },
+  ptfe: {
+    dLabel: "PTFE = 4 mm",
+    gapPx: 22,
+    fill: "#f8fafc",
+    stroke: "#64748b",
+    dotColor: "#cbd5e1",
+    dotR: 0,
+    dotType: "none",
+    info: [
+      ["Grubość płytki", "3 – 5 mm (biały teflon)"],
+      ["Rola", "Wzorzec odniesienia ZERO (100%)"],
+      ["Zalecane Rf", "100 kΩ (ratio = 100× dla 10M)"],
+      ["Kiedy mierzyć", "Przed każdą serią pomiarów"],
+      ["Zaleta", "Kasuje dryft LED i kurz na szybach"]
+    ]
+  }
+};
+
+function renderChamber(modeKey) {
+  const m = CHAMBER_MODES[modeKey];
+  const cx = 460;
+  const half = m.gapPx / 2;
+  const xL = cx - half;
+  const xR = cx + half;
+  const glassW = 6;
+  const outerL = 354;
+  const outerR = 566;
+  const spLW = Math.max(8, xL - glassW - outerL);
+  const spRW = Math.max(8, outerR - (xR + glassW));
+
+  const setAttr = (id, attrs) => {
+    const el = document.getElementById(id);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  };
+
+  setAttr("svgSpacerL", { x: outerL, width: spLW });
+  setAttr("svgHoleL",   { x: outerL, width: spLW });
+  setAttr("svgGlassL",  { x: xL - glassW, width: glassW });
+  setAttr("svgGrainBox",{ x: xL, width: m.gapPx, fill: m.fill, stroke: m.stroke });
+  setAttr("svgGlassR",  { x: xR, width: glassW });
+  setAttr("svgSpacerR", { x: xR + glassW, width: spRW });
+  setAttr("svgHoleR",   { x: xR + glassW, width: spRW });
+  setAttr("svgBeamLeft",  { points: `338,162 ${xL - 2},170 ${xL - 2},242 338,250` });
+  setAttr("svgBeamRight", { points: `${xR + 2},170 612,165 612,247 ${xR + 2},242` });
+  setAttr("svgDimLine", { x1: xL, x2: xR });
+  document.getElementById("svgDimLabel").textContent = m.dLabel;
+
+  // Rysowanie ziarenek deterministycznie
+  const g = document.getElementById("svgGrainDots");
+  g.innerHTML = "";
+  if (m.dotType !== "none") {
+    const stepX = m.dotR * 2.55;
+    const stepY = m.dotR * 2.85;
+    let seed = modeKey.charCodeAt(0) * 13;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    for (let y = 104; y < 312; y += stepY) {
+      for (let x = xL + m.dotR + 2; x < xR - m.dotR - 2; x += stepX) {
+        const jx = (rnd() - 0.5) * m.dotR * 0.7;
+        const jy = (rnd() - 0.5) * m.dotR * 0.7;
+        const el = document.createElementNS("http://www.w3.org/2000/svg", m.dotType);
+        el.setAttribute("cx", (x + jx).toFixed(1));
+        el.setAttribute("cy", (y + jy).toFixed(1));
+        if (m.dotType === "ellipse") {
+          el.setAttribute("rx", (m.dotR * 1.15).toFixed(1));
+          el.setAttribute("ry", (m.dotR * 0.72).toFixed(1));
+          el.setAttribute("transform", `rotate(${Math.round(rnd()*160)} ${(x+jx).toFixed(1)} ${(y+jy).toFixed(1)})`);
+        } else {
+          el.setAttribute("r", m.dotR);
+        }
+        el.setAttribute("fill", m.dotColor);
+        el.setAttribute("opacity", "0.75");
+        g.appendChild(el);
+      }
+    }
+  } else {
+    const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    txt.setAttribute("x", cx);
+    txt.setAttribute("y", 206);
+    txt.setAttribute("text-anchor", "middle");
+    txt.setAttribute("font-size", "10");
+    txt.setAttribute("font-family", "monospace");
+    txt.setAttribute("font-weight", "700");
+    txt.setAttribute("fill", "#475569");
+    txt.setAttribute("transform", `rotate(-90 ${cx} 206)`);
+    txt.textContent = "PTFE (TEFLON)";
+    g.appendChild(txt);
+  }
+
+  document.getElementById("chamberInfo").innerHTML = m.info
+    .map(([l, v]) => `<div class="info-pill"><span>${l}</span><b>${v}</b></div>`)
+    .join("");
+}
+
+document.querySelectorAll("#chamberTabs .tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#chamberTabs .tab").forEach(b => b.classList.remove("active-wheat"));
+    btn.classList.add("active-wheat");
+    renderChamber(btn.dataset.mode);
+  });
+});
+
+// ===================== 2. SPIS CZĘŚCI (BOM) =====================
+const CAT_NAMES = {
+  opto: "1. Optoelektronika — diody LED i fotodiody",
+  tia:  "2. Elektronika analogowa — wzmacniacz transimpedancyjny (TIA)",
+  drv:  "3. Sterownik impulsowy LED (źródła stałoprądowe)",
+  dig:  "4. Elektronika cyfrowa, ADC i zasilanie",
+  pass: "5. Elementy pasywne (rezystory, kondensatory, złącza)",
+  mech: "6. Mechanika, optyka i ekranowanie",
+  opt:  "7. Opcje dodatkowe (rozbudowa)"
+};
+
+// qty: { test, tri, full } | unitCur: "USD" | "PLN" | badge: req/rec/opt/test
+const BOM_ITEMS = [
+  // OPTO
+  { id:"led940", cat:"opto", name:"Dioda IR 940 nm (testowa)", spec:"Vishay TSAL6400 / TSAL6200 (5 mm, 100 mA)",
+    role:"Tani test prześwietlania i szczelności komory", badge:"test",
+    qty:{ test:2, tri:0, full:0 }, price:2.0, cur:"PLN", shop:"TME / Botland / Allegro" },
+  { id:"led970", cat:"opto", name:"Dioda LED 970 nm (główna — WODA)", spec:"Thorlabs LED970L (TO-18, 5 mW @ 50 mA, FWHM 46 nm, max 75 mA DC / 100 mA puls)",
+    role:"Główne pasmo absorpcji wody (3× szeregowo = 3× silniejszy sygnał)", badge:"req",
+    qty:{ test:0, tri:1, full:3 }, price:8.86, cur:"USD", shop:"Thorlabs" },
+  { id:"led910", cat:"opto", name:"Dioda LED 910 nm (referencja 1)", spec:"Thorlabs LED910L (TO-18, 10 mW @ 50 mA, FWHM 44 nm) lub LED890L",
+    role:"Linia bazowa przed pikiem wody", badge:"req",
+    qty:{ test:0, tri:1, full:1 }, price:10.05, cur:"USD", shop:"Thorlabs" },
+  { id:"led1050", cat:"opto", name:"Dioda LED 1050 nm (referencja 2)", spec:"Thorlabs LED1050E (T-1 3/4, 2,5 mW)",
+    role:"Linia bazowa za pikiem wody (kompensacja nachylenia)", badge:"req",
+    qty:{ test:0, tri:1, full:1 }, price:22.62, cur:"USD", shop:"Thorlabs" },
+  { id:"led930", cat:"opto", name:"Dioda LED 930 nm (olej — rzepak)", spec:"Thorlabs LED930L (TO-18, 15 mW @ 50 mA, FWHM 60 nm)",
+    role:"Korekta wpływu lipidów/oleju w rzepaku", badge:"rec",
+    qty:{ test:0, tri:0, full:1 }, price:8.86, cur:"USD", shop:"Thorlabs" },
+  { id:"bpw34", cat:"opto", name:"Fotodioda krzemowa PIN", spec:"Vishay / ams-OSRAM BPW34 (400–1100 nm, 7,02 mm², Cj 72 pF)",
+    role:"Główny detektor światła (+ 2. szt. zapas / monitor mocy LED)", badge:"req",
+    qty:{ test:1, tri:2, full:2 }, price:1.50, cur:"USD", shop:"TME / DigiKey / Mouser" },
+
+  // TIA
+  { id:"opa380", cat:"tia", name:"Wzmacniacz transimpedancyjny TIA", spec:"TI OPA380AID (SOIC-8, 2,7–5,5 V, Ib typ. 3 pA / max ±50 pA, Vos max 25 µV)",
+    role:"Konwersja prądu fotodiody (nA) na napięcie (V)", badge:"req",
+    qty:{ test:1, tri:1, full:1 }, price:6.90, cur:"USD", shop:"Mouser / DigiKey / TME" },
+  { id:"soic", cat:"tia", name:"Adapter SMD SOIC-8 → DIP-8 + goldpiny", spec:"Płytka drukowana raster 1,27 mm → 2,54 mm",
+    role:"Ułatwia montaż OPA380AID na płytce uniwersalnej", badge:"req",
+    qty:{ test:1, tri:1, full:1 }, price:3.0, cur:"PLN", shop:"Botland / TME / Allegro" },
+  { id:"rfset", cat:"tia", name:"Rezystory sprzężenia Rf (zestaw 4 zakresów)", spec:"100 kΩ, 1 MΩ, 10 MΩ, 100 MΩ (1%, metalizowane / wysokoomowe)",
+    role:"Przełączanie czułości (PTFE → zboża → rzepak/kukurydza)", badge:"req",
+    qty:{ test:1, tri:1, full:1 }, price:12.0, cur:"PLN", shop:"TME / Mouser (100 MΩ)" },
+  { id:"cf", cat:"tia", name:"Kondensator kompensacji Cf", spec:"10 pF (50 V, dielektryk C0G / NP0) + zapas 4,7 pF",
+    role:"Zapobiega wzbudzeniu OPA380 i filtruje szum", badge:"req",
+    qty:{ test:2, tri:2, full:2 }, price:0.80, cur:"PLN", shop:"TME / Botland" },
+  { id:"swrf", cat:"tia", name:"Przełącznik zakresu Rf (zworki lub kontaktrony)", spec:"Listwa goldpin + zworki (niski upływ) lub 4× przekaźnik kontaktronowy",
+    role:"Zmiana zakresu Rf bez lutowania (zworki: najniższy prąd upływu!)", badge:"req",
+    qty:{ test:1, tri:1, full:1 }, price:6.0, cur:"PLN", shop:"TME / Botland" },
+  { id:"bat85", cat:"tia", name:"Dioda Schottky’ego zabezpieczająca", spec:"BAT85 (THT) lub BAT54",
+    role:"Chroni wejście ADS1115 (3,3 V) przed przesterowaniem OPA380 (5 V)", badge:"req",
+    qty:{ test:2, tri:2, full:2 }, price:0.70, cur:"PLN", shop:"TME / Botland" },
+
+  // STEROWNIK LED
+  { id:"bc337", cat:"drv", name:"Tranzystor NPN mocy LED (Q1)", spec:"BC337-25 lub BC337-40 (TO-92, Ic max 800 mA)",
+    role:"Klucz źródła stałoprądowego (1 szt. na kanał LED)", badge:"req",
+    qty:{ test:1, tri:3, full:4 }, price:0.40, cur:"PLN", shop:"TME / Botland / Allegro" },
+  { id:"bc547", cat:"drv", name:"Tranzystor NPN stabilizacji prądu (Q2)", spec:"BC547B lub BC547C (TO-92)",
+    role:"Utrzymuje stały prąd I_LED ≈ 0,65 V / R_set", badge:"req",
+    qty:{ test:1, tri:3, full:4 }, price:0.35, cur:"PLN", shop:"TME / Botland / Allegro" },
+  { id:"rset", cat:"drv", name:"Rezystory pomiarowe prądu R_set", spec:"13 Ω (~50 mA) i 10 Ω (~65 mA), 0,25 W 1% metalizowane",
+    role:"Ustawienie prądu impulsowego każdego kanału LED", badge:"req",
+    qty:{ test:2, tri:6, full:8 }, price:0.30, cur:"PLN", shop:"TME / Botland" },
+
+  // CYFROWA I ZASILANIE
+  { id:"esp32", cat:"dig", name:"Mikrokontroler ESP32", spec:"ESP32 DevKitC / NodeMCU-32S (Wi-Fi/BT, I²C, USB-UART)",
+    role:"Impulsowe sterowanie LED, detekcja synchroniczna, CSV / regresja", badge:"req",
+    qty:{ test:1, tri:1, full:1 }, price:28.0, cur:"PLN", shop:"Botland / Allegro" },
+  { id:"ads1115", cat:"dig", name:"Przetwornik ADC 16-bit I²C", spec:"Moduł ADS1115 (4 ch / 2 różnicowe, PGA do ±0,256 V, 8–860 SPS)",
+    role:"Precyzyjny odczyt różnicowy AIN0 − AIN1 (zasilanie 3,3 V!)", badge:"req",
+    qty:{ test:1, tri:1, full:1 }, price:20.0, cur:"PLN", shop:"Botland / Allegro" },
+  { id:"ds18b20", cat:"dig", name:"Czujnik temperatury ziarna", spec:"DS18B20 (TO-92 lub sonda wodoodporna Ø6 mm, 1-Wire)",
+    role:"Kompensacja temperaturowa pomiaru NIR", badge:"req",
+    qty:{ test:0, tri:1, full:1 }, price:10.0, cur:"PLN", shop:"Botland / Allegro" },
+  { id:"ldo5", cat:"dig", name:"Stabilizator liniowy +5 V (analogowy)", spec:"L7805CV (TO-220) lub niskoszumowy LDO 5,0 V",
+    role:"Czyste zasilanie części analogowej OPA380 (bez tętnień przetwornicy)", badge:"req",
+    qty:{ test:1, tri:1, full:1 }, price:3.5, cur:"PLN", shop:"TME / Botland" },
+  { id:"psu", cat:"dig", name:"Zasilacz wtyczkowy 9 V lub 12 V DC", spec:"9 V / 1 A lub 12 V / 1 A (z gniazdem DC 5,5/2,1 mm)",
+    role:"Wymagany dla 3× LED970L szeregowo (ΣVf ≈ 3,9–4,8 V) + LDO 5 V", badge:"req",
+    qty:{ test:0, tri:0, full:1 }, price:22.0, cur:"PLN", shop:"Botland / Allegro" },
+
+  // PASYWNE
+  { id:"rpack", cat:"pass", name:"Pozostałe rezystory 1% (0,25 W)", spec:"470 Ω (4×), 1 kΩ (2×), 4,7 kΩ (1×), 18 kΩ (1×)",
+    role:"Bazy Q1, dzielnik V_bias (+0,26 V), pull-up DS18B20, ochrona AIN0", badge:"req",
+    qty:{ test:1, tri:1, full:1 }, price:5.0, cur:"PLN", shop:"TME / Botland" },
+  { id:"cpack", cat:"pass", name:"Kondensatory odsprzęgające i filtrujące", spec:"100 nF MLCC (8×), 10 µF (4×), 100 µF/25V (2×)",
+    role:"Tłumienie szumów zasilania i bufor impulsów prądowych LED", badge:"req",
+    qty:{ test:1, tri:1, full:1 }, price:8.0, cur:"PLN", shop:"TME / Botland" },
+  { id:"pcb", cat:"pass", name:"Płytki uniwersalne, przewód ekranowany, złącza", spec:"Laminat uniwersalny (2 małe płytki), przewód w ekranie, goldpiny, 1N4007",
+    role:"Montaż kaset nadawczej i odbiorczej + ekranowane połączenie do ADS1115", badge:"req",
+    qty:{ test:1, tri:1, full:1 }, price:16.0, cur:"PLN", shop:"Botland / TME" },
+  { id:"ipa", cat:"pass", name:"Alkohol izopropylowy IPA (jeśli nie masz)", spec:"IPA 99,9% + pędzelek",
+    role:"Konieczny do zmycia topnika wokół pinu −IN przy Rf = 10–100 MΩ!", badge:"rec",
+    qty:{ test:1, tri:1, full:1 }, price:12.0, cur:"PLN", shop:"Allegro / elektroniczny" },
+
+  // MECHANIKA I OPTYKA
+  { id:"glass", cat:"mech", name:"Szkiełka okienek optycznych", spec:"Szkiełka mikroskopowe 76×26×1 mm (paczka lub kilka szt.)",
+    role:"Dwa wymienne okienka komory ziarna (świetna transmisja 890–1050 nm)", badge:"req",
+    qty:{ test:4, tri:4, full:4 }, price:1.0, cur:"PLN", shop:"Allegro / sklep lab." },
+  { id:"lens", cat:"mech", name:"Soczewka skupiająca wypukła (szklana)", spec:"Średnica Ø20–25 mm, ogniskowa f ≈ 20–25 mm (np. dwuwypukła)",
+    role:"Skupia rozproszone światło z okna ziarna na chip BPW34", badge:"req",
+    qty:{ test:1, tri:1, full:1 }, price:18.0, cur:"PLN", shop:"Allegro / AliExpress / optyka" },
+  { id:"shield", cat:"mech", name:"Puszka ekranująca (metalowa)", spec:"Mała obudowa aluminiowa / puszka z blachy cynowanej lub taśma miedziana",
+    role:"Klatka Faradaya wokół BPW34 + OPA380 (eliminuje 50 Hz i RF)", badge:"req",
+    qty:{ test:1, tri:1, full:1 }, price:15.0, cur:"PLN", shop:"TME / Allegro" },
+  { id:"ptfe", cat:"mech", name:"Płytka wzorcowa PTFE (teflon biały matowy)", spec:"Wymiar ok. 40×40 mm, grubość 3–5 mm",
+    role:"Wzorzec referencyjny ZERO (eliminuje dryft LED i kurz na szybach)", badge:"req",
+    qty:{ test:0, tri:1, full:1 }, price:12.0, cur:"PLN", shop:"Allegro (formatka PTFE)" },
+  { id:"lidsw", cat:"mech", name:"Mikrowyłącznik krańcowy (klapka)", spec:"Krańcówka z dźwigienką (styk NO/NC, min. 1 A)",
+    role:"Ochrona oczu — odcina LED po otwarciu górnej klapki komory", badge:"req",
+    qty:{ test:1, tri:1, full:1 }, price:3.0, cur:"PLN", shop:"Botland / Allegro" },
+  { id:"filament", cat:"mech", name:"Druk 3D: komora + 3 wkładki (6/18/28 mm)", spec:"Czarny matowy PLA lub PETG (~250–350 g, 100% wypełnienia)",
+    role:"Światłoszczelna obudowa, lej wsypowy, zasuwka, wkładki dystansowe", badge:"req",
+    qty:{ test:1, tri:1, full:1 }, price:25.0, cur:"PLN", shop:"Własny druk 3D / usługa" },
+
+  // OPCJE DODATKOWE
+  { id:"hx711", cat:"opt", name:"Waga kubka (belka tensometryczna + HX711)", spec:"Belka 1 kg (lub 500 g) + moduł ADC 24-bit HX711",
+    role:"Pomiar masy hektolitrowej / gęstości nasypowej (poprawia model)", badge:"opt",
+    qty:{ test:1, tri:1, full:1 }, price:20.0, cur:"PLN", shop:"Botland / Allegro" },
+  { id:"oled", cat:"opt", name:"Wyświetlacz OLED I²C + przycisk POMIAR", spec:"OLED 0,96\" SSD1306 (128×64, I²C) lub 1,3\" SH1106 + tact-switch",
+    role:"Praca samodzielna bez podłączonego komputera", badge:"opt",
+    qty:{ test:1, tri:1, full:1 }, price:18.0, cur:"PLN", shop:"Botland / Allegro" },
+  { id:"scale001", cat:"opt", name:"Waga jubilerska 0,01 g (do kalibracji)", spec:"Zakres min. 100–200 g, działka 0,01 g (jeśli suszysz w domu)",
+    role:"Wyznaczanie wilgotności wzorcowej wg ISO 712 / 6540 / 665", badge:"opt",
+    qty:{ test:1, tri:1, full:1 }, price:35.0, cur:"PLN", shop:"Allegro" }
+];
+
+const LS_KEY = "nit_grain_bom_checks_v1";
+const LS_STEPS = "nit_grain_steps_v1";
+let currentVar = "full";
+let checks = {};
+try { checks = JSON.parse(localStorage.getItem(LS_KEY) || "{}"); } catch(e) { checks = {}; }
+
+function saveChecks() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(checks)); } catch(e) {}
+}
+
+function getRate() {
+  const v = parseFloat(document.getElementById("usdRate").value);
+  return (isFinite(v) && v > 0) ? v : 4.0;
+}
+
+function badgeHtml(b) {
+  const map = {
+    req:  ["b-req",  "Wymagane"],
+    rec:  ["b-rec",  "Zalecane"],
+    opt:  ["b-opt",  "Opcja"],
+    test: ["b-test", "Test"]
+  };
+  const [cls, txt] = map[b] || ["b-req", b];
+  return `<span class="badge ${cls}">${txt}</span>`;
+}
+
+function renderBom() {
+  const rate = getRate();
+  const catFilter = document.getElementById("catFilter").value;
+  const includeOpt = document.getElementById("includeOpt").checked;
+  const tbody = document.getElementById("bomBody");
+  tbody.innerHTML = "";
+
+  const cats = Object.keys(CAT_NAMES);
+  let lp = 0;
+  let totalUsdPart = 0;
+  let totalPlnPart = 0;
+  let totalPlnAll = 0;
+  let boughtPln = 0;
+  let countAll = 0;
+  let countBought = 0;
+
+  cats.forEach(cat => {
+    if (catFilter !== "ALL" && catFilter !== cat) return;
+    const rows = BOM_ITEMS.filter(it => it.cat === cat && (it.qty[currentVar] || 0) > 0);
+    if (!rows.length) return;
+
+    const trCat = document.createElement("tr");
+    trCat.className = "cat-row";
+    trCat.innerHTML = `<td colspan="10">${CAT_NAMES[cat]}</td>`;
+    tbody.appendChild(trCat);
+
+    rows.forEach(it => {
+      lp++;
+      const q = it.qty[currentVar];
+      const lineRaw = it.price * q;
+      const linePln = it.cur === "USD" ? lineRaw * rate : lineRaw;
+      const isBought = !!checks[it.id];
+      const isOpt = it.cat === "opt";
+
+      if (!isOpt || includeOpt) {
+        countAll++;
+        totalPlnAll += linePln;
+        if (it.cur === "USD") totalUsdPart += lineRaw;
+        else totalPlnPart += lineRaw;
+        if (isBought) {
+          countBought++;
+          boughtPln += linePln;
+        }
+      }
+
+      const unitStr = it.cur === "USD"
+        ? `${it.price.toFixed(2)} USD`
+        : `${it.price.toFixed(2)} zł`;
+
+      const tr = document.createElement("tr");
+      if (isBought) tr.className = "bought";
+      tr.innerHTML = `
+        <td class="center no-print">
+          <input type="checkbox" ${isBought ? "checked" : ""} data-id="${it.id}" aria-label="Kupione: ${it.name}">
+        </td>
+        <td class="num">${lp}</td>
+        <td class="item-name"><strong>${it.name}</strong></td>
+        <td><span style="font-family:var(--mono);font-size:11.8px;">${it.spec}</span></td>
+        <td>${it.role}</td>
+        <td class="center">${badgeHtml(it.badge)}</td>
+        <td class="num"><strong>${q}</strong></td>
+        <td class="num">${unitStr}</td>
+        <td class="num"><strong>${linePln.toFixed(0)} zł</strong></td>
+        <td style="font-size:12px;color:var(--ink-muted);">${it.shop}</td>
+      `;
+      tr.querySelector("input").addEventListener("change", e => {
+        checks[it.id] = e.target.checked;
+        saveChecks();
+        renderBom();
+      });
+      tbody.appendChild(tr);
+    });
+  });
+
+  // Jeśli filtr kategorii jest aktywny, policz sumę globalną osobno dla pełnej jasności
+  let gUsd = 0, gPln = 0, gTotal = 0, gBought = 0, gCnt = 0, gDone = 0;
+  BOM_ITEMS.forEach(it => {
+    const q = it.qty[currentVar] || 0;
+    if (!q) return;
+    if (it.cat === "opt" && !includeOpt) return;
+    const raw = it.price * q;
+    const pln = it.cur === "USD" ? raw * rate : raw;
+    gCnt++; gTotal += pln;
+    if (it.cur === "USD") gUsd += raw; else gPln += raw;
+    if (checks[it.id]) { gDone++; gBought += pln; }
+  });
+
+  const remain = Math.max(0, gTotal - gBought);
+  const varLabel = currentVar === "test" ? "Etap 1 (test 940 nm)"
+                 : currentVar === "tri"  ? "Wersja 3-LED"
+                 : "Wersja pełna 4-LED + 3×970 nm";
+
+  document.getElementById("bomSummary").innerHTML = `
+    <div class="sum-item">
+      <span>Aktywny wariant (${includeOpt ? "z opcjami" : "bez opcji"})</span>
+      <b style="font-size:15px;">${varLabel}</b>
+      <small>Pozycji: ${gCnt} · kupione: ${gDone}/${gCnt}</small>
+    </div>
+    <div class="sum-item">
+      <span>Składnik katalogowy (USD)</span>
+      <b>${gUsd.toFixed(2)} USD</b>
+      <small>Thorlabs / DigiKey / Mouser (≈ ${(gUsd*rate).toFixed(0)} zł)</small>
+    </div>
+    <div class="sum-item">
+      <span>Składnik lokalny (PLN)</span>
+      <b>${gPln.toFixed(0)} zł</b>
+      <small>TME / Botland / Allegro / druk 3D</small>
+    </div>
+    <div class="sum-item">
+      <span>Razem orientacyjnie</span>
+      <b style="color:var(--accent);">~${gTotal.toFixed(0)} zł</b>
+      <small>Bez kosztów wysyłki i VAT od importu</small>
+    </div>
+    <div class="sum-item">
+      <span>Pozostało do kupienia</span>
+      <b style="color:var(--ok);">~${remain.toFixed(0)} zł</b>
+      <small>Odhaczono za ~${gBought.toFixed(0)} zł</small>
+    </div>
+  `;
+}
+
+document.querySelectorAll("#variantTabs .tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#variantTabs .tab").forEach(b => b.classList.remove("active-accent"));
+    btn.classList.add("active-accent");
+    currentVar = btn.dataset.var;
+    renderBom();
+  });
+});
+document.getElementById("catFilter").addEventListener("change", renderBom);
+document.getElementById("usdRate").addEventListener("input", () => { renderBom(); renderPlBom(); });
+document.getElementById("includeOpt").addEventListener("change", renderBom);
+
+function resetChecks() {
+  checks = {};
+  saveChecks();
+  renderBom();
+  showToast("Wyczyszczono zaznaczenia BOM");
+}
+
+function exportBomCSV(copyOnly) {
+  const rate = getRate();
+  const lines = ["Kupione;Kategoria;Element;Model_Parametry;Rola;Status;Ilosc;Cena_szt;Waluta;Razem_PLN;Sklep"];
+  BOM_ITEMS.forEach(it => {
+    const q = it.qty[currentVar] || 0;
+    if (!q) return;
+    const pln = (it.cur === "USD" ? it.price * q * rate : it.price * q).toFixed(2);
+    const clean = s => `"${String(s).replace(/"/g, '""')}"`;
+    lines.push([
+      checks[it.id] ? "TAK" : "NIE",
+      clean(CAT_NAMES[it.cat]),
+      clean(it.name),
+      clean(it.spec),
+      clean(it.role),
+      it.badge,
+      q,
+      it.price.toFixed(2).replace(".", ","),
+      it.cur,
+      pln.replace(".", ","),
+      clean(it.shop)
+    ].join(";"));
+  });
+  const csv = "\uFEFF" + lines.join("\r\n");
+  if (copyOnly) {
+    copyTextSafe(csv, "Skopiowano BOM (CSV) do schowka!");
+  } else {
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `bom-czujnik-zboz-nit-${currentVar}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast("Pobrano plik CSV!");
+  }
+}
+
+// ===================== 2B. POLSKIE SKLEPY I ZAMIENNIKI (PL) =====================
+const PL_SHOPS_ORDER = ["TME", "msalamon", "Botland", "Allegro", "RS PL", "Thorlabs"];
+const PL_SHOP_META = {
+  "TME":      { label: "TME.eu (Łódź)",         cls: "" },
+  "msalamon": { label: "sklep.msalamon.pl",     cls: "" },
+  "Botland":  { label: "Botland.com.pl",        cls: "" },
+  "Allegro":  { label: "Allegro.pl / druk 3D",  cls: "" },
+  "RS PL":    { label: "RS Components PL",      cls: "shop-rs" },
+  "Thorlabs": { label: "Thorlabs (import EU)",  cls: "shop-imp" }
+};
+
+// cur: "PLN" (brutto) | "USD_VAT" (netto USD -> rate * 1.23 brutto) | "TBD" (wycena na stronie)
+// type: "orig" | "sub" | "laser" | "imp" | "opt"
+const PL_BOM_ITEMS = [
+  // ---- TME.eu (Łódź) ----
+  { id:"pl_bpw34", shop:"TME", sku:"BPW34-O", tmeQuick:true,
+    url:"https://www.tme.eu/pl/katalog/fotoelementy_100140/?params=2%3A114%3B1150%3A1473403_producent%3Aams-osram%3Btyp-fotoelementu%3Afotodioda-ir-pin",
+    name:"Fotodioda PIN BPW34 THT (ams OSRAM, 400–1100 nm)",
+    replaces:"BPW34 (oryginał)", type:"orig",
+    qty:{ pl_etap1:2, pl_mix:2, pl_100:2 }, price:4.43, cur:"PLN",
+    note:"Opcja z filtrem dziennym 730–1100 nm: BPW34FA (sprawdź stan). 3,60 zł netto." },
+
+  { id:"pl_lmc6482", shop:"TME", sku:"LMC6482IN/NOPB", tmeQuick:true,
+    url:"https://www.tme.com/us/en-us/details/lmc6482in_nopb/tht-operational-amplifiers/texas-instruments/",
+    name:"Wzmacniacz TIA 2× CMOS DIP-8 (TI, Ib=20 fA typ., RRIO)",
+    replaces:"zamiast OPA380AID (bez SMD!)", type:"sub",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:4.76, cur:"USD_VAT",
+    note:"Docelowy THT! Inny pinout niż OPA380 — zobacz schemat 4C. Status TI: NRND." },
+
+  { id:"pl_mcp6002", shop:"TME", sku:"MCP6002-I/P", tmeQuick:true,
+    url:"https://www.tme.eu/pl/katalog/wzmacniacze-operacyjne_100216/",
+    name:"Wzmacniacz 2× CMOS DIP-8 (Microchip, Ib=1 pA typ.)",
+    replaces:"tani zapas/test za OPA380AID", type:"sub",
+    qty:{ pl_etap1:2, pl_mix:2, pl_100:2 }, price:2.02, cur:"PLN",
+    note:"Włóż pierwszy w podstawkę DIP-8! Offset 4,5 mV znosi się w ON−OFF. 1,64 zł netto." },
+
+  { id:"pl_led880", shop:"TME", sku:"LL-503HIRT2E-1CC", tmeQuick:true,
+    url:"https://www.tme.eu/pl/details/ll-503hirt2e-1cc/diody-led-ir/luckylight/",
+    name:"Dioda LED IR 880 nm (5 mm THT, 20°, 160 mW)",
+    replaces:"zamiast Thorlabs LED910L (ref. 1)", type:"sub",
+    qty:{ pl_etap1:2, pl_mix:2, pl_100:2 }, price:1.97, cur:"PLN",
+    note:"MOQ: 2 szt. (1,60 zł netto/szt.). Alt.: Liteon HSDL-4261 (870 nm)." },
+
+  { id:"pl_led940", shop:"TME", sku:"TSAL6400", tmeQuick:true,
+    url:"https://www.tme.eu/pl/details/tsal6400/diody-led-ir/vishay/?brutto=1",
+    name:"Dioda LED IR 940 nm (Vishay, 5 mm THT, 25°, 160 mW)",
+    replaces:"test Etap 1 / zamiennik LED930L", type:"sub",
+    qty:{ pl_etap1:3, pl_mix:2, pl_100:2 }, price:2.12, cur:"PLN",
+    note:"1,72 zł netto/szt. (w Etapie 1 możesz dać 2–3 szt. szeregowo do testów)." },
+
+  { id:"pl_r10m", shop:"TME", sku:"VR37000001005JA100", tmeQuick:true,
+    url:"https://www.tme.com/us/en-us/details/vr37000001005ja100/tht-resistors/vishay/",
+    name:"Rezystor 10 MΩ 0,5 W ±5% THT (Vishay VR37 metal glaze)",
+    replaces:"Rf = 10 MΩ (zboża 18 mm)", type:"orig",
+    qty:{ pl_etap1:2, pl_mix:2, pl_100:2 }, price:0.28, cur:"USD_VAT",
+    note:"MOQ: 1 szt. Cena z karty TME US netto (+23% VAT w kalkulatorze)." },
+
+  { id:"pl_r20m", shop:"TME", sku:"VR37000002005JA100", tmeQuick:true,
+    url:"https://www.tme.eu/pl/details/vr37000002005ja100/rezystory-metalizowane-tht-04w/vishay/",
+    name:"Rezystor 20 MΩ 0,5 W ±5% THT (Vishay VR37 metal glaze)",
+    replaces:"5× szeregowo = Rf 100 MΩ!", type:"sub",
+    qty:{ pl_etap1:10, pl_mix:10, pl_100:10 }, price:1.20, cur:"PLN", est:true,
+    note:"MOQ: 10 szt. (2 komplety po 100 MΩ). Lutuj w powietrzu! Cena szac. — sprawdź w koszyku." },
+
+  { id:"pl_cf10p", shop:"TME", sku:"CC-10/100", tmeQuick:false,
+    url:"https://www.tme.eu/pl/katalog/kondensatory-ceramiczne_100003/?art=CC-22",
+    name:"Kondensator Cf = 10 pF 100 V C0G/NP0 THT",
+    replaces:"Cf = 10 pF C0G/NP0", type:"orig",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:8.00, cur:"PLN", est:true,
+    note:"UWAGA: CC-10/100 w TME ma MOQ 100 szt. (~8 zł/paczka, szac.) — lub kup 2 szt. C0G lokalnie." },
+
+  { id:"pl_bat85", shop:"TME", sku:"BAT85S-TR", tmeQuick:true,
+    url:"https://www.tme.com/us/en-us/details/bat85s-tr/tht-schottky-diodes/vishay/",
+    name:"Dioda Schottky’ego BAT85S-TR (Vishay DO-35, 30 V 0,2 A)",
+    replaces:"BAT85 (clamp do +3,3 V)", type:"orig",
+    qty:{ pl_etap1:2, pl_mix:2, pl_100:2 }, price:0.46, cur:"USD_VAT",
+    note:"NIE kupuj wycofanej BAT85.133! Zbędna jeśli zasilisz TIA z +3,3 V." },
+
+  { id:"pl_bc337", shop:"TME", sku:"BC337-40-DIO", tmeQuick:true,
+    url:"https://www.tme.com/us/en-us/details/bc337-40-dio/npn-tht-transistors/diotec-semiconductor/bc337-40/",
+    name:"Tranzystor NPN Q1: BC337-40 (Diotec, TO-92, 0,8 A)",
+    replaces:"BC337-25/40 (klucz LED)", type:"orig",
+    qty:{ pl_etap1:4, pl_mix:6, pl_100:6 }, price:0.14, cur:"USD_VAT",
+    note:"Warto wziąć 2 szt. zapasu (1 szt./kanał LED). NIE: BC337-40BK-DIO (0 szt.)." },
+
+  { id:"pl_bc547", shop:"TME", sku:"BC547B-DIO", tmeQuick:true,
+    url:"https://www.tme.com/us/en-us/katalog/npn-tht-transistors_100180/",
+    name:"Tranzystor NPN Q2: BC547B (Diotec, TO-92, 0,1 A)",
+    replaces:"BC547B/C (stabilizacja prądu)", type:"orig",
+    qty:{ pl_etap1:4, pl_mix:6, pl_100:6 }, price:0.13, cur:"USD_VAT",
+    note:"1 szt./kanał LED + zapas. NIE: BC547B-LGE (0 szt.)." },
+
+  { id:"pl_l7805", shop:"TME", sku:"L7805CV", tmeQuick:true,
+    url:"https://www.tme.com/us/en-us/details/l7805cv/fixed-voltage-regulators/stmicroelectronics/",
+    name:"Stabilizator liniowy +5 V 1,5 A TO-220 (STMicro)",
+    replaces:"L7805CV (czyste +5 V dla TIA)", type:"orig",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:0.53, cur:"USD_VAT",
+    note:"Zasila WYŁĄCZNIE część analogową (LMC6482/MCP6002 + dzielnik V_bias)." },
+
+  { id:"pl_tme_pass", shop:"TME", sku:"(dobierz z katalogu)", tmeQuick:false,
+    url:"https://www.tme.eu/pl/",
+    name:"Drobiazgi THT: rezystory 1%, kondensatory, 1N4007, podstawka DIP-8, goldpiny+zworki",
+    replaces:"Zestaw z sekcji 03c (bez 10M/20M)", type:"orig",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:18.00, cur:"PLN", est:true,
+    note:"R: 10, 13, 470 Ω; 1, 4.7, 18, 100 kΩ; 1 MΩ. C: 100nF (8×), 10µF (4×), 100µF/25V (2×). Podstawka DIP-8!" },
+
+  { id:"pl_alu", shop:"TME", sku:"ALU-G0123", tmeQuick:true,
+    url:"https://www.tme.com/us/en-us/katalog/multipurpose-enclosures_100241/p,gainta_656/",
+    name:"Obudowa aluminiowa Gainta G 0123 (38×90×30 mm)",
+    replaces:"Puszka ekranująca TIA (Faraday)", type:"orig",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:3.83, cur:"USD_VAT",
+    note:"Sprawdź bieżący stan w TME PL (w razie braku: dowolna mała puszka alu / blacha cynowana)." },
+
+  // ---- sklep.msalamon.pl ----
+  { id:"pl_ads1115", shop:"msalamon", sku:"EMB-00006", tmeQuick:false,
+    url:"https://sklep.msalamon.pl/produkt/przetwornik-adc-16-bit-4-kanalowy-ads1115/",
+    name:"Moduł ADC ADS1115 16-bit I²C Embidi (też SKU: MSL-00004)",
+    replaces:"ADS1115 (polski projekt!)", type:"orig",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:19.99, cur:"PLN",
+    note:"Wbudowane koraliki ferrytowe! Wysyłka 24h z PL. (Adafruit w Botlandzie: 91,90 zł.)" },
+
+  { id:"pl_esp32", shop:"msalamon", sku:"ESP32 38-pin CP2102", tmeQuick:false,
+    url:"https://sklep.msalamon.pl/",
+    name:"Płytka ESP-WROOM-32 38-pin z USB CP2102",
+    replaces:"ESP32 DevKitC", type:"orig",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:26.69, cur:"PLN",
+    note:"Cena promo 26,69 zł (reg. 31,49 zł). Wybierz 38-pin (30-pin bywa chwilowo brak)." },
+
+  // ---- Botland.com.pl ----
+  { id:"pl_ds18b20", shop:"Botland", sku:"SES-00165", tmeQuick:false,
+    url:"https://botland.com.pl/cyfrowe-czujniki-temperatury/165-czujnik-temperatury-ds18b20-cyfrowy-1-wire-tht-5904422366513.html",
+    name:"Czujnik temperatury DS18B20 1-Wire THT TO-92",
+    replaces:"DS18B20 (temp. ziarna)", type:"orig",
+    qty:{ pl_etap1:0, pl_mix:1, pl_100:1 }, price:9.40, cur:"PLN",
+    note:"Alt. sonda wodoodporna 1 m: SES-01713 (9,99 zł) lub OKY-16554 (7,63 zł promo). Dostawa od 8,99 zł." },
+
+  { id:"pl_proto", shop:"Botland", sku:"(drobiazgi montaż.)", tmeQuick:false,
+    url:"https://botland.com.pl/",
+    name:"2× płytka uniwersalna + krańcówka klapki + przewód ekranowany",
+    replaces:"Montaż + blokada klapki GPIO32", type:"orig",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:19.00, cur:"PLN", est:true,
+    note:"Dobierz w Botlandzie, TME lub msalamon w jednej paczce (krańcówka NO/NC z dźwigienką!)." },
+
+  { id:"pl_hx711", shop:"Botland", sku:"DNG-12479", tmeQuick:false,
+    url:"https://botland.com.pl/191-czujniki-nacisku",
+    name:"[OPCJA] Wzmacniacz HX711 24-bit do belki tensometrycznej",
+    replaces:"HX711 (masa hektolitrowa)", type:"opt",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:7.90, cur:"PLN",
+    note:"6,42 zł netto. Opcja pomiaru gęstości nasypowej ziarna." },
+
+  { id:"pl_loadcell", shop:"Botland", sku:"SES-03097", tmeQuick:false,
+    url:"https://botland.com.pl/czujniki-nacisku/3097-belka-tensometryczna-na27-1kg-10n-5904422359300.html",
+    name:"[OPCJA] Belka tensometryczna NA27 1 kg (10 N)",
+    replaces:"Belka 1 kg do HX711", type:"opt",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:39.90, cur:"PLN",
+    note:"32,44 zł netto, klasa C2, 80×13×13 mm, alu." },
+
+  { id:"pl_oled", shop:"Botland", sku:"MOD-08866", tmeQuick:false,
+    url:"https://botland.com.pl/wyswietlacze-i-ekrany/8866-wyswietlacze-oled-niebieski-graficzny-096-128x64px-i2c-niebieski-5904422337421.html",
+    name:"[OPCJA] Wyświetlacz OLED 0,96\" 128×64 I²C",
+    replaces:"OLED SSD1306 (praca bez PC)", type:"opt",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:31.89, cur:"PLN",
+    note:"Alt.: wersja Grove 27,90 zł lub Adafruit ADA-02624 41,90 zł promo." },
+
+  // ---- Allegro.pl / druk 3D ----
+  { id:"pl_slides", shop:"Allegro", sku:"Szkiełka 76×26×1 mm", tmeQuick:false,
+    url:"https://allegro.pl/kategoria/naczynia-szklo-laboratoryjne-szkielka-260080",
+    name:"Szkiełka mikroskopowe podstawowe (paczka 50 szt.)",
+    replaces:"Okienka optyczne komory (2 szt. + zapas)", type:"orig",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:9.00, cur:"PLN", est:true,
+    note:"Zakres cen na Allegro: 5,00–12,90 zł za 50 szt." },
+
+  { id:"pl_ptfe", shop:"Allegro", sku:"PTFE 4–5 mm", tmeQuick:false,
+    url:"https://allegro.pl/listing?string=p%C5%82askownik+teflonowy",
+    name:"Formatka / płytka teflonowa PTFE biała matowa 4–5 mm",
+    replaces:"Wzorzec ZERO (ok. 40×40 mm)", type:"orig",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:10.00, cur:"PLN", est:true,
+    note:"Mała formatka na wymiar od ~9,80–10,00 zł (duża 195×195×5 mm: 60 zł)." },
+
+  { id:"pl_lens", shop:"Allegro", sku:"Soczewka Ø20–25 mm", tmeQuick:false,
+    url:"https://allegro.pl/",
+    name:"Soczewka szklana dwuwypukła Ø20–25 mm, f ≈ 20–25 mm",
+    replaces:"Optyka skupiająca na BPW34", type:"orig",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:18.00, cur:"PLN", est:true,
+    note:"Tani trik: nadaje się szklana soczewka ze zwykłej lupy zegarmistrzowskiej!" },
+
+  { id:"pl_ipa", shop:"Allegro", sku:"IPA 99,9%", tmeQuick:false,
+    url:"https://allegro.pl/",
+    name:"Alkohol izopropylowy IPA 99,9% + pędzelek",
+    replaces:"Mycie topnika z węzła −IN A!", type:"orig",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:12.00, cur:"PLN", est:true,
+    note:"Pomiń jeśli już masz. Obowiązkowy przy Rf = 10–100 MΩ!" },
+
+  { id:"pl_psu", shop:"Allegro", sku:"Zasilacz 9V/12V 1A", tmeQuick:false,
+    url:"https://allegro.pl/",
+    name:"Zasilacz wtyczkowy 9 V lub 12 V DC / 1 A + gniazdo 5,5/2,1",
+    replaces:"Zasilanie 3× LED970L + L7805CV", type:"orig",
+    qty:{ pl_etap1:0, pl_mix:1, pl_100:1 }, price:22.00, cur:"PLN", est:true,
+    note:"W Etapie 1 możesz zasilać L7805 z dowolnej ładowarki/zasilacza 9 V." },
+
+  { id:"pl_3d", shop:"Allegro", sku:"PLA/PETG czarny mat", tmeQuick:false,
+    url:"https://allegro.pl/",
+    name:"Druk 3D: komora + 3 wkładki (6–7 / 18 / 28 mm), ~300 g",
+    replaces:"Światłoszczelna obudowa 100% infill", type:"orig",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:25.00, cur:"PLN", est:true,
+    note:"Szac. koszt filamentu przy własnym druku (czarny matowy PLA lub PETG)." },
+
+  { id:"pl_laser980", shop:"Allegro", sku:"LCU982561A", tmeQuick:false,
+    url:"https://allegro.pl/listing?string=laser+diodowy+980nm",
+    name:"Dioda laserowa 965–990 nm 25 mW TO-18 (KLASA 3B!)",
+    replaces:"zamiast 3× LED970L (100% w PL)", type:"laser",
+    qty:{ pl_etap1:0, pl_mix:0, pl_100:1 }, price:112.97, cur:"PLN",
+    note:"Dostępna też w TME (symbol LCU982561A). WYMAGANA matówka + sterownik lasera + klapka!" },
+
+  { id:"pl_laserdrv", shop:"Allegro", sku:"Sterownik LD + matówka", tmeQuick:false,
+    url:"https://allegro.pl/",
+    name:"Sterownik prądowy diody laserowej (soft-start) + matówka dyfuzyjna",
+    replaces:"Bezpieczne zasilanie i rozproszenie lasera", type:"laser",
+    qty:{ pl_etap1:0, pl_mix:0, pl_100:1 }, price:30.00, cur:"PLN", est:true,
+    note:"Nie łącz lasera prosto do BC337 bez ograniczenia prądu/ESD; rozprosz plamkę na Ø20 mm!" },
+
+  { id:"pl_scale", shop:"Allegro", sku:"Waga 0,01 g", tmeQuick:false,
+    url:"https://allegro.pl/",
+    name:"[OPCJA] Waga jubilerska 0,01 g (min. 100–200 g)",
+    replaces:"Kalibracja suszarkowa ISO", type:"opt",
+    qty:{ pl_etap1:1, pl_mix:1, pl_100:1 }, price:35.00, cur:"PLN", est:true,
+    note:"Tylko jeśli robisz własne suszenie wg ISO 712 / 6540 / 665." },
+
+  // ---- RS Components Polska (Warszawa) ----
+  { id:"pl_rs1050", shop:"RS PL", sku:"173-6259", tmeQuick:false,
+    url:"https://pl.rs-online.com/web/p/diody-na-podczerwien/1736259/",
+    name:"Dioda LED 1050 nm OSA Opto OIS-170-1050-X-T (≥3,5 mW, SMD 0805)",
+    replaces:"zamiast Thorlabs LED1050E (ref. 2)", type:"sub",
+    qty:{ pl_etap1:0, pl_mix:1, pl_100:1 }, price:0, cur:"TBD",
+    note:"Polski oddział RS (Warszawa). SMD 0805! W wariancie MIESZANYM możesz wziąć THT LED1050E z Thorlabs ($22,62)." },
+
+  // ---- Thorlabs EU (import — tylko wariant mieszany) ----
+  { id:"pl_led970", shop:"Thorlabs", sku:"LED970L", tmeQuick:false,
+    url:"https://www.thorlabs.com/thorproduct.cfm?partnumber=LED970L",
+    name:"Dioda LED 970 nm (TO-18 THT, 5 mW @ 50 mA, FWHM 46 nm)",
+    replaces:"Główne pasmo WODY (3× szeregowo)", type:"imp",
+    qty:{ pl_etap1:0, pl_mix:3, pl_100:0 }, price:8.86, cur:"USD_VAT",
+    note:"Jedyna część z zagranicy! 3× szeregowo = 3× więcej światła w mokrej kukurydzy i rzepaku." }
+];
+
+const LS_PL_KEY = "nit_grain_pl_checks_v1";
+let currentPlVar = "pl_etap1";
+let plChecks = {};
+try { plChecks = JSON.parse(localStorage.getItem(LS_PL_KEY) || "{}"); } catch(e) { plChecks = {}; }
+
+function savePlChecks() {
+  try { localStorage.setItem(LS_PL_KEY, JSON.stringify(plChecks)); } catch(e) {}
+}
+
+function plTypeBadge(t) {
+  const map = {
+    orig:  ["b-pl",    "Oryginał PL"],
+    sub:   ["b-sub",   "Zamiennik PL"],
+    laser: ["b-laser", "Laser 3B PL"],
+    imp:   ["b-imp",   "Import EU"],
+    opt:   ["b-opt",   "Opcja PL"]
+  };
+  const [cls, txt] = map[t] || ["b-pl", t];
+  return `<span class="badge ${cls}">${txt}</span>`;
+}
+
+function plLinePln(it, q, rate) {
+  if (it.cur === "TBD") return 0;
+  if (it.cur === "USD_VAT") return it.price * q * rate * 1.23;
+  return it.price * q;
+}
+
+function renderPlBom() {
+  const rate = getRate();
+  const shopFilter = document.getElementById("plShopFilter").value;
+  const includeOpt = document.getElementById("plIncludeOpt").checked;
+  const tbody = document.getElementById("plBomBody");
+  tbody.innerHTML = "";
+
+  const warnEl = document.getElementById("plLaserWarn");
+  warnEl.style.display = (currentPlVar === "pl_100") ? "block" : "none";
+
+  PL_SHOPS_ORDER.forEach(shop => {
+    if (shopFilter !== "ALL" && shopFilter !== shop) return;
+    const rows = PL_BOM_ITEMS.filter(it =>
+      it.shop === shop &&
+      (it.qty[currentPlVar] || 0) > 0 &&
+      (includeOpt || it.type !== "opt")
+    );
+    if (!rows.length) return;
+
+    const trCat = document.createElement("tr");
+    trCat.className = "cat-row";
+    trCat.innerHTML = `<td colspan="9">Koszyk: ${PL_SHOP_META[shop].label} (${rows.length} poz.)</td>`;
+    tbody.appendChild(trCat);
+
+    rows.forEach(it => {
+      const q = it.qty[currentPlVar];
+      const linePln = plLinePln(it, q, rate);
+      const isBought = !!plChecks[it.id];
+
+      let unitStr = "";
+      let totalStr = "";
+      if (it.cur === "TBD") {
+        unitStr = "wg strony";
+        totalStr = "<span style='color:var(--warn);'>sprawdź RS</span>";
+      } else if (it.cur === "USD_VAT") {
+        unitStr = `$${it.price.toFixed(2)} +VAT`;
+        totalStr = `~${linePln.toFixed(0)} zł`;
+      } else {
+        unitStr = `${it.est ? "~" : ""}${it.price.toFixed(2).replace(".", ",")} zł`;
+        totalStr = `${it.est ? "~" : ""}${linePln.toFixed(2).replace(".", ",")} zł`;
+      }
+
+      const skuHtml = it.url
+        ? `<a class="sku-link" href="${it.url}" target="_blank" rel="noopener">${it.sku}</a>`
+        : `<span class="code-tag">${it.sku}</span>`;
+
+      const tr = document.createElement("tr");
+      if (isBought) tr.className = "bought";
+      tr.innerHTML = `
+        <td class="center no-print">
+          <input type="checkbox" ${isBought ? "checked" : ""} data-plid="${it.id}" aria-label="Kupione: ${it.name}">
+        </td>
+        <td style="font-size:12px;font-weight:600;white-space:nowrap;">${it.shop}</td>
+        <td>${skuHtml}</td>
+        <td class="item-name">
+          <strong>${it.name}</strong>
+          <span class="sub-text">${it.replaces}</span>
+        </td>
+        <td class="center">${plTypeBadge(it.type)}</td>
+        <td class="num"><strong>${q}</strong></td>
+        <td class="num" style="white-space:nowrap;font-size:12px;">${unitStr}</td>
+        <td class="num" style="white-space:nowrap;"><strong>${totalStr}</strong></td>
+        <td style="font-size:11.8px;color:var(--ink-muted);">${it.note}</td>
+      `;
+      tr.querySelector("input").addEventListener("change", e => {
+        plChecks[it.id] = e.target.checked;
+        savePlChecks();
+        renderPlBom();
+      });
+      tbody.appendChild(tr);
+    });
+  });
+
+  // Podsumowanie per sklep
+  let grand = 0, bought = 0, hasTbd = false, cntAll = 0, cntDone = 0;
+  const cards = [];
+
+  PL_SHOPS_ORDER.forEach(shop => {
+    const items = PL_BOM_ITEMS.filter(it =>
+      it.shop === shop &&
+      (it.qty[currentPlVar] || 0) > 0 &&
+      (includeOpt || it.type !== "opt")
+    );
+    if (!items.length) return;
+    let sSum = 0, sTbd = false, sDone = 0;
+    items.forEach(it => {
+      const q = it.qty[currentPlVar];
+      cntAll++;
+      if (it.cur === "TBD") { sTbd = true; hasTbd = true; }
+      else {
+        const p = plLinePln(it, q, rate);
+        sSum += p;
+        grand += p;
+        if (plChecks[it.id]) bought += p;
+      }
+      if (plChecks[it.id]) { sDone++; cntDone++; }
+    });
+    const valStr = sTbd && sSum === 0 ? "wg RS PL" : `~${sSum.toFixed(0)} zł${sTbd ? " + RS" : ""}`;
+    cards.push(`
+      <div class="shop-card ${PL_SHOP_META[shop].cls}">
+        <span>${PL_SHOP_META[shop].label}</span>
+        <b>${valStr}</b>
+        <small>Odhaczone: ${sDone}/${items.length} poz. (+ dostawa)</small>
+      </div>
+    `);
+  });
+
+  const remain = Math.max(0, grand - bought);
+  cards.push(`
+    <div class="shop-card shop-total">
+      <span>RAZEM SZAC. BRUTTO (${includeOpt ? "z opcjami" : "bez opcji"})</span>
+      <b style="color:var(--accent);">~${grand.toFixed(0)} zł${hasTbd ? " + RS" : ""}</b>
+      <small>Pozostało: ~${remain.toFixed(0)} zł · ${cntDone}/${cntAll} poz. (bez wysyłek)</small>
+    </div>
+  `);
+  document.getElementById("plShopSummary").innerHTML = cards.join("");
+}
+
+document.querySelectorAll("#plVariantTabs .tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#plVariantTabs .tab").forEach(b => b.classList.remove("active-teal"));
+    btn.classList.add("active-teal");
+    currentPlVar = btn.dataset.plvar;
+    renderPlBom();
+  });
+});
+document.getElementById("plShopFilter").addEventListener("change", renderPlBom);
+document.getElementById("plIncludeOpt").addEventListener("change", renderPlBom);
+
+function resetPlChecks() {
+  plChecks = {};
+  savePlChecks();
+  renderPlBom();
+  showToast("Wyczyszczono ptaszki w koszykach PL");
+}
+
+function copyTmeQuickBuy() {
+  const lines = [];
+  PL_BOM_ITEMS.forEach(it => {
+    if (it.shop === "TME" && it.tmeQuick && (it.qty[currentPlVar] || 0) > 0) {
+      lines.push(`${it.sku};${it.qty[currentPlVar]}`);
+    }
+  });
+  copyTextSafe(lines.join("\n"), `Skopiowano ${lines.length} zweryfikowanych symboli TME! Dobierz osobno drobne R/C i 10 pF C0G.`);
+}
+
+function exportPlBomCSV(copyOnly) {
+  const rate = getRate();
+  const includeOpt = document.getElementById("plIncludeOpt").checked;
+  const lines = ["Kupione;Sklep;Symbol;Element;Zamiast_czego;Typ;Ilosc;Cena_szt;Waluta_typ;Razem_szac_brutto_PLN;Uwagi;Link"];
+  const clean = s => `"${String(s).replace(/"/g, '""')}"`;
+
+  PL_BOM_ITEMS.forEach(it => {
+    const q = it.qty[currentPlVar] || 0;
+    if (!q) return;
+    if (!includeOpt && it.type === "opt") return;
+    const pln = it.cur === "TBD" ? "wg_strony" : plLinePln(it, q, rate).toFixed(2).replace(".", ",");
+    const unit = it.cur === "TBD" ? "wg_strony" : it.price.toFixed(2).replace(".", ",");
+    lines.push([
+      plChecks[it.id] ? "TAK" : "NIE",
+      clean(it.shop),
+      clean(it.sku),
+      clean(it.name),
+      clean(it.replaces),
+      it.type,
+      q,
+      unit,
+      it.cur === "USD_VAT" ? "USD_netto+23%VAT" : (it.cur === "TBD" ? "wycena" : (it.est ? "PLN_szac" : "PLN_brutto")),
+      pln,
+      clean(it.note),
+      clean(it.url || "")
+    ].join(";"));
+  });
+
+  const csv = "\uFEFF" + lines.join("\r\n");
+  if (copyOnly) {
+    copyTextSafe(csv, "Skopiowano BOM PL (CSV)!");
+  } else {
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `bom-polskie-sklepy-${currentPlVar}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+    showToast("Pobrano BOM PL (.CSV)!");
+  }
+}
+
+// ===================== 3. KALKULATORY =====================
+function updateLedCalc() {
+  const r = parseFloat(document.getElementById("calcRset").value);
+  const vs = parseFloat(document.getElementById("calcVs").value);
+  const n = parseInt(document.getElementById("calcNled").value, 10);
+  const outI = document.getElementById("outIled");
+  const outP = document.getElementById("outPq1");
+  if (!isFinite(r) || r <= 0) return;
+
+  const iMa = (0.65 / r) * 1000;
+  const vfSum = n * 1.3;
+  const vfMax = n * 1.6;
+  const vce = vs - vfSum - 0.65;
+  const vceMin = vs - vfMax - 0.65;
+
+  let iNote = "Bezpieczny (max DC: 75 mA, puls: 100 mA)";
+  let iColor = "var(--ok)";
+  if (iMa > 100) { iNote = "UWAGA: przekracza max impuls 100 mA!"; iColor = "var(--accent)"; }
+  else if (iMa > 75) { iNote = "Tylko praca impulsowa (max 75 mA DC)"; iColor = "var(--wheat)"; }
+
+  outI.innerHTML = `<span style="color:${iColor}">${iMa.toFixed(1)} mA</span><small>${iNote}</small>`;
+
+  if (vceMin < 0.3) {
+    outP.innerHTML = `<span style="color:var(--accent)">Za niskie Vs!</span><small>Dla ${n}×LED użyj ≥9 V</small>`;
+  } else {
+    const pPeak = vce * (iMa / 1000);
+    const pAvg = pPeak * 0.18;
+    outP.innerHTML = `${pPeak.toFixed(2)} W <span style="font-size:11px;font-weight:500;">(śr. ${pAvg.toFixed(2)} W)</span><small>Moc w Q1 BC337 (Vce≈${vce.toFixed(1)} V)</small>`;
+  }
+}
+
+function updateTiaCalc() {
+  const rf = parseFloat(document.getElementById("calcRf").value);
+  const iphNa = parseFloat(document.getElementById("calcIph").value);
+  const cfPf = parseFloat(document.getElementById("calcCf").value);
+  if (!isFinite(rf) || !isFinite(iphNa) || !isFinite(cfPf)) return;
+
+  const vDiff = (iphNa * 1e-9) * rf; // w woltach
+  const vOut = 0.263 + vDiff;
+  const tauMs = rf * (cfPf * 1e-12) * 1000;
+  const settleMs = Math.max(5, Math.ceil(tauMs * 10));
+
+  let vCol = "var(--navy)";
+  let vNote = `Vout(AIN0) ≈ ${vOut.toFixed(3)} V`;
+  if (vOut > 3.1) { vCol = "var(--accent)"; vNote = "PRZESTEROWANIE (>3,1 V) — zmniejsz Rf!"; }
+  else if (vDiff < 0.001) { vCol = "var(--wheat)"; vNote = "Bardzo słaby — zwiększ Rf!"; }
+
+  document.getElementById("outVdiff").innerHTML =
+    `<span style="color:${vCol}">${(vDiff * 1000).toFixed(2)} mV</span><small>${vNote}</small>`;
+  document.getElementById("outTau").innerHTML =
+    `τ = ${tauMs.toFixed(3)} ms<small>Zalecane settleMs ≥ ${settleMs} ms</small>`;
+
+  let pga = "GAIN_ONE (±4,096 V)";
+  if (vDiff < 0.22) pga = "GAIN_SIXTEEN (±0,256 V)";
+  else if (vDiff < 0.45) pga = "GAIN_EIGHT (±0,512 V)";
+  else if (vDiff < 0.90) pga = "GAIN_FOUR (±1,024 V)";
+  else if (vDiff < 1.80) pga = "GAIN_TWO (±2,048 V)";
+  document.getElementById("outPga").innerHTML =
+    `<span style="font-size:12px;">${pga}</span><small>Optymalny zakres ADS1115</small>`;
+}
+
+function updateMoistureCalc() {
+  const t = parseFloat(document.getElementById("mTare").value);
+  const w = parseFloat(document.getElementById("mWet").value);
+  const d = parseFloat(document.getElementById("mDry").value);
+  const out = document.getElementById("outMc");
+  const wetSample = w - t;
+  const drySample = d - t;
+  if (!isFinite(wetSample) || wetSample <= 0 || drySample < 0 || drySample > wetSample) {
+    out.innerHTML = `<span style="color:var(--accent)">Sprawdź masy</span><small>mokre &gt; suche &gt; naczynko</small>`;
+    return;
+  }
+  const mc = ((wetSample - drySample) / wetSample) * 100;
+  out.innerHTML = `<span style="color:var(--accent)">${mc.toFixed(2)} % H₂O</span><small>Ubytek: ${(wetSample-drySample).toFixed(3)} g z ${wetSample.toFixed(2)} g</small>`;
+}
+
+function updateWaterCalc() {
+  const m = parseFloat(document.getElementById("wGrain").value);
+  const w0 = parseFloat(document.getElementById("mcStart").value);
+  const w1 = parseFloat(document.getElementById("mcTarget").value);
+  const out = document.getElementById("outWater");
+  if (!isFinite(m) || !isFinite(w0) || !isFinite(w1) || w1 <= w0 || w1 >= 95) {
+    out.innerHTML = `<span style="color:var(--wheat)">Docelowa &gt; obecnej</span><small>Podaj w₁ &gt; w₀</small>`;
+    return;
+  }
+  const add = m * (w1 - w0) / (100 - w1);
+  out.innerHTML = `<span style="color:var(--teal)">+${add.toFixed(1)} g (ml)</span><small>Odstawić na 24–48 h w słoiku</small>`;
+}
+
+["calcRset","calcVs","calcNled"].forEach(id => document.getElementById(id).addEventListener("input", updateLedCalc));
+["calcRf","calcIph","calcCf"].forEach(id => document.getElementById(id).addEventListener("input", updateTiaCalc));
+["mTare","mWet","mDry"].forEach(id => document.getElementById(id).addEventListener("input", updateMoistureCalc));
+["wGrain","mcStart","mcTarget"].forEach(id => document.getElementById(id).addEventListener("input", updateWaterCalc));
+
+// ===================== 4. KOPIOWANIE KODU & CHECKLISTA =====================
+function copyTextSafe(txt, okMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt)
+      .then(() => showToast(okMsg))
+      .catch(() => fallbackCopy(txt, okMsg));
+  } else {
+    fallbackCopy(txt, okMsg);
+  }
+}
+
+function fallbackCopy(txt, okMsg) {
+  const ta = document.createElement("textarea");
+  ta.value = txt;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try {
+    document.execCommand("copy");
+    showToast(okMsg);
+  } catch (e) {
+    showToast("Zaznacz i skopiuj ręcznie (Ctrl+C)");
+  }
+  document.body.removeChild(ta);
+}
+
+function copyCode() {
+  const txt = document.getElementById("espCode").textContent;
+  copyTextSafe(txt, "Skopiowano kod ESP32!");
+}
+
+function initSteps() {
+  let st = {};
+  try { st = JSON.parse(localStorage.getItem(LS_STEPS) || "{}"); } catch(e) {}
+  document.querySelectorAll("#stepList .step-item").forEach(li => {
+    const key = li.dataset.step;
+    const cb = li.querySelector("input");
+    cb.checked = !!st[key];
+    li.classList.toggle("done", cb.checked);
+    cb.addEventListener("change", () => {
+      st[key] = cb.checked;
+      li.classList.toggle("done", cb.checked);
+      try { localStorage.setItem(LS_STEPS, JSON.stringify(st)); } catch(e) {}
+    });
+  });
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+// Start
+renderChamber("wheat");
+renderPlBom();
+renderBom();
+updateLedCalc();
+updateTiaCalc();
+updateMoistureCalc();
+updateWaterCalc();
+initSteps();
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+NOTY KATALOGOWE (DATASHEETS) - CZUJNIK WILGOTNOSCI ZIARNA NIR
+============================================================
+Ten plik to spis linkow do oryginalnych not PDF producentow.
+Pobierz je i wgraj do tego folderu (ja nie mam dostepu do internetu
+poza kilkoma stronami, wiec same pliki PDF musisz sciagnac recznie).
+
+
+1. DETEKTOR
+-----------
+BPW34 / BPW34S - Vishay Silicon PIN Photodiode (dok. 81521)
+https://www.vishay.com/docs/81521/bpw34.pdf
+
+
+2. DIODY 5 mm
+-------------
+TSHF5410 - Vishay IR 890 nm (dok. 91000)
+https://docs.rs-online.com/6910/0900766b80dea0d9.pdf
+
+TSAL6400 - Vishay IR 940 nm (dok. 81011, Rev. 2.1)
+https://www.vishay.com/docs/81011/tsal6400.pdf
+(druga wersja noty: https://people.ece.cornell.edu/land/courses/ece4760/IR_comm/tsal6400.pdf)
+
+
+3. LASER 980 nm
+---------------
+LCU98A071A / D / H - Laser Components LCU980 series (Ver. 03)
+https://www.tme.eu/Document/cf2888a414c48d92c06a91d978b655ff/lcu98a071a-d-h-laser-diode.pdf
+(mirror: https://www.lasercomponents.com/ )
+
+
+4. DIODA MOCY 3 W 1030-1050 nm
+------------------------------
+Chip GMKJ model GT-3535R1030-1CC0-GH42 (strona producenta):
+https://gmkjled.en.made-in-china.com/product/lZuGdhATaHaP/
+https://www.gmleds.com/smd-led-chip/ir-smd-led/
+
+Karta sprzedawcy (Allegro, oferta 12895153657):
+https://allegro.pl/oferta/dioda-led-3w-smd-3535-ir-1030-1050-nm-pcb-12895153657
+
+
+5. WZMACNIACZ TIA
+-----------------
+LMC6482 - TI CMOS Dual Rail-To-Rail (SNOS674, Rev. G)
+https://www.ti.com/lit/ds/symlink/lmc6482.pdf
+https://static.chipdip.ru/lib/660/DOC047660210.pdf
+karta produktu: https://www.ti.com/product/LMC6482
+
+
+6. PRZETWORNIK ADC
+------------------
+ADS1115 - TI 16-bit I2C ADC with PGA (SBAS444E, Rev. E, XII 2024)
+https://www.ti.com/lit/ds/symlink/ads1115.pdf
+
+
+7. OPROGRAMOWANIE / APLIKACJE (Texas Instruments)
+-------------------------------------------------
+ADS1115 + Arduino / ESP32 przyklady: https://www.ti.com/tool/ADS1115EVM
+
+
+8. MATERIALY ODBICIOWE (referencja bieli)
+-----------------------------------------
+PTFE bialy wzorzec - karta produktu (Thunder Optics):
+https://thunderoptics.fr/product/white-reference/
+
+Spectralon / PTFE - dane porownawcze (Edmund Optics 13-512):
+https://www.govolition.com/product/V41-13-512
+
+Lake Photonics Spectralex - dane techniczne PTFE:
+https://www.lake-photonics.com/en/products/reflection-standards/
+
+
+9. NORMY I OPRACOWANIA (do kalibracji)
+--------------------------------------
+USP <1119> Near-Infrared Spectrophotometry:
+http://ftp.uspbpep.com/v29240/usp29nf24s0_c1119.html
+
+USP <1856> NIR - Theory and Practice (grubosc probki):
+https://trungtamthuoc.com/pdf/near-infrared-spectroscopy-theory-and-practice.pdf
+
+NIST Handbook 44, 5.56(a) - wilgotnosciomierze ziarna (min. probka 100 g):
+https://www.nist.gov/system/files/documents/2017/12/07/5-56a-18-hb44-final.pdf
+
+NIST Handbook 44, 5.57 - analizatory NIR ziarna:
+https://www.nist.gov/system/files/documents/2025/12/30/5-57-26-HB44-20251210.pdf
+
+PN-EN ISO 712 - oznaczenie wilgotnosci zbóż metoda suszarkowa
+PN-EN ISO 6540 - kukurydza
+PN-EN ISO 665 - nasiona oleiste
+(teksty norm platne - szukaj w czytelni normalizacyjnej lub u kolegi z laboratorium)
+
+
+10. BEZPIECZENSTWO LASERA
+-------------------------
+EN 60825-1 - etykiety, interlocki, klasa 3B:
+https://www.lasermet.com/blog/laser-warning-labels-requirements-and-what-you-need-to-know-for-compliance/
+
+
+11. FORA I ZRODLA PRAKTYCZNE (skad wziete rozwiazania)
+-----------------------------------------------------
+3D print matowy PLA do optyki (Microforum):
+https://forum.microlist.org/t/3d-printing-materials-suitable-for-optical-components/1454
+
+Baffle "3 odbicia" - walka z rozproszonym swiatlem (photomacrography.net):
+http://www.photomacrography.net/forum/viewtopic.php?t=31752
+
+PETG-CF matowy + gwinty jako baffle (Cloudy Nights):
+https://www.cloudynights.com/forums/topic/704315-3d-printed-astronomy/page/152/
+
+Czujnik NIR pszenicy - okno 20 mm, LED 45 st. (2022, PMC):
+https://pmc.ncbi.nlm.nih.gov/articles/PMC9120668
+
+Czujnik NIR ryzu 1450 nm - sonda drukowana 3D (MDPI 2019):
+https://www.mdpi.com/2076-3417/9/8/1654
+
+Czujnik wilgotnosci ziarna NIR - Politechnika Koszalinska:
+https://ir.ptir.org/artykuly/pl/115/IR(115)_2564_pl.pdf
+
+Przecieki swiatla miedzy diodami - czarna folia (elektroda.pl):
+https://www.elektroda.pl/rtvforum/topic2727725.html
+
+--- TURA 3 (2026-12-07): weryfikacja glebokosci wnikania i grubosci warstwy ---
+[41] Laborde A. i in., "A partial least squares-based approach to assess the light
+     penetration depth in wheat flour by NIR hyperspectral imaging", J. Near Infrared
+     Spectrosc. 28 (2020) 25-36, doi:10.1177/0967033519891594
+     -> glebokosc detekcji w MACE pszennej: 1,80 mm. To jest liczba, ktora obala "40 mm".
+[42] Armaroli T. i in., "Diffuse Reflection Infrared Spectroscopy (DRIFTS): Application
+     to the in Situ Analysis of Catalysts", Oil & Gas Science and Technology 59 (2004) 2
+     https://ogst.ifpenergiesnouvelles.fr/articles/ogst/pdf/2004/02/armaroli_vol59n2.pdf
+     -> "2 or 3 mm of powder satisfies the infinite thickness condition".
+[43] "Near-infrared (NIR) Spectroscopy", Analytical Toxicology (rozdz. 23)
+     https://www.analyticaltoxicology.com/en/near-infrared-nir-spectroscopy/
+     -> "NIR penetrates 1 to 3 mm into a powdered sample; >10 mm gives infinite thickness".
+[44] Escobedo-Morales A. i in., "Use and misuse of the Kubelka-Munk function to obtain
+     the band gap energy from diffuse reflectance measurements",
+     Solid State Communications 341 (2022) 114573
+     https://repositorium.uminho.pt/server/api/core/bitstreams/34fe7b51-4ec6-4205-845f-57724c615bd7/content
+     -> K-M wymaga 1-3 mm; 0,5 mm nie wystarcza. Potwierdza [42] i [43] niezaleznie.
+[45] "Spatial Resolution in IR Reflectance Imaging - NIR, Mid-IR and ATR",
+     Spectroscopy Online (2020)
+     https://www.spectroscopyonline.com/view/spatial-resolution-ir-reflectance-imaging-nir-mid-ir-and-atr
+     -> penetracja NIR w tabletkach 10-100 um; rozproszenie bocznie ~= glebokosc.
+[46] Gaines C.S., "Effect of Wheat Moisture Content on Meal Apparent Particle Size and
+     Hardness Scores Determined by NIR Reflectance Spectroscopy", Cereal Chemistry 75
+     (1998) 386, doi:10.1094/CCHEM.1998.75.3.386
+     -> wieksza wilgotnosc -> wieksze czastki -> wieksze rozproszenie -> mniejsza refleksja.
+     Kierunek zgodny z modelem K-M uzytym w symulacji.
+[47] "Compensation for particle size effects in near infrared reflectance", Analyst 116
+     (1991) 781, doi:10.1039/AN9911600781
+     -> S zalezy od rozmiaru czastki; dla maki S jest duze, dla luznego ziarna male.

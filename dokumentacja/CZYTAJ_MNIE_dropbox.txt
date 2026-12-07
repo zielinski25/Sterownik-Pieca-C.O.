@@ -1,0 +1,87 @@
+CZUJNIK WILGOTNOSCI ZIARNA NIR - DOKUMENTACJA, WERSJA 3
+=======================================================
+
+To jest LUSTRZANE (1:1) odbicie folderu z Google Drive:
+  https://drive.google.com/drive/folders/11X4qOgFSswfAxH2a5Q-F0RmHgYxPty8l
+
+Oba miejsca sa utrzymywane recznie i zawsze zawieraja te sama wersje plikow.
+Jesli daty/rozmiary sie roznia - nowsza jest ta, ktora ma pozniejsza godzine
+w kolumnie "zmodyfikowano". Rozmiary wszystkich plikow sa identyczne co do bajta.
+
+
+CO JEST W SRODKU
+----------------
+00_KARTA_KATALOGOWA_elementy_czujnika_NIR.pdf        (16 stron, 79 979 B)
+    Parametry z not producentow + obliczenia budzetu optycznego.
+    Rozdzialy 1-8: element po elemencie. 9-10: PTFE, szyba, soczewka
+    (ODRZUCONA). 11: elementy napedu i zabezpieczen + zrodlo pradowe LM317.
+    12: budzet optyczny. 13: zrodla.
+
+01_PROJEKT_OBUDOWY_i_KUBKA_POMIAROWEGO.pdf           (12 stron, 384 260 B)
+    Geometria obudowy, kubek pomiarowy 50 mm, okno, uszczelnienia.
+    Rozdzial 1: glebokosc wnikania NIR (3 x delta = 36 mm -> kubek 50 mm).
+
+02_AUDYT_i_SYMULACJA_czujnika_NIR.pdf                (17 stron, 305 743 B)
+    Trzecia tura audytu. Rozdzial 11 zawiera m.in.:
+      11.6  rozstrzygniecie sporu o grubosc warstwy (1-3 mm vs model 14,4 mm)
+      11.7  blad w mojej wlasnej kontroli analitycznej - znaleziony i poprawiony
+      11.8  blad elektryczny w opisie zrodla pradowego (laser by sie nie zapalil)
+
+LINKI_do_zrodel.txt                                  (149 linii, 47 pozycji)
+symulacja_wyniki_pelny_wydruk.txt                    (pelny wydruk symulacji)
+
+wykres_absorpcja_wody_NIR.png
+wykres_czulosc_kanalow.png
+wykres_monte_carlo_optyka.png
+
+02 - RYSUNKI obudowy (PNG)/
+    rys1_przekroj_z_boku.png      rys1 178 054 B
+    rys2_widok_z_gory.png         rys2 116 998 B
+    rys3_panel_przedni.png        rys3  55 168 B
+    rys4_geometria_optyczna.png   rys4 112 558 B
+
+03 - SKRYPTY generatorow (PY)/
+    make_pdf.py         generuje 00 (uruchamiac z katalogu glownego repo!)
+    make_obudowa.py     generuje 01
+    make_audyt.py       generuje 02 (na koncu wykonuje rozdz11.py)
+    rozdz11.py          rozdzial 11 audytu
+    make_rysunki.py     generuje 4 rysunki PNG
+    symulacja_czujnik.py  budzet optyczny, fotoprady, wykresy
+    mc_optyka.py        Monte Carlo ray tracing (400 000 promieni)
+
+01 - NOTY PDF producentow (datasheets)/
+    Pusta. Noty producentow sa linkowane w LINKI_do_zrodel.txt i w rozdz. 13
+    karty - nie kopiujemy ich, zeby nie rozprowadzac cudzych PDF-ow.
+
+04 - ARCHIWUM materialy zrodlowe (nieaktualne zalozenia)/
+    Najstarsza warstwa projektu: 2 ZIP-y (wersja EN i PL) ze strona HTML,
+    BOM-em i firmware nit_grain_moisture_esp32.ino.
+    UWAGA: pliki w srodku maja NIEAKTUALNE zalozenia (5 % sprawnosci
+    zbierania przez soczewke, rezystory 10 MOhm). Sa tu jako kopia
+    bezpieczenstwa, bo firmware .ino nie istnieje w zadnym innym miejscu.
+    Nie kopiowac z nich liczb - aktualne sa w PDF-ach.
+
+
+KLUCZOWE LICZBY (zgodne we wszystkich trzech dokumentach)
+---------------------------------------------------------
+Sprawnosc zbioru (Monte Carlo, wariant A, bez soczewki)   0,553 %
+Rezystancja sprzezenia zwrotnego TIA Rf                  4,7 kOhm
+Kondensator kompensacyjny Cf                             39,8 pF (C0G)
+Fotoprady:  Ch1 158,5 uA / 0,745 V   Ch2 108,3 uA / 0,509 V
+            Ch3  47,0 uA / 0,221 V   Ch4  78,0 uA / 0,366 V
+Laser 975 nm: prad 41,7 mA, moc 23,4 mW @25 C, 20,6 mW @60 C
+Rezystor nastawczy: 30 Ohm (2 x PR02-22R rownolegle = 11 Ohm tylko dla Ch4)
+Kubek pomiarowy: srednica 50 mm, glebokosc >= 30 mm (3 x delta)
+Zamowienie: proforma 36140757, 179,42 zl - NIE skladac drugi raz
+
+
+HISTORIA WERSJI
+---------------
+wer. 1  pierwsze opracowanie
+wer. 2  poprawki po drugiej turze (soczewka odrzucona, 0,553 % zamiast 5 %)
+wer. 3  trzecia tura: fotoprady dokladne z modelu, PR02-22R x2 dla Ch4,
+        BAT42 zamiast BAT85S na wyjsciu TIA, AO3401A zamiast BAT85S
+        w zabezpieczeniu zasilania, rozdz. 11.6-11.8, stopka "wer. 3"
+        we wszystkich trzech PDF-ach
+
+Data: 7 grudnia 2026

@@ -1,0 +1,3117 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Domowy Czujnik Wilgotności Zbóż — Jak to działa, symulacja i koszty</title>
+<style>
+  :root {
+    --bg: #faf6ee;
+    --bg-alt: #f2ebdc;
+    --card: #ffffff;
+    --card-soft: #fcfaf5;
+    --ink: #182921;
+    --ink-soft: #43544b;
+    --ink-muted: #6c7a72;
+    --border: #e4dac6;
+    --border-strong: #d2c4a8;
+
+    --wheat: #c88616;
+    --wheat-light: #f6e7c4;
+    --wheat-dark: #8e5c08;
+
+    --forest: #1d4d38;
+    --forest-light: #e3f0ea;
+
+    --water: #196da8;
+    --water-light: #e1f0fa;
+
+    --ok: #1b7a4a;
+    --ok-bg: #e2f5eb;
+    --warn: #b86f0b;
+    --warn-bg: #fdf1da;
+    --bad: #b92c34;
+    --bad-bg: #fce6e7;
+
+    --ir-880: #d97706;
+    --ir-940: #e05232;
+    --ir-980: #c81e4a;
+    --ir-1050: #7c3aed;
+
+    --radius: 18px;
+    --radius-sm: 12px;
+    --shadow: 0 8px 28px rgba(24, 41, 33, 0.06);
+    --shadow-lg: 0 18px 46px rgba(24, 41, 33, 0.10);
+    --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: Georgia, 'Palatino Linotype', 'Book Antiqua', Cambria, serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--font-sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.62;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Nawigacja */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(250, 246, 238, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--forest), #2c6e51);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    box-shadow: 0 3px 10px rgba(29, 77, 56, 0.25);
+  }
+  .nav-links {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 999px;
+    transition: all 0.18s ease;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    background: var(--forest);
+    color: #fff;
+  }
+  .btn-print {
+    background: var(--card);
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .btn-print:hover {
+    background: var(--wheat-light);
+    border-color: var(--wheat);
+  }
+
+  /* Kontenery */
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+  section {
+    padding: 64px 0;
+  }
+  section.alt {
+    background: var(--bg-alt);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Hero */
+  .hero {
+    padding: 56px 0 48px;
+    background:
+      radial-gradient(circle at 86% 18%, rgba(200, 134, 22, 0.16), transparent 42%),
+      radial-gradient(circle at 12% 82%, rgba(25, 109, 168, 0.10), transparent 42%),
+      linear-gradient(180deg, #f5eee0 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 36px;
+    align-items: center;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--forest-light);
+    color: var(--forest);
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 6px 13px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(31px, 4.3vw, 48px);
+    line-height: 1.14;
+    color: var(--ink);
+    font-weight: 700;
+    margin-bottom: 18px;
+    letter-spacing: -0.02em;
+  }
+  h1 span.accent {
+    color: var(--wheat-dark);
+    background: linear-gradient(transparent 66%, rgba(229, 169, 59, 0.42) 66%);
+    padding: 0 4px;
+  }
+  .hero-lead {
+    font-size: 18px;
+    color: var(--ink-soft);
+    max-width: 580px;
+    margin-bottom: 24px;
+  }
+  .hero-cta {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 22px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: var(--forest);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(29, 77, 56, 0.25);
+  }
+  .btn-primary:hover { background: #153c2b; transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--card);
+    color: var(--ink);
+    border: 1.5px solid var(--border-strong);
+  }
+  .btn-secondary:hover { background: var(--wheat-light); border-color: var(--wheat); }
+  .btn-amber {
+    background: var(--wheat);
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(200, 134, 22, 0.26);
+  }
+  .btn-amber:hover { background: var(--wheat-dark); }
+
+  .hero-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 22px;
+    box-shadow: var(--shadow-lg);
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-top: 34px;
+  }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .stat-val {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--forest);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+  }
+  .stat-val.gold { color: var(--wheat-dark); }
+  .stat-lbl {
+    font-size: 13px;
+    color: var(--ink-muted);
+    margin-top: 4px;
+    line-height: 1.35;
+  }
+
+  /* Nagłówki sekcji */
+  .sec-head {
+    max-width: 720px;
+    margin-bottom: 32px;
+  }
+  .sec-kicker {
+    font-size: 12.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--wheat-dark);
+    margin-bottom: 8px;
+  }
+  h2 {
+    font-family: var(--font-serif);
+    font-size: clamp(25px, 3vw, 35px);
+    line-height: 1.2;
+    color: var(--ink);
+    margin-bottom: 10px;
+  }
+  .sec-head p {
+    font-size: 16.5px;
+    color: var(--ink-soft);
+  }
+
+  /* Karty i siatki */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  /* SEKCJA SYMULACJI */
+  .sim-shell {
+    display: grid;
+    grid-template-columns: 1.32fr 0.88fr;
+    gap: 22px;
+    align-items: start;
+  }
+  .sim-stage-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 18px;
+    box-shadow: var(--shadow-lg);
+  }
+  .sim-stage-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .sim-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--forest-light);
+    color: var(--forest);
+  }
+  .sim-status-pill.locked {
+    background: var(--bad-bg);
+    color: var(--bad);
+  }
+  .sim-status-pill.measuring {
+    background: var(--warn-bg);
+    color: var(--warn);
+  }
+  .sim-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .sim-status-pill.measuring .sim-dot {
+    animation: pulse 0.7s infinite alternate;
+  }
+  @keyframes pulse {
+    from { opacity: 0.3; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1.25); }
+  }
+
+  .canvas-box {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #1b2420 0%, #111815 100%);
+    border: 1px solid #2b3832;
+  }
+  #simCanvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    cursor: pointer;
+  }
+  .sim-note-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #f6f1e6;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+
+  /* Ekranik wyników pod canvasem */
+  .readout-row {
+    display: grid;
+    grid-template-columns: 1.05fr 1.25fr;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .meter-screen {
+    background: #102019;
+    color: #e9f5ee;
+    border-radius: 14px;
+    padding: 16px 18px;
+    border: 2px solid #254034;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-variant-numeric: tabular-nums;
+  }
+  .meter-screen-hdr {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #8eb39e;
+  }
+  .meter-big {
+    font-size: 44px;
+    font-weight: 800;
+    line-height: 1.05;
+    margin: 6px 0 4px;
+    letter-spacing: -0.02em;
+  }
+  .meter-big.ok { color: #5ce09e; }
+  .meter-big.warn { color: #f6c453; }
+  .meter-big.bad { color: #ff7b82; }
+  .meter-big.ref { color: #7cd0ff; }
+  .meter-verdict {
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 8px;
+    display: inline-block;
+    width: fit-content;
+    margin-top: 4px;
+  }
+  .meter-verdict.ok { background: rgba(92, 224, 158, 0.16); color: #8af0ba; }
+  .meter-verdict.warn { background: rgba(246, 196, 83, 0.18); color: #ffd97d; }
+  .meter-verdict.bad { background: rgba(255, 123, 130, 0.18); color: #ffa3a8; }
+  .meter-verdict.ref { background: rgba(124, 208, 255, 0.18); color: #a9e0ff; }
+  .meter-sub {
+    font-size: 12px;
+    color: #9cb6a7;
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* 4 słupki światła */
+  .bars-box {
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+  }
+  .bars-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 98px 1fr 44px;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 7px;
+    padding: 3px 5px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .bar-row:last-child { margin-bottom: 0; }
+  .bar-row:hover { background: #efe8d8; }
+  .bar-row.selected { background: #ebe1cc; outline: 1.5px solid var(--wheat); }
+  .bar-lbl {
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bar-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .bar-track {
+    height: 11px;
+    background: #e9e2d2;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+  .bar-pct {
+    font-size: 12px;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-soft);
+  }
+
+  /* Panel sterowania symulacją */
+  .sim-panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 20px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .ctrl-group-lbl {
+    font-size: 12.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ctrl-val-tag {
+    background: var(--forest-light);
+    color: var(--forest);
+    font-size: 13px;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    text-transform: none;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+  .grain-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .grain-btn {
+    border: 1.5px solid var(--border);
+    background: var(--card-soft);
+    border-radius: 12px;
+    padding: 10px 11px;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .grain-btn:hover { border-color: var(--wheat); background: #fdf8ec; }
+  .grain-btn.active {
+    border-color: var(--forest);
+    background: var(--forest-light);
+    box-shadow: 0 0 0 2px rgba(29, 77, 56, 0.12);
+  }
+  .grain-ico { font-size: 22px; line-height: 1; }
+  .grain-name { font-size: 13.5px; font-weight: 700; color: var(--ink); display: block; }
+  .grain-meta { font-size: 11.5px; color: var(--ink-muted); display: block; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: #e4dac6;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--forest);
+    border: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--forest);
+    border: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+  }
+  input[type="range"].water-slider {
+    background: linear-gradient(90deg, #e5b84b 0%, #8ab975 35%, #2e8bc0 75%, #124d78 100%);
+  }
+  .preset-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .chip-btn {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--card-soft);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .chip-btn:hover { background: var(--wheat-light); border-color: var(--wheat); color: var(--ink); }
+
+  .toggle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .toggle-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card-soft);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 9px 12px;
+    cursor: pointer;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .toggle-item small {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
+  .toggle-item input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    accent-color: var(--forest);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .lamp-picker {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .lamp-btn {
+    padding: 7px 4px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--card-soft);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .lamp-btn span { display: block; font-size: 10px; font-weight: 500; color: var(--ink-muted); margin-top: 1px; }
+  .lamp-btn.active { color: #fff; border-color: transparent; }
+  .lamp-btn.active span { color: rgba(255,255,255,0.88); }
+
+  .sim-actions {
+    display: grid;
+    grid-template-columns: 1.35fr 0.85fr;
+    gap: 8px;
+  }
+  .insight-box {
+    background: var(--water-light);
+    border-left: 4px solid var(--water);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 13px;
+    color: #123c5c;
+    line-height: 1.48;
+  }
+  .insight-box.dust-wow {
+    background: var(--ok-bg);
+    border-left-color: var(--ok);
+    color: #12482c;
+  }
+  .insight-box.warn-box {
+    background: var(--warn-bg);
+    border-left-color: var(--warn);
+    color: #5e3904;
+  }
+
+  /* Sekcja: 4 lampki + wykres wody */
+  .lamp-card {
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 18px;
+    background: var(--card);
+    position: relative;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+  }
+  .lamp-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .lamp-card.star {
+    border-color: var(--ir-980);
+    background: linear-gradient(180deg, #fff5f7 0%, #ffffff 100%);
+  }
+  .lamp-tag {
+    display: inline-block;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .lamp-card h3 { font-size: 17px; margin-bottom: 6px; }
+  .lamp-card p { font-size: 14px; color: var(--ink-soft); }
+  .lamp-meter {
+    margin-top: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+  .lamp-meter-bar {
+    height: 7px;
+    background: #ece5d6;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+
+  /* Kroki obsługi */
+  .step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .step-num {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--forest);
+    color: #fff;
+    font-weight: 800;
+    font-size: 15px;
+    display: inline-grid;
+    place-items: center;
+    margin-bottom: 10px;
+  }
+  .step-card h3 { font-size: 16.5px; margin: 10px 0 6px; }
+  .step-card p { font-size: 13.8px; color: var(--ink-soft); }
+
+  /* Ziarna i normy wilgotności */
+  .scale-bar {
+    height: 16px;
+    border-radius: 999px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    margin: 12px 0 6px;
+    font-size: 10px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .scale-bar > div {
+    display: grid;
+    place-items: center;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* Kalkulator kosztów */
+  .opt-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .opt-card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+    text-align: left;
+  }
+  .opt-card:hover { border-color: var(--wheat); transform: translateY(-2px); }
+  .opt-card.active {
+    border-color: var(--forest);
+    background: linear-gradient(180deg, #eff8f3 0%, #ffffff 100%);
+    box-shadow: 0 10px 26px rgba(29, 77, 56, 0.12);
+  }
+  .opt-badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .opt-badge.best { background: var(--forest); color: #fff; }
+  .opt-badge.safe { background: var(--water-light); color: var(--water); }
+  .opt-badge.risk { background: var(--warn-bg); color: var(--warn); }
+  .opt-price {
+    font-size: 27px;
+    font-weight: 800;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    margin: 6px 0 4px;
+  }
+  .opt-card p { font-size: 13px; color: var(--ink-soft); line-height: 1.45; }
+
+  .cost-breakdown-bar {
+    height: 22px;
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+    background: #eae2d1;
+    margin: 14px 0 12px;
+  }
+  .cost-breakdown-bar > div {
+    transition: width 0.3s ease;
+    height: 100%;
+  }
+  .legend-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+  }
+  .legend-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  .cost-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .cost-table th, .cost-table td {
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .cost-table th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+    background: #f8f3e8;
+  }
+  .cost-table td.num, .cost-table th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    font-weight: 700;
+  }
+  .cost-table tr.struck td {
+    color: var(--ink-muted);
+    text-decoration: line-through;
+    opacity: 0.65;
+  }
+  .cost-table tr.total-row td {
+    border-top: 2px solid var(--forest);
+    border-bottom: none;
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--forest);
+    background: var(--forest-light);
+  }
+
+  /* Porównanie słupkowe */
+  .cmp-row {
+    display: grid;
+    grid-template-columns: 230px 1fr 115px;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 11px;
+  }
+  .cmp-lbl { font-size: 13.5px; font-weight: 700; line-height: 1.25; }
+  .cmp-lbl small { display: block; font-size: 11.5px; font-weight: 400; color: var(--ink-muted); }
+  .cmp-track {
+    height: 22px;
+    background: #ece5d5;
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+  .cmp-fill {
+    height: 100%;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .cmp-val {
+    font-size: 13.5px;
+    font-weight: 800;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Kalkulator cła UE 2026 */
+  .duty-box {
+    background: linear-gradient(135deg, #fff8ec 0%, #fceee6 100%);
+    border: 1.5px solid #e7b89c;
+    border-radius: 18px;
+    padding: 22px;
+    margin-top: 22px;
+  }
+  .duty-nums {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .duty-mini {
+    background: #fff;
+    border: 1px solid #ead2c3;
+    border-radius: 12px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .duty-mini strong {
+    display: block;
+    font-size: 22px;
+    color: var(--bad);
+    font-variant-numeric: tabular-nums;
+  }
+  .duty-mini span { font-size: 12px; color: var(--ink-soft); }
+
+  /* Kalkulator piekarnika */
+  .oven-calc {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    align-items: end;
+    margin-top: 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+  }
+  .field input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-strong);
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: #fff;
+    color: var(--ink);
+  }
+  .oven-result {
+    background: var(--forest);
+    color: #fff;
+    border-radius: 12px;
+    padding: 10px 14px;
+    text-align: center;
+  }
+  .oven-result strong { font-size: 24px; display: block; font-variant-numeric: tabular-nums; }
+  .oven-result span { font-size: 11.5px; opacity: 0.88; }
+
+  /* FAQ i słowniczek */
+  details.faq {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 10px rgba(24,41,33,0.03);
+  }
+  details.faq summary {
+    font-weight: 700;
+    font-size: 15.5px;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  details.faq summary::-webkit-details-marker { display: none; }
+  details.faq summary::after {
+    content: '+';
+    font-size: 22px;
+    font-weight: 400;
+    color: var(--forest);
+    transition: transform 0.2s;
+  }
+  details.faq[open] summary::after {
+    content: '−';
+  }
+  details.faq p {
+    margin-top: 10px;
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+
+  .gloss-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .gloss-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .gloss-item strong { color: var(--forest); font-size: 14px; display: block; margin-bottom: 4px; }
+  .gloss-item span { font-size: 13px; color: var(--ink-soft); line-height: 1.45; }
+
+  /* Stopka */
+  footer {
+    background: var(--ink);
+    color: #cfd8d2;
+    padding: 36px 0;
+    font-size: 13.5px;
+  }
+  footer strong { color: #fff; }
+  .footer-grid {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  /* Responsywność */
+  @media (max-width: 980px) {
+    .hero-grid, .sim-shell, .readout-row, .grid-2 { grid-template-columns: 1fr; }
+    .hero-stats, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3, .opt-cards, .gloss-grid { grid-template-columns: 1fr; }
+    .cmp-row { grid-template-columns: 155px 1fr 92px; }
+    .oven-calc { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .hero-stats, .grid-4, .duty-nums { grid-template-columns: 1fr; }
+    .sim-actions { grid-template-columns: 1fr; }
+    .cmp-row { grid-template-columns: 1fr; gap: 4px; }
+    .cmp-val { text-align: left; }
+    .nav-links { display: none; }
+    section { padding: 44px 0; }
+  }
+
+  /* Druk / PDF */
+  @media print {
+    .topbar, .btn-print, .hero-cta, .sim-actions { display: none !important; }
+    body { background: #fff; }
+    section { padding: 24px 0; break-inside: avoid; }
+    .card, .sim-stage-card, .sim-panel { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PASEK NAWIGACJI -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="#start" class="brand">
+      <div class="brand-badge" aria-hidden="true">🌾</div>
+      <div>
+        Wilgotnościomierz Zbóż
+        <span style="display:block;font-size:11px;font-weight:500;color:var(--ink-muted)">Przewodnik bez żargonu + symulacja</span>
+      </div>
+    </a>
+    <nav class="nav-links" aria-label="Sekcje strony">
+      <a href="#symulacja">Symulacja</a>
+      <a href="#jak-dziala">Jak działa</a>
+      <a href="#obsluga">Obsługa</a>
+      <a href="#ziarna">Ziarna</a>
+      <a href="#koszty">Koszty</a>
+      <a href="#pytania">Pytania</a>
+    </nav>
+    <button class="btn-print" onclick="window.print()" title="Zapisz jako PDF lub wydrukuj">🖨️ Drukuj / PDF</button>
+  </div>
+</header>
+
+<!-- HERO / START -->
+<section class="hero" id="start">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="pill">✨ Prosty opis dla każdego · Działa offline</div>
+        <h1>Domowy czujnik wilgotności zbóż <span class="accent">na światło</span></h1>
+        <p class="hero-lead">
+          Wsypujesz garść ziarna do małego kubka, zamykasz klapkę i po <strong>2 sekundach</strong> widzisz,
+          ile procent wody ma w środku. <strong>Bez mielenia, bez zgniatania</strong> i za ułamek ceny
+          sklepowego miernika.
+        </p>
+        <div class="hero-cta">
+          <a href="#symulacja" class="btn btn-primary">▶ Wypróbuj symulację na żywo</a>
+          <a href="#koszty" class="btn btn-secondary">💰 Sprawdź dokładne koszty</a>
+        </div>
+      </div>
+
+      <!-- Mini ilustracja SVG urządzenia -->
+      <div class="hero-card" aria-label="Poglądowy rysunek kubka pomiarowego">
+        <svg viewBox="0 0 420 265" width="100%" role="img" aria-label="Prosty schemat kubka pomiarowego wielkości szklanki">
+          <defs>
+            <linearGradient id="cupGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#223029"/>
+              <stop offset="50%" stop-color="#2f4238"/>
+              <stop offset="100%" stop-color="#1b2620"/>
+            </linearGradient>
+            <linearGradient id="beamGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#e11d48" stop-opacity="0.85"/>
+              <stop offset="50%" stop-color="#e11d48" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#e11d48" stop-opacity="0.22"/>
+            </linearGradient>
+          </defs>
+          <!-- Stół -->
+          <rect x="18" y="226" width="384" height="14" rx="7" fill="#e6dcc7"/>
+          <!-- Podstawa z elektroniką -->
+          <rect x="92" y="186" width="236" height="40" rx="10" fill="#182921"/>
+          <rect x="148" y="195" width="124" height="22" rx="6" fill="#0d1b14" stroke="#365c4a"/>
+          <text x="210" y="210" text-anchor="middle" fill="#5ce09e" font-size="13" font-weight="800" font-family="system-ui, sans-serif">13,8% · SUCHE ✓</text>
+          <!-- Korpus kubka -->
+          <rect x="122" y="64" width="176" height="124" rx="14" fill="url(#cupGrad)"/>
+          <!-- Klapka -->
+          <rect x="114" y="48" width="192" height="19" rx="8" fill="#c88616"/>
+          <rect x="186" y="38" width="48" height="12" rx="6" fill="#9c660c"/>
+          <!-- Wyłącznik bezpieczeństwa -->
+          <circle cx="294" cy="64" r="5" fill="#5ce09e"/>
+          <!-- Komora z ziarnem -->
+          <rect x="164" y="74" width="92" height="104" rx="6" fill="#f3e5c3" stroke="#99b6c7" stroke-width="3"/>
+          <!-- Ziarna w środku -->
+          <g fill="#d4972a" stroke="#9c6a12" stroke-width="0.9">
+            <ellipse cx="182" cy="96" rx="9" ry="5.5" transform="rotate(-18 182 96)"/>
+            <ellipse cx="204" cy="93" rx="9" ry="5.5" transform="rotate(14 204 93)"/>
+            <ellipse cx="228" cy="98" rx="9" ry="5.5" transform="rotate(-10 228 98)"/>
+            <ellipse cx="244" cy="92" rx="8" ry="5" transform="rotate(28 244 92)"/>
+            <ellipse cx="179" cy="116" rx="9" ry="5.5" transform="rotate(22 179 116)"/>
+            <ellipse cx="202" cy="113" rx="9" ry="5.5" transform="rotate(-16 202 113)"/>
+            <ellipse cx="224" cy="117" rx="9" ry="5.5" transform="rotate(19 224 117)"/>
+            <ellipse cx="242" cy="114" rx="8" ry="5" transform="rotate(-24 242 114)"/>
+            <ellipse cx="185" cy="136" rx="9" ry="5.5" transform="rotate(-14 185 136)"/>
+            <ellipse cx="210" cy="134" rx="9" ry="5.5" transform="rotate(9 210 134)"/>
+            <ellipse cx="235" cy="137" rx="9" ry="5.5" transform="rotate(-20 235 137)"/>
+            <ellipse cx="180" cy="157" rx="9" ry="5.5" transform="rotate(15 180 157)"/>
+            <ellipse cx="205" cy="155" rx="9" ry="5.5" transform="rotate(-12 205 155)"/>
+            <ellipse cx="229" cy="158" rx="9" ry="5.5" transform="rotate(12 229 158)"/>
+            <ellipse cx="244" cy="155" rx="7" ry="4.5" transform="rotate(-28 244 155)"/>
+          </g>
+          <!-- 4 lampki po lewej -->
+          <rect x="134" y="102" width="16" height="48" rx="4" fill="#121c17" stroke="#51685c"/>
+          <circle cx="142" cy="112" r="3.5" fill="#d97706"/>
+          <circle cx="142" cy="122" r="3.5" fill="#e05232"/>
+          <circle cx="142" cy="132" r="4" fill="#e11d48"/>
+          <circle cx="142" cy="142" r="3.5" fill="#7c3aed"/>
+          <!-- Wiązka światła -->
+          <polygon points="150,118 268,108 268,144 150,134" fill="url(#beamGrad)"/>
+          <!-- Czujnik po prawej -->
+          <rect x="270" y="108" width="16" height="36" rx="4" fill="#0f2536" stroke="#4ea1d3"/>
+          <rect x="271" y="114" width="4" height="24" fill="#7cd0ff"/>
+
+          <!-- Podpisy ze strzałkami -->
+          <g font-family="system-ui, sans-serif" font-size="11.5" font-weight="700" fill="#2c3d34">
+            <text x="210" y="25" text-anchor="middle">Klapka z blokadą</text>
+            <line x1="210" y1="29" x2="210" y2="37" stroke="#8c7a5b" stroke-width="1.4"/>
+
+            <text x="16" y="122">4 lampki</text>
+            <text x="16" y="136" font-size="10.5" font-weight="500" fill="#5e6d65">niewidzialne światło</text>
+            <line x1="94" y1="126" x2="132" y2="126" stroke="#c81e4a" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+            <text x="320" y="122">„Oko” czujnika</text>
+            <text x="320" y="136" font-size="10.5" font-weight="500" fill="#5e6d65">mierzy ile przeszło</text>
+            <line x1="288" y1="126" x2="316" y2="126" stroke="#196da8" stroke-width="1.5" stroke-dasharray="3,2"/>
+
+            <text x="210" y="256" text-anchor="middle" font-size="11" font-weight="500" fill="#6c7a72">Wielkość zwykłej szklanki (pojemność ok. 200–250 ml · garść ziarna)</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 4 kluczowe kafelki -->
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-val gold">~365–375 zł</div>
+        <div class="stat-lbl">Całkowity koszt w Polsce <small>(druk 3D odliczony!)</small><br><small>lub <strong>~333–341 zł</strong>, jeśli masz ładowarkę USB i IPA</small></div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">3× taniej</div>
+        <div class="stat-lbl">Niż markowy miernik ze sklepu<br><small>(Wile / Dramiński: 1 136–2 089 zł)</small></div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">±0,5–1,5%</div>
+        <div class="stat-lbl">Docelowa dokładność pomiaru<br><small>po jednorazowym ustawieniu na swoich ziarnach</small></div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">~2 sekundy</div>
+        <div class="stat-lbl">Czas jednego pomiaru<br><small>Zboża · Mokra kukurydza · Rzepak</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SYMULACJA NA ŻYWO -->
+<section id="symulacja">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Interaktywna symulacja</div>
+      <h2>Przetestuj, jak urządzenie widzi wodę w ziarnie</h2>
+      <p>
+        Wybierz gatunek ziarna, przesuń suwak wilgotności i kliknij <strong>„Zrób pełny pomiar”</strong>.
+        Zobaczysz, jak światło przelatuje przez ziarna i dlaczego woda zatrzymuje głównie jedną,
+        specjalną lampkę (<strong>980 nm</strong>).
+      </p>
+    </div>
+
+    <div class="sim-shell">
+      <!-- LEWA: ANIMOWANY PRZEKRÓJ + WYNIKI -->
+      <div class="sim-stage-card">
+        <div class="sim-stage-top">
+          <div id="simStatusPill" class="sim-status-pill">
+            <span class="sim-dot"></span>
+            <span id="simStatusText">Gotowy · Klapka zamknięta · Podgląd na żywo</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--ink-muted)">
+            💡 Kliknij klapkę na rysunku, aby ją otworzyć lub zamknąć
+          </div>
+        </div>
+
+        <div class="canvas-box">
+          <canvas id="simCanvas" width="760" height="410" aria-label="Animowany przekrój czujnika wilgotności zbóż"></canvas>
+        </div>
+
+        <div class="sim-note-bar">
+          <span>🎨 <strong>Uwaga:</strong> na żywo to światło jest <strong>niewidzialne dla oka</strong> (to podczerwień, jak w pilocie do telewizora). Tutaj pokolorowaliśmy je, żeby było widać, co się dzieje.</span>
+          <span id="activeBeamLabel" style="font-weight:700;color:var(--ir-980)">Aktywna: 980 nm (szuka wody)</span>
+        </div>
+
+        <!-- Ekranik i 4 słupki -->
+        <div class="readout-row">
+          <div class="meter-screen" aria-live="polite">
+            <div class="meter-screen-hdr">
+              <span id="scrGrain">PSZENICA / ZBOŻA</span>
+              <span id="scrTemp">20 °C</span>
+            </div>
+            <div id="scrValue" class="meter-big ok">13,5%</div>
+            <div><span id="scrVerdict" class="meter-verdict ok">✓ Suche — bezpieczne do silosu</span></div>
+            <div class="meter-sub">
+              <span id="scrInsert">Wkładka: 18 mm</span>
+              <span id="scrAcc">Dokładność: ok. ±0,8%</span>
+            </div>
+          </div>
+
+          <div class="bars-box">
+            <div class="bars-title">
+              <span>Ile światła przeszło do „oka”?</span>
+              <span style="font-weight:500;font-size:11.5px;color:var(--ink-muted)">kliknij, by podejrzeć</span>
+            </div>
+            <div class="bar-row" data-lamp="0">
+              <div class="bar-lbl"><span class="bar-swatch" style="background:var(--ir-880)"></span>880 nm <small style="font-weight:400;color:var(--ink-muted)">tło</small></div>
+              <div class="bar-track"><div id="bar0" class="bar-fill" style="background:var(--ir-880);width:70%"></div></div>
+              <div id="pct0" class="bar-pct">70%</div>
+            </div>
+            <div class="bar-row" data-lamp="1">
+              <div class="bar-lbl"><span class="bar-swatch" style="background:var(--ir-940)"></span>940 nm <small style="font-weight:400;color:var(--ink-muted)">pomoc</small></div>
+              <div class="bar-track"><div id="bar1" class="bar-fill" style="background:var(--ir-940);width:54%"></div></div>
+              <div id="pct1" class="bar-pct">54%</div>
+            </div>
+            <div class="bar-row selected" data-lamp="2">
+              <div class="bar-lbl"><span class="bar-swatch" style="background:var(--ir-980)"></span>980 nm <small style="font-weight:700;color:var(--ir-980)">WODA</small></div>
+              <div class="bar-track"><div id="bar2" class="bar-fill" style="background:var(--ir-980);width:32%"></div></div>
+              <div id="pct2" class="bar-pct">32%</div>
+            </div>
+            <div class="bar-row" data-lamp="3">
+              <div class="bar-lbl"><span class="bar-swatch" style="background:var(--ir-1050)"></span>1050 nm <small style="font-weight:400;color:var(--ink-muted)">tło 2</small></div>
+              <div class="bar-track"><div id="bar3" class="bar-fill" style="background:var(--ir-1050);width:56%"></div></div>
+              <div id="pct3" class="bar-pct">56%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PRAWA: PANEL STEROWANIA -->
+      <div class="sim-panel">
+        <div>
+          <div class="ctrl-group-lbl">1. Wybierz co wsypujesz do kubka</div>
+          <div class="grain-grid" id="grainGrid">
+            <button class="grain-btn active" data-grain="wheat">
+              <span class="grain-ico">🌾</span>
+              <span><span class="grain-name">Pszenica / zboża</span><span class="grain-meta">wkładka 18 mm</span></span>
+            </button>
+            <button class="grain-btn" data-grain="corn">
+              <span class="grain-ico">🌽</span>
+              <span><span class="grain-name">Mokra kukurydza</span><span class="grain-meta">wkładka 28 mm</span></span>
+            </button>
+            <button class="grain-btn" data-grain="rapeseed">
+              <span class="grain-ico">⚫</span>
+              <span><span class="grain-name">Rzepak</span><span class="grain-meta">wkładka 6–7 mm</span></span>
+            </button>
+            <button class="grain-btn" data-grain="zero">
+              <span class="grain-ico">⚪</span>
+              <span><span class="grain-name">Biały krążek</span><span class="grain-meta">zerowanie (4 mm)</span></span>
+            </button>
+          </div>
+        </div>
+
+        <div id="moistureCtrlWrap">
+          <div class="ctrl-group-lbl">
+            <span>2. Ile wody ma ziarno?</span>
+            <span class="ctrl-val-tag" id="moistTag">13,5%</span>
+          </div>
+          <input type="range" id="moistSlider" class="water-slider" min="8" max="26" step="0.5" value="13.5" aria-label="Wilgotność ziarna w procentach">
+          <div class="preset-row" id="presetRow">
+            <button class="chip-btn" data-preset="dry">☀️ Suche (silos)</button>
+            <button class="chip-btn" data-preset="border">⚠️ Na granicy</button>
+            <button class="chip-btn" data-preset="wet">🌧️ Mokre z pola</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="ctrl-group-lbl">
+            <span>3. Temperatura ziarna</span>
+            <span class="ctrl-val-tag" id="tempTag">20 °C</span>
+          </div>
+          <input type="range" id="tempSlider" min="0" max="40" step="1" value="20" aria-label="Temperatura ziarna w stopniach Celsjusza">
+        </div>
+
+        <div>
+          <div class="ctrl-group-lbl">4. Którą lampkę podglądasz?</div>
+          <div class="lamp-picker" id="lampPicker">
+            <button class="lamp-btn" data-lamp="0">880 nm<span>tło</span></button>
+            <button class="lamp-btn" data-lamp="1">940 nm<span>pomoc</span></button>
+            <button class="lamp-btn active" data-lamp="2" style="background:var(--ir-980)">980 nm<span>WODA ★</span></button>
+            <button class="lamp-btn" data-lamp="3">1050 nm<span>tło 2</span></button>
+          </div>
+        </div>
+
+        <div class="toggle-list">
+          <label class="toggle-item">
+            <span>
+              💧 Pokaż wodę w ziarnach
+              <small>Niebieskie kropelki pokazują, gdzie znika światło</small>
+            </span>
+            <input type="checkbox" id="chkWater" checked>
+          </label>
+          <label class="toggle-item">
+            <span>
+              🌫️ Test: zakurzone / ciemne ziarno
+              <small>Sprawdź, czy kurz oszuka wynik!</small>
+            </span>
+            <input type="checkbox" id="chkDust">
+          </label>
+          <label class="toggle-item">
+            <span>
+              🌡️ Korekta temperatury włączona
+              <small>Wyłącz, żeby zobaczyć błąd przy zimnym/ciepłym ziarnie</small>
+            </span>
+            <input type="checkbox" id="chkTempComp" checked>
+          </label>
+        </div>
+
+        <div class="sim-actions">
+          <button class="btn btn-primary" id="btnMeasure">▶ Zrób pełny pomiar</button>
+          <button class="btn btn-secondary" id="btnLid">🔓 Otwórz klapkę</button>
+        </div>
+
+        <div class="insight-box" id="insightBox">
+          <strong>Co teraz widzisz:</strong> Lampka <strong>980 nm</strong> wpada w ziarna pszenicy.
+          Przy 13,5% wody tylko część cząsteczek światła zostaje pochłonięta — reszta dociera do „oka” po prawej stronie.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JAK TO DZIAŁA (BEZ ŻARGONU) -->
+<section class="alt" id="jak-dziala">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Wyjaśnienie po ludzku</div>
+      <h2>Jak światło może zmierzyć wodę w środku ziarna?</h2>
+      <p>
+        Nie musisz znać fizyki ani elektroniki. Wystarczy wyobrazić sobie <strong>zwykłą latarkę</strong>
+        i <strong>szklankę herbaty</strong>.
+      </p>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:28px">
+      <div class="card">
+        <div style="font-size:32px;margin-bottom:10px">🔦</div>
+        <h3 style="font-size:18px;margin-bottom:6px">1. Jak mocna jest herbata?</h3>
+        <p style="font-size:14.5px;color:var(--ink-soft)">
+          Gdy poświecisz latarką przez słabą herbatę, z drugiej strony wyjdzie dużo światła.
+          Przez bardzo mocną — dużo mniej. Dokładnie tak samo działa woda w ziarnie,
+          tylko dla <strong>niewidzialnego światła podczerwonego</strong> (jak w pilocie od TV).
+        </p>
+      </div>
+      <div class="card">
+        <div style="font-size:32px;margin-bottom:10px">🎯</div>
+        <h3 style="font-size:18px;margin-bottom:6px">2. Jedna lampka „widzi” wodę</h3>
+        <p style="font-size:14.5px;color:var(--ink-soft)">
+          Woda ma swój „ulubiony kolor” podczerwieni — okolice <strong>970–980 nm</strong>.
+          To światło połyka prawie <strong>3 razy mocniej</strong> niż sąsiednie kolory i
+          <strong>8 razy mocniej</strong> niż 880 nm. Im bardziej mokre ziarno, tym ciemniej na tej lampce.
+        </p>
+      </div>
+      <div class="card">
+        <div style="font-size:32px;margin-bottom:10px">⚖️</div>
+        <h3 style="font-size:18px;margin-bottom:6px">3. Pozostałe pilnują, by kurz nie oszukał</h3>
+        <p style="font-size:14.5px;color:var(--ink-soft)">
+          Gdyby była tylko jedna lampka, ciemniejsze lub zakurzone ziarno wyglądałoby na mokre.
+          Dlatego urządzenie świeci <strong>4 lampkami po kolei</strong> i porównuje:
+          <em>„ile zniknęło przez samą wodę, a ile przez kurz i kolor łuski?”</em>
+        </p>
+      </div>
+    </div>
+
+    <!-- 4 lampki -->
+    <div class="grid-4" style="margin-bottom:28px">
+      <div class="lamp-card">
+        <span class="lamp-tag" style="background:var(--ir-880)">880 nm</span>
+        <h3>Lampka tła (lewa)</h3>
+        <p>Woda prawie jej nie rusza. Sprawdza, jak gęsto nasypano ziarno i czy jest zakurzone.</p>
+        <div class="lamp-meter">
+          Pochłanianie przez wodę: <strong>bardzo małe</strong>
+          <div class="lamp-meter-bar"><div style="width:13%;height:100%;background:var(--ir-880)"></div></div>
+        </div>
+      </div>
+
+      <div class="lamp-card">
+        <span class="lamp-tag" style="background:var(--ir-940)">940 nm</span>
+        <h3>Lampka pomocnicza</h3>
+        <p>To taka sama dioda jak w pilocie do telewizora. Pomaga odróżnić wodę od tłuszczu (ważne w rzepaku!).</p>
+        <div class="lamp-meter">
+          Pochłanianie przez wodę: <strong>średnie</strong>
+          <div class="lamp-meter-bar"><div style="width:37%;height:100%;background:var(--ir-940)"></div></div>
+        </div>
+      </div>
+
+      <div class="lamp-card star">
+        <span class="lamp-tag" style="background:var(--ir-980)">980 nm ★ GŁÓWNA</span>
+        <h3>Łowca wody</h3>
+        <p>Najważniejsza część całego urządzenia. Trafia dokładnie w „górkę” pochłaniania wody w ziarnie.</p>
+        <div class="lamp-meter">
+          Pochłanianie przez wodę: <strong style="color:var(--ir-980)">BARDZO DUŻE</strong>
+          <div class="lamp-meter-bar"><div style="width:100%;height:100%;background:var(--ir-980)"></div></div>
+        </div>
+      </div>
+
+      <div class="lamp-card">
+        <span class="lamp-tag" style="background:var(--ir-1050)">1050 nm</span>
+        <h3>Lampka tła (prawa)</h3>
+        <p>Drugi punkt odniesienia z drugiej strony „górki”. Dzięki niej wynik jest stabilny dla różnych odmian.</p>
+        <div class="lamp-meter">
+          Pochłanianie przez wodę: <strong>średnie / małe</strong>
+          <div class="lamp-meter-bar"><div style="width:35%;height:100%;background:var(--ir-1050)"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Czytelny wykres prawdziwych danych absorpcji wody (Deng 2012) -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:14px">
+        <div>
+          <h3 style="font-size:19px;margin-bottom:4px">Dlaczego zwykłe tanie diody z pilota (940 nm) nie wystarczą?</h3>
+          <p style="font-size:14px;color:var(--ink-soft)">Prawdziwy wykres tego, jak mocno woda „połyka” różne kolory podczerwieni (wg pomiarów laboratoryjnych):</p>
+        </div>
+        <span style="font-size:12px;color:var(--ink-muted);background:#f6f1e6;padding:4px 10px;border-radius:999px">Im wyższa górka = tym lepiej widać wodę</span>
+      </div>
+      <svg viewBox="0 0 820 225" width="100%" role="img" aria-label="Wykres pochłaniania światła podczerwonego przez wodę ze szczytem przy 970-980 nm">
+        <defs>
+          <linearGradient id="waterCurve" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#196da8" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#196da8" stop-opacity="0.03"/>
+          </linearGradient>
+        </defs>
+        <!-- Siatka -->
+        <g stroke="#e8e0cf" stroke-width="1">
+          <line x1="70" y1="36" x2="780" y2="36"/>
+          <line x1="70" y1="80" x2="780" y2="80"/>
+          <line x1="70" y1="124" x2="780" y2="124"/>
+          <line x1="70" y1="168" x2="780" y2="168"/>
+        </g>
+        <!-- Osie -->
+        <line x1="70" y1="168" x2="780" y2="168" stroke="#8a7e68" stroke-width="1.5"/>
+        <text x="20" y="106" transform="rotate(-90 20 106)" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5e6d65" font-family="system-ui, sans-serif">Jak mocno woda chłonie</text>
+        <text x="62" y="40" text-anchor="end" font-size="10.5" fill="#7a857f" font-family="system-ui">dużo</text>
+        <text x="62" y="106" text-anchor="end" font-size="10.5" fill="#7a857f" font-family="system-ui">średnio</text>
+        <text x="62" y="170" text-anchor="end" font-size="10.5" fill="#7a857f" font-family="system-ui">mało</text>
+
+        <!-- Wypełnienie i krzywa (x: 860nm=70 .. 1080nm=780; skala 3.227 px/nm; y: 0=168, 50=28 -> 2.8 px na jednostkę) -->
+        <!-- Punkty: 860:4.5(155), 880:5.5(153), 900:6.19(151), 920:10(140), 940:17.4(119), 960:37(64), 970:46.57(38), 975:47.23(36), 980:47.12(36), 995:40(56), 1015:28(90), 1035:20(112), 1050:16.75(121), 1075:14(129) -->
+        <path d="M 70,155 C 120,154 160,152 199,151 C 250,149 285,137 328,119 C 365,103 385,78 405,54 C 417,40 425,36 441,35 C 457,35 468,38 485,48 C 520,69 565,98 635,114 C 660,119 670,121 683,121 L 764,129 L 764,168 L 70,168 Z" fill="url(#waterCurve)"/>
+        <path d="M 70,155 C 120,154 160,152 199,151 C 250,149 285,137 328,119 C 365,103 385,78 405,54 C 417,40 425,36 441,35 C 457,35 468,38 485,48 C 520,69 565,98 635,114 C 660,119 670,121 683,121 L 764,129" fill="none" stroke="#196da8" stroke-width="3.2"/>
+
+        <!-- Zaznaczone 4 lampki -->
+        <!-- 880 nm -> x = 70 + 20*3.227 = 134.5, y = 153 -->
+        <line x1="135" y1="153" x2="135" y2="168" stroke="#d97706" stroke-width="2" stroke-dasharray="3,2"/>
+        <circle cx="135" cy="153" r="7" fill="#d97706" stroke="#fff" stroke-width="2"/>
+        <text x="135" y="138" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b45309" font-family="system-ui">880 nm (tło)</text>
+
+        <!-- 940 nm -> x = 70 + 80*3.227 = 328, y = 119 -->
+        <line x1="328" y1="119" x2="328" y2="168" stroke="#e05232" stroke-width="2" stroke-dasharray="3,2"/>
+        <circle cx="328" cy="119" r="7" fill="#e05232" stroke="#fff" stroke-width="2"/>
+        <text x="328" y="102" text-anchor="middle" font-size="11.5" font-weight="800" fill="#c2410c" font-family="system-ui">940 nm (pilot TV)</text>
+
+        <!-- Strefa 970-980 nm -> 425..457 -->
+        <rect x="421" y="24" width="42" height="144" rx="6" fill="rgba(200, 30, 74, 0.11)"/>
+        <line x1="457" y1="36" x2="457" y2="168" stroke="#c81e4a" stroke-width="2.4" stroke-dasharray="3,2"/>
+        <circle cx="425" cy="38" r="5.5" fill="#e11d48" opacity="0.65" stroke="#fff" stroke-width="1.5"/>
+        <circle cx="457" cy="36" r="8.5" fill="#c81e4a" stroke="#fff" stroke-width="2.4"/>
+        <rect x="470" y="17" width="188" height="38" rx="8" fill="#c81e4a"/>
+        <text x="564" y="34" text-anchor="middle" font-size="11.5" font-weight="800" fill="#fff" font-family="system-ui">★ SZCZYT WODY: 970–980 nm</text>
+        <text x="564" y="48" text-anchor="middle" font-size="10" fill="#ffe1e8" font-family="system-ui">970 i 980 nm widzą wodę niemal identycznie!</text>
+
+        <!-- 1050 nm -> x = 70 + 190*3.227 = 683, y = 121 -->
+        <line x1="683" y1="121" x2="683" y2="168" stroke="#7c3aed" stroke-width="2" stroke-dasharray="3,2"/>
+        <circle cx="683" cy="121" r="7" fill="#7c3aed" stroke="#fff" stroke-width="2"/>
+        <text x="683" y="104" text-anchor="middle" font-size="11.5" font-weight="800" fill="#6d28d9" font-family="system-ui">1050 nm (tło 2)</text>
+
+        <!-- Etykiety osi X -->
+        <g font-size="11" fill="#6c7a72" font-family="system-ui" text-anchor="middle">
+          <text x="135" y="186">880 nm</text>
+          <text x="263" y="186">920 nm</text>
+          <text x="328" y="186">940 nm</text>
+          <text x="441" y="186" font-weight="800" fill="#c81e4a">970–980 nm</text>
+          <text x="554" y="186">1010 nm</text>
+          <text x="683" y="186">1050 nm</text>
+        </g>
+        <text x="425" y="210" text-anchor="middle" font-size="11" fill="#7a857f" font-family="system-ui">
+          „nm” (nanometr) to po prostu numer koloru niewidzialnego światła podczerwonego · Źródło: Deng i in. 2012 (αw: 900=6,2 · 940=17,4 · 970=46,6 · 980=47,1 · 1050=16,8 m⁻¹)
+        </text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- OBSŁUGA W 4 KROKACH -->
+<section id="obsluga">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Codzienne używanie</div>
+      <h2>Obsługa jest prosta — 4 kroki i gotowe</h2>
+      <p>Pomiar nie niszczy ziarna. Po sprawdzeniu po prostu wsypujesz je z powrotem do worka albo przyczepy.</p>
+    </div>
+
+    <div class="grid-4">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div style="font-size:40px">🌾</div>
+        <h3>Wsyp garść ziarna</h3>
+        <p>Włóż odpowiednią wkładkę (do zbóż, kukurydzy lub rzepaku) i nasyp ziarna do pełna, jak do małej szklanki.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div style="font-size:40px">🔒</div>
+        <h3>Zamknij klapkę</h3>
+        <p>Klapka odcina światło dzienne z zewnątrz i odblokowuje wyłącznik bezpieczeństwa. Światło zostaje w środku.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div style="font-size:40px">⏱️</div>
+        <h3>Kliknij „Mierz”</h3>
+        <p>W ok. 2 sekundy urządzenie błyska 4 lampkami, sprawdza temperaturę ziarna i samo przelicza wynik.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div style="font-size:40px">📊</div>
+        <h3>Odczytaj wynik</h3>
+        <p>Widzisz np. <strong>14,1%</strong> i prosty komunikat (suche / dosusz). Dla pewności powtórz 2 razy na świeżej garści.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- JAKIE ZIARNA I WKŁADKI -->
+<section class="alt" id="ziarna">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Zastosowanie</div>
+      <h2>Jedno urządzenie — trzy grupy upraw</h2>
+      <p>
+        Rzepak jest drobny i bardzo ciemny, a kukurydza duża i jasna. Dlatego w środku kubka
+        zmieniasz prostą, wydrukowaną na drukarce 3D <strong>wkładkę ustalającą grubość warstwy ziarna</strong>.
+      </p>
+    </div>
+
+    <div class="grid-3">
+      <!-- Zboża -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:30px">🌾</span>
+          <span style="background:var(--wheat-light);color:var(--wheat-dark);font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px">Wkładka 18 mm</span>
+        </div>
+        <h3 style="font-size:19px;margin-bottom:4px">Zboża podstawowe</h3>
+        <p style="font-size:13.5px;color:var(--ink-muted);margin-bottom:10px">Pszenica, jęczmień, żyto, pszenżyto, owies</p>
+        <div class="scale-bar">
+          <div style="width:45%;background:var(--ok)">do 14% OK</div>
+          <div style="width:20%;background:var(--warn)">14–15,5%</div>
+          <div style="width:35%;background:var(--bad)">powyżej 15,5%</div>
+        </div>
+        <p style="font-size:13.5px;color:var(--ink-soft);margin-top:10px">
+          Typowy próg bezpiecznego magazynowania to ok. <strong>14,0–14,5%</strong>.
+          Powyżej 15,5% ziarno zaczyna się grzać i grozi pleśnią.
+        </p>
+        <button class="chip-btn" style="margin-top:12px" onclick="jumpToGrain('wheat', 14.5)">▶ Pokaż w symulacji</button>
+      </div>
+
+      <!-- Kukurydza -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:30px">🌽</span>
+          <span style="background:var(--wheat-light);color:var(--wheat-dark);font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px">Wkładka 26–30 mm</span>
+        </div>
+        <h3 style="font-size:19px;margin-bottom:4px">Kukurydza (też mokra!)</h3>
+        <p style="font-size:13.5px;color:var(--ink-muted);margin-bottom:10px">Zarówno sucha po suszarni, jak i 25–35% z pola</p>
+        <div class="scale-bar">
+          <div style="width:32%;background:var(--ok)">≤14% OK</div>
+          <div style="width:18%;background:var(--warn)">14–18%</div>
+          <div style="width:50%;background:var(--bad)">mokra 18–35%</div>
+        </div>
+        <p style="font-size:13.5px;color:var(--ink-soft);margin-top:10px">
+          Zwykłe tanie mierniki często „głupieją” na mokrej kukurydzy prosto z kombajnu.
+          Szersza wkładka <strong>28 mm</strong> mieści duże ziarna bez pustych dziur.
+        </p>
+        <button class="chip-btn" style="margin-top:12px" onclick="jumpToGrain('corn', 28)">▶ Pokaż w symulacji</button>
+      </div>
+
+      <!-- Rzepak -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span style="font-size:30px">⚫</span>
+          <span style="background:var(--wheat-light);color:var(--wheat-dark);font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px">Wkładka 6–7 mm</span>
+        </div>
+        <h3 style="font-size:19px;margin-bottom:4px">Rzepak</h3>
+        <p style="font-size:13.5px;color:var(--ink-muted);margin-bottom:10px">Drobne, ciemne i oleiste nasiona</p>
+        <div class="scale-bar">
+          <div style="width:42%;background:var(--ok)">do 9% OK</div>
+          <div style="width:18%;background:var(--warn)">9–10,5%</div>
+          <div style="width:40%;background:var(--bad)">&gt;10,5% mokry</div>
+        </div>
+        <p style="font-size:13.5px;color:var(--ink-soft);margin-top:10px">
+          Przez grubą warstwę rzepaku światło by nie przeszło — dlatego wąska wkładka
+          <strong>6–7 mm</strong>. Do magazynowania rzepak musi być suchszy (ok. <strong>7–9%</strong>).
+        </p>
+        <button class="chip-btn" style="margin-top:12px" onclick="jumpToGrain('rapeseed', 9.0)">▶ Pokaż w symulacji</button>
+      </div>
+    </div>
+
+    <!-- Kalibracja w piekarniku + mini kalkulator -->
+    <div class="card" style="margin-top:24px">
+      <div class="grid-2" style="align-items:center">
+        <div>
+          <span class="pill" style="background:var(--wheat-light);color:var(--wheat-dark);margin-bottom:10px">🔥 Ważne: jednorazowe „nauczenie” czujnika</span>
+          <h3 style="font-size:21px;margin-bottom:8px">Skąd urządzenie wie, że to akurat 14%, a nie 17%?</h3>
+          <p style="font-size:14.5px;color:var(--ink-soft);margin-bottom:8px">
+            Po złożeniu kubka robisz <strong>raz</strong> prosty test na 5–8 próbkach swojego ziarna
+            (albo mierzysz te same próbki na wagosuszarce w skupie):
+          </p>
+          <p style="font-size:14px;color:var(--ink-soft)">
+            1. Ważysz próbkę na wadze kuchennej (dokładnej do 0,1 g).<br>
+            2. Suszysz w piekarniku <em>(zboża: 130 °C / 2 h · kukurydza: 130 °C / 4 h · rzepak: 105 °C / 5 h)</em>.<br>
+            3. Ważysz ponownie — ubytek wagi to dokładnie woda, która wyparowała!
+          </p>
+        </div>
+        <div style="background:var(--card-soft);border:1px solid var(--border);border-radius:14px;padding:18px">
+          <div style="font-weight:800;font-size:14.5px;margin-bottom:4px">🧮 Mini-kalkulator suszenia w piekarniku</div>
+          <div style="font-size:12.5px;color:var(--ink-muted)">Wpisz wagę próbki przed i po suszeniu (bez wagi tacki):</div>
+          <div class="oven-calc">
+            <div class="field">
+              <label for="wWet">Przed suszeniem (g)</label>
+              <input type="number" id="wWet" value="100" min="1" step="0.1">
+            </div>
+            <div class="field">
+              <label for="wDry">Po suszeniu (g)</label>
+              <input type="number" id="wDry" value="85.8" min="0.1" step="0.1">
+            </div>
+            <div class="oven-result">
+              <strong id="ovenOut">14,2%</strong>
+              <span>prawdziwa wilgotność</span>
+            </div>
+          </div>
+          <div id="ovenNote" style="font-size:12px;color:var(--ink-muted);margin-top:8px">
+            Wyparowało <strong>14,2 g</strong> wody ze 100 g próbki.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KOSZTY I PORÓWNANIE Z ZAGRANICĄ -->
+<section id="koszty">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-kicker">Pieniądze bez niespodzianek · Grudzień 2026</div>
+      <h2>Ile to naprawdę kosztuje? (z wysyłkami, VAT i cłem)</h2>
+      <p>
+        Sprawdziliśmy polskie sklepy, Niemcy, Czechy, USA i Chiny. Kliknij wybrany wariant
+        i odznacz rzeczy, które już masz w domu — cena przeliczy się od razu.
+      </p>
+    </div>
+
+    <!-- 3 warianty do wyboru -->
+    <div class="opt-cards" id="optCards">
+      <button class="opt-card active" data-opt="pl_laser">
+        <span class="opt-badge best">★ Polecany · Najlepszy stosunek cena/jakość</span>
+        <div style="font-size:16.5px;font-weight:800">Opcja 1: 100% Polska</div>
+        <div class="opt-price" id="optPrice1">~375 zł</div>
+        <p>
+          Markowa niemiecka dioda laserowa <strong>980 nm</strong> z polskiego TME + 1050 nm z Allegro.
+          <strong>Zero cła</strong>, dostawa w 24 h, pewna długość fali. Wymaga zamkniętej klapki z wyłącznikiem.
+        </p>
+      </button>
+
+      <button class="opt-card" data-opt="thorlabs">
+        <span class="opt-badge safe">Bez lasera · Magazyn w UE</span>
+        <div style="font-size:16.5px;font-weight:800">Opcja 2: Polska + Niemcy</div>
+        <div class="opt-price" id="optPrice2">~510 zł</div>
+        <p>
+          Zamiast lasera — 2 laboratoryjne diody LED <strong>970 nm</strong> (Thorlabs z magazynu w Niemczech).
+          <strong>Zero cła</strong>, ale sama zagraniczna wysyłka to ok. 105–137 zł.
+          <small style="display:block;margin-top:3px;color:var(--ink-muted)">(Z 3 diodami LED: ok. 555–590 zł)</small>
+        </p>
+      </button>
+
+      <button class="opt-card" data-opt="cn_one">
+        <span class="opt-badge risk">Bez lasera · Ryzyko</span>
+        <div style="font-size:16.5px;font-weight:800">Opcja 3: PL + 1 dioda z Chin</div>
+        <div class="opt-price" id="optPrice3">~370 zł</div>
+        <p>
+          Reszta z Polski + 1 chińska dioda LED <strong>970/980 nm</strong> (opłata celna 5 € tylko raz).
+          <strong>Uwaga:</strong> 3 tyg. czekania i bez sprzętu laboratoryjnego nie sprawdzisz, czy to nie zwykłe 940 nm!
+        </p>
+      </button>
+    </div>
+
+    <!-- Szczegóły wybranego wariantu + checkboxy "już mam" -->
+    <div class="grid-2" style="align-items:start">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+          <h3 style="font-size:19px" id="bdTitle">Podział kosztów — Opcja 1 (100% Polska)</h3>
+          <span style="font-size:26px;font-weight:800;color:var(--forest);font-variant-numeric:tabular-nums" id="bdTotalTop">375 zł</span>
+        </div>
+
+        <div class="cost-breakdown-bar" id="bdBar" aria-label="Proporcje kosztów"></div>
+        <div class="legend-row">
+          <span><i class="legend-dot" style="background:var(--ir-980)"></i>4 lampki (serce pomiaru)</span>
+          <span><i class="legend-dot" style="background:var(--forest)"></i>Elektronika + wysyłka TME</span>
+          <span><i class="legend-dot" style="background:var(--water)"></i>„Mózg” + temp.</span>
+          <span><i class="legend-dot" style="background:var(--wheat)"></i>Kubek, szybki, dodatki</span>
+        </div>
+
+        <div style="overflow-x:auto">
+          <table class="cost-table" id="costTable">
+            <thead>
+              <tr>
+                <th>Co kupujesz (po ludzku)</th>
+                <th>Skąd</th>
+                <th class="num">Koszt brutto</th>
+              </tr>
+            </thead>
+            <tbody id="costTbody"></tbody>
+          </table>
+        </div>
+        <p style="font-size:12px;color:var(--ink-muted);margin-top:10px" id="bdFootnote">
+          Ceny brutto (z 23% VAT) sprawdzone w grudniu 2026 przy kursach NBP z 4.12.2026 (1 EUR = 4,45 zł, 1 USD = 4,12 zł).
+          Przy słabszej diodzie 25 mW w TME (LCU982561A) cena spada jeszcze o ok. 7–8 zł.
+        </p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="card">
+          <h3 style="font-size:18px;margin-bottom:6px">🧰 Zaznacz, co już masz w domu</h3>
+          <p style="font-size:13.5px;color:var(--ink-muted);margin-bottom:12px">Jeśli nie musisz tego kupować, od razu obniży się końcowy rachunek:</p>
+          <div class="toggle-list">
+            <label class="toggle-item">
+              <span>🔌 Ładowarka USB 5V z kablem <small>zwykła od telefonu (−20 zł)</small></span>
+              <input type="checkbox" id="ownPsu">
+            </label>
+            <label class="toggle-item">
+              <span>🧴 Alkohol IPA do mycia szybek <small>izopropanol do elektroniki (−14 zł)</small></span>
+              <input type="checkbox" id="ownIpa">
+            </label>
+            <label class="toggle-item">
+              <span>🖨️ Filament / wydruk 3D u znajomego <small>czarny matowy plastik na kubek (−25 zł)</small></span>
+              <input type="checkbox" id="ownFil">
+            </label>
+            <label class="toggle-item">
+              <span>📦 Mam Allegro Smart! <small>darmowa dostawa „mózgu” i czujnika (−6 zł)</small></span>
+              <input type="checkbox" id="ownSmart">
+            </label>
+          </div>
+          <div id="thorlabsExtraWrap" style="display:none;margin-top:10px">
+            <label class="toggle-item" style="border-color:var(--water);background:var(--water-light)">
+              <span>💡 Dodaj 3. diodę LED 970 nm <small>więcej światła dla bardzo mokrej kukurydzy (+45 zł)</small></span>
+              <input type="checkbox" id="chkLed3">
+            </label>
+          </div>
+        </div>
+
+        <!-- Gotowe mierniki ze sklepu -->
+        <div class="card">
+          <h3 style="font-size:18px;margin-bottom:12px">🛒 Nasz czujnik vs gotowy ze sklepu</h3>
+          <div class="cmp-row">
+            <div class="cmp-lbl">Tani z Allegro (AR991)<small>słaba powtarzalność</small></div>
+            <div class="cmp-track"><div class="cmp-fill" style="width:7%;background:#9ca3af"></div></div>
+            <div class="cmp-val">79–137 zł</div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-lbl" style="color:var(--forest)">★ Nasz czujnik (DIY)<small>światło, bez mielenia</small></div>
+            <div class="cmp-track"><div class="cmp-fill" id="diyCmpBar" style="width:20%;background:var(--forest)">~400 zł</div></div>
+            <div class="cmp-val" style="color:var(--forest)" id="diyCmpVal">~390–400 zł</div>
+          </div>
+          <div class="cmp-row">
+            <div class="cmp-lbl">Wile 55 (markowy)<small>gotowy, bez kalibracji</small></div>
+            <div class="cmp-track"><div class="cmp-fill" style="width:60%;background:var(--wheat)">3× droższy</div></div>
+            <div class="cmp-val">1 136–1 250 zł</div>
+          </div>
+          <div class="cmp-row" style="margin-bottom:0">
+            <div class="cmp-lbl">Dramiński (profi)<small>klasa skupowa</small></div>
+            <div class="cmp-track"><div class="cmp-fill" style="width:100%;background:#4b5563">3,5–5× droższy</div></div>
+            <div class="cmp-val">1 380–2 089 zł</div>
+          </div>
+          <div style="font-size:12.5px;color:var(--ink-soft);margin-top:12px;padding-top:10px;border-top:1px solid var(--border)">
+            <strong>Uczciwie:</strong> jeśli potrzebujesz urzędowego wydruku do sporu ze skupem albo nie chcesz poświęcić weekendu na złożenie i kalibrację — wybierz gotowy Wile lub Dramiński. Jeśli chcesz <strong>zaoszczędzić 750–1 600 zł</strong> i mieć rzetelny pomiar na własne potrzeby — ten projekt wygrywa.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dlaczego z zagranicy wychodzi DROŻEJ? -->
+    <div class="card" style="margin-top:26px">
+      <h3 style="font-size:21px;margin-bottom:6px">🌍 Czy z Chin albo Niemiec nie byłoby taniej? Sprawdziliśmy: NIE!</h3>
+      <p style="font-size:14.5px;color:var(--ink-soft);margin-bottom:18px">
+        Poniżej porównanie <strong>całkowitego kosztu</strong> całego czujnika po doliczeniu wysyłki, VAT 23% i obowiązkowych opłat granicznych z 2026 roku:
+      </p>
+
+      <div class="cmp-row">
+        <div class="cmp-lbl" style="color:var(--forest)">🇵🇱 Polska (TME + Allegro)<small>bez cła · dostawa 24 h</small></div>
+        <div class="cmp-track"><div class="cmp-fill" style="width:49%;background:var(--forest)">NAJTANIEJ I NAJSZYBCIEJ</div></div>
+        <div class="cmp-val" style="color:var(--forest)">~390–400 zł</div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-lbl">🇩🇪🇨🇿 Sklepy z UE (DE/CZ)<small>droga wysyłka 22–44 zł, brak 980 nm</small></div>
+        <div class="cmp-track"><div class="cmp-fill" style="width:62%;background:#6b7f73">+30 do +160 zł</div></div>
+        <div class="cmp-val">~430–560 zł</div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-lbl">🇨🇳 AliExpress (całość)<small>cło 3 € + 2 € od każdej pozycji!</small></div>
+        <div class="cmp-track"><div class="cmp-fill" style="width:64%;background:#c26a3d">+50 do +110 zł+</div></div>
+        <div class="cmp-val">~450–510+ zł</div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-lbl">🇨🇳 LCSC (hurtownia CN)<small>brak 970/980/1050 + opłaty celne</small></div>
+        <div class="cmp-track"><div class="cmp-fill" style="width:70%;background:#b94a3e">+90 do +160 zł+</div></div>
+        <div class="cmp-val">~490–560+ zł</div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-lbl">🇵🇱+🇩🇪 PL + Thorlabs DE<small>2× LED 970 nm, zero cła, bez lasera</small></div>
+        <div class="cmp-track"><div class="cmp-fill" style="width:71%;background:var(--water)">pewna opcja bez lasera</div></div>
+        <div class="cmp-val">~535–580 zł</div>
+      </div>
+      <div class="cmp-row" style="margin-bottom:0">
+        <div class="cmp-lbl">🇺🇸 DigiKey / Mouser (USA)<small>drogie diody 58–325 zł/szt.</small></div>
+        <div class="cmp-track"><div class="cmp-fill" style="width:94%;background:#64748b">+180 do +400 zł+</div></div>
+        <div class="cmp-val">~580–800+ zł</div>
+      </div>
+
+      <!-- Interaktywny kalkulator nowych opłat UE 2026 -->
+      <div class="duty-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+          <div>
+            <strong style="font-size:16px;color:#7a2117">📦 Kalkulator nowych opłat za paczki z Chin (obowiązują od jesieni 2026)</strong>
+            <p style="font-size:13.5px;color:#5f352d;margin-top:2px">
+              Od <strong>1 lipca 2026</strong> UE pobiera <strong>3 € cła</strong>, a od <strong>1 listopada 2026</strong> dodatkowe <strong>2 € opłaty manipulacyjnej</strong> —
+              <strong>za każdą różną kategorię towaru w paczce</strong> (nie za całą paczkę!). Z 23% VAT to <strong>27,36 zł za jedną pozycję</strong> i tej opłaty nie odzyskasz nawet przy zwrocie.
+            </p>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <div class="ctrl-group-lbl" style="color:#6d2a20">
+            <span>Przesuń: ile różnych części włożysz do koszyka z Chin?</span>
+            <span class="ctrl-val-tag" style="background:#fce2df;color:#991b1b" id="dutyLinesTag">7 różnych pozycji</span>
+          </div>
+          <input type="range" id="dutySlider" min="1" max="12" step="1" value="7" aria-label="Liczba różnych pozycji w paczce spoza UE">
+        </div>
+        <div class="duty-nums">
+          <div class="duty-mini">
+            <strong id="dutyNet">155,72 zł</strong>
+            <span>same opłaty (3 € + 2 €) netto</span>
+          </div>
+          <div class="duty-mini">
+            <strong id="dutyGross">191,53 zł</strong>
+            <span><strong>realna dopłata z 23% VAT</strong></span>
+          </div>
+          <div class="duty-mini">
+            <strong id="dutyCompare" style="color:var(--forest)">+70 zł ponad TME!</strong>
+            <span>vs cały koszyk TME w PL (122 zł z wysyłką)</span>
+          </div>
+        </div>
+        <p style="font-size:12.5px;color:#6e4036;margin-top:10px">
+          💡 <strong>Prawdziwy przykład z listopada 2026:</strong> koszyk z AliExpress za <strong>77,77 zł</strong> urósł przy kasie do <strong>132,19 zł</strong> przez same dopłaty.
+          <em>Wyjątek:</em> paczki z magazynów już w Polsce/UE (np. AliExpress Local+) oraz sklepy z Niemiec/Czech <strong>nie mają tej opłaty</strong> — ale tam z kolei nie ma tanich diod 970/980/1050 nm. Uważaj też na przynęty „$1” — to jednorazowe promocje tylko na 1 sztukę dla nowego konta.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BEZPIECZEŃSTWO, FAQ I SŁOWNICZEK -->
+<section class="alt" id="pytania">
+  <div class="wrap">
+    <!-- Bezpieczeństwo -->
+    <div class="card" style="margin-bottom:34px;border-left:5px solid var(--forest)">
+      <div class="grid-2" style="align-items:center">
+        <div>
+          <span class="pill" style="margin-bottom:10px">🛡️ Bezpieczeństwo na pierwszym miejscu</span>
+          <h3 style="font-size:22px;margin-bottom:8px">Czy wariant z diodą laserową 980 nm jest bezpieczny dla oczu?</h3>
+          <p style="font-size:14.5px;color:var(--ink-soft)">
+            Goła dioda laserowa (klasa 3B) <strong>nie może świecić w oko</strong>, tym bardziej że podczerwieni nie widać
+            (oko samo nie mrugnie). Dlatego w gotowym urządzeniu są aż <strong>3 niezależne zabezpieczenia</strong> — dokładnie tak jak w kuchence mikrofalowej albo napędzie DVD:
+          </p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="background:var(--forest-light);padding:11px 14px;border-radius:11px;font-size:13.8px">
+            <strong>1. Szczelny, czarny kubek</strong> — światło fizycznie nie ma którędy wyjść na zewnątrz.
+          </div>
+          <div style="background:var(--forest-light);padding:11px 14px;border-radius:11px;font-size:13.8px">
+            <strong>2. Wyłącznik mechaniczny w klapce</strong> — otwierasz klapkę = prąd do diody jest <strong>odcinany fizycznie</strong> (nie przez program, który mógłby się zawiesić).
+          </div>
+          <div style="background:var(--forest-light);padding:11px 14px;border-radius:11px;font-size:13.8px">
+            <strong>3. Biały krążek rozpraszający (teflon)</strong> — zamienia punktową wiązkę w miękkie, rozproszone światło (co dodatkowo poprawia dokładność pomiaru!).
+          </div>
+        </div>
+      </div>
+      <p style="font-size:13px;color:var(--ink-muted);margin-top:12px">
+        A jeśli wolisz w ogóle nie mieć lasera w domu (np. podczas pierwszego uruchamiania na stole) — wybierz <strong>Opcję 2</strong> ze zwykłymi diodami LED z Niemiec (<strong>~535–580 zł</strong>).
+      </p>
+    </div>
+
+    <div class="sec-head">
+      <div class="sec-kicker">Częste pytania</div>
+      <h2>To, o co najczęściej pytają osoby nietechniczne</h2>
+    </div>
+
+    <div style="margin-bottom:36px">
+      <details class="faq" open>
+        <summary>Czy muszę umieć lutować i programować, żeby to zrobić?</summary>
+        <p>
+          Podstawowe lutowanie jest potrzebne (połączenie kilkunastu nóżek na płytce i kilku przewodów).
+          Program na „mózg” urządzenia (ESP32) jest już gotowy — wystarczy go raz wgrać przez zwykły kabel USB z komputera.
+          Jeśli sam nie lutujesz, każdy znajomy elektronik albo serwis RTV złoży taką płytkę w 1–2 wieczory.
+        </p>
+      </details>
+      <details class="faq">
+        <summary>Dlaczego nie można użyć zwykłych tanich czujników z AliExpress za 5 zł?</summary>
+        <p>
+          Zwykłe widełki do doniczek mierzą tylko, czy ziemia przewodzi prąd — w suchym ziarnie zbóż nie działają.
+          Z kolei tanie diody podczerwone (850 i 940 nm) nie trafiają w „górkę” wody (970–980 nm), więc mierzą głównie
+          kolor i kurz zamiast wilgotności. Do wody potrzebna jest ta jedna konkretna lampka 970 lub 980 nm.
+        </p>
+      </details>
+      <details class="faq">
+        <summary>Czy ziarno po pomiarze nadaje się do siewu / sprzedaży / na paszę?</summary>
+        <p>
+          <strong>Tak, w 100%!</strong> Światło jest słabe i świeci ułamek sekundy. Nie nagrzewa, nie niszczy,
+          nie zgniata ani nie mieli ziarna. Po 2 sekundach wysypujesz dokładnie taką samą garść, jaką wsypałeś.
+        </p>
+      </details>
+      <details class="faq">
+        <summary>Czy wynik będzie dokładnie taki sam jak w skupie zbóż?</summary>
+        <p>
+          Po dobrej kalibracji (na swoich ziarnach, w piekarniku albo porównując 5–8 próbek ze skupem) realna dokładność
+          to <strong>±0,5 do ±1,5%</strong>. To w zupełności wystarcza, żeby zdecydować, czy można już kosić,
+          czy trzeba dosuszać i czy ziarno bezpiecznie przeleży w silosie. Do oficjalnych rozliczeń handlowych skup
+          i tak zawsze używa własnego miernika z legalizacją.
+        </p>
+      </details>
+      <details class="faq">
+        <summary>Po co jest ten biały krążek w zestawie?</summary>
+        <p>
+          Działa jak przycisk <strong>„TARA” w wadze kuchennej</strong>. Raz dziennie przed serią pomiarów wkładasz
+          biały krążek z teflonu, żeby urządzenie sprawdziło, jak mocno dziś świecą lampki (czy szybki są czyste i czy
+          nie zmieniła się temperatura). Zajmuje to 2 sekundy i gwarantuje powtarzalne wyniki.
+        </p>
+      </details>
+      <details class="faq">
+        <summary>Czy muszę płacić dwa razy albo robić „wersję próbną”?</summary>
+        <p>
+          <strong>Nie!</strong> Od razu kupujesz docelowy zestaw 4 lampek i składasz jedno finalne urządzenie —
+          bez podwójnych przesyłek i bez wyrzucania próbnych części.
+        </p>
+      </details>
+    </div>
+
+    <!-- Słowniczek -->
+    <div class="sec-head" style="margin-bottom:18px">
+      <div class="sec-kicker">Słowniczek</div>
+      <h3 style="font-family:var(--font-serif);font-size:24px">Tłumaczymy trudne słowa z opisów technicznych</h3>
+    </div>
+    <div class="gloss-grid">
+      <div class="gloss-item">
+        <strong>Podczerwień (NIR)</strong>
+        <span>Niewidzialne dla ludzkiego oka światło, takie samo jak w pilocie do telewizora. Przenika płytko w głąb ziarna.</span>
+      </div>
+      <div class="gloss-item">
+        <strong>Metoda NIT (transmisja)</strong>
+        <span>Świecimy <em>na wylot</em> przez warstwę ziarna (a nie tylko po wierzchu), dzięki czemu mierzymy wodę w środku, a nie tylko rosę na skórce.</span>
+      </div>
+      <div class="gloss-item">
+        <strong>nm (nanometry), np. 980 nm</strong>
+        <span>„Numer koloru” światła. Woda najlepiej widoczna jest pod numerem 970–980 nm.</span>
+      </div>
+      <div class="gloss-item">
+        <strong>Fotodioda (BPW34)</strong>
+        <span>Elektroniczne „oko” urządzenia — zamienia wpadające światło na drobny sygnał elektryczny.</span>
+      </div>
+      <div class="gloss-item">
+        <strong>Dyfuzor PTFE (teflon)</strong>
+        <span>Kawałek matowego białego plastiku, który rozprasza ostre światło jak mleczny klosz w lampie.</span>
+      </div>
+      <div class="gloss-item">
+        <strong>ESP32</strong>
+        <span>Malutki komputer-płytka za ok. 30 zł („mózg”). Steruje lampkami, liczy procenty i ma wbudowane Wi-Fi (można podglądać wynik w telefonie).</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STOPKA -->
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div style="max-width:600px">
+        <strong>Domowy Czujnik Wilgotności Zbóż (metoda optyczna NIT)</strong>
+        <p style="margin-top:6px;line-height:1.55">
+          Plik działa w pełni <strong>offline</strong> (możesz go wysłać komuś mailem lub otworzyć na telefonie bez internetu).
+          Symulacja korzysta z rzeczywistych proporcji pochłaniania światła przez wodę (Deng i in. 2012),
+          ale ma charakter <strong>poglądowy / edukacyjny</strong> — gotowe urządzenie wymaga jednorazowej kalibracji.
+        </p>
+      </div>
+      <div style="text-align:right">
+        <div>Stan cen i przepisów celnych: <strong>grudzień 2026</strong></div>
+        <div style="font-size:12px;opacity:0.8;margin-top:4px">Kursy NBP (4.12.2026): 1 EUR = 4,4490 zł · 1 USD = 4,1175 zł</div>
+        <div style="font-size:12px;opacity:0.8;margin-top:2px">Normy suszenia: ISO 712 · ISO 6540 · ISO 665</div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+     1. DANE SYMULACJI (oparte na rzeczywistych proporcjach αw)
+     ========================================================= */
+  const LAMPS = [
+    { nm: 880,  name: '880 nm (tło)',        short: 'tło',    color: '#d97706', alphaW: 5.50,  note: 'Woda prawie jej nie zatrzymuje — pokazuje gęstość ziarna i kurz.' },
+    { nm: 940,  name: '940 nm (pomocnicza)', short: 'pomoc',  color: '#e05232', alphaW: 17.40, note: 'Reaguje umiarkowanie — pomaga przy ziarnach oleistych (rzepak).' },
+    { nm: 980,  name: '980 nm (szuka wody)', short: 'WODA ★', color: '#c81e4a', alphaW: 47.12, note: 'Trafia w sam szczyt pochłaniania wody! Najmocniej ciemnieje przy mokrym ziarnie.' },
+    { nm: 1050, name: '1050 nm (tło 2)',     short: 'tło 2',  color: '#7c3aed', alphaW: 16.75, note: 'Druga lampka odniesienia — stabilizuje wynik dla różnych odmian.' }
+  ];
+
+  const GRAINS = {
+    wheat: {
+      label: 'PSZENICA / ZBOŻA',
+      insertLabel: '18 mm',
+      slotPx: 146,
+      min: 8, max: 26, def: 13.5,
+      okMax: 14.2, warnMax: 15.8,
+      presets: { dry: 12.5, border: 14.8, wet: 21.5 },
+      baseColor: '#d99e32', stroke: '#8c5f0f',
+      scatter: 0.36, pathFactor: 0.029,
+      acc: 'ok. ±0,8%',
+      desc: 'pszenicy'
+    },
+    corn: {
+      label: 'KUKURYDZA',
+      insertLabel: '28 mm',
+      slotPx: 204,
+      min: 10, max: 35, def: 24.0,
+      okMax: 14.5, warnMax: 18.0,
+      presets: { dry: 13.0, border: 16.5, wet: 29.5 },
+      baseColor: '#ebb126', stroke: '#a16207',
+      scatter: 0.28, pathFactor: 0.025,
+      acc: 'ok. ±1,1%',
+      desc: 'kukurydzy'
+    },
+    rapeseed: {
+      label: 'RZEPAK',
+      insertLabel: '6–7 mm',
+      slotPx: 76,
+      min: 5, max: 18, def: 8.5,
+      okMax: 9.0, warnMax: 10.5,
+      presets: { dry: 7.5, border: 9.6, wet: 14.5 },
+      baseColor: '#373e42', stroke: '#191d1f',
+      scatter: 0.56, pathFactor: 0.036,
+      acc: 'ok. ±0,7%',
+      desc: 'rzepaku'
+    },
+    zero: {
+      label: 'BIAŁY KRĄŻEK (ZERO)',
+      insertLabel: '4 mm PTFE',
+      slotPx: 46,
+      min: 0, max: 0, def: 0,
+      okMax: 1, warnMax: 1,
+      presets: { dry: 0, border: 0, wet: 0 },
+      baseColor: '#f3f4f6', stroke: '#cbd5e1',
+      scatter: 0.12, pathFactor: 0.0,
+      acc: 'TARA OK',
+      desc: 'białego krążka teflonowego'
+    }
+  };
+
+  const state = {
+    grain: 'wheat',
+    moisture: 13.5,
+    temp: 20,
+    activeLamp: 2,
+    lidOpen: false,
+    lidAnim: 0, // 0=zamknięta, 1=otwarta
+    showWater: true,
+    dust: false,
+    tempComp: true,
+    measuring: false,
+    measureNoise: 0,
+    flashAlpha: 0
+  };
+
+  /* Ziarna proceduralne */
+  let seeds = [];
+  function seededRand(seed) {
+    let x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+    return x - Math.floor(x);
+  }
+  function buildSeeds() {
+    seeds = [];
+    const g = GRAINS[state.grain];
+    if (state.grain === 'zero') return;
+    const cx = 380;
+    const half = g.slotPx / 2 - 5;
+    const topY = 128;
+    const botY = 312;
+    let stepX, stepY, rx, ry;
+    if (state.grain === 'wheat') { stepX = 19; stepY = 15; rx = 10; ry = 5.6; }
+    else if (state.grain === 'corn') { stepX = 24; stepY = 20; rx = 12.5; ry = 9.2; }
+    else { stepX = 10.5; stepY = 10.5; rx = 4.5; ry = 4.5; }
+
+    let idx = 1;
+    for (let y = topY + ry; y < botY - ry + 2; y += stepY) {
+      for (let x = cx - half + rx * 0.6; x < cx + half - rx * 0.6; x += stepX) {
+        const jx = (seededRand(idx++) - 0.5) * stepX * 0.45;
+        const jy = (seededRand(idx++) - 0.5) * stepY * 0.45;
+        const ang = (seededRand(idx++) - 0.5) * Math.PI;
+        const shade = (seededRand(idx++) - 0.5) * 20;
+        const px = Math.max(cx - half + rx * 0.5, Math.min(cx + half - rx * 0.5, x + jx));
+        const py = Math.max(topY + ry * 0.6, Math.min(botY - ry * 0.6, y + jy));
+        seeds.push({ x: px, y: py, rx, ry, ang, shade, waterPhase: seededRand(idx++) * 6.28 });
+      }
+    }
+  }
+
+  /* Fotony (animowane kropki światła) */
+  const photons = [];
+  function spawnPhoton(initial) {
+    const g = GRAINS[state.grain];
+    const leftEmit = 198;
+    const rightDet = 562;
+    const slotL = 380 - g.slotPx / 2;
+    const slotR = 380 + g.slotPx / 2;
+    const tr = computeTransmission()[state.activeLamp] / 100;
+    const survives = Math.random() < tr;
+    let killX = rightDet;
+    if (!survives) {
+      // Pochłonięty w strefie ziarna (lub w kurzu)
+      killX = slotL + Math.random() * (slotR - slotL);
+    }
+    const baseY = 220 + (Math.random() - 0.5) * 68;
+    return {
+      x: initial ? leftEmit + Math.random() * (rightDet - leftEmit) : leftEmit,
+      y: baseY,
+      vy: (Math.random() - 0.5) * 0.25,
+      speed: 2.3 + Math.random() * 1.4,
+      r: 3.1 + Math.random() * 1.7,
+      killX,
+      survives,
+      absorbed: false,
+      fade: 1,
+      ripple: 0
+    };
+  }
+  for (let i = 0; i < 42; i++) photons.push(spawnPhoton(true));
+
+  /* Model transmisji (Lambert-Beer) */
+  function computeTransmission() {
+    const g = GRAINS[state.grain];
+    if (state.grain === 'zero') {
+      return [88, 88, 88, 88];
+    }
+    const dustOD = state.dust ? 0.52 : 0.0;
+    // Wpływ temperatury na lekki dryft diody 980 nm (~0.33 nm/°C) i wody
+    const tempDrift = (state.temp - 20) * 0.0045;
+    const fW = state.moisture / 100;
+    return LAMPS.map((l, idx) => {
+      const extraTemp = idx === 2 ? tempDrift : tempDrift * 0.22;
+      const od = g.scatter + dustOD + (l.alphaW * fW * g.pathFactor * 4.1) + extraTemp;
+      const t = Math.exp(-Math.max(0.08, od)) * 100;
+      return Math.max(4, Math.min(95, t));
+    });
+  }
+
+  /* Obliczany odczyt na ekraniku */
+  function computeReadout() {
+    if (state.grain === 'zero') {
+      return { val: 0, text: '0,0% (TARA)', cls: 'ref', verdict: '✓ Wzorzec zapisany — gotowy do pomiaru' };
+    }
+    // Stosunek 980 nm do linii tła (880 i 1050) kasuje kurz!
+    const dustResidual = state.dust ? 0.1 : 0.0; // niemal zero dzięki 4 lampkom
+    const tempErr = state.tempComp ? 0.0 : (state.temp - 20) * 0.09; // ~0.9% błędu na 10 °C bez korekty
+    const shown = Math.max(0, state.moisture + dustResidual + tempErr + state.measureNoise);
+    const g = GRAINS[state.grain];
+    let cls = 'ok', verdict = '✓ Suche — bezpieczne do magazynu';
+    if (shown > g.warnMax) {
+      cls = 'bad';
+      verdict = '⚠ Za mokre — wymaga dosuszenia!';
+    } else if (shown > g.okMax) {
+      cls = 'warn';
+      verdict = '● Na granicy — obserwuj / przewietrz';
+    }
+    return {
+      val: shown,
+      text: shown.toFixed(1).replace('.', ',') + '%',
+      cls,
+      verdict
+    };
+  }
+
+  /* Elementy DOM symulacji */
+  const canvas = document.getElementById('simCanvas');
+  const ctx = canvas.getContext('2d');
+  const moistSlider = document.getElementById('moistSlider');
+  const moistTag = document.getElementById('moistTag');
+  const moistWrap = document.getElementById('moistureCtrlWrap');
+  const tempSlider = document.getElementById('tempSlider');
+  const tempTag = document.getElementById('tempTag');
+  const chkWater = document.getElementById('chkWater');
+  const chkDust = document.getElementById('chkDust');
+  const chkTempComp = document.getElementById('chkTempComp');
+  const btnMeasure = document.getElementById('btnMeasure');
+  const btnLid = document.getElementById('btnLid');
+  const statusPill = document.getElementById('simStatusPill');
+  const statusText = document.getElementById('simStatusText');
+  const activeBeamLabel = document.getElementById('activeBeamLabel');
+  const insightBox = document.getElementById('insightBox');
+
+  const scrGrain = document.getElementById('scrGrain');
+  const scrTemp = document.getElementById('scrTemp');
+  const scrValue = document.getElementById('scrValue');
+  const scrVerdict = document.getElementById('scrVerdict');
+  const scrInsert = document.getElementById('scrInsert');
+  const scrAcc = document.getElementById('scrAcc');
+
+  function updateUI() {
+    const g = GRAINS[state.grain];
+    const lamp = LAMPS[state.activeLamp];
+    const tr = computeTransmission();
+    const rd = computeReadout();
+
+    // Suwaki i etykiety
+    moistWrap.style.opacity = state.grain === 'zero' ? '0.42' : '1';
+    moistSlider.disabled = state.grain === 'zero';
+    moistTag.textContent = state.grain === 'zero' ? 'wzorzec' : state.moisture.toFixed(1).replace('.', ',') + '%';
+    tempTag.textContent = state.temp + ' °C';
+
+    // Przyciski lampek
+    document.querySelectorAll('#lampPicker .lamp-btn').forEach(btn => {
+      const i = Number(btn.dataset.lamp);
+      const isAct = i === state.activeLamp;
+      btn.classList.toggle('active', isAct);
+      btn.style.background = isAct ? LAMPS[i].color : '';
+    });
+    document.querySelectorAll('.bar-row').forEach(row => {
+      row.classList.toggle('selected', Number(row.dataset.lamp) === state.activeLamp);
+    });
+
+    // Słupki
+    tr.forEach((v, i) => {
+      const shownPct = state.lidOpen ? 0 : Math.round(v);
+      document.getElementById('bar' + i).style.width = shownPct + '%';
+      document.getElementById('pct' + i).textContent = state.lidOpen ? 'OFF' : shownPct + '%';
+    });
+
+    // Ekranik
+    scrGrain.textContent = g.label;
+    scrTemp.textContent = state.temp + ' °C';
+    scrInsert.textContent = 'Wkładka: ' + g.insertLabel;
+    scrAcc.textContent = state.grain === 'zero' ? 'Zerowanie: OK' : 'Dokładność: ' + g.acc;
+
+    if (state.lidOpen) {
+      scrValue.textContent = 'PAUZA';
+      scrValue.className = 'meter-big warn';
+      scrVerdict.textContent = '🔓 Zamknij klapkę, aby zmierzyć';
+      scrVerdict.className = 'meter-verdict warn';
+    } else {
+      scrValue.textContent = rd.text;
+      scrValue.className = 'meter-big ' + rd.cls;
+      scrVerdict.textContent = rd.verdict;
+      scrVerdict.className = 'meter-verdict ' + rd.cls;
+    }
+
+    // Status górny i przycisk klapki
+    btnLid.textContent = state.lidOpen ? '🔒 Zamknij klapkę' : '🔓 Otwórz klapkę';
+    if (state.measuring) {
+      statusPill.className = 'sim-status-pill measuring';
+      statusText.textContent = 'Trwa pomiar… świeci lampka ' + lamp.nm + ' nm';
+    } else if (state.lidOpen) {
+      statusPill.className = 'sim-status-pill locked';
+      statusText.textContent = 'Blokada bezpieczeństwa aktywna — światło ODCIĘTE';
+    } else {
+      statusPill.className = 'sim-status-pill';
+      statusText.textContent = 'Gotowy · Klapka zamknięta · Podgląd na żywo';
+    }
+
+    activeBeamLabel.style.color = state.lidOpen ? '#b92c34' : lamp.color;
+    activeBeamLabel.textContent = state.lidOpen
+      ? 'Wyłączone (klapka otwarta)'
+      : 'Aktywna: ' + lamp.name;
+
+    // Dymek edukacyjny
+    if (state.lidOpen) {
+      insightBox.className = 'insight-box warn-box';
+      insightBox.innerHTML = '<strong>🛡️ Zadziałała blokada klapki!</strong> Mały wyłącznik mechaniczny natychmiast odciął zasilanie lampek. Nawet w wariancie z laserem światło nie może wydostać się na zewnątrz, gdy sypiesz ziarno.';
+    } else if (state.grain === 'zero') {
+      insightBox.className = 'insight-box';
+      insightBox.innerHTML = '<strong>⚪ Zerowanie (jak „TARA” na wadze):</strong> Przed pomiarami wkładasz biały krążek teflonowy (4 mm). Wszystkie 4 lampki przechodzą równo (88%) — urządzenie zapamiętuje swój punkt odniesienia.';
+    } else if (state.dust) {
+      insightBox.className = 'insight-box dust-wow';
+      insightBox.innerHTML = '<strong>✨ Widzisz tę sztuczkę?</strong> Kurz przyciemnił <em>wszystkie 4 słupki naraz</em> (prawie o połowę!), <strong>ale wynik na ekraniku prawie się nie zmienił!</strong> Urządzenie porównuje stosunek lampki 980 nm do lampek tła, więc kurz i kolor łuski go nie oszukują.';
+    } else if (!state.tempComp && Math.abs(state.temp - 20) >= 6) {
+      const diff = ((state.temp - 20) * 0.09);
+      const sign = diff > 0 ? '+' : '';
+      insightBox.className = 'insight-box warn-box';
+      insightBox.innerHTML = '<strong>🌡️ Wyłączyłeś korektę temperatury!</strong> Ziarno ma <strong>' + state.temp + ' °C</strong> (zamiast 20 °C), więc odczyt przekłamuje o ok. <strong>' + sign + diff.toFixed(1).replace('.', ',') + '%</strong>. Dlatego w kubku siedzi czujnik temperatury za 6 zł, który sam to poprawia.';
+    } else {
+      insightBox.className = 'insight-box';
+      const pass = Math.round(tr[state.activeLamp]);
+      insightBox.innerHTML = '<strong>Co teraz widzisz:</strong> Lampka <strong>' + lamp.nm + ' nm</strong> przechodzi przez warstwę ' + g.desc + ' (' + g.insertLabel + '). Do „oka” po prawej dociera <strong>' + pass + '%</strong> światła. ' + lamp.note;
+    }
+  }
+
+  /* Helper koloru */
+  function shadeHex(hex, delta) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = Math.max(0, Math.min(255, (n >> 16) + delta));
+    const g = Math.max(0, Math.min(255, ((n >> 8) & 255) + delta));
+    const b = Math.max(0, Math.min(255, (n & 255) + delta));
+    return `rgb(${r},${g},${b})`;
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  /* Rysowanie 60 fps */
+  let tick = 0;
+  function draw() {
+    tick += 0.03;
+    const targetLid = state.lidOpen ? 1 : 0;
+    state.lidAnim += (targetLid - state.lidAnim) * 0.14;
+    if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - 0.03);
+
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Tło laboratoryjne z subtelną siatką
+    const bgG = ctx.createLinearGradient(0, 0, 0, H);
+    bgG.addColorStop(0, '#1c2722');
+    bgG.addColorStop(1, '#101714');
+    ctx.fillStyle = bgG;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx < W; gx += 38) {
+      ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+    }
+    for (let gy = 0; gy < H; gy += 38) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+    }
+
+    // Blat stołu
+    ctx.fillStyle = '#25312b';
+    ctx.fillRect(0, 356, W, H - 356);
+    ctx.fillStyle = '#384a41';
+    ctx.fillRect(0, 356, W, 2);
+
+    const g = GRAINS[state.grain];
+    const lamp = LAMPS[state.activeLamp];
+    const tr = computeTransmission();
+    const curTr = tr[state.activeLamp] / 100;
+    const slotL = 380 - g.slotPx / 2;
+    const slotR = 380 + g.slotPx / 2;
+    const beamOn = !state.lidOpen && state.lidAnim < 0.12;
+
+    // Zewnętrzna obudowa kubka (matowo-czarny wydruk 3D)
+    roundRect(ctx, 132, 108, 496, 232, 20);
+    ctx.fillStyle = '#202824';
+    ctx.fill();
+    ctx.strokeStyle = '#3e4f46';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // Podstawa z elektroniką
+    roundRect(ctx, 178, 336, 404, 24, 8);
+    ctx.fillStyle = '#151d19';
+    ctx.fill();
+    ctx.strokeStyle = '#37483f';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = '#7e998a';
+    ctx.font = '600 11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('„Mózg” ESP32 + wzmacniacz sygnału (w ekranowanej obudowie)', 380, 352);
+
+    // Wnętrze obudowy (ciemne kanały optyczne)
+    roundRect(ctx, 152, 122, 456, 198, 12);
+    ctx.fillStyle = '#0e1311';
+    ctx.fill();
+
+    // Wymienne wkładki dystansowe po lewej i prawej stronie szczeliny
+    if (slotL > 224) {
+      ctx.fillStyle = '#2b3530';
+      ctx.fillRect(224, 124, slotL - 224, 192);
+      ctx.fillRect(slotR, 124, 536 - slotR, 192);
+      // Kreskowanie wkładek (pokazuje, że są wymienne)
+      ctx.strokeStyle = 'rgba(200,134,22,0.22)';
+      ctx.lineWidth = 1;
+      for (let hx = 228; hx < slotL - 2; hx += 10) {
+        ctx.beginPath(); ctx.moveTo(hx, 126); ctx.lineTo(hx, 176); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(hx, 264); ctx.lineTo(hx, 314); ctx.stroke();
+      }
+      for (let hx = slotR + 4; hx < 534; hx += 10) {
+        ctx.beginPath(); ctx.moveTo(hx, 126); ctx.lineTo(hx, 176); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(hx, 264); ctx.lineTo(hx, 314); ctx.stroke();
+      }
+      // Tunel świetlny przez wkładkę
+      ctx.fillStyle = '#0b100e';
+      ctx.fillRect(222, 178, slotL - 220, 84);
+      ctx.fillRect(slotR - 2, 178, 538 - slotR, 84);
+      ctx.strokeStyle = '#58695f';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(224, 178, slotL - 224, 84);
+      ctx.strokeRect(slotR, 178, 536 - slotR, 84);
+    }
+
+    // Komora z ziarnem / białym krążkiem
+    if (state.grain === 'zero') {
+      ctx.fillStyle = '#e7edf0';
+      ctx.fillRect(slotL, 126, g.slotPx, 190);
+      ctx.strokeStyle = '#9db2bf';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(slotL, 126, g.slotPx, 190);
+      ctx.save();
+      ctx.translate(380, 222);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillStyle = '#475569';
+      ctx.font = '700 12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('BIAŁY TEFLON 4 mm', 0, 4);
+      ctx.restore();
+    } else {
+      // Tło komory ziarna
+      ctx.fillStyle = state.grain === 'rapeseed' ? '#171b1d' : '#3a2d17';
+      ctx.fillRect(slotL, 126, g.slotPx, 190);
+
+      // Rysuj ziarna
+      const wetRatio = (state.moisture - g.min) / Math.max(1, (g.max - g.min));
+      for (const s of seeds) {
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.ang);
+        const darkDelta = s.shade - (state.dust ? 36 : 0) - wetRatio * 18;
+        ctx.fillStyle = shadeHex(g.baseColor, Math.round(darkDelta));
+        ctx.strokeStyle = g.stroke;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s.rx, s.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Bruzdka na pszenicy / zarodek na kukurydzy
+        if (state.grain === 'wheat') {
+          ctx.strokeStyle = 'rgba(70,40,5,0.45)';
+          ctx.beginPath();
+          ctx.moveTo(-s.rx * 0.68, 0);
+          ctx.lineTo(s.rx * 0.68, 0);
+          ctx.stroke();
+        } else if (state.grain === 'corn') {
+          ctx.fillStyle = 'rgba(255,244,196,0.55)';
+          ctx.beginPath();
+          ctx.ellipse(s.rx * 0.35, 0, s.rx * 0.32, s.ry * 0.45, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Kropelki wody wewnątrz ziarna (edukacyjnie!)
+        if (state.showWater) {
+          const dropAlpha = 0.14 + wetRatio * 0.72;
+          const dropR = Math.max(1.2, (state.grain === 'rapeseed' ? 1.5 : 2.2) + wetRatio * (state.grain === 'rapeseed' ? 1.2 : 2.7));
+          ctx.fillStyle = `rgba(56, 189, 248, ${dropAlpha.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(0, 0, dropR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Warstwa kurzu jeśli włączona
+      if (state.dust) {
+        ctx.fillStyle = 'rgba(130, 118, 100, 0.30)';
+        ctx.fillRect(slotL, 126, g.slotPx, 190);
+        ctx.fillStyle = 'rgba(215, 204, 184, 0.38)';
+        for (let d = 0; d < 46; d++) {
+          const dx = slotL + seededRand(d + 90) * g.slotPx;
+          const dy = 130 + seededRand(d + 210) * 182;
+          ctx.fillRect(dx, dy, 2.2, 2.2);
+        }
+      }
+    }
+
+    // Szklane szybki ochronne (1 mm)
+    ctx.fillStyle = 'rgba(165, 220, 245, 0.45)';
+    ctx.fillRect(slotL - 4, 126, 4, 190);
+    ctx.fillRect(slotR, 126, 4, 190);
+
+    // Biały dyfuzor rozpraszający po lewej (bezpieczeństwo + równa wiązka)
+    ctx.fillStyle = '#e8eef2';
+    ctx.fillRect(198, 178, 7, 84);
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(198, 178, 7, 84);
+
+    // Blok 4 lampek (diod) po lewej
+    roundRect(ctx, 160, 166, 30, 108, 6);
+    ctx.fillStyle = '#18221e';
+    ctx.fill();
+    ctx.strokeStyle = '#4c6156';
+    ctx.stroke();
+
+    LAMPS.forEach((l, i) => {
+      const ly = 184 + i * 24;
+      const isAct = beamOn && i === state.activeLamp;
+      if (isAct) {
+        const glow = ctx.createRadialGradient(179, ly, 2, 179, ly, 22);
+        glow.addColorStop(0, l.color);
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(179, ly, 22, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = isAct ? l.color : '#334039';
+      ctx.beginPath(); ctx.arc(177, ly, isAct ? 7 : 5.2, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = isAct ? '#fff' : l.color;
+      ctx.lineWidth = isAct ? 1.8 : 1.2;
+      ctx.stroke();
+    });
+
+    // Blok „oka” czujnika (fotodioda BPW34) po prawej
+    roundRect(ctx, 564, 180, 32, 80, 6);
+    ctx.fillStyle = '#0e2538';
+    ctx.fill();
+    ctx.strokeStyle = beamOn ? '#56b4e9' : '#3a5568';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    // Aktywne okienko czujnika (świeci proporcjonalnie do sygnału!)
+    const detBright = beamOn ? (0.2 + curTr * 0.8) : 0.1;
+    ctx.fillStyle = `rgba(110, 212, 255, ${detBright.toFixed(2)})`;
+    ctx.fillRect(565, 192, 8, 56);
+
+    // Czujnik temperatury u dołu komory
+    roundRect(ctx, 360, 314, 40, 13, 5);
+    ctx.fillStyle = '#94a3b8';
+    ctx.fill();
+    ctx.fillStyle = '#38bdf8';
+    ctx.beginPath(); ctx.arc(380, 320.5, 3, 0, Math.PI * 2); ctx.fill();
+
+    // Wiązka światła + animowane fotony
+    if (beamOn) {
+      // Miękki stożek wiązki przed ziarnem
+      const gPre = ctx.createLinearGradient(198, 0, slotL, 0);
+      gPre.addColorStop(0, lamp.color + '88');
+      gPre.addColorStop(1, lamp.color + '55');
+      ctx.fillStyle = gPre;
+      ctx.fillRect(205, 183, Math.max(0, slotL - 205), 74);
+
+      // Stożek słabnący w ziarnie
+      const outHex = Math.round(Math.max(12, curTr * 125)).toString(16).padStart(2, '0');
+      const gMid = ctx.createLinearGradient(slotL, 0, slotR, 0);
+      gMid.addColorStop(0, lamp.color + '55');
+      gMid.addColorStop(1, lamp.color + outHex);
+      ctx.fillStyle = gMid;
+      ctx.fillRect(slotL, 183, g.slotPx, 74);
+
+      // Stożek wychodzący do czujnika
+      ctx.fillStyle = lamp.color + outHex;
+      ctx.fillRect(slotR, 183, Math.max(0, 565 - slotR), 74);
+
+      // Fotony
+      for (let i = 0; i < photons.length; i++) {
+        const p = photons[i];
+        if (!p.absorbed) {
+          p.x += p.speed;
+          p.y += p.vy + Math.sin(tick * 2 + i) * 0.18;
+          if (p.y < 186) p.y = 186;
+          if (p.y > 254) p.y = 254;
+          if (!p.survives && p.x >= p.killX) {
+            p.absorbed = true;
+            p.ripple = 1;
+          } else if (p.x >= 565) {
+            photons[i] = spawnPhoton(false);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = 0.92;
+          ctx.fillStyle = lamp.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.42, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        } else {
+          // Efekt „połknięcia” światła przez wodę
+          p.fade -= 0.06;
+          p.ripple += 0.9;
+          if (p.fade <= 0) {
+            photons[i] = spawnPhoton(false);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = p.fade * 0.7;
+          ctx.strokeStyle = state.showWater && state.activeLamp === 2 ? '#38bdf8' : lamp.color;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r + p.ripple, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Fala błysku przy pomiarze
+      if (state.flashAlpha > 0) {
+        ctx.fillStyle = `rgba(255,255,255,${(state.flashAlpha * 0.16).toFixed(2)})`;
+        ctx.fillRect(152, 122, 456, 198);
+      }
+    } else {
+      // Napis ostrzegawczy, gdy klapka otwarta
+      roundRect(ctx, 240, 194, 280, 52, 10);
+      ctx.fillStyle = 'rgba(185, 44, 52, 0.92)';
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = '800 13.5px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🛡️ ŚWIATŁO ODCIĘTE', 380, 217);
+      ctx.font = '500 11.5px system-ui, sans-serif';
+      ctx.fillText('Zamknij klapkę, aby włączyć pomiar', 380, 235);
+    }
+
+    // Wyłącznik bezpieczeństwa (mikrostyk) przy prawej krawędzi klapki
+    const swX = 602, swY = 107;
+    ctx.fillStyle = beamOn ? '#4ade80' : '#ef4444';
+    ctx.beginPath(); ctx.arc(swX, swY, 6.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Ruchoma klapka (zawias po lewej stronie x=126, y=104)
+    ctx.save();
+    ctx.translate(126, 104);
+    ctx.rotate(-state.lidAnim * 0.14);
+    roundRect(ctx, -4, -22, 516, 24, 10);
+    const lidG = ctx.createLinearGradient(0, -22, 0, 2);
+    lidG.addColorStop(0, '#dfa02c');
+    lidG.addColorStop(1, '#a97010');
+    ctx.fillStyle = lidG;
+    ctx.fill();
+    ctx.strokeStyle = '#f5cb73';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    // Uchwyt klapki
+    roundRect(ctx, 216, -34, 76, 14, 7);
+    ctx.fillStyle = '#8e5c08';
+    ctx.fill();
+    ctx.fillStyle = '#1d1404';
+    ctx.font = '800 11px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(state.lidOpen ? 'KLAPKA OTWARTA (kliknij, by zamknąć)' : 'SZCZELNA KLAPKA (kliknij, by otworzyć)', 254, -6);
+    ctx.restore();
+
+    // Zawias klapki po lewej
+    ctx.fillStyle = '#cbd5e1';
+    ctx.beginPath(); ctx.arc(126, 104, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#334155';
+    ctx.beginPath(); ctx.arc(126, 104, 2.4, 0, Math.PI * 2); ctx.fill();
+
+    // Podpisy boczne (dla osoby nietechnicznej)
+    ctx.font = '700 12px system-ui, sans-serif';
+    ctx.fillStyle = '#f1ebe0';
+    ctx.textAlign = 'right';
+    ctx.fillText('4 lampki', 118, 208);
+    ctx.font = '500 11px system-ui, sans-serif';
+    ctx.fillStyle = '#a3b5ab';
+    ctx.fillText('świecą po kolei', 118, 223);
+    ctx.fillText('przez dyfuzor', 118, 237);
+
+    ctx.strokeStyle = '#5a6e63';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(123, 218); ctx.lineTo(156, 218); ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.font = '700 12px system-ui, sans-serif';
+    ctx.fillStyle = '#f1ebe0';
+    ctx.fillText('„Oko” czujnika', 642, 208);
+    ctx.font = '500 11px system-ui, sans-serif';
+    ctx.fillStyle = '#a3b5ab';
+    ctx.fillText('liczy ile światła', 642, 223);
+    ctx.fillText('przeleciało:', 642, 237);
+    ctx.font = '800 16px system-ui, sans-serif';
+    ctx.fillStyle = beamOn ? '#7cd0ff' : '#f87171';
+    ctx.fillText(beamOn ? Math.round(tr[state.activeLamp]) + '%' : 'WYŁ.', 642, 258);
+    ctx.beginPath(); ctx.moveTo(600, 218); ctx.lineTo(636, 218); ctx.stroke();
+
+    // Podpis mikrostyku (poza obrysem klapki, bez nakładania)
+    ctx.strokeStyle = beamOn ? 'rgba(134,239,172,0.55)' : 'rgba(252,165,165,0.65)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(swX + 7, swY + 4); ctx.lineTo(640, 126); ctx.stroke();
+    ctx.font = '600 10.5px system-ui, sans-serif';
+    ctx.fillStyle = beamOn ? '#86efac' : '#fca5a5';
+    ctx.fillText('wyłącznik klapki:', 644, 123);
+    ctx.font = '800 10.5px system-ui, sans-serif';
+    ctx.fillText(beamOn ? '● ZAMKNIĘTY' : '○ ROZŁĄCZONY', 644, 137);
+
+    // Miarka szerokości wkładki u dołu
+    ctx.strokeStyle = '#e5a93b';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(slotL, 384); ctx.lineTo(slotR, 384);
+    ctx.moveTo(slotL, 378); ctx.lineTo(slotL, 390);
+    ctx.moveTo(slotR, 378); ctx.lineTo(slotR, 390);
+    ctx.stroke();
+    ctx.fillStyle = '#f6d68d';
+    ctx.font = '700 11.5px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Grubość warstwy: ' + g.insertLabel, 380, 401);
+
+    // Podpis czujnika temperatury
+    ctx.fillStyle = '#7cd0ff';
+    ctx.font = '600 10.5px system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('🌡️ ' + state.temp + ' °C', 350, 326);
+
+    requestAnimationFrame(draw);
+  }
+
+  /* Obsługa zdarzeń symulacji */
+  function selectGrain(key, customMoisture) {
+    state.grain = key;
+    const g = GRAINS[key];
+    if (key !== 'zero') {
+      moistSlider.min = g.min;
+      moistSlider.max = g.max;
+      state.moisture = typeof customMoisture === 'number' ? customMoisture : g.def;
+      moistSlider.value = state.moisture;
+    }
+    state.measureNoise = 0;
+    document.querySelectorAll('#grainGrid .grain-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.grain === key);
+    });
+    buildSeeds();
+    updateUI();
+  }
+
+  window.jumpToGrain = function (key, moisture) {
+    state.lidOpen = false;
+    selectGrain(key, moisture);
+    document.getElementById('symulacja').scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => runFullMeasure(), 450);
+  };
+
+  document.querySelectorAll('#grainGrid .grain-btn').forEach(btn => {
+    btn.addEventListener('click', () => selectGrain(btn.dataset.grain));
+  });
+
+  moistSlider.addEventListener('input', () => {
+    state.moisture = parseFloat(moistSlider.value);
+    state.measureNoise = 0;
+    updateUI();
+  });
+
+  document.querySelectorAll('#presetRow .chip-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.grain === 'zero') return;
+      const val = GRAINS[state.grain].presets[btn.dataset.preset];
+      state.moisture = val;
+      moistSlider.value = val;
+      state.measureNoise = 0;
+      updateUI();
+    });
+  });
+
+  tempSlider.addEventListener('input', () => {
+    state.temp = parseInt(tempSlider.value, 10);
+    updateUI();
+  });
+
+  function setLamp(i) {
+    state.activeLamp = i;
+    state.flashAlpha = 0.85;
+    updateUI();
+  }
+  document.querySelectorAll('#lampPicker .lamp-btn').forEach(btn => {
+    btn.addEventListener('click', () => setLamp(Number(btn.dataset.lamp)));
+  });
+  document.querySelectorAll('.bar-row').forEach(row => {
+    row.addEventListener('click', () => setLamp(Number(row.dataset.lamp)));
+  });
+
+  chkWater.addEventListener('change', () => { state.showWater = chkWater.checked; });
+  chkDust.addEventListener('change', () => { state.dust = chkDust.checked; updateUI(); });
+  chkTempComp.addEventListener('change', () => { state.tempComp = chkTempComp.checked; updateUI(); });
+
+  btnLid.addEventListener('click', () => {
+    if (state.measuring) return;
+    state.lidOpen = !state.lidOpen;
+    updateUI();
+  });
+
+  // Kliknięcie w górną część canvasu otwiera/zamyka klapkę
+  canvas.addEventListener('click', (e) => {
+    if (state.measuring) return;
+    const rect = canvas.getBoundingClientRect();
+    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
+    if (y < 145) {
+      state.lidOpen = !state.lidOpen;
+      updateUI();
+    }
+  });
+
+  let measureTimers = [];
+  function runFullMeasure() {
+    measureTimers.forEach(clearTimeout);
+    measureTimers = [];
+    if (state.lidOpen) {
+      state.lidOpen = false;
+    }
+    state.measuring = true;
+    btnMeasure.disabled = true;
+    btnMeasure.textContent = '⏳ Mierzę (4 lampki)…';
+    const seq = [0, 1, 2, 3, 2];
+    seq.forEach((lampIdx, step) => {
+      const t = setTimeout(() => {
+        state.activeLamp = lampIdx;
+        state.flashAlpha = 1;
+        if (step === seq.length - 1) {
+          state.measuring = false;
+          // Drobny realistyczny rozrzut ±0.2% jak w prawdziwym mierniku
+          state.measureNoise = state.grain === 'zero' ? 0 : (Math.random() - 0.5) * 0.4;
+          btnMeasure.disabled = false;
+          btnMeasure.textContent = '▶ Zrób pełny pomiar';
+        }
+        updateUI();
+      }, step * 460 + 140);
+      measureTimers.push(t);
+    });
+    updateUI();
+  }
+  btnMeasure.addEventListener('click', runFullMeasure);
+
+  /* =========================================================
+     2. MINI-KALKULATOR SUSZENIA W PIEKARNIKU
+     ========================================================= */
+  const wWet = document.getElementById('wWet');
+  const wDry = document.getElementById('wDry');
+  const ovenOut = document.getElementById('ovenOut');
+  const ovenNote = document.getElementById('ovenNote');
+
+  function updateOven() {
+    const wet = parseFloat(wWet.value);
+    const dry = parseFloat(wDry.value);
+    if (!wet || !dry || wet <= 0 || dry < 0 || dry > wet) {
+      ovenOut.textContent = '—';
+      ovenNote.textContent = 'Waga po suszeniu musi być mniejsza niż przed suszeniem.';
+      return;
+    }
+    const lost = wet - dry;
+    const mc = (lost / wet) * 100;
+    ovenOut.textContent = mc.toFixed(1).replace('.', ',') + '%';
+    ovenNote.innerHTML = 'Wyparowało <strong>' + lost.toFixed(1).replace('.', ',') + ' g</strong> wody z ' + wet.toFixed(1).replace('.', ',') + ' g próbki.';
+  }
+  wWet.addEventListener('input', updateOven);
+  wDry.addEventListener('input', updateOven);
+
+  /* =========================================================
+     3. INTERAKTYWNY KALKULATOR KOSZTÓW (dane grudzień 2026)
+     ========================================================= */
+  let selectedOpt = 'pl_laser';
+
+  const ownPsu = document.getElementById('ownPsu');
+  const ownIpa = document.getElementById('ownIpa');
+  const ownFil = document.getElementById('ownFil');
+  const ownSmart = document.getElementById('ownSmart');
+  const chkLed3 = document.getElementById('chkLed3');
+  const thorlabsExtraWrap = document.getElementById('thorlabsExtraWrap');
+
+  function getOptionData(optKey) {
+    const useSmart = ownSmart.checked;
+    const hasPsu = ownPsu.checked;
+    const hasIpa = ownIpa.checked;
+    const hasFil = ownFil.checked;
+    const use3Led = chkLed3.checked;
+
+    const brainPrice = useSmart ? 58.97 : 64.87; // msalamon 52.87+12 vs Allegro MSALAMON Smart 58.97+0
+    const brainSrc = useSmart ? 'Allegro Smart!' : 'msalamon.pl (z wys.)';
+
+    let diodeRows = [];
+    let title = '';
+    let footnote = '';
+
+    if (optKey === 'pl_laser') {
+      title = 'Podział kosztów — Opcja 1 (100% Polska, polecana)';
+      diodeRows = [
+        { name: 'Główna lampka 980 nm (dioda laserowa 100 mW)', src: 'TME.eu (PL)', price: 49.39, cat: 'diode' },
+        { name: 'Zasilacz prądowy diody + wyłącznik w klapce', src: 'TME.eu (PL)', price: 10.00, cat: 'diode' },
+        { name: 'Lampki 880 nm i 940 nm (tło + pomocnicza)', src: 'TME.eu (PL)', price: 8.18, cat: 'diode' },
+        { name: 'Lampka 1050 nm na płytce + wysyłka', src: 'Allegro (PL)', price: 30.48, cat: 'diode' }
+      ];
+      footnote = 'Zero cła i zero czekania na paczkę z zagranicy. Z diodą 25 mW (LCU982561A, ~42 zł) wyjdzie jeszcze ok. 7 zł taniej.';
+    } else if (optKey === 'thorlabs') {
+      const cnt = use3Led ? 3 : 2;
+      const ledSum = Math.round(cnt * 44.87 * 100) / 100;
+      title = 'Podział kosztów — Opcja 2 (Polska + Niemcy, bez lasera)';
+      diodeRows = [
+        { name: cnt + '× lampka LED 970 nm (Thorlabs LED970L)', src: 'Thorlabs DE (UE)', price: ledSum, cat: 'diode' },
+        { name: 'Kurier z magazynu w Niemczech (bez cła!)', src: 'Thorlabs DE (UE)', price: 104.64, cat: 'diode' },
+        { name: 'Lampki 880 nm i 940 nm (tło + pomocnicza)', src: 'TME.eu (PL)', price: 8.18, cat: 'diode' },
+        { name: 'Lampka 1050 nm na płytce + wysyłka', src: 'Allegro (PL)', price: 30.48, cat: 'diode' }
+      ];
+      footnote = 'Magazyn w Niemczech = brak cła i opłaty 5 €. Zależnie od kuriera Thorlabs dostawa może kosztować ok. 105–137 zł brutto.';
+    } else {
+      title = 'Podział kosztów — Opcja 3 (PL + 1 dioda z Chin, z ryzykiem)';
+      diodeRows = [
+        { name: '1× chińska LED 3W 970/980 nm na PCB', src: 'eBay / Ali (CN)', price: 27.23, cat: 'diode' },
+        { name: 'Obowiązkowa opłata UE (3 € + 2 € + VAT)', src: 'Urząd celny', price: 27.36, cat: 'diode' },
+        { name: 'Lampki 880 nm i 940 nm (tło + pomocnicza)', src: 'TME.eu (PL)', price: 8.18, cat: 'diode' },
+        { name: 'Lampka 1050 nm na płytce + wysyłka', src: 'Allegro (PL)', price: 30.48, cat: 'diode' }
+      ];
+      footnote = '⚠ Ryzyko: ok. 3 tyg. czekania i brak gwarancji, że sprzedawca nie wysłał zwykłej diody 940 nm. Jeśli sklep sam opłaci cło w cenie, oszczędzisz ~27 zł.';
+    }
+
+    const commonRows = [
+      { name: '„Oko” (2× BPW34), wzmacniacz, puszka, drobnica', src: 'TME.eu (PL)', price: 106.01, cat: 'elec' },
+      { name: 'Kurier TME w Polsce (24 h)', src: 'TME.eu (PL)', price: 15.87, cat: 'elec' },
+      { name: '„Mózg” ESP32 + przetwornik + czujnik temp.', src: brainSrc, price: brainPrice, cat: 'brain' },
+      { name: 'Szybki szklane, biały teflon, kable, płytka', src: 'PL / Allegro', price: 56.00, cat: 'mech' },
+      { name: 'Filament / wydruk 3D kubka i 3 wkładek', src: 'PL', price: 25.00, cat: 'mech', owned: hasFil },
+      { name: 'Ładowarka USB 5V z kablem', src: 'PL', price: 20.00, cat: 'mech', owned: hasPsu },
+      { name: 'Alkohol IPA do mycia szybek', src: 'PL', price: 14.00, cat: 'mech', owned: hasIpa }
+    ];
+
+    const all = [...diodeRows, ...commonRows];
+    const sums = { diode: 0, elec: 0, brain: 0, mech: 0 };
+    all.forEach(r => { if (!r.owned) sums[r.cat] += r.price; });
+    const total = sums.diode + sums.elec + sums.brain + sums.mech;
+    return { title, footnote, rows: all, sums, total };
+  }
+
+  function renderCosts() {
+    // Zaktualizuj ceny na 3 kartach
+    const d1 = getOptionData('pl_laser');
+    const d2 = getOptionData('thorlabs');
+    const d3 = getOptionData('cn_one');
+    document.getElementById('optPrice1').textContent = '~' + Math.round(d1.total) + ' zł';
+    document.getElementById('optPrice2').textContent = '~' + Math.round(d2.total) + ' zł';
+    document.getElementById('optPrice3').textContent = '~' + Math.round(d3.total) + ' zł';
+
+    thorlabsExtraWrap.style.display = selectedOpt === 'thorlabs' ? 'block' : 'none';
+
+    const cur = getOptionData(selectedOpt);
+    document.getElementById('bdTitle').textContent = cur.title;
+    document.getElementById('bdTotalTop').textContent = Math.round(cur.total) + ' zł';
+    document.getElementById('bdFootnote').textContent = cur.footnote;
+
+    // Pasek proporcji
+    const pD = (cur.sums.diode / cur.total) * 100;
+    const pE = (cur.sums.elec / cur.total) * 100;
+    const pB = (cur.sums.brain / cur.total) * 100;
+    const pM = (cur.sums.mech / cur.total) * 100;
+    document.getElementById('bdBar').innerHTML =
+      `<div style="width:${pD}%;background:var(--ir-980)" title="4 lampki: ${Math.round(cur.sums.diode)} zł"></div>` +
+      `<div style="width:${pE}%;background:var(--forest)" title="Elektronika TME: ${Math.round(cur.sums.elec)} zł"></div>` +
+      `<div style="width:${pB}%;background:var(--water)" title="Mózg + temp.: ${Math.round(cur.sums.brain)} zł"></div>` +
+      `<div style="width:${pM}%;background:var(--wheat)" title="Kubek i dodatki: ${Math.round(cur.sums.mech)} zł"></div>`;
+
+    // Tabela
+    const tbody = document.getElementById('costTbody');
+    let html = '';
+    cur.rows.forEach(r => {
+      html += `<tr class="${r.owned ? 'struck' : ''}">
+        <td>${r.name}${r.owned ? ' <small style="text-decoration:none;color:var(--ok);font-weight:700">(już masz!)</small>' : ''}</td>
+        <td style="font-size:12.5px;color:var(--ink-muted)">${r.src}</td>
+        <td class="num">${r.price.toFixed(2).replace('.', ',')} zł</td>
+      </tr>`;
+    });
+    html += `<tr class="total-row">
+      <td colspan="2">RAZEM DO ZAPŁATY (z VAT i wysyłkami)</td>
+      <td class="num">~${Math.round(cur.total)} zł</td>
+    </tr>`;
+    tbody.innerHTML = html;
+
+    // Zaktualizuj słupek porównania ze sklepowymi miernikami (skala do 2089 zł)
+    const pctVsPro = Math.max(12, Math.min(95, (cur.total / 2089) * 100));
+    document.getElementById('diyCmpBar').style.width = pctVsPro.toFixed(1) + '%';
+    document.getElementById('diyCmpBar').textContent = '~' + Math.round(cur.total) + ' zł';
+    document.getElementById('diyCmpVal').textContent = '~' + Math.round(cur.total) + ' zł';
+  }
+
+  document.querySelectorAll('#optCards .opt-card').forEach(card => {
+    card.addEventListener('click', () => {
+      selectedOpt = card.dataset.opt;
+      document.querySelectorAll('#optCards .opt-card').forEach(c => c.classList.toggle('active', c === card));
+      renderCosts();
+    });
+  });
+  [ownPsu, ownIpa, ownFil, ownSmart, chkLed3].forEach(el => el.addEventListener('change', renderCosts));
+
+  /* =========================================================
+     4. KALKULATOR OPŁAT CELNYCH UE 2026
+     ========================================================= */
+  const dutySlider = document.getElementById('dutySlider');
+  const EUR_PLN = 4.4490;
+  function updateDuty() {
+    const n = parseInt(dutySlider.value, 10);
+    const word = n === 1 ? 'różna pozycja' : (n >= 2 && n <= 4 ? 'różne pozycje' : 'różnych pozycji');
+    document.getElementById('dutyLinesTag').textContent = n + ' ' + word;
+    const net = n * 5 * EUR_PLN;
+    const gross = net * 1.23;
+    document.getElementById('dutyNet').textContent = net.toFixed(2).replace('.', ',') + ' zł';
+    document.getElementById('dutyGross').textContent = gross.toFixed(2).replace('.', ',') + ' zł';
+    const diff = gross - 121.88; // vs cały koszyk TME (106.01 + 15.87)
+    const cmpEl = document.getElementById('dutyCompare');
+    if (diff >= 0) {
+      cmpEl.style.color = '#b92c34';
+      cmpEl.textContent = '+' + Math.round(diff) + ' zł ponad TME!';
+    } else {
+      cmpEl.style.color = '#1b7a4a';
+      cmpEl.textContent = Math.round((gross / 121.88) * 100) + '% koszyka TME';
+    }
+  }
+  dutySlider.addEventListener('input', updateDuty);
+
+  /* Podświetlanie aktywnego linku w nawigacji */
+  const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
+  const secs = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY + 130;
+    let cur = secs[0];
+    for (const s of secs) {
+      if (s.offsetTop <= y) cur = s;
+    }
+    navLinks.forEach(a => a.classList.toggle('active', cur && a.getAttribute('href') === '#' + cur.id));
+  }, { passive: true });
+
+  /* Start! */
+  buildSeeds();
+  updateUI();
+  updateOven();
+  renderCosts();
+  updateDuty();
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
