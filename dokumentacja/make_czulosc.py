@@ -34,8 +34,9 @@ K_W = 0.1179      # 1/cm - wspolczynnik absorpcji wody na 975 nm
 S0 = 2.0          # 1/cm - rozpraszanie (punkt odniesienia)
 R0 = rinf(K_W / S0)
 A0 = -math.log10(R0)
-V14 = 745.0       # mV - Ch1 przy 14 % (z budzetu optycznego, Rf 4,7 kOhm)
-SENS = 8.79       # mV na 1 % wilgotnosci
+V14 = 0.844       # V  - Ch1 przy 14 % (wer. 4: 352 uA x 2,4 kOhm)
+V14_CH3 = 371.0   # mV - Ch3 przy 14 % (79 uA x 4,7 kOhm) - kanal glowny
+SENS = 10.0       # mV na 1 % wilgotnosci, Ch1 (844 mV x 1,18 %)
 
 
 def volts(mc):
@@ -166,8 +167,9 @@ p("Rozdzial 4 audytu podawal fotoprady i wzmocnienie, ale nigdzie nie "
   "te luke zamyka - i przy okazji pokazuje, ze elektronika nie jest "
   "waskim gardlem. Waskim gardlem jest probka.", 8.6)
 
-box("NAJWAZNIEJSZY WYNIK: przy Rf = 4,7 kOhm sygnal zmienia sie o 8,79 mV "
-    "na 1 % wilgotnosci. Szum calego toru to 0,002 mV. Zapas 5486x. "
+box("NAJWAZNIEJSZY WYNIK: na kanale glownym (Ch3, Rf = 4,7 kOhm) sygnal "
+    "zmienia sie o 4,38 mV na 1 % wilgotnosci. Szum calego toru to 0,0014 mV. "
+    "Zapas 3093x. "
     "Znaczy to, ze mozna spokojnie uzyc tanszego wzmacniacza i gorszego "
     "ADC - i nic to nie zmieni. Cala dokladnosc rozstrzyga sie w kubku.")
 
@@ -185,7 +187,7 @@ table([["Wielkosc", "Wartosc", "Skad"],
        ["K/S", "0,0590", "-"],
        ["R_inf", "0,7106", "wzorzec PTFE odbija 99 %, ziarno 71 %"],
        ["A", "0,1484", "-log10 R"],
-       ["Napiecie Ch1 przy 14 %", "745 mV", "budzet optyczny, Rf 4,7 kOhm"]],
+       ["Napiecie Ch1 przy 14 %", "844 mV", "budzet optyczny, Rf 2,4 kOhm (wer. 4)"]],
       [58, 40, 76])
 
 h2("2.2 Ile mV na 1 % wilgotnosci")
@@ -193,11 +195,12 @@ rows = [["Wilgotnosc", "K [1/cm]", "R_inf", "A", "Napiecie Ch1"]]
 for mc in (12, 13, 14, 15, 16, 17):
     k = K_W * (mc / 14.0)
     rows.append(["%d %%" % mc, "%.4f" % k, "%.5f" % rinf(k / S0),
-                 "%.5f" % (-math.log10(rinf(k / S0))), "%.1f mV" % (volts(mc) * 1000)])
+                 "%.5f" % (-math.log10(rinf(k / S0))), "%.1f mV" % (volts(mc) * 1000.0)])
 table(rows, [26, 30, 32, 32, 34], size=7.9)
-p("Roznica miedzy sasiednimi wierszami to 8,5-9,1 mV. Przyjmuje 8,79 mV "
-  "na 1 % (wartosc w punkcie 14 %). Zauwaz, ze czulosc SLABNIE wraz z "
-  "wilgotnoscia: przy 17 % jest 8,0 mV/%, przy 12 % jest 9,8 mV/%. "
+p("Roznica miedzy sasiednimi wierszami to 9,1-11,0 mV (dla Ch1 przy 844 mV). "
+  "Przyjmuje 10,0 mV na 1 % w punkcie 14 %. Dla kanalu glownego Ch3, ktory "
+  "ma 371 mV, jest to 4,4 mV na 1 %. Zauwaz, ze czulosc SLABNIE wraz z "
+  "wilgotnoscia: przy 17 % jest 9,1 mV/%, przy 12 % 11,0 mV/% (Ch1). "
   "To skutek nieliniowosci Kubelki-Munka i trzeba to uwzglednic w "
   "kalibracji (dlatego krzywa, a nie prosta).", 8.6)
 
@@ -207,7 +210,8 @@ h1("3. Szum: czy sygnal nie utonie")
 p("Tor: fotodioda BPW34 -> wzmacniacz transimpedancyjny na LMC6482 -> "
   "ADS1115. Trzy zrodla szumu, liczone pradowo na wejsciu.", 8.6)
 q = 1.602e-19
-idc = 158.5e-6
+# kanal glowny: Ch3 (laser 980 nm), Rf 4,7 kOhm, fotoprad 79 uA (wer. 4)
+idc = 79.0e-6
 bw = 1e3
 rf = 4700.0
 k_b = 1.380649e-23
@@ -219,18 +223,20 @@ i_tot = math.sqrt(i_shot ** 2 + i_john ** 2 + i_amp ** 2)
 v_noise = i_tot * rf * 1000
 
 table([["Skladnik szumu", "Prad [pA RMS]", "Uwaga"],
-       ["strzalowy (2qI\u00b7BW)", "%.1f" % (i_shot * 1e12), "fotoprad 158,5 uA, pasmo 1 kHz"],
+       ["strzalowy (2qI\u00b7BW)", "%.1f" % (i_shot * 1e12), "fotoprad 79 uA (Ch3), pasmo 1 kHz"],
        ["Johnsona rezystora Rf", "%.1f" % (i_john * 1e12), "Rf 4,7 kOhm, 300 K"],
        ["napieciowy LMC6482", "%.1f" % (i_amp * 1e12), "37 nV/sqrt(Hz) / Rf"],
        ["RAZEM", "%.1f" % (i_tot * 1e12), "-> %.4f mV RMS" % v_noise]],
       [52, 34, 78], highlight=[3])
-p("Stosunek sygnalu (8,79 mV) do szumu (0,002 mV) wynosi 5486, czyli "
-  "75 dB. To ogromny zapas - i to jest wlasnie powod, dla ktorego "
-  "dalsze ulepszanie toru analogowego nie ma sensu.", 8.6)
+p("Stosunek sygnalu (%.2f mV) do szumu (%.4f mV) wynosi %.0f, czyli "
+  "%.0f dB. To ogromny zapas - i to jest wlasnie powod, dla ktorego "
+  "dalsze ulepszanie toru analogowego nie ma sensu. Najgorszy kanal "
+  "(Ch4) ma 1878, czyli 65 dB - nadal trzy rzedy wielkosci."
+  % (4.38, v_noise, 4.38 / v_noise, 20 * math.log10(4.38 / v_noise)), 8.6)
 
 # ================================================================== 4
 h1("4. Co naprawde psuje pomiar")
-p("Skoro elektronika ma 5486x zapasu, to o dokladnosci decyduje to, co "
+p("Skoro elektronika ma 3093x zapasu, to o dokladnosci decyduje to, co "
   "dzieje sie z probka. Licze wklad kazdego czynnika w punktach "
   "procentowych wilgotnosci.", 8.6)
 
@@ -253,7 +259,7 @@ rows = [["S [1/cm]", "R_inf", "A", "Zmiana A", "Zmiana napiecia", "Pozornie"]]
 for s in (1.6, 1.8, 2.0, 2.2, 2.4):
     a = -math.log10(rinf(K_W / s))
     da = a - A0
-    dv = V14 * (1 - 10 ** (-da))
+    dv = V14 * 1000.0 * (1 - 10 ** (-da))          # mV
     rows.append(["%.1f" % s, "%.5f" % rinf(K_W / s), "%.5f" % a,
                  "%+.5f" % da, "%+.1f mV" % dv, "%+.2f %%" % (dv / SENS)])
 table(rows, [24, 28, 28, 26, 32, 26], size=7.9, highlight=[2])
@@ -333,9 +339,9 @@ p("Wniosek: nasz budzet +-1,7 % bez kalibracji jest ZGODNY z literatura, "
 # ================================================================== 7
 h1("7. Wnioski i co z tego wynika dla zakupow")
 table([["Pytanie", "Odpowiedz", "Decyzja"],
-       ["Czy elektronika ogranicza dokladnosc?", "NIE - zapas 5486x",
+       ["Czy elektronika ogranicza dokladnosc?", "NIE - zapas 3093x (Ch3)",
         "nie kupowac lepszego ADC ani wzmacniacza"],
-       ["Czy laser 5 mW wystarczy?", "TAK - 158,5 uA z 745 mV",
+       ["Czy laser 5 mW wystarczy?", "TAK - 79 uA z 371 mV (Ch3)",
         "zostaje LCU982561A"],
        ["Czy potrzebny DS18B20?", "TAK, obowiazkowo",
         "juz jest w BOM, nie usuwac"],
@@ -414,7 +420,7 @@ table([["Plamka", "Sprawnosc zbioru", "Sygnal wzgledem dzis", "Blad losowania"],
       [34, 40, 42, 42], highlight=[3])
 box("WNIOSEK: rozproszenie wiazki z fi 7,6 do fi 20 mm kosztuje 1,5x "
     "sygnalu, ale poprawia blad losowania z 1,22 % do 0,28 %. Poniewaz "
-    "elektronika ma 5486x zapasu na szum, te 1,5x straty jest bez "
+    "elektronika ma 3093x zapasu na szum, te 1,5x straty jest bez "
     "znaczenia. To jest dokladnie ten rodzaj wymiany, ktory trzeba robic: "
     "oddac precyzje tam, gdzie jej nadmiar, w zamian za dokladnosc tam, "
     "gdzie jej brakuje.")
@@ -582,7 +588,8 @@ p("Szum toru to trzy skladniki: strzalowy (rosnie z fotopradem), "
   "Johnsona rezystora Rf (spada z Rf) i napieciowy wzmacniacza "
   "(przeliczony na prad dzieleniem przez Rf). Sygnal uzyteczny to "
   "zmiana napiecia na 1 punkt procentowy wilgotnosci, czyli ok. 1,18 % "
-  "napiecia spoczynkowego (z symulacji Kubelka-Munk: 8,79 mV przy 745 mV).", 8.6)
+  "napiecia spoczynkowego (z symulacji Kubelka-Munk: 1,18 %; dla Ch1 "
+  "9,96 mV przy 844 mV, dla Ch3 4,38 mV przy 371 mV).", 8.6)
 table([["Kanal", "Fotoprad", "Rf", "U", "Szum [pA]", "Szum [mV]", "Sygnal/1 %", "SNR"],
        ["Ch1", "352 uA", "2,4 kOhm", "844 mV", "598", "0,00143", "9,96 mV", "6942"],
        ["Ch2", "230 uA", "3,0 kOhm", "689 mV", "481", "0,00144", "8,13 mV", "5639"],
