@@ -1,18 +1,47 @@
-# KOMPLET — SterownikCO
+# SterownikCO — indeks aktualnego wydania
 
-## 2026-12-07 — centrala 3.58.43 / Android 0.31.131
+**Wydanie:** centrala 3.58.43 · Android 0.31.133
 
-- Zakres firmware 3.58.43: wyłącznie informacyjne „Możliwe wygasanie / Dołóż”; brak zmian sterowania PI, serw i pompy. Poprawka geometrii klapy/szpulki nie wchodzi w skład tego wydania i pozostaje dla 3.58.44 po podaniu wymiarów.
-- Zakres Android 0.31.131: osobny baner i pojedyncze powiadomienie informacyjne, parser statusu, nastawy ostrzeżenia oraz usunięte przestarzałe podpowiedzi PI „Wyprzedzenie: przy PI zalecane 10” i „Ti 50–90 spokojniej”.
-- Baza: centrala `main_centrala-3.58.42-DO-WGRANIA-03.12.cpp` (Drive ID `1NBAnwpiuyMJ5vXG5q5r8XWqudgLfd-gK`); Android `SterownikCO-Android-0.31.130-PELNY-PROJEKT.zip` (Drive ID `1QSogva82r5mcrXEIXCsCaFRqv9_xNAno`).
-- Pełne artefakty w Drive `01-Aktualne`: `SterownikCO-Centrala-3.58.43-PELNY-PAKIET.zip`, `main_centrala-3.58.43-DO-WGRANIA-2026-12-07.cpp`, `SterownikCO-Android-0.31.131-PELNY-PROJEKT.zip` i ten plik `KOMPLET.md`. Poprzednie pliki centrali 3.58.42 (ZIP + CPP) i Android 0.31.130 zostały przeniesione do `02`.
-- Nastawy `dolozU` (70–100%, domyślnie 90) i `dolozMin` (5–240 min, domyślnie 30) dostępne w aplikacji / WWW / Telegram i zapisywane w NVS.
-- Weryfikacja wykonana: C++11 test maszyny stanów z ASan/UBSan; testy statycznych punktów integracji firmware; `node --check` dla PWA i strony WWW; symulacja obu dostępnych eksportów historycznych. Eksporty nie zawierają wszystkich sygnałów wejściowych (braki `zd_u`, trybu i temperatury zadanej), więc symulacja nie rozstrzyga, czy obejmują zgłoszony epizod.
-- Ograniczenie środowiska: pełny Gradle/Android build nie doszedł do kompilacji — wrapper nie może pobrać Gradle z `services.gradle.org` w tym sandboxie. Pełnego PlatformIO ESP32 build nie wykonano w sandboxie. APK buduje użytkownik lokalnie poleceniem niżej; centralę kompiluje sam w PlatformIO `esp32-s3-ota`.
-- Zmiany źródłowe sesji pozostają na aktywnej gałęzi Arena `arena/fd188517-sterownik-pieca-c-o`; tej sesji nie wolno przełączać na inną gałąź.
+**Gałąź:** `arena/fd188517-sterownik-pieca-c-o` · **PR:** [#24](https://github.com/zielinski25/Sterownik-Pieca-C.O./pull/24)
 
-## Polecenie PowerShell — Android 0.31.131
+## Co zawiera
+
+- Ostrzeżenie „Możliwe wygasanie” jest informacyjne i niezależne od alarmów dymu/przegrzania.
+- Aplikacja pokazuje osobny ekran pełnoekranowy z czterema krótkimi piknięciami; sterownik ponawia ostrzeżenie co 15 minut do wspólnego potwierdzenia `wygasanie_mute`.
+- Potwierdzenie przyjęte przez centralę synchronizuje wyciszenie między monitorowanymi telefonami.
+- Telegram pozostaje powiadomieniem wysyłanym na czat właściciela skonfigurowany w centrali. Ostrzeżenie nie używa brzęczyka centrali i nie zmienia pracy PI, serw ani pompy.
+
+## Źródła i kopie
+
+Wszystkie źródła są w Git na powyższej gałęzi. Najważniejsze pliki:
+
+- `android/` — aplikacja 0.31.133.
+- `firmware-patch/v3.58.43-mozliwe-wygasanie/src/` — `main_centrala.cpp` i `WygasanieRule.h`.
+- `firmware-patch/v3.58.43-mozliwe-wygasanie/tests/` — testy reguły i integracji.
+- `podglad-wygasanie-telefon.html` — podgląd ekranu ostrzeżenia.
+
+Kopie wydania na Google Drive:
+
+- [Android 0.31.133 — pełny projekt ZIP](https://drive.google.com/file/d/1P1c9Z5hMrWnb4K4J9hDoHXZPCfsTUS3F/view?usp=drivesdk)
+- [Centrala 3.58.43 — pakiet z przypomnieniem co 15 min](https://drive.google.com/file/d/1ZQHWz_-zFrUu1uMYPQClQ_J7hZol9uRd/view?usp=drivesdk)
+- [Centrala 3.58.43 — plik źródłowy do PlatformIO](https://drive.google.com/file/d/1BXEohfLNLqSYUkTuY4V1yZ2T-a8kVQVM/view?usp=drivesdk)
+
+## Budowa Androida w PowerShell
+
+Z katalogu głównego sklonowanego repozytorium:
 
 ```powershell
-$d="$env:USERPROFILE\Desktop"; $r="C:\SterownikCO-git"; if(!(Test-Path $r)){git clone -b arena/fd188517-sterownik-pieca-c-o https://github.com/zielinski25/Sterownik-Pieca-C.O. $r}; cd $r; git checkout arena/fd188517-sterownik-pieca-c-o; git pull; cd android; .\gradlew clean assembleDebug; Copy-Item app\build\outputs\apk\debug\app-debug.apk "$d\SterownikCO-0.31.131.apk" -Force; explorer $d
+git pull
+cd .\android
+powershell -NoProfile -ExecutionPolicy Bypass -File .\BUDUJ-ANDROID.ps1
+$apk = Get-ChildItem "$env:USERPROFILE\Downloads\SterownikCO-0.31.133-debug.apk"
+Copy-Item $apk.FullName "$env:USERPROFILE\Desktop\SterownikCO-0.31.133.apk" -Force
 ```
+
+Skrypt wykonuje testy jednostkowe i buduje APK. Jeżeli test lub kompilacja zakończy się błędem, nie kopiuje nieudanego APK.
+
+## Weryfikacja i ograniczenia
+
+- Test firmware’u `firmware-patch/v3.58.43-mozliwe-wygasanie/tests/uruchom_test_wygasanie.sh` przechodzi w środowisku hostowym.
+- Testy Androida wcześniej wykryły błędne założenie o poprawnym trybie PI; test poprawiono i wypchnięto na tę samą gałąź. Pełny lokalny build Gradle po tej poprawce wymaga ponownego uruchomienia przez użytkownika.
+- Pełnego PlatformIO build centrali nie wykonano w sandboxie. Powiadomienie aplikacji zostało potwierdzone na telefonie; dotarło około minutę po Telegramie, zgodnie z odpytywaniem stanu w tle co ok. 60 s.
