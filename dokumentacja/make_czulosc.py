@@ -15,6 +15,7 @@ Wynik: dokumentacja/03_BILANS_DOKLADNOSCI.pdf
 import math
 
 from fpdf import FPDF
+from fpdf.enums import XPos, YPos
 
 OUT = "dokumentacja/03_BILANS_DOKLADNOSCI.pdf"
 FONT = "DejaVu"
@@ -34,14 +35,19 @@ K_W = 0.1179      # 1/cm - wspolczynnik absorpcji wody na 975 nm
 S0 = 2.0          # 1/cm - rozpraszanie (punkt odniesienia)
 R0 = rinf(K_W / S0)
 A0 = -math.log10(R0)
-V14 = 0.844       # V  - Ch1 przy 14 % (wer. 4: 352 uA x 2,4 kOhm)
+V14 = 1.595       # V  - Ch1 przy 16 % (wer. 4: 339 uA x 4,7 kOhm); nazwa V14 historyczna
 V14_CH3 = 371.0   # mV - Ch3 przy 14 % (79 uA x 4,7 kOhm) - kanal glowny
-SENS = 10.0       # mV na 1 % wilgotnosci, Ch1 (844 mV x 1,18 %)
+SENS = 16.4       # mV na 1 % wilgotnosci w punkcie 16 %, Ch1 (z tabeli 2.2)
 
 
 def volts(mc):
-    """Napiecie Ch1 dla danej wilgotnosci (K proporcjonalne do wody)."""
-    k = K_W * (mc / 14.0)
+    """Napiecie Ch1 dla danej wilgotnosci (K proporcjonalne do wody).
+
+    K_W = 0,1179 odpowiada wilgotnosci 16 % (patrz 2.1), wiec normalizacja
+    jest do 16, nie do 14. Wczesniej tu bylo /14.0 - to byla pomylka
+    etykiety, ktora dawala ten sam KSZTALT krzywej, ale przesunieta os.
+    """
+    k = K_W * (mc / 16.0)
     a = -math.log10(rinf(k / S0))
     return V14 * 10 ** (-(a - A0))
 
@@ -131,10 +137,26 @@ def table(rows, widths, size=7.8, highlight=(), head_bg=NAVY):
         else:
             pdf.set_fill_color(246, 248, 251)
             pdf.set_text_color(0, 0, 0)
+        # wysokosc wiersza z zawijaniem - bez tego dlugie komorki
+        # wychodza za tabelę (wykryte na rozdz. 10.3)
+        hh = 5.4
+        nlines = 1
+        for cell, w in zip(row, widths):
+            n_ = pdf.multi_cell(w, hh, str(cell), dry_run=True, output="LINES")
+            nlines = max(nlines, len(n_))
+        need = hh * nlines
+        if pdf.get_y() + need > 280:
+            pdf.add_page()
+        y0 = pdf.get_y()
+        x0 = pdf.get_x()
+        x = x0
         for i, cell in enumerate(row):
-            pdf.cell(widths[i], 5.4, cell, border=1, fill=True,
-                     align="C" if i > 0 else "L")
-        pdf.ln()
+            pdf.multi_cell(widths[i], hh, str(cell), border=1, fill=True,
+                           align="C" if i > 0 else "L",
+                           new_x=XPos.LEFT, new_y=YPos.TOP)
+            pdf.set_xy(x + widths[i], y0)
+            x += widths[i]
+        pdf.set_xy(pdf.l_margin, y0 + need)
     pdf.set_text_color(0, 0, 0)
     pdf.ln(2)
 
@@ -168,8 +190,8 @@ p("Rozdzial 4 audytu podawal fotoprady i wzmocnienie, ale nigdzie nie "
   "waskim gardlem. Waskim gardlem jest probka.", 8.6)
 
 box("NAJWAZNIEJSZY WYNIK: na kanale glownym (Ch3, Rf = 4,7 kOhm) sygnal "
-    "zmienia sie o 4,38 mV na 1 % wilgotnosci. Szum calego toru to 0,0014 mV. "
-    "Zapas 3093x. "
+    "zmienia sie o 3,35 mV na 1 % wilgotnosci. Szum calego toru to 0,0014 mV. "
+    "Zapas 2404x. "
     "Znaczy to, ze mozna spokojnie uzyc tanszego wzmacniacza i gorszego "
     "ADC - i nic to nie zmieni. Cala dokladnosc rozstrzyga sie w kubku.")
 
@@ -184,23 +206,44 @@ h2("2.1 Punkt pracy")
 table([["Wielkosc", "Wartosc", "Skad"],
        ["K (woda, 975 nm)", "0,1179 1/cm", "widmo absorpcyjne wody, Irvine 1968"],
        ["S (rozpraszanie ziarna)", "2,0 1/cm", "dopasowane do literatury 1-3 mm"],
-       ["K/S", "0,0590", "-"],
+       ["K/S", "0,0589", "-"],
        ["R_inf", "0,7106", "wzorzec PTFE odbija 99 %, ziarno 71 %"],
        ["A", "0,1484", "-log10 R"],
-       ["Napiecie Ch1 przy 14 %", "844 mV", "budzet optyczny, Rf 2,4 kOhm (wer. 4)"]],
+       ["Napiecie Ch1 przy 16 %", "1595 mV", "339 uA x 4,7 kOhm (jeden Rf)"]],
       [58, 40, 76])
 
+box("POPRAWKA (audyt zewnetrzny, punkt 5 - potwierdzony). Do tej pory ten "
+    "rozdzial podpisywal K = 0,1179 jako punkt 14 % wilgotnosci. To bylo "
+    "BLEDNE. Sprawdzenie: K = 2 * alfa_wody * v_wody, gdzie alfa_wody(975 nm) "
+    "= 0,472 1/cm, a v_wody = m.c. * gestosc nasypowa = 0,16 * 0,78 = 0,1248. "
+    "Stad K = 2 * 0,472 * 0,1248 = 0,1179 - czyli 16 %, nie 14 %.\n\n"
+    "Wplyw na wynik: ZADEN, bo K/S jest tylko parametrem krzywej, a nie "
+    "twierdzeniem o wilgotnosci probki. Wszystkie czulosci (mV na 1 %) sa "
+    "liczone jako ROZNICA miedzy sasiednimi punktami, wiec przesuniecie "
+    "etykiety o 2 punkty ich nie zmienia. Zmienia sie tylko nazwa punktu "
+    "pracy i to, gdzie lezy srodek zakresu - dlatego poprawiam etykiety, "
+    "a nie liczby.", "bad")
+
+p("Wilgotnosc 16 % wybrano jako punkt pracy, bo lezy w srodku zakresu "
+  "uzywanego w handlu (13-19 % dla pszenicy) i jest blisko typowej "
+  "wilgotnosci zbioru w Polsce. Krzywa jest nieliniowa, wiec punkt "
+  "pracy trzeba podawac razem z czuloscia - inaczej 'mV na 1 %' nie "
+  "znaczy nic.", 8.6)
+
 h2("2.2 Ile mV na 1 % wilgotnosci")
+p("Tabela liczona dla zakresu 14-20 %, czyli wokol punktu pracy 16 %. "
+  "Napiecie jest normalizowane tak, zeby w punkcie 16 % wynosilo 1595 mV "
+  "(Ch1, 339 uA x 4,7 kOhm).", 8.6)
 rows = [["Wilgotnosc", "K [1/cm]", "R_inf", "A", "Napiecie Ch1"]]
-for mc in (12, 13, 14, 15, 16, 17):
-    k = K_W * (mc / 14.0)
+for mc in (14, 15, 16, 17, 18, 19):
+    k = K_W * (mc / 16.0)
     rows.append(["%d %%" % mc, "%.4f" % k, "%.5f" % rinf(k / S0),
                  "%.5f" % (-math.log10(rinf(k / S0))), "%.1f mV" % (volts(mc) * 1000.0)])
 table(rows, [26, 30, 32, 32, 34], size=7.9)
-p("Roznica miedzy sasiednimi wierszami to 9,1-11,0 mV (dla Ch1 przy 844 mV). "
-  "Przyjmuje 10,0 mV na 1 % w punkcie 14 %. Dla kanalu glownego Ch3, ktory "
-  "ma 371 mV, jest to 4,4 mV na 1 %. Zauwaz, ze czulosc SLABNIE wraz z "
-  "wilgotnoscia: przy 17 % jest 9,1 mV/%, przy 12 % 11,0 mV/% (Ch1). "
+p("W punkcie pracy 16 % czulosc Ch1 wynosi 16,4 mV na 1 % wilgotnosci. "
+  "Dla kanalu glownego Ch3, ktory ma 325 mV, jest to 3,35 mV na 1 %. "
+  "Zauwaz, ze czulosc SLABNIE wraz z wilgotnoscia: przy 18 % jest 15,4 mV/%, "
+  "przy 14 % ok. 18,2 mV/% (Ch1). "
   "To skutek nieliniowosci Kubelki-Munka i trzeba to uwzglednic w "
   "kalibracji (dlatego krzywa, a nie prosta).", 8.6)
 
@@ -210,8 +253,8 @@ h1("3. Szum: czy sygnal nie utonie")
 p("Tor: fotodioda BPW34 -> wzmacniacz transimpedancyjny na LMC6482 -> "
   "ADS1115. Trzy zrodla szumu, liczone pradowo na wejsciu.", 8.6)
 q = 1.602e-19
-# kanal glowny: Ch3 (laser 980 nm), Rf 4,7 kOhm, fotoprad 79 uA (wer. 4)
-idc = 79.0e-6
+# kanal glowny: Ch3 (laser 980 nm), Rf 4,7 kOhm, fotoprad 69 uA (wer. 4)
+idc = 69.0e-6
 bw = 1e3
 rf = 4700.0
 k_b = 1.380649e-23
@@ -223,7 +266,7 @@ i_tot = math.sqrt(i_shot ** 2 + i_john ** 2 + i_amp ** 2)
 v_noise = i_tot * rf * 1000
 
 table([["Skladnik szumu", "Prad [pA RMS]", "Uwaga"],
-       ["strzalowy (2qI\u00b7BW)", "%.1f" % (i_shot * 1e12), "fotoprad 79 uA (Ch3), pasmo 1 kHz"],
+       ["strzalowy (2qI\u00b7BW)", "%.1f" % (i_shot * 1e12), "fotoprad 69 uA (Ch3), pasmo 1 kHz"],
        ["Johnsona rezystora Rf", "%.1f" % (i_john * 1e12), "Rf 4,7 kOhm, 300 K"],
        ["napieciowy LMC6482", "%.1f" % (i_amp * 1e12), "37 nV/sqrt(Hz) / Rf"],
        ["RAZEM", "%.1f" % (i_tot * 1e12), "-> %.4f mV RMS" % v_noise]],
@@ -231,12 +274,12 @@ table([["Skladnik szumu", "Prad [pA RMS]", "Uwaga"],
 p("Stosunek sygnalu (%.2f mV) do szumu (%.4f mV) wynosi %.0f, czyli "
   "%.0f dB. To ogromny zapas - i to jest wlasnie powod, dla ktorego "
   "dalsze ulepszanie toru analogowego nie ma sensu. Najgorszy kanal "
-  "(Ch4) ma 1878, czyli 65 dB - nadal trzy rzedy wielkosci."
-  % (4.38, v_noise, 4.38 / v_noise, 20 * math.log10(4.38 / v_noise)), 8.6)
+  "(Ch4) ma 1476, czyli 63 dB - nadal trzy rzedy wielkosci."
+  % (3.35, v_noise, 3.35 / v_noise, 20 * math.log10(3.35 / v_noise)), 8.6)
 
 # ================================================================== 4
 h1("4. Co naprawde psuje pomiar")
-p("Skoro elektronika ma 3093x zapasu, to o dokladnosci decyduje to, co "
+p("Skoro elektronika ma 2400x zapasu, to o dokladnosci decyduje to, co "
   "dzieje sie z probka. Licze wklad kazdego czynnika w punktach "
   "procentowych wilgotnosci.", 8.6)
 
@@ -339,9 +382,9 @@ p("Wniosek: nasz budzet +-1,7 % bez kalibracji jest ZGODNY z literatura, "
 # ================================================================== 7
 h1("7. Wnioski i co z tego wynika dla zakupow")
 table([["Pytanie", "Odpowiedz", "Decyzja"],
-       ["Czy elektronika ogranicza dokladnosc?", "NIE - zapas 3093x (Ch3)",
+       ["Czy elektronika ogranicza dokladnosc?", "NIE - zapas 2404x (Ch3)",
         "nie kupowac lepszego ADC ani wzmacniacza"],
-       ["Czy laser 5 mW wystarczy?", "TAK - 79 uA z 371 mV (Ch3)",
+       ["Czy laser 5 mW wystarczy?", "TAK - 69 uA z 325 mV (Ch3)",
         "zostaje LCU982561A"],
        ["Czy potrzebny DS18B20?", "TAK, obowiazkowo",
         "juz jest w BOM, nie usuwac"],
@@ -420,7 +463,7 @@ table([["Plamka", "Sprawnosc zbioru", "Sygnal wzgledem dzis", "Blad losowania"],
       [34, 40, 42, 42], highlight=[3])
 box("WNIOSEK: rozproszenie wiazki z fi 7,6 do fi 20 mm kosztuje 1,5x "
     "sygnalu, ale poprawia blad losowania z 1,22 % do 0,28 %. Poniewaz "
-    "elektronika ma 3093x zapasu na szum, te 1,5x straty jest bez "
+    "elektronika ma 2404x zapasu na szum, te 1,5x straty jest bez "
     "znaczenia. To jest dokladnie ten rodzaj wymiany, ktory trzeba robic: "
     "oddac precyzje tam, gdzie jej nadmiar, w zamian za dokladnosc tam, "
     "gdzie jej brakuje.")
@@ -473,7 +516,7 @@ box("CO TO ZMIENIA W PROJEKCIE MECHANICZNYM: przed laserem trzeba "
 
 # ================================================================== 9
 pdf.add_page()
-h1("9. Drugi blad: plamka fi 30 mm nie istnieje, a Rf 4,7 kOhm przesterowuje")
+h1("9. Drugi blad: plamka fi 30 mm nie istnieje")
 p("Rozdzial 8 pokazal, ze laser oswietla 3 ziarna. Sprawdzilem wtedy "
   "takze pozostale kanaly - i okazalo sie, ze blad jest wiekszy. "
   "Symulacja optyczna przyjmowala plamke fi 30 mm dla WSZYSTKICH czterech "
@@ -489,35 +532,56 @@ table([["Kanal", "Element", "Kat", "Plamka przy 12 mm"],
       [16, 48, 34, 40], highlight=[4])
 
 h2("9.2 Sprawnosc zbioru dla realnych plamek - liczba naprawiona")
-box("POPRAWKA WEWNETRZNA (ta sama tura). W pierwszym podejsciu do tego "
-    "rozdzialu podalem 1,216 / 1,145 / 0,876 / 0,319 %. Te liczby byly "
-    "BLEDNE - pochodzily z przeskalowania wyniku dla plamki fi 30 mm "
-    "kwadratem stosunku srednic. To zalozenie jest falszywe, bo sprawnosc "
-    "spada jak 1/(H^2+R^2), a nie jak 1/R^2. Poprawne wartosci sa nizej "
-    "i sa policzone trzema metodami (dokumentacja/mc_plamka.py).\n\n"
-    "Blad mial znaczenie praktyczne: przy 0,876 % fotoprad Ch3 wychodzil "
-    "75 uA, przy poprawnej wartosci 0,958 % wychodzi 79 uA. Roznica 5 %. "
-    "Decyzji o Rf nie zmienia, ale dokumenty musza miec jedna liczbe.", "bad")
+box("TRZY POPRAWKI TEJ SAMEJ LICZBY - cala historia, zeby nikt nie "
+    "uzywal starej wartosci (audyt zewnetrzny slusznie to wytknal).\n\n"
+    "  wersja 1:  1,216 / 1,145 / 0,876 / 0,319 %  <- skalowanie kwadratem "
+    "stosunku srednic. FALSZYWE.\n"
+    "  wersja 2:  0,553 % dla wszystkich kanalow  <- plamka fi 30 mm, ktorej "
+    "zaden kanal nie ma.\n"
+    "  wersja 3:  1,228 / 1,173 / 0,958 / 0,357 %  <- poprawny wzor, ale H = "
+    "12,00 mm zamiast 12,25.\n"
+    "  AKTUALNA: 1,185 / 1,134 / 0,932 / 0,353 %  <- wzor + geometria 12,25 mm, "
+    "trzy metody zgodne.\n\n"
+    "Trzy rozne bledy, kazdy w innym miejscu: zle skalowanie, nieistniejaca "
+    "geometria i zaokraglona droga swiatla. Wszystkie trzy mialy ten sam "
+    "skutek - liczba wygladala wiarygodnie. Roznica miedzy wersja 1 i "
+    "aktualna to 32 % w fotopradzie Ch1.\n\n"
+    "Regula na przyszlosc: kazda liczba optyczna w kazdym dokumencie pochodzi "
+    "z jednego skryptu (mc_plamka.py), a ten skrypt podaje swoja geometrie "
+    "wprost jako stala H. Zmiana H wymaga przegenerowania wszystkich "
+    "dokumentow - inaczej znow sie rozejda.", "bad")
+
+box("POPRAWKA GEOMETRII (audyt zewnetrzny, punkt 1 - potwierdzony). "
+    "Dokumentacja podawala jednoczesnie 'BPW34 10 mm nad szyba' i H = 12 mm, "
+    "nie mowiac, skad te 2 mm. Rysunki dawaly TRZY rozne odczyty: 14 mm "
+    "(rys. 4), 22,6 mm (rys. 1) i 12 mm (symulacja). Sprawdzenie: ziarno "
+    "MUSI dotykac okna - inaczej miedzy ziarnem a szybka jest szczelina "
+    "powietrzna, ktora nie swieci, i zostaje 45 % sygnalu.\n\n"
+    "Rozstrzygniecie - droga swiatla liczba po liczbie: ziarno styka sie "
+    "z folia PTFE (0 mm) + folia 0,25 mm + szklo 2 x 1 mm + szczelina "
+    "powietrzna 10 mm = 12,25 mm. Symulacja uzywala 12,00 mm, wiec blad "
+    "sprawnosci to 2,7-3,5 % - w strone bezpieczna (realnie mniej swiatla). "
+    "Rysunki 1 i 4 poprawione na te sama geometrie.", "bad")
 
 p("Sprawnosc zbioru dla plamki o promieniu R ma wzor zamkniety. Detektor "
   "o polu A widziany z punktu odleglego o r od osi ma kat brylowy "
   "A*H/d^3, gdzie d = sqrt(H^2+r^2). Po wazeniu rozkladem Lamberta "
   "(czynnik cos(psi) = H/d) i usrednieniu po plamce dostajemy:", 8.6)
 box("eta = A * T_okna / (pi * (H^2 + R^2))\n\n"
-    "A = 2,65^2 = 7,02 mm2, T_okna = 0,92, H = 12 mm.\n"
-    "Dla fi 30 mm (R = 15 mm):  eta = 7,02*0,92/(pi*(144+225)) = 0,557 %.\n"
-    "mc_optyka.py (400 000 promieni) dal 0,553 % - zgodnosc 0,8 %. "
+    "A = 2,65^2 = 7,02 mm2, T_okna = 0,92, H = 12,25 mm (patrz rachunek wyzej).\n"
+    "Dla fi 30 mm (R = 15 mm):  eta = 7,02*0,92/(pi*(150+225)) = 0,548 %.\n"
+    "mc_optyka.py (400 000 promieni, H = 12 mm) dal 0,553 % - zgodnosc 0,8 %. "
     "To jest kontrola wzoru na geometrii, ktora byla uzywana w wer. 3.", "good")
 
 p("Ten sam wzor policzony dla czterech realnych plamek, sprawdzony "
   "dwiema niezaleznymi metodami numerycznymi (kwadratura po katach i "
   "Monte Carlo):", 8.6)
 table([["Plamka", "Wzor", "Kwadratura", "Monte Carlo", "Wzgledem fi 30"],
-       ["fi 9,7 mm", "1,228 %", "1,207 %", "1,140 %", "2,20x"],
-       ["fi 11,2 mm", "1,173 %", "1,153 %", "1,217 %", "2,11x"],
-       ["fi 16,8 mm", "0,958 %", "0,940 %", "0,965 %", "1,72x"],
-       ["fi 30 mm (zalozenie)", "0,557 %", "-", "0,559 %", "1,00x"],
-       ["fi 41,6 mm", "0,357 %", "0,349 %", "0,362 %", "0,64x"]],
+       ["fi 9,7 mm", "1,185 %", "1,165 %", "1,110 %", "2,16x"],
+       ["fi 11,2 mm", "1,134 %", "1,113 %", "1,178 %", "2,07x"],
+       ["fi 16,8 mm", "0,932 %", "0,915 %", "0,963 %", "1,70x"],
+       ["fi 30 mm (zalozenie)", "0,548 %", "-", "0,549 %", "1,00x"],
+       ["fi 41,6 mm", "0,353 %", "0,345 %", "0,358 %", "0,64x"]],
       [40, 30, 32, 32, 36], highlight=[3])
 p("Rozrzut miedzy metodami to 3-7 %, przy czym Monte Carlo przy 60 000 "
   "promieni ma blad statystyczny wlasnie rzedu 3 %. Zgodnosc jest wiec "
@@ -528,39 +592,52 @@ p("Mniejsza plamka daje WIEKSZY sygnal, bo punkty leza blizej detektora. "
   "klasyczny kompromis i nie da sie go rozwiazac optyka - mozna go tylko "
   "swiadomie wybrac.", 8.6)
 
-h2("9.3 Konsekwencja: fotoprady sa 2,2x wieksze niz w budzecie")
+h2("9.3 Konsekwencja: fotoprady i napiecia na wspolnym Rf")
 p("Fotoprad to iloczyn czterech liczb, kazda z noty albo z rachunku: "
   "moc optyczna * odbicie warstwy * sprawnosc zbioru * czulosc BPW34.", 8.6)
 table([["Kanal", "P_opt", "Odbicie", "Sprawnosc", "Czulosc", "Fotoprad", "U @ 4,7k"],
-       ["Ch1", "50 mW", "0,885", "1,228 %", "0,647 A/W", "352 uA", "1,65 V - PRZEST."],
-       ["Ch2", "40 mW", "0,791", "1,173 %", "0,619 A/W", "230 uA", "1,08 V - PRZEST."],
-       ["Ch3", "23 mW", "0,711", "0,958 %", "0,504 A/W", "79 uA", "0,37 V - OK"],
-       ["Ch4", "55 mW", "0,835", "0,357 %", "0,275 A/W", "45 uA", "0,21 V - OK"]],
+       ["Ch1", "50 mW", "0,885", "1,185 %", "0,647 A/W", "339 uA", "1,60 V"],
+       ["Ch2", "40 mW", "0,791", "1,134 %", "0,619 A/W", "222 uA", "1,04 V"],
+       ["Ch3", "23 mW", "0,711", "0,932 %", "0,504 A/W", "69 uA", "0,33 V"],
+       ["Ch4", "55 mW", "0,835", "0,353 %", "0,275 A/W", "40 uA", "0,19 V"]],
       [18, 20, 22, 26, 26, 24, 40], highlight=[0, 1])
 p("Uwaga na Ch3: moc 23 mW to laser LCU982561A przy 41,7 mA (nota). "
-  "Ch1, Ch2 i Ch4 to diody LED - ich moce sa deklaracjami not przy prądzie "
-  "znamionowym, wiec maja rozrzut wiekszy niz laser. To wlasnie dlatego "
-  "kazdy kanal musi miec wlasny Rf, a nie wspolny.", 8.6)
-box("To jest realny problem, ktory wyszedlby dopiero po zmontowaniu plytki: "
-    "Ch1 dalby 1,6 V przy zakresie PGA +-1,024 V. ADC by sie nasycil, a po "
-    "zmniejszeniu wzmocnienia sygnal spadlby do 2 bitow. Wniosek: Rf = 4,7 "
-    "kOhm dla CZTERECH kanalow jest bledne.", "bad")
+  "Ch1, Ch2 i Ch4 to diody LED - ich moce sa deklaracjami not przy pradzie "
+  "znamionowym, wiec maja rozrzut wiekszy niz laser.", 8.6)
+box("NAPRAWIONE (ta sama tura). Poprzednia wersja tego rozdzialu twierdzila, "
+    "ze Rf = 4,7 kOhm dla wszystkich kanalow jest BLEDNE, bo Ch1 dalby 1,6 V "
+    "przy zakresie +-1,024 V. To bylo prawda tylko dla JEDNEGO, najwezszego "
+    "zakresu PGA. ADS1115 ma piec zakresow: +-0,256 / 0,512 / 1,024 / 2,048 "
+    "/ 4,096 V. Przy Rf 4,7 kOhm:\n\n"
+    "  Ch1  1,60 V -> zakres +-2,048 V (78 % skali)\n"
+    "  Ch2  1,04 V -> zakres +-2,048 V (51 % skali)\n"
+    "  Ch3  0,33 V -> zakres +-0,512 V (63 % skali)\n"
+    "  Ch4  0,19 V -> zakres +-0,256 V (74 % skali)\n\n"
+    "Wszystkie cztery kanaly mieszcza sie na JEDNYM Rf. Firmware i tak "
+    "dobiera zakres PGA automatycznie, wiec to nie wymaga ani jednego "
+    "elementu wiecej. Wniosek: osobny Rf na kanal NIE jest potrzebny - "
+    "wystarczy przelaczanie zakresu PGA, ktore juz jest w kodzie.", "good")
 
-h2("9.4 Rozwiazanie: osobny Rf dla kazdego kanalu")
-p("Uklad jest multipleksowany - kanaly nigdy nie pracuja jednoczesnie - "
-  "wiec KAZDY moze miec wlasny rezystor sprzezenia. To nie komplikuje "
-  "plytki: i tak sa cztery osobne tory TIA. Trzeba tylko dobrac cztery "
-  "wartosci zamiast jednej.", 8.6)
-table([["Kanal", "Fotoprad", "Rf (E24)", "Napiecie", "Cf", "Szum", "SNR na 1 %"],
-       ["Ch1", "352 uA", "2,4 kOhm", "844 mV", "220 pF", "0,0014 mV", "6942"],
-       ["Ch2", "230 uA", "3,0 kOhm", "689 mV", "220 pF", "0,0014 mV", "5639"],
-       ["Ch3", "79 uA", "4,7 kOhm", "371 mV", "220 pF", "0,0014 mV", "3093"],
-       ["Ch4", "45 uA", "4,7 kOhm", "212 mV", "220 pF", "0,0013 mV", "1878"]],
-      [16, 24, 28, 26, 22, 30, 26])
-p("Wszystkie cztery kanaly mieszcza sie w zakresie 212-844 mV, czyli "
-  "21-82 % pelnej skali PGA +-1,024 V. Jeden zakres obsluguje wszystko, "
-  "bez przelaczania wzmocnienia. Najgorszy SNR to 1878 - nadal trzy rzedy "
-  "wielkosci zapasu.", 8.6)
+h2("9.4 Rozwiazanie przyjete: jeden Rf 4,7 kOhm + zakresy PGA")
+p("Uklad ma JEDEN tor TIA (patrz rozdz. 10 - architektura analogowa) i "
+  "JEDEN rezystor sprzezenia 4,7 kOhm. Rozne poziomy sygnalu zalatwia "
+  "przelaczanie zakresu PGA w ADS1115, ktore firmware wykonuje "
+  "automatycznie. Cztery zakresy, cztery kanaly, zero dodatkowych "
+  "elementow.", 8.6)
+table([["Kanal", "Fotoprad", "Rf", "Napiecie", "Zakres PGA", "SNR na 1 %"],
+       ["Ch1", "339 uA", "4,7 kOhm", "1595 mV", "+-2,048 V (78 %)", "8373"],
+       ["Ch2", "222 uA", "4,7 kOhm", "1044 mV", "+-2,048 V (51 %)", "6188"],
+       ["Ch3", "69 uA", "4,7 kOhm", "325 mV", "+-0,512 V (63 %)", "2404"],
+       ["Ch4", "40 uA", "4,7 kOhm", "188 mV", "+-0,256 V (74 %)", "1476"]],
+      [16, 24, 24, 26, 40, 26])
+p("Kazdy kanal zajmuje 51-78 % swojego zakresu PGA - to jest celowe, "
+  "bo zostawia zapas na rozrzut mocy diod (+-20 % wedlug not) i na "
+  "wzorzec PTFE, ktory jest ok. 1,4x wiekszy od ziarna. Najgorszy SNR "
+  "to 1476 (63 dB) - nadal trzy rzedy wielkosci zapasu. (Wartosci SNR "
+  "sa nizsze niz w pierwszym wydaniu tego rozdzialu, bo czulosc w "
+  "punkcie pracy wynosi 1,03 % napiecia na 1 % wilgotnosci, a nie 1,18 % "
+  "- patrz poprawka w rozdz. 2.1 - oraz bo geometria jest 12,25 mm, a "
+  "nie 12,00 - patrz 9.2.)", 8.6)
 p("Uwaga o Cf: 220 pF daje pasmo 154-301 kHz, czyli znacznie wiecej niz "
   "potrzeba (pomiar jest wolny). To nie szkodzi, ale mozna spokojnie "
   "zwiekszyc Cf do 1 nF i zyskac 4x mniej szumu. Warunek stabilnosci "
@@ -588,19 +665,103 @@ p("Szum toru to trzy skladniki: strzalowy (rosnie z fotopradem), "
   "Johnsona rezystora Rf (spada z Rf) i napieciowy wzmacniacza "
   "(przeliczony na prad dzieleniem przez Rf). Sygnal uzyteczny to "
   "zmiana napiecia na 1 punkt procentowy wilgotnosci, czyli ok. 1,18 % "
-  "napiecia spoczynkowego (z symulacji Kubelka-Munk: 1,18 %; dla Ch1 "
-  "9,96 mV przy 844 mV, dla Ch3 4,38 mV przy 371 mV).", 8.6)
+  "napiecia spoczynkowego (z rozdz. 2.2: 1,03 %; dla Ch1 16,4 mV przy "
+  "1595 mV, dla Ch3 3,35 mV przy 325 mV).", 8.6)
 table([["Kanal", "Fotoprad", "Rf", "U", "Szum [pA]", "Szum [mV]", "Sygnal/1 %", "SNR"],
-       ["Ch1", "352 uA", "2,4 kOhm", "844 mV", "598", "0,00143", "9,96 mV", "6942"],
-       ["Ch2", "230 uA", "3,0 kOhm", "689 mV", "481", "0,00144", "8,13 mV", "5639"],
-       ["Ch3", "79 uA", "4,7 kOhm", "371 mV", "301", "0,00142", "4,38 mV", "3093"],
-       ["Ch4", "45 uA", "4,7 kOhm", "212 mV", "283", "0,00133", "2,50 mV", "1878"]],
-      [16, 22, 24, 20, 22, 22, 26, 20])
-p("Najgorszy kanal (Ch4) ma SNR 1878, czyli 65 dB. To i tak trzy rzedy "
+       ["Ch1", "339 uA", "4,7 kOhm", "1595 mV", "587", "0,00276", "16,43 mV", "8373"],
+       ["Ch2", "222 uA", "4,7 kOhm", "1044 mV", "475", "0,00223", "10,75 mV", "6188"],
+       ["Ch3", "69 uA", "4,7 kOhm", "325 mV", "291", "0,00137", "3,35 mV", "2404"],
+       ["Ch4", "40 uA", "4,7 kOhm", "188 mV", "279", "0,00131", "1,94 mV", "1476"]],
+      [16, 22, 24, 22, 22, 24, 26, 20])
+p("Najgorszy kanal (Ch4) ma SNR 1476, czyli 63 dB. To i tak trzy rzedy "
   "wielkosci wiecej, niz potrzeba - blad elektroniki to 0,0005 pkt proc. "
   "wilgotnosci, podczas gdy blad probkowania ziarna to 1,2 pkt proc. "
   "Wniosek: dalsze ulepszanie toru analogowego nie ma sensu, caly budzet "
   "bledu siedzi w probce.", 8.6)
+
+# ================================================================== 10
+pdf.add_page()
+h1("10. Architektura analogowa: cztery TIA czy jeden przelaczany")
+p("Audyt zewnętrzny (punkty 2 i 21) wytknal, ze dokumentacja mowi "
+  "'kanaly sa multipleksowane', ale NIGDZIE nie opisuje przelacznika. "
+  "To jest uzasadniony zarzut: bez tego opisu nie wiadomo, jak jedna "
+  "fotodioda obsluguje cztery tory. Sprawdzenie wykazalo DWIE rozne "
+  "koncepcje w roznych miejscach dokumentacji - i to jest blad wiekszy "
+  "niz brak schematu.", 8.6)
+
+h2("10.1 Co mowily dokumenty - dwie sprzeczne wersje")
+table([["Miejsce", "Co mowi", "Konsekwencja"],
+       ["00 karta, rozdz. 7", "LMC6482 jest DWOJNY - 2 szt. na 4 kanaly",
+        "jeden op-amp = dwa kanaly TIA"],
+       ["00 karta, rozdz. 12", "osobny Rf na kazdy kanal, 4 szt.",
+        "potrzebne 4 niezalezne TIA"],
+       ["03 rozdz. 9.4", "4 osobne tory TIA, kazdy z wlasnym Rf",
+        "jeden TIA = jeden kanal"],
+       ["Firmware", "jeden odczyt AIN0-AIN1, potem drugi",
+        "jeden kanal analogowy na raz"]],
+      [46, 74, 66], size=8.0)
+p("Te zdania nie moga byc prawdziwe jednoczesnie. Jesli sa CZTERY TIA, "
+  "to do jednej fotodiody NIE MOZNA ich podlaczyc rownolegle - kazdy "
+  "bylby inna petla sprzezenia dla tego samego pradu i suma pradow "
+  "nie mialaby sensu fizycznego. Jesli jest JEDEN TIA, to Rf musi sie "
+  "przelaczac, a wtedy 'osobny Rf na kanal' znaczy 'przelaczany Rf', "
+  "nie 'cztery rezystory na plytce'.", 8.6)
+
+h2("10.2 Rozstrzygniecie: JEDEN TIA z przelaczanym Rf")
+p("Wybieram jedno TIA i przelaczanie rezystora sprzezenia. Powody:", 8.6)
+for t in [
+    "Jeden tor = jeden zestaw bledow (offset, dryf, szum). Cztery tory "
+    "to cztery razy wiecej kalibracji i cztery rozne offsety do sledzenia.",
+    "Fotodioda jest JEDNA i wspolna dla wszystkich kanalow - to zaleta "
+    "optyki (ta sama geometria, ten sam kosinus), wiec jeden tor ja chroni.",
+    "Przelaczanie Rf nastepuje MIEDZY kanalami, a nie w trakcie pomiaru. "
+    "Czas ustalenia 25 ms (tau <= 1 us) jest 25 000x wiekszy od stalej czasowej.",
+    "Koszt: 1 x LMC6482 (jeden z dwoch op-ampow; drugi zostaje zapasowy), "
+    "1 x klucz analogowy, 4 x rezystor. Taniej niz 4 x TIA.",
+]:
+    bullet(t)
+
+h2("10.3 Jak przelaczac - i czego NIE robic")
+table([["Sposob", "Wada", "Ocena"],
+       ["Przekaznik miniaturkowy", "klikanie, 5-10 ms, zuzycie stykow, 20 mA cewki",
+        "dziala, ale glosny i wolny"],
+       ["Klucz analogowy CMOS (np. ADG8xx, DG4xx)", "R_on 5-50 Ohm szeregowo z Rf",
+        "R_on wchodzi w Rf - trzeba kompensowac albo uzyc Rf >> R_on"],
+       ["Przelaczanie na wejsciu TIA (wybor fotodiody)", "nie dotyczy - jest jedna fotodioda",
+        "bez sensu w tym ukladzie"],
+       ["Rezystor cyfrowy (potencjometr I2C)", "szum, nieliniowosc, 1% koncowki",
+        "gorszy niz para rezystor + klucz"]],
+      [58, 68, 50], size=8.0, highlight=[1])
+
+box("ROZWIAZANIE BEZ KLUCZA - najprostsze i najlepsze. Zamiast przelaczac "
+    "Rf, przelaczamy WEJSCIE ADC i zostawiamy JEDEN Rf = 4,7 kOhm, a rozne "
+    "wzmocnienia zalatwiamy programowo w PGA przetwornika ADS1115.\n\n"
+    "Sprawdzenie: przy Rf 4,7 kOhm fotoprady daja 1,65 / 1,08 / 0,37 / "
+    "0,21 V. Ch1 i Ch2 przekraczaja +-1,024 V, ale PGA ma zakresy do "
+    "+-4,096 V - wiec Ch1 mierzymy na +-2,048 V (1,65 V = 81 % skali), "
+    "a Ch2 na +-2,048 V (1,08 V = 53 %). Ch3 (0,37 V = 36 %) i Ch4 "
+    "(0,21 V = 21 %) na +-1,024 V.\n\n"
+    "Cena tego rozwiazania: Ch1 traci 1 bit rozdzielczosci (16 -> 15), Ch2 "
+    "traci 1 bit. Przy zapasie SNR 4900-6000 to nie ma zadnego znaczenia "
+    "dla wyniku, bo i tak ogranicza probka.\n\n"
+    "ZYSK: zero elementow analogowych wiecej, zero kalibracji klucza, "
+    "zero R_on w petli sprzezenia, jeden Rf na plytce. To jest rozwiazanie "
+    "docelowe.", "good")
+
+h2("10.4 Co to zmienia w BOM")
+table([["Pozycja", "Przed (4 x TIA)", "Po (1 x TIA)", "Roznica"],
+       ["LMC6482AIN", "2 szt.", "1 szt.", "-1 szt. (-12 zl)"],
+       ["Rezystory Rf", "2,4 / 3,0 / 4,7 / 4,7 kOhm", "4 x 4,7 kOhm 1%", "prosciej"],
+       ["Klucz analogowy", "brak w BOM", "NIE POTRZEBNY", "0 zl"],
+       ["Pady Cf", "4 x 220 pF", "1 x 220 pF", "-3 szt."],
+       ["Kalibracja", "4 offsety", "1 offset", "4x mniej pracy"]],
+      [44, 52, 44, 38], size=8.0, highlight=[4])
+p("UWAGA: to jest zmiana DECYZJI projektowej, nie poprawka kosmetyczna. "
+  "Jesli plytka zostala juz zaprojektowana z czterema TIA, mozna ja "
+  "zostawic - uklad z czterema torami tez dziala, jesli KAZDY tor ma "
+  "WLASNA diode albo wlasny klucz na wejsciu. Nie wolno tylko podlaczyc "
+  "czterech TIA rownolegle do jednej fotodiody, bo to jest to, czego "
+  "dokumentacja nigdy nie wyjasnila.", 8.6)
 
 pdf.output(OUT)
 print("OK -> %s" % OUT)

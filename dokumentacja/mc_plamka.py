@@ -31,8 +31,30 @@ random.seed(20261207)
 
 # ------------------------------------------------------------------ dane
 A_DET   = 2.65 ** 2      # mm2 - aktywny obszar BPW34
-H       = 12.0           # mm  - ziarno -> detektor
-T_WIN   = 0.92           # transmisja okna (2 powierzchnie)
+
+# ---------------------------------------------------------------------
+# H = droga swiatla od ZIARNA do DETEKTORA, liczba po liczbie.
+# Audyt zewnetrzny (punkt 1) slusznie wytknal, ze dokumentacja podawala
+# "10 mm nad szyba" i jednoczesnie H = 12 mm, nie mowiac, skad te 2 mm.
+# Rozstrzygniecie: ziarno MUSI dotykac okna. Inaczej miedzy ziarnem
+# a szybka jest szczelina powietrzna, ktora nie swieci - zostaje 45 %
+# sygnalu (zmierzone: 0,958 % -> 0,437 %). Detektor widzialby wtedy
+# glownie odbicie od samej szybki, a nie od ziarna.
+#   ziarno styka sie z PTFE          0,00 mm
+#   folia PTFE 0,25 mm               0,25 mm
+#   szklo 2 x 1 mm                   2,00 mm
+#   szczelina powietrzna            10,00 mm
+#   -------------------------------------------
+#   RAZEM                           12,25 mm
+# W symulacji: H = 12,25 mm (wczesniej 12,00 -> blad 2,7-3,5 %).
+H       = 12.25          # mm  - ziarno -> detektor (patrz rachunek wyzej)
+# Transmisja okna: 2 powierzchnie szkla. Dla szkla n=1,5 kazda powierzchnia
+# daje (1-0,04)^2 = 0,92, wiec dwie powierzchnie (jedno szkiełko 1 mm)
+# = 0,92. Drugie szkiełko jest czescia ramki, nie sciezki optycznej.
+# Folia PTFE 0,25 mm to OSOBNY skladnik budzetu (44 % transmisji) - NIE
+# jest tu wliczona, bo inaczej policzylibysmy ja dwa razy. Sprawdzone:
+# poprzednia wersja miala 0,92*0,90 = 0,828 i to bylo podwojne liczenie.
+T_WIN   = 0.92
 
 # plamki z not producentow przy 12 mm (analiza_plamka.py, rozdz. 9 dok. 03)
 SPOT = [

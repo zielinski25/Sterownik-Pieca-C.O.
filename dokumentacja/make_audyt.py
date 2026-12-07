@@ -370,12 +370,13 @@ tab(["Pozycja", "Wartosc", "Zrodlo"],
      ["Moc lasera - skrajny egzemplarz", "10,9 mW", "Ith 20 mA, eta 0,5 mW/mA"],
      ["Refleksja R(975, 16%)", "0,711", "model Kubelka-Munk"],
      ["Plamka lasera na ziarnie (kat 35 st.)", "fi 16,8 mm", "nota LCU982561A, okno 12 mm"],
-     ["Sprawnosc zbioru (samo BPW34, 12 mm)", "0,958%", "wzor zamkniety + MC, mc_plamka.py"],
+     ["Droga swiatla ziarno -> BPW34", "12,25 mm", "PTFE 0,25 + szklo 2 + szczelina 10"],
+     ["Sprawnosc zbioru (samo BPW34, 12,25 mm)", "0,932%", "wzor zamkniety + MC, mc_plamka.py"],
      ["  w tym okno fi 50, T = 92%", "0,92", "zawarte w liczbie powyzej"],
      ["Czulosc BPW34 @ 975 nm", "0,52 A/W", "0,65 A/W @900 nm x Srel(0,80)"],
-     ["FOTOPRAD (moc typowa)", "79 uA", "iloczyn powyzszych"],
-     ["FOTOPRAD (moc minimalna)", "35 uA", "skrajny egzemplarz z noty"]],
-    [62, 34, 78], highlight=[8, 9])
+     ["FOTOPRAD (moc typowa)", "69 uA", "iloczyn powyzszych"],
+     ["FOTOPRAD (moc minimalna)", "31 uA", "skrajny egzemplarz z noty"]],
+    [62, 34, 78], highlight=[9, 10])
 
 box("TRZY SPROSTOWANIA W TYM ROZDZIALE (wersje 1, 2 i 3):\n\n"
     "(1) fotoprad to NIE 100 nA, tylko 47 uA (moc typowa) - rezystory 10 MOhm i 100 MOhm "
@@ -383,13 +384,17 @@ box("TRZY SPROSTOWANIA W TYM ROZDZIALE (wersje 1, 2 i 3):\n\n"
     "(2) fotoprad to NIE 1,0 mA - ta liczba powstawala z 5% sprawnosci zbioru, ktora bylo "
     "zgadywana. Ray tracing (rozdz. 11.3) dal 0,553% - czyli 1,0 mA bylo 21x zawyzone.\n\n"
     "(3) moc lasera to NIE zawsze 24,3 mW - nota dopuszcza 10,9 mW dla slabej diody.\n\n"
-    "(4) WER. 4: sprawnosc zbioru to NIE 0,553%, tylko 0,958%. Wersja 3 uzywala plamki "
+    "(4) WER. 4: sprawnosc zbioru to NIE 0,553%, tylko 0,932%. Wersja 3 uzywala plamki "
     "fi 30 mm dla wszystkich kanalow, a laser daje fi 16,8 mm. Mniejsza plamka = punkty "
-    "blizej detektora = wiecej swiatla. Fotoprad rosnie z 47 na 79 uA. Pelny rachunek "
-    "w dokumencie 03, rozdz. 9.", "bad")
+    "blizej detektora = wiecej swiatla. Fotoprad rosnie z 47 na 69 uA. Pelny rachunek "
+    "w dokumencie 03, rozdz. 9.\n\n"
+    "(5) POPRAWKA GEOMETRII (audyt zewnetrzny, punkt 1): droga swiatla to 12,25 mm, "
+    "nie 12,00 mm i nie 22,6 mm. Rysunki dawaly trzy rozne odczyty. Ziarno MUSI "
+    "dotykac okna - inaczej szczelina powietrzna zabiera 55 % sygnalu. Rachunek "
+    "warstwa po warstwie jest w dokumencie 03, rozdz. 9.2.", "bad")
 
 H2("4.2 Skad 0,553% sprawnosci zbioru - i dlaczego soczewka wypada")
-p("WER. 4: wartosc 0,958% polkuli (dla plamki fi 16,8 mm) pochodzi z tego samego "
+p("WER. 4: wartosc 0,932% polkuli (dla plamki fi 16,8 mm) pochodzi z tego samego "
   "ray tracingu, przeliczonego dla realnej geometrii. Ponizej opisany jest rachunek "
   "dla plamki fi 30 mm (0,553%) - zachowany, bo sluzy jako kontrola metody. "
   "Ray tracing Monte Carlo (dokumentacja/mc_optyka.py, "
@@ -409,20 +414,22 @@ H2("4.3 Dobor rezystora sprzezenia")
 p("UWAGA - WER. 4 ZMIENILA TE LICZBY. Fotoprady w wer. 3 liczone byly dla plamki "
   "fi 30 mm na wszystkich kanalach. Realne katy wiazek z not daja plamki fi 9,7-41,6 mm, "
   "a mniejsza plamka = wiekszy sygnal. Szczegoly w dokumencie 03, rozdz. 9.", 8.4)
-tab(["Kanal", "Kat", "Fotoprad", "Rf wer. 4", "Napiecie", "Uwaga"],
-    [["Ch1 890 nm", "+-22 st.", "352 uA", "2,4 kOhm", "0,844 V", "referencja"],
-     ["Ch2 940 nm", "+-25 st.", "230 uA", "3,0 kOhm", "0,689 V", "pomocniczy"],
-     ["Ch3 975 nm", "35 st.", "79 uA", "4,7 kOhm", "0,371 V", "glowny pomiar"],
-     ["Ch4 1040 nm", "+-60 st.", "45 uA", "4,7 kOhm", "0,212 V", "korekcja dryfu"]],
-    [24, 20, 24, 24, 24, 40])
+tab(["Kanal", "Kat", "Fotoprad", "Rf", "Napiecie", "Zakres PGA"],
+    [["Ch1 890 nm", "+-22 st.", "339 uA", "4,7 kOhm", "1,60 V", "+-2,048 V"],
+     ["Ch2 940 nm", "+-25 st.", "222 uA", "4,7 kOhm", "1,04 V", "+-2,048 V"],
+     ["Ch3 975 nm", "35 st.", "69 uA", "4,7 kOhm", "0,33 V", "+-0,512 V"],
+     ["Ch4 1040 nm", "+-60 st.", "40 uA", "4,7 kOhm", "0,19 V", "+-0,256 V"]],
+    [24, 20, 24, 22, 24, 34])
 p("Dla porownania wer. 3 (plamka fi 30 mm wszedzie): 158,5 / 108,3 / 47,0 / 78,0 uA "
   "przy jednym Rf = 4,7 kOhm. Te liczby sa poprawne tylko dla plamki, ktorej nie ma.", 8.4)
-box("ZALECENIE WER. 4: KAZDY kanal ma WLASNY rezystor sprzezenia - uklad jest "
-    "multipleksowany, wiec to nic nie komplikuje. Ch1 2,4 kOhm / Ch2 3,0 kOhm / "
-    "Ch3 4,7 kOhm / Ch4 4,7 kOhm. Napiecia 0,214-0,844 V, jeden zakres PGA +-1,024 V "
-    "obsluguje wszystkie. Jeden Rf = 4,7 kOhm dalby na Ch1 1,65 V i na Ch2 1,08 V, "
-    "czyli PRZESTEROWANIE. Cf = 220 pF na wszystkich kanalach (pasmo 154-301 kHz), "
-    "bez zworek.", "bad")
+box("WER. 4 (poprawiona decyzja): JEDEN rezystor 4,7 kOhm, JEDEN tor TIA, "
+    "przelaczanie ZAKRESU PGA. Poprzednia wersja twierdzila, ze potrzebny jest "
+    "osobny Rf na kanal - to bylo oparte na zalozeniu, ze wszystkie kanaly musza "
+    "dzielic jeden zakres +-1,024 V. ADS1115 ma piec zakresow (0,256 / 0,512 / "
+    "1,024 / 2,048 / 4,096 V): Ch1 i Ch2 na +-2,048 V (78 % i 51 % skali), "
+    "Ch3 na +-0,512 V (63 %), Ch4 na +-0,256 V (74 %). Wszystko na jednym Rf, "
+    "bez klucza analogowego. Cf = 220 pF (pasmo 154 kHz). Szczegoly: dokument "
+    "03, rozdz. 10.", "good")
 
 H2("4.4 Szum i rozdzielczosc")
 p("Szum Johnsona rezystora 4,7 kOhm w pasmie 10 Hz to 0,87 uV. ADS1115 przy PGA "

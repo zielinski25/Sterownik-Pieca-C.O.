@@ -3,19 +3,20 @@
 // Zsynchronizowany z dokumentacja wer. 4 (7.12.2026).
 //
 // CO SIE ZMIENILO W WER. 4 (KRYTYCZNE - bez tego sprzet czyta zle):
-//   0a. Rf NIE JEST JEDEN. KAZDY KANAL MA SWOJ (2,4 / 3,0 / 4,7 / 4,7
-//       kOhm). Powod: plamka lasera nie ma fi 30 mm na wszystkich
-//       kanalach - ma 9,7 / 11,2 / 16,8 / 41,6 mm, wiec fotoprad rozni
-//       sie 4x (352 / 230 / 79 / 45 uA). Jeden Rf 4,7k dawal 1,65 V na
-//       Ch1 i 1,07 V na Ch2, czyli PRZESTEROWANIE. Szczegoly: dokument
-//       03, rozdz. 9; dokument 02, rozdz. 4.3.
+//   0a. Rf JEST JEDEN: 4,7 kOhm, wspolny dla wszystkich kanalow.
+//       Rozne poziomy sygnalu (1,60 / 1,04 / 0,33 / 0,19 V) zalatwia
+//       przelaczanie ZAKRESU PGA (0,256 / 0,512 / 1,024 / 2,048 V),
+//       ktore i tak jest w measureChannelAuto_mV. Wczesniejsza wersja
+//       miala osobny Rf na kanal - to bylo niepotrzebne i komplikowalo
+//       plytke. Szczegoly: dokument 03, rozdz. 9-10.
 //   0b. Auto-gain NIE MOZE startowac od +-0,256 V. Przy wzorcu PTFE
 //       (odbicie ~0,99) sygnal jest ~1,4x wiekszy niz przy ziarnie
 //       (R ~ 0,72), wiec pomiar "rozpoznawczy" obcinal sie na FS i
 //       wybieral za niski zakres. Teraz start od +-1,024 V.
-//   0c. Napiecie mierzone jest na wyjsciu TIA, wiec mnozy sie je przez
-//       Rf danego kanalu, zeby dostac prad - a prad jest niezalezny od
-//       Rf. Dopiero potem liczone jest R i A.
+//   0c. Napiecie mierzone jest na wyjsciu TIA. Poniewaz Rf jest wspolny,
+//       stosunek napiec = stosunek pradu - dzielenie przez Rf sie skraca.
+//       Zostawiona jest jawna forma, zeby w kodzie bylo widac, ze liczy
+//       sie prad, a nie napiecie.
 //
 // CO SIE ZMIENILO WOBEC WERSJI Z ZIP-a "paczka-pl":
 //   1. Rf = 4,7 kOhm (NIE 10 MOhm). Poprzednia wersja byla o 3 rzedy
@@ -85,18 +86,18 @@ Adafruit_ADS1115 ads;
 OneWire oneWire(PIN_DS18B20);
 DallasTemperature tempSensor(&oneWire);
 
-// --- Rezystor sprzezenia TIA - OSOBNY NA KAZDY KANAL (wer. 4) ---
-// Wartosci z dokumentu 03 rozdz. 9.4 i dokumentu 02 rozdz. 4.3.
-// Wszystkie 1 %, 0,1 W, SMD 0805.
-//   Ch1 (880 nm, plamka  9,7 mm, 352 uA) -> 2,4 kOhm -> 844 mV
-//   Ch2 (940 nm, plamka 11,2 mm, 230 uA) -> 3,0 kOhm -> 689 mV
-//   Ch3 (980 nm, plamka 16,8 mm,  79 uA) -> 4,7 kOhm -> 371 mV
-//   Ch4 (1050 nm, plamka 41,6 mm, 45 uA) -> 4,7 kOhm -> 212 mV
-// Wszystkie w zakresie PGA +-1,024 V, zapas 21-82 %.
-// UWAGA: jesli na plytce sa 4 x 4,7k (wer. 3), to Ch1 i Ch2 BEDA
-// PRZESTEROWANE. Albo zmien rezystory, albo popraw te tablice.
-const float Rf_ohm[4]  = { 2400.0f, 3000.0f, 4700.0f, 4700.0f };
-const float I_TYP_uA[4] = { 352.0f, 230.0f,  79.0f,  45.0f };
+// --- Rezystor sprzezenia TIA - JEDEN, WSPOLNY (wer. 4, poprawione) ---
+// Wartosc: 4,7 kOhm, 1 %, 0,1 W, SMD 0805. Z dokumentu 03 rozdz. 9.4.
+// Poprzednia wersja miala osobny Rf na kanal - to bylo NIE POTRZEBNE.
+// Rozne poziomy sygnalu zalatwia przelaczanie ZAKRESU PGA, ktore i tak
+// jest w kodzie (measureChannelAuto_mV). Sprawdzenie przy Rf 4,7 kOhm:
+//   Ch1 339 uA -> 1,60 V -> PGA +-2,048 V (78 % skali)
+//   Ch2 222 uA -> 1,04 V -> PGA +-2,048 V (51 % skali)
+//   Ch3  69 uA -> 0,33 V -> PGA +-0,512 V (63 % skali)
+//   Ch4  40 uA -> 0,19 V -> PGA +-0,256 V (74 % skali)
+// Kazdy kanal zajmuje ponad polowe swojego zakresu - rozdzielczosc OK.
+const float Rf_ohm = 4700.0f;
+const float I_TYP_uA[4] = { 339.0f, 222.0f, 69.0f, 40.0f };
 
 // Wzorzec PTFE - mierzony przy KAZDYM pomiarze (komenda 'r').
 // To normalizuje moc lasera i brud na oknie.
@@ -276,7 +277,7 @@ void loop() {
       // Stala 2950 mV z wer. 3 byla pozostaloscia z czasow PGA +-4,096 V.
       if (fabsf(sig[i]) > 993.0f) {
         Serial.printf("  %s: PRZESTEROWANIE (%.1f mV przy Rf %.0f Ohm) - sprawdz Rf!\n",
-                      NAME_LED[i], sig[i], Rf_ohm[i]);
+                      NAME_LED[i], sig[i], Rf_ohm);
       } else if (sig[i] <= 0.05f) {
         Serial.printf("  %s: ZA SLABY SYGNAL (%.4f mV) - sprawdz LED, okno i Rf!\n",
                       NAME_LED[i], sig[i]);
@@ -289,8 +290,11 @@ void loop() {
         // Wer. 4: przeliczamy napiecie na prad (I = V/Rf), bo Rf rozni
         // sie miedzy kanalami. Stosunek pradu jest niezalezny od Rf,
         // wiec normalizacja jest poprawna takze przy roznych Rf.
-        float I_ziarno = sig[i]         / Rf_ohm[i];
-        float I_PTFE   = refPTFE_mV[i]  / Rf_ohm[i];
+        // Wspolny Rf, wiec stosunek napiec = stosunek pradu. Dzielenie
+        // przez Rf skrocilo sie - zostawiam jawna forme, zeby bylo widac,
+        // ze to prad, a nie napiecie.
+        float I_ziarno = sig[i]         / Rf_ohm;
+        float I_PTFE   = refPTFE_mV[i]  / Rf_ohm;
         float R = I_ziarno / I_PTFE;
         A[i] = -log10f(R);
         Serial.printf("  %s: %9.4f mV | R = %.5f | A = %.5f\n", NAME_LED[i], sig[i], R, A[i]);
@@ -333,11 +337,11 @@ void loop() {
     // wiec komenda pokazuje konfiguracje sprzetowa - do sprawdzenia,
     // czy plytka zgadza sie z dokumentacja.
     Serial.println("--- KONFIGURACJA SPRZETOWA ---");
-    Serial.println("  Rf (TIA) na kanal (dokumentacja wer. 4):");
+    Serial.printf("  Rf (TIA)        = %.0f Ohm (jeden, wspolny - dokument 03, rozdz. 9.4)\n", Rf_ohm);
+    Serial.println("  Fotoprady typowe i napiecia:");
     for (int i = 0; i < NUM_CH; i++) {
-      Serial.printf("    %-9s = %5.0f Ohm | fotoprad typ. %5.0f uA -> %4.0f mV\n",
-                    NAME_LED[i], Rf_ohm[i], I_TYP_uA[i],
-                    I_TYP_uA[i] * 1e-6f * Rf_ohm[i] * 1000.0f);
+      Serial.printf("    %-9s %5.0f uA -> %5.0f mV\n",
+                    NAME_LED[i], I_TYP_uA[i], I_TYP_uA[i] * 1e-6f * Rf_ohm * 1000.0f);
     }
     Serial.printf("  PGA             = %s (dobierany automatycznie)\n",
                   ads.getGain() == GAIN_SIXTEEN ? "+-0,256 V" :

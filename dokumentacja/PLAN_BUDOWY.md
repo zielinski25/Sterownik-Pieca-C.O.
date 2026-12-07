@@ -4,47 +4,101 @@ Stan na 7.12.2026, po turze 49. Dokument żywy — aktualizować po każdym etap
 
 ## ⚠ ZMIANA NAJWAŻNIEJSZA — PRZECZYTAJ PRZED ZAMÓWIENIEM PŁYTKI
 
-W turze 50 wyszło, że **symulacja optyczna przyjmowała plamkę fi 30 mm dla
-wszystkich czterech kanałów — a taka plamka nie istnieje.** Realnie:
+**Wersja po audycie zewnętrznym (7.12.2026).** Trzy rzeczy zmieniły się
+względem tego, co było wcześniej w tym planie:
 
-| Kanał | Kąt z noty | Plamka | Fotoprąd realny | U @ Rf 4,7 kΩ |
-|---|---|---|---|---|
-| Ch1 | ±22° | fi 9,7 mm | 351 µA | **1,65 V — przesterowanie** |
-| Ch2 | ±25° | fi 11,2 mm | 230 µA | **1,08 V — przesterowanie** |
-| Ch3 | 35° | fi 16,8 mm | 79 µA | 0,37 V — OK |
-| Ch4 | ±60° | fi 41,6 mm | 45 µA | 0,21 V — OK |
+### 1. JEDEN rezystor Rf, nie cztery
 
-**Rf = 4,7 kΩ dla wszystkich kanałów jest błędne.** Poprawnie — osobny Rf na
-kanał (układ jest multipleksowany, więc to nic nie komplikuje):
+Wcześniejsza wersja mówiła „osobny Rf na kanał". **To było niepotrzebne.**
+ADS1115 ma pięć zakresów PGA (±0,256 / 0,512 / 1,024 / 2,048 / 4,096 V),
+a firmware dobiera zakres automatycznie. Przy jednym Rf = 4,7 kΩ:
 
-| Kanał | Rf | U | SNR na 1 % |
-|---|---|---|---|
-| Ch1 | 2,4 kΩ | 844 mV | 6942 |
-| Ch2 | 3,0 kΩ | 689 mV | 5639 |
-| Ch3 | 4,7 kΩ | 371 mV | 3093 |
-| Ch4 | 4,7 kΩ | 212 mV | 1878 |
+| Kanał | Plamka | Fotoprąd | U | Zakres PGA | % skali | SNR/1 % |
+|---|---|---|---|---|---|---|
+| Ch1 | fi 9,7 mm | 339 µA | 1,60 V | ±2,048 V | 78 % | 8373 |
+| Ch2 | fi 11,2 mm | 222 µA | 1,04 V | ±2,048 V | 51 % | 6188 |
+| Ch3 | fi 16,8 mm | 69 µA | 0,33 V | ±0,512 V | 63 % | 2404 |
+| Ch4 | fi 41,6 mm | 40 µA | 0,19 V | ±0,256 V | 74 % | 1476 |
 
-Szczegóły i rachunki: `03_BILANS_DOKLADNOSCI.pdf`, rozdz. 8–9.
+Zysk: jeden zestaw błędów zamiast czterech, jedna kalibracja, brak klucza
+analogowego w pętli sprzężenia. Architektura i uzasadnienie:
+`03_BILANS_DOKLADNOSCI.pdf` rozdz. 10.
 
-**Sprawność zbioru — poprawiona druga wersja.** Pierwsze podejście (1,216 /
-1,145 / 0,876 / 0,319 %) skalowało wynik dla fi 30 mm kwadratem stosunku
-średnic. To było złe: sprawność spada jak 1/(H²+R²), nie jak 1/R².
-Poprawnie 1,228 / 1,173 / 0,958 / 0,357 %, potwierdzone trzema metodami
-(`dokumentacja/mc_plamka.py`). Wpływ na decyzję: żaden — Ch1 i Ch2 są
-przesterowane na wspólnym Rf nawet przy błędzie 10 % w sprawności.
-**Płytki nie zamawiać według wer. 3** — najpierw wer. 4 dokumentów 00 i 02.
+### 2. Geometria: 12,25 mm, i ziarno MUSI dotykać okna
+
+Dokumentacja podawała jednocześnie „BPW34 10 mm nad szybą" i H = 12 mm,
+a rysunki dawały trzy różne odczyty (14 / 22,6 / 12 mm). Rozstrzygnięcie:
+
+```
+ziarno styka się z PTFE      0,00 mm
+folia PTFE 0,25 mm           0,25 mm
+szkło 2 × 1 mm               2,00 mm
+szczelina powietrzna        10,00 mm
+-----------------------------------
+RAZEM H =                   12,25 mm
+```
+
+**Ziarno musi dotykać okna.** Gdyby leżało 10 mm pod szybą (jak na starym
+rysunku 1), między ziarnem a szybą byłaby szczelina powietrzna i zostałoby
+45 % sygnału (0,932 % → 0,42 %). Detektor widziałby odbicie od szybki,
+nie od ziarna.
+
+### 3. Interlock lasera musi być sprzętowy
+
+Wcześniejszy opis (mikroprzełącznik → ESP32 → firmware) **nie spełnia
+wymogów klasy 3B**. Przy zawieszeniu firmware'u laser zostaje włączony.
+Potrzebny przekaźnik safety w obwodzie cewki, przełącznik RESET bez
+automatycznego wznowienia i kontrola przerwania przewodu. Szczegóły:
+`01_PROJEKT_OBUDOWY_i_KUBKA_POMIAROWEGO.pdf` rozdz. 4c.
+
+### Sprawność zbioru — dwie poprawki w jednej turze
+
+| Wersja | Wartości | Co było źle |
+|---|---|---|
+| pierwotna | 1,216 / 1,145 / 0,876 / 0,319 % | skalowanie kwadratem stosunku średnic |
+| pośrednia | 0,553 % dla wszystkich | plamka fi 30 mm, która nie istnieje |
+| **aktualna** | **1,185 / 1,134 / 0,932 / 0,353 %** | **trzy metody zgodne** |
+
+Wszystko z jednego skryptu: `dokumentacja/mc_plamka.py` (wzór zamknięty +
+kwadratura po kątach + Monte Carlo). Kontrola: dla fi 30 mm wychodzi 0,548 %,
+a oryginalny `mc_optyka.py` daje 0,553 % — zgodność 0,8 %.
+
+### BOM — błąd arytmetyczny do poprawienia w koszyku
+
+Pozycja „4 × 10 Ω równolegle = 36 Ω" była **błędna**: 4 × 10 Ω równolegle
+to 2,5 Ω (prąd 1,44 A zamiast 100 mA — spalona dioda), a szeregowo 40 Ω.
+Właściwa część: **1 × rezystor 36 Ω / 1 W** (PR01-36R). Sprawdzić koszyk.
+
+**Płytki nie zamawiać według wer. 3.**
 
 ## Gdzie jesteśmy
 
 | Obszar | Stan | Pewność |
 |---|---|---|
-| Model optyczny (MC, 400 tys. promieni) | gotowy | wysoka — 2 niezależne rachunki zgodne w 2 % |
-| Budżet elektryczny (fotoprądy, Rf, Cf) | gotowy | wysoka — przeliczone 3× |
-| Dobór części (BOM, 29 pozycji) | gotowy, zamówienie opłacone | wysoka |
+| Model optyczny | gotowy | **wysoka** — 3 niezależne metody zgodne, H = 12,25 mm |
+| Budżet elektryczny (fotoprądy, Rf, Cf) | gotowy | wysoka — jeden wspólny Rf 4,7 kΩ |
+| Dobór części (BOM) | **wymaga korekty koszyka** | 1 × 36 Ω zamiast „4 × 10 Ω" |
 | Projekt obudowy + kubka | gotowy (12 s. PDF) | średnia — do weryfikacji po wydruku |
-| Bilans dokładności | gotowy (ten tydzień) | średnia — oparty na literaturze, nie na pomiarze |
-| Firmware | **naprawiony w tej turze** (był pod Rf 10 MΩ) | średnia — nieskompilowany na sprzęcie |
+| Interlock lasera | **zaprojektowany sprzętowo** (rozdz. 4c) | wysoka — do zbudowania i przetestowania |
+| Bilans dokładności | gotowy | średnia — oparty na literaturze, nie na pomiarze |
+| Firmware | wer. 4, jeden Rf, per-kanał PGA | **skompilowany** (stuby), niesprawdzony na sprzęcie |
 | Kalibracja | **nie rozpoczęta** | — to jest następny krok |
+
+### Czego nadal NIE ma i bez czego nie wolno deklarować dokładności
+
+Audyt zewnętrzny słusznie to wytknął — poniższe jest nadal otwarte:
+
+- **Schemat ideowy.** Dokumentacja opisuje bloki, ale nie ma rysunku
+  połączeń (piny BPW34, Rf, Cf, ADC, zasilanie, stany przełączania).
+  Bez tego płytki nie można zamówić.
+- **Widma źródeł.** Symulacja traktuje kanały jak linie widmowe
+  890/940/975/1050 nm. Rzeczywiste diody mają pasma 20–40 nm.
+- **Gęstość nasypowa.** `S = 2,0 1/cm` jest parametrem modelu, nie
+  zmierzoną własnością pszenicy. Tak jest oznaczony w dokumencie 03.
+- **Procedura próbki.** Dokumenty podają docisk 200 g i nasypywanie
+  z 2–3 cm w różnych miejscach. Musi być jedna procedura.
+- **Pomiar PTFE i szybki** dla czterech kanałów (jest tylko literatura).
+- **Walidacja na próbkach niezależnych** (ISO 12099).
 
 ## Kolejność prac — dlaczego właśnie taka
 

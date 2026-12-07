@@ -322,13 +322,72 @@ table([
 ], [40, 64, 86], size=8.0)
 
 h2("4b. Jak dziala interlock (bezpieczenstwo)")
+note("POPRAWKA KRYTYCZNA (audyt zewnetrzny, punkt 3 - potwierdzony). "
+    "Poprzednia wersja tego rozdzialu opisywala interlock WYLACZNIE "
+    "programowo: mikroprzelacznik -> ESP32 -> firmware gasi laser. "
+    "To jest NIEWYSTARCZAJACE. Jesli firmware sie zawiesi, jesli petla "
+    "glowna utknie, jesli GPIO zostanie uszkodzone albo zwarcie na plytce "
+    "podtrzyma stan wysoki - laser pozostaje WLACZONY przy otwartej "
+    "klapce. Klase 3B (25 mW, 975 nm) trzeba traktowac jak zrodlo, ktore "
+    "moze uszkodzic wzrok. Program nie moze byc jedyna bariera.",
+     (180, 30, 30), (252, 236, 236))
+
+h2("4c. Interlock sprzetowy - obwod, ktory dziala bez procesora")
 num([
-    "Klapka zamknieta -> mikroprzelacznik zwarty -> firmware pozwala wlaczyc laser Ch3.",
-    "Klapka uchylona -> przelacznik rozwiera -> firmware natychmiast gasi laser (reakcja < 50 ms).",
-    "Dodatkowo w firmware: laser startuje tylko po komendzie 'POMIAR' i tylko na 200 ms.",
-    "Kontrolka na panelu: czerwona dioda swieci, gdy laser jest aktywny - takze w trakcie impulsu.",
+    "Przekaznik SAFETY (styk NC, cewka 5 V) w szeregu z zasilaniem lasera. "
+    "Brak napiecia na cewce = styk rozwiera = laser odciety FIZYCZNIE.",
+    "Cewka przekaznika zasilana przez styk mikroprzelacznika SS-5GL - "
+    "tak, ze OTWARCIE klapki przerywa obwod cewki, a nie tylko podaje "
+    "informacje do procesora.",
+    "Rownolegle do styku klapki: przycisk RESET (NO). Po otwarciu klapki "
+    "przekaznik zostaje rozwarty i NIE WRACA sam - trzeba go swiadomie "
+    "przywrocic. To wlasnie wymog 'brak automatycznego wznowienia'.",
+    "ESP32 steruje laserem DRUGIM stykiem (NO) przekaznika - czyli "
+    "potrzebne sa DWA warunki naraz: klapka zamknieta ORAZ firmware "
+    "podaje sygnal. Oba musza byc spelnione.",
+    "Kontrola przerwania przewodu: obwod cewki jest petla NC. Przecieta "
+    "zylka = brak napiecia = laser odciety. Awaria dziala w strone "
+    "bezpieczna.",
+    "Kontrolka 'LASER AKTYWNY' zasilana z tego samego obwodu co laser "
+    "(nie z GPIO) - swieci tylko wtedy, gdy laser naprawde moze swiecic.",
     "Naklejka 'LASER 975 nm kl. 3B' na klapce od zewnatrz - wymog EN 60825-1.",
 ])
+
+table([
+    ["Scenariusz awarii", "Interlock programowy", "Interlock sprzetowy"],
+    ["Firmware sie zawiesil", "laser swieci - AWARIA", "laser odciety"],
+    ["GPIO uszkodzone / zwarte", "laser swieci - AWARIA", "laser odciety"],
+    ["Klapka otwarta w trakcie pomiaru", "gasi w < 50 ms", "gasi w < 20 ms"],
+    ["Przerwany przewod do czujnika", "brak odczytu - roznie", "laser odciety"],
+    ["Powrot klapki po awarii", "wznawia automatycznie", "wymaga RESET"],
+], [62, 58, 52], size=8.0)
+
+p("Liczby: przekaznik sygnalowy (np. Finder 40.31, cewka 5 V / 30 mA, "
+  "styk 6 A) ma czas zadzialania 5-8 ms. Do tego dochodzi mechaniczne "
+  "otwarcie klapki (kilkadziesiat ms), wiec odciecie nastepuje zanim "
+  "klapka odsloni okno. To jest cala roznica miedzy interlockiem "
+  "sprzetowym a programowym: sprzet dziala nawet wtedy, gdy program "
+  "juz nie dziala.", 8.8)
+
+note("CZEGO INTERLOCK NIE ZALATWIA - przeczytaj przed pierwszym "
+     "uruchomieniem. (1) Odbicie od ziarna jest rozproszone, ale po "
+     "otwarciu klapki i zajrzeniu do komory oko jest w osi wiazki - "
+     "dlatego NIE WOLNO zagladac do srodka przy otwartej klapce i "
+     "wlaczonym zasilaniu, nawet jesli wydaje sie, ze laser nie swieci. "
+     "(2) Klase 3B liczy sie dla mocy 25 mW przy 975 nm - to jest "
+     "10-25x wiecej niz granica klasy 1. (3) Mikroprzelacznik SS-5GL "
+     "ma styki na 5 A, ale przy 5 V i suchym obwodzie moga się "
+     "utleniac - raz na rok sprawdzic omomierzem. (4) Przekaznik "
+     "safety to nadal element mechaniczny: ma skonczona liczbe "
+     "zadzialan (ok. 100 000) i moze sie zespawac. Jesli kiedykolwiek "
+     "pojawi sie watpliwosc - wymienic przekaznik, kosztuje 15 zl. "
+     "(5) To nie jest certyfikacja bezpieczenstwa. Formalna ocena "
+     "ryzyka i ewentualny pomiar rozproszonego promieniowania sa poza "
+     "zakresem tego projektu.", (150, 90, 20), (253, 246, 232))
+
+note("KOSZT: przekaznik ok. 12-18 zl + przycisk RESET 3 zl + kilka "
+     "przewodow. To najmniej wazna pozycja w calym projekcie i jedyna, "
+     "ktorej pominiecie moze kosztowac wzrok. Nie oszczedzac.", (180, 30, 30), (252, 236, 236))
 
 # ================================================================ 5. MATERIALY
 pdf.add_page()

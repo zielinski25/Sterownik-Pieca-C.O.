@@ -42,19 +42,19 @@ def rys1():
 
     # ---- komora probki
     ax.add_patch(Rectangle((16, 4), 90, 50, fc="#f6f8fc", ec=DARK, lw=0.9, ls=(0, (4, 3))))
-    ax.add_patch(Rectangle((16, 4), 90, 44, fc="#f0e7cd", ec="none"))
+    ax.add_patch(Rectangle((16, 4), 90, 50, fc="#f0e7cd", ec="none"))
     for i in range(32):
         cx = 21 + (i % 10) * 8.6
         cy = 8 + (i // 10) * 11.5
         ax.add_patch(Circle((cx, cy), 3.1, fc=GRAIN, ec="#a8905f", lw=0.5))
-    ax.text(61, 44.5, "KUBEK fi 80 x 50 - ziarno do pelna", ha="center", va="center",
+    ax.text(61, 30.0, "KUBEK fi 80 x 50 - ziarno do pelna", ha="center", va="center",
             fontsize=7.8, color="#6b5324", weight="bold")
     ax.add_patch(Rectangle((16, 1.5), 90, 2.5, fc="#cfd6e2", ec=DARK, lw=0.8))
     ax.text(61, 2.7, "dno matowe czarne", ha="center", va="center", fontsize=5.6, color=DARK)
 
     # ---- przeslona: szyba + PTFE
     ax.add_patch(Rectangle((36, 54), 50, 2.6, fc="#bfe4ee", ec=DARK, lw=1.3))
-    ax.text(61, 51.0, "OKNO fi 50 - 2 x szkiełko 76x26 mm w ramce", ha="center", va="top",
+    ax.text(61, 52.0, "OKNO fi 50 - PTFE 0,25 mm + 2 x szkiełko 76x26x1 mm (od dolu)", ha="center", va="top",
             fontsize=6.4, color=ACC)
 
     # ---- BPW34 bez soczewki, 10 mm nad szyba (skala 1:1)
@@ -205,8 +205,8 @@ def rys4():
             ha="center", fontsize=6.8, color="#6b5324")
 
     # przeslona: szyba 12 mm nad dnem warstwy (skala 1:1 w pionie)
-    ax.add_patch(Rectangle((26, 10), 40, 2, fc="#bfe4ee", ec=DARK, lw=1.0))
-    ax.text(70, 10.8, "szyba + PTFE 1 mm", fontsize=6.0, color=DARK)
+    ax.add_patch(Rectangle((26, 8), 40, 1.4, fc="#bfe4ee", ec=DARK, lw=1.0))
+    ax.text(70, 8.7, "PTFE 0,25 + 2 x szklo 1 mm", fontsize=5.8, color=DARK)
 
     # wiazka padajaca
     ax.plot([12, 30], [34, 12], color="#b03030", lw=1.6)
@@ -218,7 +218,7 @@ def rys4():
 
     # odbicie rozproszone - zbiega sie na detektorze
     for dx in (-5, -2.5, 0, 2.5, 5):
-        ax.annotate("", xy=(45 + dx * 0.55, 22), xytext=(37, 12),
+        ax.annotate("", xy=(45 + dx * 0.55, 22), xytext=(37, 9.4),
                     arrowprops=dict(arrowstyle="->", color="#c58a1a", lw=0.8))
     ax.text(24, 24, "rozproszone", fontsize=5.8, color="#a06f10", rotation=62)
 
@@ -227,8 +227,8 @@ def rys4():
     ax.text(52, 23.6, "BPW34 (bez soczewki)", fontsize=6.2)
     ax.plot([45, 45], [12, 22], color=ACC, lw=0.7, ls=(0, (2, 2)))
 
-    dim_v(ax, 12, 22, 62, "10 mm", size=6.0)
-    ax.text(48, -13.0, "detektor widzi kat +-65 st. -> z 10 mm cala plamke fi 30 mm;\n"
+    dim_v(ax, 9.4, 22, 62, "12,25 mm", size=6.0)
+    ax.text(48, -13.0, "detektor widzi kat +-65 st. -> z 12,25 mm obejmuje plamke do fi 44 mm;\n"
                        "soczewka NIE pomaga (etendue) - patrz rozdz. 12 karty",
             ha="center", va="center", fontsize=6.4, color=DARK,
             bbox=dict(fc=FILL, ec=DARK, lw=0.7, pad=2.5))

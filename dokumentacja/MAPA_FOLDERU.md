@@ -44,7 +44,10 @@ PLAN_BUDOWY.md             etapy 1-5, koszty, ryzyka (tura 49)
 03_BILANS_DOKLADNOSCI.pdf  4 s., 46 KB - ile mV na 1 % wilgotnosci,
                            szum, temperatura, punk izozbestyczny 996 nm
 make_czulosc.py            generator powyzszego
-firmware_nir_wer4.ino      firmware ZSYNCHRONIZOWANY z dokumentacja wer. 4 (Rf na kanal)
+mc_plamka.py               JEDNO ZRODLO PRAWDY dla sprawnosci zbioru:
+                           wzor zamkniety + kwadratura + Monte Carlo,
+                           wypisuje fotoprady i dobor Rf
+firmware_nir_wer4.ino      firmware wer. 4 - jeden Rf 4,7 kOhm, PGA na kanal
                            (byl pod Rf 10 MOhm - teraz 4,7 kOhm)
 ```
 
