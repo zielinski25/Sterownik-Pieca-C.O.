@@ -503,13 +503,15 @@ p("Kondensator na wyjsciu LM317: 1 uF tantalowy lub 25 uF elektrolit (zalecenie 
 
 # ------------------------------------------------------------------ 12. budzet optyczny
 pdf.add_page()
-h1("12. Budzet optyczny - policzony od podstaw (wer. 4)")
-p("Ten rozdzial byl poprawiany TRZY razy i kazdym razem zawieral blad. Wersja 1: "
+h1("12. Budzet optyczny - policzony od podstaw (wer. 5)")
+p("Ten rozdzial byl poprawiany CZTERY razy i kazdym razem zawieral blad. Wersja 1: "
   "fotoprad 1-4 nA i Rf 10-100 MOhm (blad o 5-6 rzedow wielkosci). Wersja 2: sprawnosc "
-  "zbioru 5% (zawyzenie 9x, sprawdzone ray tracingiem - rozdz. 10). Wersja 3: poprawne "
+  "zbioru 5% (zawyzenie 10x, sprawdzone ray tracingiem - rozdz. 10). Wersja 3: poprawne "
   "Monte Carlo, ale plamka fi 30 mm dla wszystkich kanalow - a taka plamka nie istnieje "
-  "(rozdz. 9 dokumentu 03). Wersja 4, ponizej, uzywa realnych katow wiazek z not "
-  "producentow. Model optyczny: Kubelka-Munk, szczegoly w dokumentach 02 i 03.", 8.5)
+  "(rozdz. 9 dokumentu 03). Wersja 4: realne katy wiazek z not, ale droga swiatla "
+  "12,00 mm zamiast 12,25 mm i osobny Rf na kanal, ktory okazal sie niepotrzebny. "
+  "Wersja 5, ponizej, uzywa geometrii policzonej warstwa po warstwie i jednego Rf. "
+  "Model optyczny: Kubelka-Munk, szczegoly w dokumentach 02 i 03.", 8.5)
 
 h2("Krok 1 - ile swiatla wychodzi ze zrodla (przy naszej nastawie)")
 table([
