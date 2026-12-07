@@ -41,6 +41,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -60,6 +62,7 @@ import com.sterownikco.pro.core.DLOG_CATEGORIES
 import com.sterownikco.pro.core.Prefs
 import com.sterownikco.pro.ui.icons.AppIcon
 import com.sterownikco.pro.ui.components.Note
+import com.sterownikco.pro.ui.components.NumPickerDialog
 import com.sterownikco.pro.ui.components.SectionHeader
 import com.sterownikco.pro.ui.components.UstBtn
 import com.sterownikco.pro.ui.theme.Pal
@@ -465,8 +468,6 @@ private fun Sel(label: String, options: List<Pair<String, String>>, current: Str
 fun TerminalSheet(m: AppModel) {
     var cmd by remember { mutableStateOf("") }
     var servoCommand by remember { mutableStateOf<String?>(null) }
-    var servoPercent by remember { mutableStateOf("") }
-    var servoInputError by remember { mutableStateOf<String?>(null) }
     val listState = rememberLazyListState()
     val saveLogsLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("text/plain")
@@ -477,22 +478,23 @@ fun TerminalSheet(m: AppModel) {
 
     fun openServoPositionDialog(command: String) {
         servoCommand = command
-        servoPercent = ""
-        servoInputError = null
     }
 
-    fun submitServoPosition() {
-        val command = servoCommand ?: return
-        val percent = servoPercent.toIntOrNull()
-        if (percent == null || percent !in 0..100) {
-            servoInputError = "Wpisz wartość od 0 do 100%."
-            return
-        }
-        m.terminalExec("$command $percent")
-        servoCommand = null
-    }
-
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(
+        Modifier.fillMaxWidth()
+            // Samo dotknięcie (tap, przewinięcie) podtrzymuje odbiór DLOG.
+            // Zdarzenia są tylko obserwowane (Pass.Initial), nie konsumowane,
+            // więc przewijanie konsoli działa bez zmian.
+            .pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        awaitPointerEvent(PointerEventPass.Initial)
+                        m.terminalTouch()
+                    }
+                }
+            },
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
         // 1. nagłówek + status
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp)
             .border(BorderStroke(width = 1.dp, color = Pal.Border), RoundedCornerShape(bottomStart = 0.dp, bottomEnd = 0.dp)),
@@ -705,45 +707,17 @@ fun TerminalSheet(m: AppModel) {
     }
 
     servoCommand?.let { target ->
-        Dialog(onDismissRequest = { servoCommand = null }) {
-            Column(
-                Modifier.fillMaxWidth().background(Pal.Surface2, RoundedCornerShape(16.dp))
-                    .border(BorderStroke(1.dp, Pal.BorderStrong), RoundedCornerShape(16.dp))
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    if (target == "klapa") "Ustaw pozycję klapy" else "Ustaw pozycję syberka",
-                    fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Pal.Text
-                )
-                Text(
-                    "Wpisz wartość od 0 do 100%. Po zatwierdzeniu siłownik przejdzie w tryb ręczny.",
-                    style = Txt.note.copy(fontSize = 11.sp), color = Pal.TextDim
-                )
-                OutlinedTextField(
-                    value = servoPercent,
-                    onValueChange = { value ->
-                        servoPercent = value.filter { it.isDigit() }.take(3)
-                        servoInputError = null
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    label = { Text("Pozycja (%)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                    keyboardActions = KeyboardActions(onDone = { submitServoPosition() }),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = Pal.Cyan, unfocusedBorderColor = Pal.Border,
-                        unfocusedContainerColor = Color(0xFF040911), focusedContainerColor = Color(0xFF040911),
-                        focusedTextColor = Pal.White, unfocusedTextColor = Pal.White, cursorColor = Pal.Cyan
-                    ),
-                )
-                servoInputError?.let { Text(it, style = Txt.note.copy(fontSize = 11.sp), color = Pal.Err) }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    UstBtn("Anuluj", onClick = { servoCommand = null }, modifier = Modifier.weight(1f))
-                    UstBtn("Ustaw pozycję", onClick = { submitServoPosition() },
-                        modifier = Modifier.weight(1.3f), variant = "primary")
-                }
-            }
+        // [0.31.127] wybór z listy 0–100 % zamiast wpisywania; dotknięcie = komenda (siłownik przechodzi w tryb ręczny)
+        val S = m.S
+        val current = if (target == "klapa") S.klapaPercent(S.klapa) else S.syberekPercent(S.syberka)
+        NumPickerDialog(
+            name = if (target == "klapa") "Pozycja klapy" else "Pozycja syberka",
+            desc = "% zakresu roboczego. Po wybraniu siłownik przejdzie w tryb ręczny.",
+            current = current.coerceIn(0, 100), min = 0, max = 100, step = 1, unitSp = "%",
+            onDismiss = { servoCommand = null }
+        ) { v ->
+            m.terminalExec("$target $v")
+            servoCommand = null
         }
     }
 }

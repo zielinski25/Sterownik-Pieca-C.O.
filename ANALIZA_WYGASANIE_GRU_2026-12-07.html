@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analiza historyczna ostrzeżenia „Możliwe wygasanie”</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:920px;margin:2rem auto;padding:0 1.2rem}h1,h2{line-height:1.2}.box{padding:1rem 1.2rem;border:1px solid #b88726;border-radius:12px;background:rgba(230,170,50,.1)}table{border-collapse:collapse;width:100%;margin:1rem 0}td,th{padding:.65rem;border-bottom:1px solid #888;text-align:left;vertical-align:top}code{overflow-wrap:anywhere}.muted{opacity:.8}
+</style>
+<body>
+<h1>Ostrzeżenie „Możliwe wygasanie” — symulacja danych historycznych</h1>
+<p><strong>Data analizy:</strong> 7 grudnia 2026 · <strong>wersja reguły:</strong> firmware 3.58.43</p>
+<div class="box"><strong>Wniosek ograniczony:</strong> eksporty z 2 grudnia nie pozwalają w pełni odtworzyć wszystkich wejść reguły ani potwierdzić, czy zawierają epizod wygasania opisany przez użytkownika. W dostępnych rekordach, w których zapisano <code>zd_u</code>, nie wystąpił próg 90%; to nie jest dowód, że w brakujących fragmentach epizodu nie było.</div>
+<h2>Reguła poddana symulacji</h2>
+<p>Wyłącznie tryb PI; <code>zd.u ≥ dolozU</code> (domyślnie 90%) nieprzerwanie przez 30 minut, temperatura kotła poniżej zadanej i trend <code>zd.v ≤ 0</code>. Przerwy w danych przerywają ciągłość. Reset aktywnego ostrzeżenia: temperatura osiąga zadaną albo powietrze spada poniżej 70% przez 10 minut. Powtórzenie komunikatu po 60 minutach nadal spełnionego warunku. Ostrzeżenie nie jest pewnym wykryciem zgaśnięcia ani alarmem bezpieczeństwa; nie steruje piecem.</p>
+<h2>Zakresy eksportów i wynik</h2>
+<table><thead><tr><th>Eksport</th><th>Rekordy / zakres lokalny</th><th>Pokrycie sygnału powietrza</th><th>Wynik symulacji</th></tr></thead><tbody>
+<tr><td><code>akwarium-367be-default-rtdb-02-export (2).json</code></td><td>1046<br>2.12.2026 01:00:11–18:30:54 CET</td><td><code>zd_u</code>: 0/1046 rekordów</td><td>Pełnej reguły nie można odtworzyć; brak telemetrycznego powietrza PI.</td></tr>
+<tr><td><code>akwarium-367be-default-rtdb-02-export (4).json</code></td><td>1428<br>2.12.2026 01:00:11–3.12.2026 00:59:22 CET</td><td><code>zd_u</code>: 339/1428; maksimum 59%, rekordów ≥90%: 0</td><td>W obserwowanych wartościach nie ma wysokiego żądania. Pełna reguła nadal nie jest rozstrzygalna.</td></tr>
+</tbody></table>
+<h2>Ograniczenia danych</h2>
+<ul><li>W tych eksportach brak <code>zd_v</code>, trybu regulatora i temperatury zadanej. Trend można przybliżyć z <code>zd_tf</code>, lecz nie da się wiarygodnie uzupełnić zadanej ani brakujących próbek.</li><li>Drugi eksport nie ma żadnego <code>zd_u</code>; w czwartym sygnał jest dostępny tylko w części rekordów, a obserwowane maksimum jest poniżej domyślnego progu.</li><li>Użytkownik potwierdził, że wcześniejszy eksport obejmował rzeczywiste wygasanie, ale nie potwierdził, że ten epizod znajduje się właśnie w tych dwóch plikach. Nie przypisujemy więc eksportowi negatywnej etykiety „brak wygasania”.</li></ul>
+<h2>Weryfikacja reguły</h2>
+<p>Hostowy test C++11 z ASan/UBSan sprawdza aktywację po 30 minutach ciągłych próbek, limit ciągłości 90 s, reset temperaturą, reset <70% przez 10 minut, brak trendu, trend dodatni, przypomnienie godzinne, wyłączenie PI i monotoniczny licznik sekwencji.</p>
+<p class="muted">Symulacja offline nie zapisuje do sterownika i nie zmienia pracy serw, pompy ani regulatora.</p>
+</body></html>

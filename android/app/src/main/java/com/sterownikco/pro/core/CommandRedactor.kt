@@ -33,6 +33,8 @@ internal object CommandRedactor {
             choices = mapOf("1" to "Automatyczny", "2" to "Ręczny", "3" to "Bezpieczna")
         ),
         "tempzadservo" to SettingLabel("Temperatura zadana pieca", " °C"),
+        "dolozu" to SettingLabel("Próg powietrza ostrzeżenia Dołóż", "%"),
+        "dolozmin" to SettingLabel("Czas warunku ostrzeżenia Dołóż", " min"), // [0.31.131]
         "histerservo" to SettingLabel("Histereza serwa", " °C"),
         "skokklapy" to SettingLabel("Skok klapy", "%"),
         "skoksyberka" to SettingLabel("Skok syberka", "%"),
