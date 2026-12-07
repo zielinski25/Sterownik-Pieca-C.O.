@@ -1,0 +1,25 @@
+=== MOCNY OGIEŃ (04.12 dzień: zamknięte → 63 °C, dołek pompy 2,5 °C) ===
+wariant                         T śr  pasmo    1h   min   max  >62%  <52%  zamk% ruchy/h
+bazowy 0,05/50                  64.0   0.95   1.9  57.5  69.6    70     0     33    10.5
+bazowy 0,08/50                  65.2   0.91   1.8  58.5  70.6    85     0     34    10.6
+mrożenie 15 min po pompie       64.0   0.95   1.9  57.5  69.5    70     0     33    10.5
+bez przewidywania               63.9   0.95   1.9  57.5  69.5    70     0     32    10.6
+szczelny (przeciek ÷2)          62.4   0.94   1.8  56.9  67.6    49     0     30    10.7
+pompa+ (×1,8 gdy T>zad+2)       56.9   0.26   0.6  55.8  57.8     0     0     24    11.4
+zadana 58                       65.4   0.94   1.8  59.8  70.6    89     0     30    10.7
+mrożenie + szczelny             62.3   0.95   1.9  56.8  67.6    47     0     30    10.8
+mrożenie + pompa+               56.9   0.26   0.6  55.8  57.8     0     0     23    11.4
+wszystko (mroż+szcz+pompa+)     56.8   0.32   0.6  55.3  57.5     0     0     23    11.4
+
+=== SŁABSZY OGIEŃ (noc: zamknięte → 50 °C, dołek pompy 1,0 °C) ===
+wariant                         T śr  pasmo    1h   min   max  >62%  <52%  zamk% ruchy/h
+bazowy 0,05/50                  56.7   0.96   1.9  53.5  60.2     0     0     19     7.6
+bazowy 0,08/50                  57.5   0.95   2.0  54.2  60.9     0     0     25     8.8
+mrożenie 15 min po pompie       56.5   0.97   1.9  53.4  60.1     0     0     18     7.6
+bez przewidywania               56.5   0.98   1.9  53.4  60.1     0     0     19     7.5
+szczelny (przeciek ÷2)          56.1   0.98   2.0  53.1  59.2     0     0     15     7.3
+pompa+ (×1,8 gdy T>zad+2)       55.7   0.77   1.7  53.2  57.2     0     0     12     7.9
+zadana 58                       59.1   0.98   2.0  56.2  62.2     4     0     15     7.3
+mrożenie + szczelny             56.1   0.99   2.0  53.0  59.2     0     0     15     7.2
+mrożenie + pompa+               55.7   0.79   1.7  53.1  57.1     0     0     12     7.8
+wszystko (mroż+szcz+pompa+)     55.5   0.88   1.8  52.8  57.1     0     0     10     7.3

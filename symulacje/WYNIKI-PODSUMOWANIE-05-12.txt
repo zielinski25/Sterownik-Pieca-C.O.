@@ -1,0 +1,53 @@
+====================================================================================================
+A. TRZY NOCE 22:00–06:00, zadana 55 °C — co zmierzono
+====================================================================================================
+noc                            | T śr | std T | pasmo | ±2 °C | max | min | u śr | std u | klapa>0 | ruchy/h | okres osc.
+02/03 (piKp 80 / piTi 20)      | 56.2 |  1.91 |  1.49 |   70 % | 63.0 | 52.8 |  15 % |  13 % |    9 %  |   8.6 | 42 min
+03/04 (piKp 80 / piTi 50)      | 56.1 |  1.83 |  0.86 |   71 % | 61.8 | 52.8 |  25 % |  18 % |   29 %  |   7.8 | 20 min
+04/05 (piKp ~140 / piTi 50)    | 55.4 |  1.93 |  1.58 |   69 % | 60.5 | 51.5 |  40 % |  31 % |   44 %  |  10.5 | 43 min
+pasmo = std średniej 21-min (wolne wahania), ±2 °C = % czasu w 53–57. Wniosek: Ti 50 zmniejsza wolne wahania (0,86 vs 1,49); Kp 140 je przywraca (1,58) i podwaja ruch powietrza — regulator sam robi cykl ~43 min.
+
+====================================================================================================
+B. ŚLAD POMPY (1 min ON / 20 OFF) w odczycie kotła — 164 cykle od 02.12 20:20
+====================================================================================================
+średni ślad (°C względem 3 min przed pompą), minuty 0..20:
++0.92 +1.16 +1.15 +1.06 +0.94 +0.79 +0.60 +0.40 +0.19 -0.03 -0.24 -0.40 -0.52 -0.57 -0.60 -0.57 -0.48 -0.36 -0.18 +0.04 +0.30
+górka max +1.16 (min 1), dołek -0.60 (min 14), ślad znika po 19 min
+ale po 20 min odczyt jest średnio 2.3 °C (std 2.8) gdzie indziej niż przed pompą — to prawdziwa zmiana wody (ogień), nie pompa: |>1 °C| 77 %, |>2| 46 %
+ruchy serw w minutach 0–14 po starcie pompy: 70 % ruchów (to 72 % czasu) — regulator reaguje na ślad pompy nieznacznie częściej niż losowo
+
+====================================================================================================
+C. CO PRZEWIDUJE TEMPERATURĘ ZA 20/40/60 MIN (RMS błędu °C; mniejszy = lepszy)
+====================================================================================================
+horyzont  | odczyt | zd_tf (filtr) | zd_pred (przewidywanie firmware) | MA21 | MA42
+ 20 min   |   2.43 |          2.44 |                             2.89 | 2.15 | 1.87
+ 40 min   |   2.38 |          2.33 |                             2.73 | 2.03 | 1.97
+ 60 min   |   2.52 |          2.53 |                             2.88 | 2.34 | 2.19
+inne sygnały z wyprzedzeniem (|r| z ΔT za 10–60 min): czujnik dymu MQ ≤ 0,10, trociny ≤ 0,28 (tylko faza pompy), powrót = zegar pompy, zewn/wiatr/rh/ciśnienie ≈ 0.
+Wniosek: przewidywanie firmware (wyprzedzenieServo) przewiduje GORZEJ niż goły odczyt; średnia 21–42 min najlepiej.
+
+====================================================================================================
+D. KLAPA vs SYBEREK — co robi z wodą (zdarzenia ruchu, reszta spokojna; tylko T i trociny)
+====================================================================================================
+klapa +≥20°                  n= 36  ΔT po 10/20/40/60 min: +1.42 +2.62 +2.76 +1.86   Δtrociny po 20/60: -0.34 +0.05
+klapa −≥20°                  n= 27  ΔT po 10/20/40/60 min: +0.98 +0.93 -0.41 -0.30   Δtrociny po 20/60: +0.24 +0.97
+syberek +≥15° (otwarcie)     n=198  ΔT po 10/20/40/60 min: -0.92 -0.83 -0.20 -0.92   Δtrociny po 20/60: -0.13 -0.51
+syberek −≥15° (zamknięcie)   n=125  ΔT po 10/20/40/60 min: -0.49 -1.41 -1.43 -1.27   Δtrociny po 20/60: +0.22 +0.02
+klapa = 0° przez 62 % czasu (noce: 91 %, 71 %, 56 %) — wtedy regulator rusza wyłącznie syberkiem.
+Wniosek: na otwarcie klapy woda odpowiada +2,6 °C w 20–40 min; na ruchy syberka odpowiedzi wody nie widać (pętla zamknięta — rozstrzygnie test nocny).
+
+====================================================================================================
+E. SYMULACJA — jeden zestaw wariantów, 4 modele pieca, ślad pompy jak zmierzony (×1, losowa amplituda cyklu)
+====================================================================================================
+std temperatury WODY (°C) w ocenie od 02.12 20:20; w nawiasie ruchy serw/h; "pasmo" = std średniej 21-min
+wariant                                |   M1 5 |   M2 4 |   M3 s |   M4 s | śr std | śr pasmo | ruchy/h | std u
+A  dziś: 80/50, wyprz 10               |   1.74 |   1.91 |   1.91 |   0.77 |   1.59 |     0.47 |     6.1 | 25.8
+B  80/50, wyprz 0                      |   1.77 |   1.95 |   1.95 |   0.85 |   1.63 |     0.52 |     5.9 | 25.9
+C  130/50, wyprz 0                     |   1.66 |   1.88 |   1.90 |   0.58 |   1.50 |     0.46 |     7.3 | 26.3
+D  130/50 + trzymaj 12 min po pompie   |   1.59 |   1.64 |   1.61 |   0.66 |   1.37 |     0.49 |     5.9 | 28.9
+E  MA21 + 130/100, wyprz 0             |   1.67 |   1.73 |   1.71 |   0.84 |   1.49 |     0.55 |     3.0 | 27.9
+F  MA21 + 130/50, wyprz 0              |   1.71 |   1.80 |   1.74 |   0.79 |   1.51 |     0.60 |     3.6 | 28.9
+G  140/50, wyprz 10 (noc 04/05)        |   1.61 |   1.83 |   1.86 |   0.51 |   1.45 |     0.40 |     7.8 | 26.4
+Granice modelu: model jest spokojniejszy niż piec (nie ma ±2,8 °C/cykl zawracających wahnięć) — pokazuje KOSZT opóźnienia filtra, nie jego zysk; zysk filtra widać w C na danych. Wariant D (trzymaj) wygrywa tylko w modelu — na danych (B) trzymanie nie niesie lepszej informacji niż odczyt.
+
+czas 3 s
