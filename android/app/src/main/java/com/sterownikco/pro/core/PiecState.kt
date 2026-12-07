@@ -124,8 +124,9 @@ class PiecState {
     var piTi = 0               // [0.31.130] czas całkowania PI, min (5–240; 20 = jak dawniej) — centrala 3.58.42
     var dolozU = 0              // [0.31.131] próg powietrza ostrzeżenia PI, % (70–100; domyślnie 90)
     var dolozMin = 0            // [0.31.131] czas warunku ostrzeżenia, min (5–240; domyślnie 30)
-    var wygasanie = false       // [0.31.131] wyłącznie informacyjne ostrzeżenie z firmware
-    var wygasanieSeq = 0        // [0.31.131] zmienia się przy powtórce Telegram co 60 min
+    var wygasanie = false       // [0.31.133] wyłącznie informacyjne ostrzeżenie z firmware
+    var wygasanieWyciszone = false // [0.31.133] potwierdzone centralnie; dotyczy tylko tego ostrzeżenia
+    var wygasanieSeq = 0        // [0.31.133] nowy full-screen/powtórka co 15 min
     // [0.31.120] Diagnostyka regulatora zdarzeniowego z obiektu "zd" statusu (centrala ≥ 3.58.33 w Firebase; hasData("zd")).
     var zdTkor = Double.NaN    // kocioł wg regulatora (odczyt + poprawka artefaktu), °C
     var zdTf = Double.NaN      // po filtrze EMA, °C
@@ -262,7 +263,7 @@ class PiecState {
         mieszadloCzasOn = 0; mieszadloCzasOff = 0; tempZadServo = 0; histerServo = 0
         skokKlapy = 0; skokSyberka = 0; odchylTemp = 0; mnoznik = 0; katMaxKlapy = 0; katMinSyberka = 0
         trybRegSerw = 0; wyprzedzenieServo = 0; minOdstepServo = 0; piKp = 0; piTi = 0
-        dolozU = 0; dolozMin = 0; wygasanie = false; wygasanieSeq = 0
+        dolozU = 0; dolozMin = 0; wygasanie = false; wygasanieWyciszone = false; wygasanieSeq = 0
         zdTkor = Double.NaN; zdTf = Double.NaN; zdPred = Double.NaN; zdV = Double.NaN; zdD = Double.NaN; zdRuchy = 0; zdOstRuchMin = -1; zdU = -1
         receivedFields.remove("zd")
         progAlarmTemp = 0; progAlarmDym = 0; dymCzasOn = 0; dymCzasOff = 0
@@ -426,8 +427,9 @@ class PiecState {
         intField("piTi", 5, 240) { piTi = it }                           // [0.31.130]
         intField("dolozU", 70, 100) { dolozU = it }                        // [0.31.131]
         intField("dolozMin", 5, 240) { dolozMin = it }                      // [0.31.131]
-        intField("wygasanie_seq", 0, Int.MAX_VALUE) { wygasanieSeq = it }   // [0.31.131]
-        flag("wygasanie") { wygasanie = it }                                // [0.31.131] oddzielone od alarmów bezpieczeństwa
+        intField("wygasanie_seq", 0, Int.MAX_VALUE) { wygasanieSeq = it }          // [0.31.133]
+        flag("wygasanie") { wygasanie = it }                                       // [0.31.133]
+        flag("wygasanie_wyciszone") { wygasanieWyciszone = it }                    // [0.31.133] wspólne potwierdzenie
         // [0.31.120] "zd":{tryb,tkor,tf,v,pred,d,tau,n,ruchy,ost_ruch_min} — pola null, gdy regulator nie ma jeszcze estymaty.
         d.optJSONObject("zd")?.let { zd ->
             fun num(key: String, min: Double, max: Double): Double? =

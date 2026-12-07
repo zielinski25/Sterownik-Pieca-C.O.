@@ -11,7 +11,8 @@ p=Path('../src/main_centrala.cpp')
 s=p.read_text(encoding='utf-8')
 checks={
  'wersja': 'FIRMWARE_VERSION = "v3.58.43"' in s,
- 'status JSON': '"wygasanie\\":"' in s and '"wygasanie_seq\\":"' in s,
+ 'status JSON': '"wygasanie\\":"' in s and '"wygasanie_wyciszone\\":"' in s and '"wygasanie_seq\\":"' in s,
+ 'globalne potwierdzenie': 'cmd == "wygasanie_mute"' in s and 'g_wygasanieWyciszone = true' in s,
  'nastawy NVS': 'config.putUChar("dolozU", dolozU)' in s and 'config.putUChar("dolozMin", dolozMin)' in s,
  'komenda /ustaw': 'pole == "dolozU"' in s and 'pole == "dolozMin"' in s,
  'Telegram': 'tag=WYGASANIE' in s and 'sendTelegramMessage(msgWygasanie)' in s,

@@ -23,7 +23,7 @@ struct State {
 
 static const uint32_t kContinuityGapMs = 90000UL;
 static const uint32_t kResetLowAirMs = 10UL * 60000UL;
-static const uint32_t kReminderMs = 60UL * 60000UL;
+static const uint32_t kReminderMs = 15UL * 60000UL; // user-requested phone/Telegram reminder interval
 
 inline void clearTransient(State& s) {
   const uint32_t sequence = s.sequence;
@@ -99,7 +99,9 @@ inline Event update(State& s, uint32_t nowMs, bool piMode,
     return Event::None;
   }
 
-  if (condition && (uint32_t)(nowMs - s.lastMessageMs) >= kReminderMs) {
+  // Once active, keep reminding at the configured interval until an explicit reset;
+  // a short-lived recovery in the trend must not silently end an unacknowledged warning.
+  if ((uint32_t)(nowMs - s.lastMessageMs) >= kReminderMs) {
     s.sequence++;
     s.lastMessageMs = nowMs;
     return Event::Reminder;

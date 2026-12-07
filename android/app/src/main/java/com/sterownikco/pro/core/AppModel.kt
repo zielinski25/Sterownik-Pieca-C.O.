@@ -672,18 +672,13 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
         val applied = AlarmSnapshotCoordinator.applyPollIfCurrent(startRevision) {
             connected = true
             lastFetchTs = System.currentTimeMillis()
-            val hadWygasanie = S.hasData("wygasanie")
-            val wasWygasanie = S.wygasanie
-            val previousWygasanieSeq = S.wygasanieSeq
             S.applyIncomingData(d)
-            // [0.31.131] Zwykłe ostrzeżenie: osobny kanał/ID, bez alarm loop, popup FSI ani sterowania.
+            // [0.31.133] Ta sama idempotentna ścieżka obsługuje foreground i monitor w tle.
             if (S.hasData("wygasanie")) {
-                if (S.wygasanie && (!hadWygasanie || !wasWygasanie ||
-                        (S.hasData("wygasanie_seq") && S.wygasanieSeq != previousWygasanieSeq))) {
-                    WygasanieNotify.post(ctx)
-                } else if (!S.wygasanie) {
-                    WygasanieNotify.cancel(ctx)
-                }
+                WygasanieNotify.onStatus(
+                    ctx, S.wygasanie, S.wygasanieWyciszone,
+                    S.wygasanieSeq.toLong().takeIf { S.hasData("wygasanie_seq") }
+                )
             }
             AlarmSoundSync.applyStatus(prefs, d, SystemClock.elapsedRealtime())
             reconcileAckedServoPositions()

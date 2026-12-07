@@ -28,6 +28,7 @@ import com.sterownikco.pro.core.AlarmSoundSync
 import com.sterownikco.pro.core.AppRuntime
 import com.sterownikco.pro.core.Prefs
 import com.sterownikco.pro.core.TelemPoint
+import com.sterownikco.pro.core.WygasanieNotify
 import com.sterownikco.pro.core.Rtdb
 import com.sterownikco.pro.core.controllerAlarmMuteStatus
 import com.sterownikco.pro.core.parseAlarmFlag
@@ -48,7 +49,7 @@ import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Usługa czuwająca nad alarmami dymu i przegrzania (APK-only).
+   Usługa czuwająca nad alarmami dymu/przegrzania oraz informacją o wygasaniu (APK-only).
 
    • Foreground service typu `specialUse` z widocznym powiadomieniem; Android,
      nakładka producenta lub użytkownik nadal mogą zatrzymać usługę.
@@ -118,6 +119,7 @@ class AlarmMonitorService : Service() {
                 val seconds = secondsExtra.takeUnless { it == NO_MUTE_SECONDS }
                 scope.launch { syncControllerMute(signature, seconds) }
             }
+            ACT_SYNC_WYGASANIE_MUTE -> scope.launch { syncControllerWygasanieMute() }
         }
         return START_STICKY
     }
@@ -272,6 +274,30 @@ class AlarmMonitorService : Service() {
         }
     }
 
+    private suspend fun syncControllerWygasanieMute() {
+        alarmMuteCommandMutex.withLock {
+            if (Rtdb.refreshToken.isBlank()) {
+                reportMuteSync("Brak sesji Firebase — nie mogę potwierdzić wyłączenia na wszystkich telefonach.", error = true)
+                stopIfOnlyStartedForMute()
+                return@withLock
+            }
+            val ack = try {
+                Rtdb.sendCommand(Rtdb.makeFireCmdId(), "wygasanie_mute")
+            } catch (_: Exception) {
+                null
+            }
+            when {
+                ack == null -> reportMuteSync("Brak potwierdzenia centrali. Ostrzeżenie pozostaje aktywne.", error = true)
+                !ack.ok -> reportMuteSync("Centrala odrzuciła potwierdzenie: ${ack.error}", error = true)
+                else -> {
+                    WygasanieNotify.finishLocally(applicationContext)
+                    reportMuteSync("Centrala potwierdziła wyłączenie; pozostałe telefony ucichną po synchronizacji statusu.")
+                }
+            }
+            stopIfOnlyStartedForMute()
+        }
+    }
+
     private fun reportMuteSync(message: String, error: Boolean = false) {
         if (error) Log.w(TAG, message) else Log.i(TAG, message)
         mainHandler.post {
@@ -376,6 +402,16 @@ class AlarmMonitorService : Service() {
     private fun onSnapshot(d: JSONObject) {
         AlarmSnapshotCoordinator.applyServiceSnapshot {
             try {
+                // Zwykłe powiadomienie z czterema piknięciami; nigdy nie uruchamia alarm-loop.
+                val wygasanie = alarmFlag(d, "wygasanie")
+                if (wygasanie != null) {
+                    val sequence = (d.opt("wygasanie_seq") as? Number)?.toLong()
+                    WygasanieNotify.onStatus(
+                        applicationContext, wygasanie,
+                        alarmFlag(d, "wygasanie_wyciszone") == true, sequence
+                    )
+                }
+
                 val smoke = alarmFlag(d, "dym_alarm")
                 val overheat = alarmFlag(d, "alarm_ogrzewanie")
                 val complete = smoke != null && overheat != null
@@ -454,6 +490,7 @@ class AlarmMonitorService : Service() {
         const val ACT_STOP = "com.sterownikco.pro.STOP_MONITOR"
         const val ACT_PLAY_ALARM_LOOP = "com.sterownikco.pro.PLAY_ALARM_LOOP"
         const val ACT_SYNC_ALARM_MUTE = "com.sterownikco.pro.SYNC_ALARM_MUTE"
+        const val ACT_SYNC_WYGASANIE_MUTE = "com.sterownikco.pro.SYNC_WYGASANIE_MUTE"
         const val EXTRA_ALARM_SOUND = "alarm_sound"
         const val EXTRA_MUTE_SIGNATURE = "alarm_mute_signature"
         const val EXTRA_MUTE_SECONDS = "alarm_mute_seconds"
@@ -539,6 +576,23 @@ class AlarmMonitorService : Service() {
             requestedAlarmSound = null
             val service = activeInstance ?: return
             service.mainHandler.post { if (activeInstance === service) service.stopLoopingAlarm() }
+        }
+
+        /** Shared acknowledgment for the informational warning; never touches safety alarms. */
+        fun requestControllerWygasanieMute(ctx: Context) {
+            val appContext = ctx.applicationContext
+            try {
+                val intent = Intent(appContext, AlarmMonitorService::class.java)
+                    .setAction(ACT_SYNC_WYGASANIE_MUTE)
+                ContextCompat.startForegroundService(appContext, intent)
+            } catch (e: Exception) {
+                Log.e(TAG, "Nie udało się wysłać potwierdzenia ostrzeżenia do centrali", e)
+                Handler(Looper.getMainLooper()).post {
+                    try {
+                        Toast.makeText(appContext, "Nie mogę połączyć się z centralą — przypomnienie nie zostało globalnie wyłączone.", Toast.LENGTH_LONG).show()
+                    } catch (_: Exception) { /* ignore */ }
+                }
+            }
         }
 
         /** Requests a controller-side mute; no furnace or actuator command is sent. */

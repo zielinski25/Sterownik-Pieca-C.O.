@@ -23,40 +23,45 @@ int main() {
   assert(at(s,0) == Event::None);
   assert(span(s,0,29) == Event::None && !s.active);
   assert(at(s,30) == Event::Activated && s.active && s.sequence == 1);
-  assert(span(s,30,89) == Event::None);
-  assert(at(s,90) == Event::Reminder && s.sequence == 2);
-  assert(at(s,91,true,true,60.0f) == Event::ResetTemperature);
-  assert(!s.active && s.sequence == 2);
+  assert(span(s,30,44) == Event::None);
+  assert(at(s,45) == Event::Reminder && s.sequence == 2);
+  assert(at(s,60) == Event::Reminder && s.sequence == 3);
+  // An active warning still repeats after 15 min even if the trend turns positive.
+  assert(at(s,61,true,true,50,60,true,95,true,0.1f) == Event::None);
+  assert(span(s,61,75,true,true,50,60,true,95,true,0.1f) == Event::Reminder);
+  assert(s.sequence == 4);
+  assert(at(s,76,true,true,60.0f) == Event::ResetTemperature);
+  assert(!s.active && s.sequence == 4);
 
   // A data outage interrupts continuity and cannot accumulate the 30-minute condition.
   assert(at(s,100) == Event::None);
   assert(at(s,101,true,false) == Event::None);
   assert(span(s,101,131) == Event::None);
-  assert(at(s,132) == Event::Activated && s.sequence == 3);
+  assert(at(s,132) == Event::Activated && s.sequence == 5);
 
   // Only air <70% for 10 continuous minutes resets an active warning.
   assert(span(s,132,142,true,true,50,60,true,69,true,0) == Event::None);
   assert(s.active);
   assert(at(s,143,true,true,50,60,true,69,true,0) == Event::ResetLowAir);
-  assert(!s.active && s.sequence == 3);
+  assert(!s.active && s.sequence == 5);
 
   // Positive trend breaks the condition; zero trend is allowed.
   assert(at(s,150) == Event::None);
   assert(at(s,151,true,true,50,60,true,90,true,0.01f) == Event::None);
   assert(span(s,151,182,true,true,50,60,true,90,true,0) == Event::Activated);
-  assert(s.sequence == 4);
+  assert(s.sequence == 6);
 
   // Invalid trend can't trigger, but valid low-air readings may still perform the reset.
   assert(span(s,182,192,true,true,50,60,true,69,false,0) == Event::None);
   assert(at(s,193,true,true,50,60,true,69,false,0) == Event::ResetLowAir);
-  assert(!s.active && s.sequence == 4);
+  assert(!s.active && s.sequence == 6);
 
   assert(at(s,200) == Event::None);
   assert(at(s,201,true,false) == Event::None);
   assert(span(s,201,231) == Event::None);
-  assert(at(s,232) == Event::Activated && s.sequence == 5);
+  assert(at(s,232) == Event::Activated && s.sequence == 7);
   assert(at(s,233,false) == Event::ResetMode);
-  assert(!s.active && s.sequence == 5);
+  assert(!s.active && s.sequence == 7);
   assert(at(s,234,false) == Event::None);
   std::puts("OK: warunek PI, ciągłość, trend, reset, przypomnienie, monotoniczny seq");
 }

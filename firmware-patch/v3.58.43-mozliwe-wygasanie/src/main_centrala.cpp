@@ -1,8 +1,9 @@
 // FIRMWARE_VERSION v3.58.42 -> v3.58.43 (2026-12-07) — [v3.58.43] OSTRZEŻENIE „MOŻLIWE WYGASANIE” (TYLKO INFORMACJA, BEZ ZMIAN STEROWANIA).
 // Reguła wyłącznie dla PI: powietrze >= dolozU przez dolozMin, temperatura pieca < zadana i trend zd.v <= 0; alarm nie jest
-// potwierdzeniem zgaśnięcia ani alarmem bezpieczeństwa. Reset: powietrze <70% przez 10 min albo temperatura >= zadana. Telegram
-// wysyła od razu i co 60 min aktywnego warunku. Flaga wygasanie + nastawy w statusie dla WWW/aplikacji; dolozU/dolozMin w NVS,
-// Firebase /ustaw, Telegram /ustaw i przyciski. Bez ruchu serw, zmian PI, pompy i pozostałych zabezpieczeń.
+// potwierdzeniem zgaśnięcia ani alarmem bezpieczeństwa. Reset: powietrze <70% przez 10 min albo temperatura >= zadana. Po aktywacji
+// aplikacja/Telegram dostają przypomnienie co 15 min do wspólnego potwierdzenia komendą wygasanie_mute; status raportuje flagę potwierdzenia.
+// Flaga wygasanie + nastawy w statusie dla WWW/aplikacji; dolozU/dolozMin w NVS, Firebase /ustaw, Telegram /ustaw i przyciski.
+// Bez ruchu serw, zmian PI, pompy i pozostałych zabezpieczeń.
 //
 // FIRMWARE_VERSION v3.58.41 -> v3.58.42 (2026-12-03) — NASTAWY REGULATORA PI Z APLIKACJI: "piKp" (Kp x 1000) i "piTi" (czas calkowania, min) zamiast stalych w kodzie.
 //
@@ -24968,6 +24969,7 @@ static const byte DOLOZ_U_MIN = 70, DOLOZ_U_MAX = 100, DOLOZ_U_DOMYSLNY = 90;
 static const byte DOLOZ_MIN_MIN = 5, DOLOZ_MIN_MAX = 240, DOLOZ_MIN_DOMYSLNY = 30;
 static WygasanieRule::State g_wygasanieState;
 static volatile bool g_wygasanieAktywne = false;
+static volatile bool g_wygasanieWyciszone = false; // globalne potwierdzenie Androida; nie jest alarmem bezpieczeństwa
 static volatile bool g_wygasanieNotifyPending = false;
 static volatile uint32_t g_wygasanieSeq = 0;
 // [v3.58.35 NASTAWY-WG-TRYBU] Ktore nastawy maja znaczenie w danym trybie regulatora (ta sama tabela w JS WWW:
@@ -32619,6 +32621,7 @@ String wifiZbudujJsonStatus() {
   j += F("\"t_ogrz_sr\":"); j += String(temperaturaOgrzewaniaSrednia, 1); j += F(",");
   j += F("\"zd\":"); j += regulatorZdarzeniowyJson(); j += F(",");   // [v3.58.30] diagnostyka regulatora zdarzeniowego
   j += F("\"wygasanie\":"); j += g_wygasanieAktywne ? F("true") : F("false"); j += F(","); // [v3.58.43] ostrzeżenie, nie alarm bezpieczeństwa
+  j += F("\"wygasanie_wyciszone\":"); j += g_wygasanieWyciszone ? F("true") : F("false"); j += F(","); // [v3.58.43] wspólne potwierdzenie z Androida
   j += F("\"wygasanie_seq\":"); j += String((unsigned long)g_wygasanieSeq); j += F(",");
   j += F("\"dolozU\":"); j += String(dolozU); j += F(",\"dolozMin\":"); j += String(dolozMin); j += F(",");
   j += F("\"t_panel\":"); j += String(temperaturaPaneluSlonecznego, 1); j += F(",");
@@ -36663,22 +36666,27 @@ static void wygasanieOceniaj(uint32_t terazMs, bool odczytOk) {
   g_wygasanieAktywne = g_wygasanieState.active;
   g_wygasanieSeq = g_wygasanieState.sequence;
   if (event == WygasanieRule::Event::Activated || event == WygasanieRule::Event::Reminder) {
-    g_wygasanieNotifyPending = true;
     if (event == WygasanieRule::Event::Activated) {
+      g_wygasanieWyciszone = false; // nowa krawędź ostrzeżenia ponownie wymaga reakcji
+      g_wygasanieNotifyPending = true;
       zapiszLog(String(F("tag=WYGASANIE lvl=WARN zdarzenie=aktywacja u=")) + String((int)lroundf(zd.u * 100.0f)) +
                 " trend=" + String(zd.v, 2) + " ogrz=" + String(temperaturaOgrzewania, 1) +
                 " zad=" + String((int)temperatura_zadana_serwo) + " dolozU=" + String(dolozU) + " dolozMin=" + String(dolozMin));
     } else {
+      g_wygasanieNotifyPending = !g_wygasanieWyciszone;
       zapiszLog(String(F("tag=WYGASANIE lvl=WARN zdarzenie=przypomnienie u=")) + String((int)lroundf(zd.u * 100.0f)) +
                 " trend=" + String(zd.v, 2) + " ogrz=" + String(temperaturaOgrzewania, 1) + " zad=" + String((int)temperatura_zadana_serwo));
     }
   } else if (event == WygasanieRule::Event::ResetTemperature) {
+    g_wygasanieWyciszone = false;
     g_wygasanieNotifyPending = false;
     zapiszLog(F("tag=WYGASANIE lvl=INFO zdarzenie=reset powod=temperatura_osiagnela_zadana"));
   } else if (event == WygasanieRule::Event::ResetLowAir) {
+    g_wygasanieWyciszone = false;
     g_wygasanieNotifyPending = false;
     zapiszLog(F("tag=WYGASANIE lvl=INFO zdarzenie=reset powod=powietrze_ponizej_70_przez_10_min"));
   } else if (event == WygasanieRule::Event::ResetMode) {
+    g_wygasanieWyciszone = false;
     g_wygasanieNotifyPending = false;
     zapiszLog(F("tag=WYGASANIE lvl=INFO zdarzenie=reset powod=tryb_PI_wylaczony"));
   }
@@ -37018,6 +37026,16 @@ static bool obsluzKomendeAlarmMute(const String& cmd, String& blad) {
   } else {
     zapiszLog(String(F("tag=ALARM akcja=wyciszenie_zmieniono cel=")) + target + " sekundy=" + String(seconds));
   }
+  return true;
+}
+
+// [v3.58.43] Potwierdzenie informacyjnego ostrzeżenia przez dowolny telefon; nie dotyka alarmów ani sterowania.
+static bool obsluzKomendeWygasanieMute(const String& cmd, String& blad) {
+  if (cmd != "wygasanie_mute") { blad = "format: wygasanie_mute"; return false; }
+  if (!g_wygasanieAktywne) { blad = "brak aktywnego ostrzezenia wygasania"; return false; }
+  g_wygasanieWyciszone = true;
+  g_wygasanieNotifyPending = false;
+  zapiszLog(F("tag=WYGASANIE lvl=INFO zdarzenie=potwierdzone zrodlo=android"));
   return true;
 }
 
@@ -48030,6 +48048,7 @@ static void zbudujJsonStatusPelny(const std::function<void(const String&)>& ja) 
   ja("\"dolozU\":" + String(dolozU) + ",\"dolozMin\":" + String(dolozMin) + ","); // [v3.58.43]
   ja("\"zd\":" + regulatorZdarzeniowyJson() + ",");                   // [v3.58.33] diagnostyka regulatora dla aplikacji (dotad tylko /api/status)
   ja("\"wygasanie\":" + String(g_wygasanieAktywne ? "true" : "false") + ","); // [v3.58.43] ostrzeżenie, nie alarm bezpieczeństwa
+  ja("\"wygasanie_wyciszone\":" + String(g_wygasanieWyciszone ? "true" : "false") + ","); // [v3.58.43] wspólne potwierdzenie Androida
   ja("\"wygasanie_seq\":" + String((unsigned long)g_wygasanieSeq) + ",");
   ja("\"odchylTemp\":" + String(Odchyl_Temp) + ",");
   ja("\"mnoznik\":" + String(Mnoznik) + ",");
@@ -48658,6 +48677,17 @@ static void wykonajKomendePanelu(const String& cmd, bool& wynikOk, String& wynik
       wynikOk = false;
       wynikBlad = bladMute;
       zapiszLog(String(F("tag=ALARM lvl=WARN akcja=wyciszenie_odrzucone powod=")) + bladMute);
+    }
+  }
+  else if (cmd == "wygasanie_mute") {
+    String bladMute;
+    if (obsluzKomendeWygasanieMute(cmd, bladMute)) {
+      wynikOk = true;
+      wynikBlad = "";
+    } else {
+      wynikOk = false;
+      wynikBlad = bladMute;
+      zapiszLog(String(F("tag=WYGASANIE lvl=WARN zdarzenie=potwierdzenie_odrzucone powod=")) + bladMute);
     }
   }
   else if (cmd == "rozpalanie_serwa") {

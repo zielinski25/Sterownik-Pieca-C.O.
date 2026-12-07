@@ -11,11 +11,12 @@ class WygasanieStatusTest {
     fun parsesSeparateInformationalWarningAndItsSettings() {
         val state = PiecState()
         state.applyIncomingData(
-            JSONObject("""{"wygasanie":true,"wygasanie_seq":2,"dolozU":90,"dolozMin":30,"trybRegSerw":2}""")
+            JSONObject("""{"wygasanie":true,"wygasanie_wyciszone":true,"wygasanie_seq":2,"dolozU":90,"dolozMin":30,"trybRegSerw":2}""")
         )
 
         assertTrue(state.hasData("wygasanie"))
         assertTrue(state.wygasanie)
+        assertTrue(state.wygasanieWyciszone)
         assertEquals(2, state.wygasanieSeq)
         assertEquals(90, state.dolozU)
         assertEquals(30, state.dolozMin)
@@ -30,6 +31,7 @@ class WygasanieStatusTest {
 
         assertFalse(state.hasData("wygasanie"))
         assertFalse(state.wygasanie)
+        assertFalse(state.wygasanieWyciszone)
         assertFalse(state.hasData("dolozU"))
     }
 
