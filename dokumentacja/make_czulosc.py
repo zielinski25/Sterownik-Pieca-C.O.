@@ -364,5 +364,183 @@ p("Dokument nie zastepuje pomiaru. Wszystkie liczby powyzej to model "
   "Tak wlasnie powstal rozdzial 11.7 audytu: z przeliczenia wlasnej pracy.",
   8.3, GRY)
 
+
+# ================================================================== 8
+pdf.add_page()
+h1("8. Znaleziony blad projektowy: laser oswietla 3 ziarna, nie 30")
+p("Ten rozdzial powstal po tym, jak policzylem, ile ziaren faktycznie "
+  "widzi kazdy kanal. Symulacja optyczna (mc_optyka.py) zakladala plamke "
+  "fi 30 mm dla WSZYSTKICH czterech kanalow. Dla trzech diod LED to "
+  "prawda. Dla lasera - nie.", 8.6)
+
+h2("8.1 Geometria wiazki lasera")
+p("Nota LCU982561A podaje kat wiazki 13 stopni (prostopadle) i 35 stopni "
+  "(rownolegle) do zlacza. Okno pomiarowe jest 12 mm nad ziarnem.", 8.6)
+table([["Kierunek", "Kat", "Polowa szerokosci", "Plamka"],
+       ["prostopadle do zlacza", "13 st.", "1,37 mm", "fi 2,7 mm"],
+       ["rownolegle do zlacza", "35 st.", "3,78 mm", "fi 7,6 mm"]],
+      [50, 30, 40, 34])
+p("Pole plamki: 16,3 mm2. Ziarno pszenicy ma w rzucie ok. 6 mm2. "
+  "Czyli laser oswietla okolo 3 ziaren. Dioda LED z plamka fi 30 mm "
+  "oswietla ich okolo 118 - czterdziesci trzy razy wiecej.", 8.6)
+
+h2("8.2 Dlaczego to psuje pomiar")
+p("Ziarna w jednej probce nie maja tej samej wilgotnosci. Literatura "
+  "(Maghirang i in. 2006, USDA ARS, cztery niezalezne spektrometry) "
+  "podaje rozrzut miedzy ziarnami: SD = 2,0 %, CV 18-24 %. Blad modelu "
+  "dla POJEDYNCZEGO ziarna to SECV = 0,25 %.", 8.6)
+p("Jesli mierzysz N ziaren, blad losowania wynosi SD/sqrt(N):", 8.6)
+table([["Konfiguracja", "Ziaren w plamce", "Blad losowania", "Blad totalny"],
+       ["laser dzis (fi 7,6 mm)", "3", "1,22 %", "1,24 %"],
+       ["laser + dyfuzor fi 20", "52", "0,28 %", "0,37 %"],
+       ["laser + dyfuzor fi 25", "82", "0,22 %", "0,33 %"],
+       ["LED dzis (fi 30 mm)", "118", "0,18 %", "0,31 %"]],
+      [56, 34, 34, 34], highlight=[0])
+p("Blad losowania 1,22 % to wiecej niz caly pozostaly budzet (+-1,7 %). "
+  "Znaczy to, ze kanal laserowy w obecnej postaci NIE MOZE byc kanalem "
+  "pomiarowym - moze byc co najwyzej kanalem odniesienia.", 8.6)
+
+h2("8.3 Cena rozwiazania")
+p("Rozproszenie wiazki powieksza plamke, ale jednoczesnie zmniejsza "
+  "sprawnosc zbioru: dalsze punkty plamki leza dalej od detektora. "
+  "Policzone z wynikow Monte Carlo:", 8.6)
+table([["Plamka", "Sprawnosc zbioru", "Sygnal wzgledem dzis", "Blad losowania"],
+       ["fi 7,6 mm", "1,270 %", "1,00x", "0,73 %"],
+       ["fi 12 mm", "1,117 %", "0,88x", "0,46 %"],
+       ["fi 16 mm", "0,984 %", "0,77x", "0,35 %"],
+       ["fi 20 mm", "0,850 %", "0,67x", "0,28 %"],
+       ["fi 25 mm", "0,702 %", "0,55x", "0,22 %"],
+       ["fi 30 mm", "0,553 %", "0,43x", "0,18 %"]],
+      [34, 40, 42, 42], highlight=[3])
+box("WNIOSEK: rozproszenie wiazki z fi 7,6 do fi 20 mm kosztuje 1,5x "
+    "sygnalu, ale poprawia blad losowania z 1,22 % do 0,28 %. Poniewaz "
+    "elektronika ma 5486x zapasu na szum, te 1,5x straty jest bez "
+    "znaczenia. To jest dokladnie ten rodzaj wymiany, ktory trzeba robic: "
+    "oddac precyzje tam, gdzie jej nadmiar, w zamian za dokladnosc tam, "
+    "gdzie jej brakuje.")
+
+h2("8.4 Jak to zrobic - dyfuzor z PTFE, ktory juz mamy")
+p("PTFE spiekane 1 mm jest doskonalym dyfuzorem odbiciowym - to ten sam "
+  "material, z ktorego robi sie Spectralon (Labsphere). W BOM jest juz "
+  "jako wzorzec bialy. Krazek fi 10 mm umieszczony przed laserem "
+  "rozprasza wiazke do stozka okolo +-40 stopni, co przy 12 mm daje "
+  "plamke okolo fi 20 mm. Koszt: 0 zl, bo material jest w zamowieniu.", 8.6)
+p("SPRAWDZILEM STRATE, zamiast ja zalozyc. Pomiar z recenzowanej pracy "
+  "(J. Biomedical Optics 13(5) 054064, 2008; PTFE spiekane, 635 nm) daje "
+  "transmisje zalezna od grubosci:", 8.6)
+table([["Grubosc folii PTFE", "Transmisja", "Sygnal Ch3 po dyfuzorze", "Napiecie na Rf"],
+       ["0,109 mm", "42,5 %", "13,4 uA", "63 mV"],
+       ["0,259 mm", "28,2 %", "8,9 uA", "42 mV"],
+       ["0,522 mm", "17,9 %", "5,6 uA", "26 mV"],
+       ["1,057 mm", "9,0 %", "2,8 uA", "13 mV"]],
+      [38, 30, 48, 36])
+p("Moje wczesniejsze zalozenie '50 %' bylo BLEDNE - dla 1 mm jest to 9 %, "
+  "czyli 5x mniej. Ale nawet najgorszy wariant daje 13 mV przy szumie "
+  "0,002 mV, czyli zapas 6653x. Wszystkie warianty sa wiec akceptowalne "
+  "elektrycznie.", 8.6)
+p("WYBOR: folia 0,1 mm daje najwiecej sygnalu i najlepsze rozproszenie "
+  "(najmniejsze rozproszenie wsteczne). Jesli takiej nie ma, 0,25 mm tez "
+  "wystarczy. Folii 1 mm - czyli tej, ktora mamy na wzorzec - lepiej NIE "
+  "uzywac jako dyfuzora transmisyjnego, bo przepuszcza tylko 9 %.", 8.6)
+box("KOREKTA ZAKUPOW: potrzebna cienka folia PTFE 0,1-0,25 mm. W BOM jest "
+    "PTFE 1 mm i 4 mm (na wzorzec bialy) - to za grube na dyfuzor "
+    "transmisyjny. Folia 0,1 mm to koszt kilku zlotych (np. tasma PTFE "
+    "0,1 mm, dostepna w sklepach technicznych). To jedyna pozycja, ktora "
+    "trzeba dopisac do zamowienia - i nie blokuje go, bo mozna ja kupic "
+    "osobno za kilka dni.", "bad")
+
+h2("8.5 Alternatywa bez zmian w optyce")
+p("Mozna tez uśrednic szesc pomiarow, obracajac kubek o 60 stopni po "
+  "kazdym. Szesc niezaleznych plamek po 3 ziarna to 18 ziaren, czyli "
+  "blad losowania 0,47 % - tez akceptowalny. Wada: pomiar wydluza sie "
+  "szesciokrotnie i pojawia sie dodatkowy czynnik ludzki (kat obrotu). "
+  "Dyfuzor jest lepszy, ale ta metoda nie wymaga zadnych nowych "
+  "elementow, wiec jest dobrym planem B.", 8.6)
+
+box("CO TO ZMIENIA W PROJEKCIE MECHANICZNYM: przed laserem trzeba "
+    "przewidziec gniazdo fi 10 mm na krazek folii PTFE, 2-3 mm od okna, "
+    "z mozliwoscia wyjecia (folia sie brudzi i trzeba ja wymieniac). To "
+    "trzeba dopisac do rysunku 4 (geometria optyczna) przed oddaniem "
+    "obudowy do druku. Zmiana jest mechaniczna, nie elektryczna - zaden "
+    "element elektroniczny sie nie zmienia.")
+
+
+# ================================================================== 9
+pdf.add_page()
+h1("9. Drugi blad: plamka fi 30 mm nie istnieje, a Rf 4,7 kOhm przesterowuje")
+p("Rozdzial 8 pokazal, ze laser oswietla 3 ziarna. Sprawdzilem wtedy "
+  "takze pozostale kanaly - i okazalo sie, ze blad jest wiekszy. "
+  "Symulacja optyczna przyjmowala plamke fi 30 mm dla WSZYSTKICH czterech "
+  "kanalow. Tymczasem kazda dioda ma inny kat wiazki, a wiec inna plamke.", 8.6)
+
+h2("9.1 Realne plamki z katow w notach producentow")
+table([["Kanal", "Element", "Kat", "Plamka przy 12 mm"],
+       ["Ch1", "TSHF5410, 890 nm", "+-22 st.", "fi 9,7 mm"],
+       ["Ch2", "TSAL6400, 940 nm", "+-25 st.", "fi 11,2 mm"],
+       ["Ch3", "LCU982561A, 975 nm", "35 st. (dluzsza os)", "fi 16,8 mm"],
+       ["Ch4", "LED 3 W, 1030-1050 nm", "+-60 st.", "fi 41,6 mm"],
+       ["-", "zalozenie symulacji", "-", "fi 30 mm"]],
+      [16, 48, 34, 40], highlight=[4])
+
+h2("9.2 Sprawnosc zbioru dla realnych plamek")
+p("Policzone niezaleznym Monte Carlo (150 000 promieni na punkt). "
+  "Kontrola: dla fi 30 mm wychodzi 0,547 %, a oryginalny mc_optyka.py "
+  "daje 0,553 % - zgodnosc 1 %, wiec rachunek jest poprawny.", 8.6)
+table([["Plamka", "Sprawnosc zbioru", "Wzgledem fi 30 mm"],
+       ["fi 9,7 mm", "1,216 %", "2,20x"],
+       ["fi 11,2 mm", "1,145 %", "2,07x"],
+       ["fi 16,8 mm", "0,876 %", "1,58x"],
+       ["fi 30 mm (zalozenie)", "0,547 %", "1,00x"],
+       ["fi 41,6 mm", "0,319 %", "0,58x"]],
+      [40, 44, 44])
+p("Mniejsza plamka daje WIEKSZY sygnal, bo punkty leza blizej detektora. "
+  "Ale mniej ziaren w plamce, czyli wiekszy blad losowania. To jest "
+  "klasyczny kompromis i nie da sie go rozwiazac optyka - mozna go tylko "
+  "swiadomie wybrac.", 8.6)
+
+h2("9.3 Konsekwencja: fotoprady sa 2,2x wieksze niz w budzecie")
+table([["Kanal", "Fotoprad w budzecie", "Fotoprad realny", "U @ Rf 4,7 kOhm"],
+       ["Ch1", "158,5 uA", "340,4 uA", "1,60 V - PRZESTEROWANIE"],
+       ["Ch2", "108,3 uA", "224,3 uA", "1,05 V - PRZESTEROWANIE"],
+       ["Ch3", "47,0 uA", "79,5 uA", "0,37 V - OK"],
+       ["Ch4", "78,0 uA", "45,1 uA", "0,21 V - OK"]],
+      [22, 44, 40, 52], highlight=[0, 1])
+box("To jest realny problem, ktory wyszedlby dopiero po zmontowaniu plytki: "
+    "Ch1 dalby 1,6 V przy zakresie PGA +-1,024 V. ADC by sie nasycil, a po "
+    "zmniejszeniu wzmocnienia sygnal spadlby do 2 bitow. Wniosek: Rf = 4,7 "
+    "kOhm dla CZTERECH kanalow jest bledne.", "bad")
+
+h2("9.4 Rozwiazanie: osobny Rf dla kazdego kanalu")
+p("Uklad jest multipleksowany - kanaly nigdy nie pracuja jednoczesnie - "
+  "wiec KAZDY moze miec wlasny rezystor sprzezenia. To nie komplikuje "
+  "plytki: i tak sa cztery osobne tory TIA. Trzeba tylko dobrac cztery "
+  "wartosci zamiast jednej.", 8.6)
+table([["Kanal", "Fotoprad", "Rf (E24)", "Napiecie", "Cf", "Szum", "SNR na 1 %"],
+       ["Ch1", "340 uA", "2,4 kOhm", "817 mV", "220 pF", "0,0014 mV", "6754"],
+       ["Ch2", "224 uA", "3,0 kOhm", "673 mV", "220 pF", "0,0014 mV", "5525"],
+       ["Ch3", "80 uA", "4,7 kOhm", "374 mV", "220 pF", "0,0014 mV", "3110"],
+       ["Ch4", "45 uA", "4,7 kOhm", "212 mV", "220 pF", "0,0013 mV", "1882"]],
+      [16, 24, 28, 26, 22, 30, 26])
+p("Wszystkie cztery kanaly mieszcza sie w zakresie 212-817 mV, czyli "
+  "21-80 % pelnej skali PGA +-1,024 V. Jeden zakres obsluguje wszystko, "
+  "bez przelaczania wzmocnienia. Najgorszy SNR to 1882 - nadal trzy rzedy "
+  "wielkosci zapasu.", 8.6)
+p("Uwaga o Cf: 220 pF daje pasmo 154-301 kHz, czyli znacznie wiecej niz "
+  "potrzeba (pomiar jest wolny). To nie szkodzi, ale mozna spokojnie "
+  "zwiekszyc Cf do 1 nF i zyskac 4x mniej szumu. Warunek stabilnosci "
+  "TIA (Cf >= 39,8 pF dla 4,7 kOhm) jest spelniony z duzym zapasem.", 8.6)
+
+h2("9.5 Co to znaczy dla dokumentow 00 i 02")
+box("Dokument 00 (karta) i 02 (audyt) podaja fotoprady 158,5 / 108,3 / "
+    "47,0 / 78,0 uA i jeden Rf = 4,7 kOhm. Te liczby sa poprawne dla "
+    "plamki fi 30 mm, ktorej - jak sie okazalo - nie ma. Wymagaja "
+    "aktualizacji do wer. 4. Ten dokument (03) jest zrodlem nowych "
+    "wartosci i ma pierwszenstwo. NIE zamawiac plytki wedlug wer. 3.",
+    "bad")
+p("Kolejnosc prac: (1) potwierdzic katy wiazek pomiarem, bo noty podaja "
+  "kat polowy przy 50 % mocy, a realna plamka zalezy tez od rozproszenia "
+  "w oslonie diody; (2) przeliczyc budzet dla zmierzonych plamek; "
+  "(3) wydac wer. 4 dokumentow 00 i 02 razem z firmware.", 8.6)
+
 pdf.output(OUT)
 print("OK -> %s" % OUT)

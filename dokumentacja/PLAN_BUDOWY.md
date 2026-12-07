@@ -2,6 +2,31 @@
 
 Stan na 7.12.2026, po turze 49. Dokument żywy — aktualizować po każdym etapie.
 
+## ⚠ ZMIANA NAJWAŻNIEJSZA — PRZECZYTAJ PRZED ZAMÓWIENIEM PŁYTKI
+
+W turze 50 wyszło, że **symulacja optyczna przyjmowała plamkę fi 30 mm dla
+wszystkich czterech kanałów — a taka plamka nie istnieje.** Realnie:
+
+| Kanał | Kąt z noty | Plamka | Fotoprąd realny | U @ Rf 4,7 kΩ |
+|---|---|---|---|---|
+| Ch1 | ±22° | fi 9,7 mm | 340 µA | **1,60 V — przesterowanie** |
+| Ch2 | ±25° | fi 11,2 mm | 224 µA | **1,05 V — przesterowanie** |
+| Ch3 | 35° | fi 16,8 mm | 80 µA | 0,37 V — OK |
+| Ch4 | ±60° | fi 41,6 mm | 45 µA | 0,21 V — OK |
+
+**Rf = 4,7 kΩ dla wszystkich kanałów jest błędne.** Poprawnie — osobny Rf na
+kanał (układ jest multipleksowany, więc to nic nie komplikuje):
+
+| Kanał | Rf | U | SNR na 1 % |
+|---|---|---|---|
+| Ch1 | 2,4 kΩ | 817 mV | 6754 |
+| Ch2 | 3,0 kΩ | 673 mV | 5525 |
+| Ch3 | 4,7 kΩ | 374 mV | 3110 |
+| Ch4 | 4,7 kΩ | 212 mV | 1882 |
+
+Szczegóły i rachunki: `03_BILANS_DOKLADNOSCI.pdf`, rozdz. 8–9.
+**Płytki nie zamawiać według wer. 3** — najpierw wer. 4 dokumentów 00 i 02.
+
 ## Gdzie jesteśmy
 
 | Obszar | Stan | Pewność |
