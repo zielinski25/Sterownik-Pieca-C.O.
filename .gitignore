@@ -13,3 +13,6 @@ secrets.h
 # Dokumentacja czujnika NIR - trzymana TYLKO na Google Drive, nie w repo.
 # Folder: "Space" (11X4qOgFSswfAxH2a5Q-F0RmHgYxPty8l)
 dokumentacja/
+
+# (skrypty generujace i PDF-y: patrz Google Drive
+#  "Space/03 - SKRYPTY generatorow (PY)" oraz "Space/00-02")
