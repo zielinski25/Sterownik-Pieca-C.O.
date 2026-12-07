@@ -25,7 +25,7 @@ class Doc(FPDF):
             return
         self.set_font("D", "", 7)
         self.set_text_color(130, 130, 130)
-        self.cell(0, 5, "Audyt i symulacja - czujnik wilgotnosci zboza NIR  |  wer. 3, 2026-12-07",
+        self.cell(0, 5, "Audyt i symulacja - czujnik wilgotnosci zboza NIR  |  wer. 4, 2026-12-07",
                   align="R", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
         self.set_text_color(0, 0, 0)
         self.ln(1)
@@ -369,23 +369,31 @@ tab(["Pozycja", "Wartosc", "Zrodlo"],
     [["Moc lasera przy 41,7 mA", "23 mW", "nota LCU982561A (0,82 mW/mA, typ.)"],
      ["Moc lasera - skrajny egzemplarz", "10,9 mW", "Ith 20 mA, eta 0,5 mW/mA"],
      ["Refleksja R(975, 16%)", "0,711", "model Kubelka-Munk"],
-     ["Sprawnosc zbioru (samo BPW34, 12 mm)", "0,553%", "Monte Carlo, mc_optyka.py"],
+     ["Plamka lasera na ziarnie (kat 35 st.)", "fi 16,8 mm", "nota LCU982561A, okno 12 mm"],
+     ["Sprawnosc zbioru (samo BPW34, 12 mm)", "0,958%", "wzor zamkniety + MC, mc_plamka.py"],
      ["  w tym okno fi 50, T = 92%", "0,92", "zawarte w liczbie powyzej"],
      ["Czulosc BPW34 @ 975 nm", "0,52 A/W", "0,65 A/W @900 nm x Srel(0,80)"],
-     ["FOTOPRAD (moc typowa)", "47 uA", "iloczyn powyzszych"],
-     ["FOTOPRAD (moc minimalna)", "21 uA", "skrajny egzemplarz z noty"]],
-    [62, 34, 78], highlight=[7, 8])
+     ["FOTOPRAD (moc typowa)", "79 uA", "iloczyn powyzszych"],
+     ["FOTOPRAD (moc minimalna)", "35 uA", "skrajny egzemplarz z noty"]],
+    [62, 34, 78], highlight=[8, 9])
 
 box("TRZY SPROSTOWANIA W TYM ROZDZIALE (wersje 1, 2 i 3):\n\n"
     "(1) fotoprad to NIE 100 nA, tylko 47 uA (moc typowa) - rezystory 10 MOhm i 100 MOhm "
     "z BOM sa bledne o 6 rzedow wielkosci.\n\n"
     "(2) fotoprad to NIE 1,0 mA - ta liczba powstawala z 5% sprawnosci zbioru, ktora bylo "
     "zgadywana. Ray tracing (rozdz. 11.3) dal 0,553% - czyli 1,0 mA bylo 21x zawyzone.\n\n"
-    "(3) moc lasera to NIE zawsze 24,3 mW - nota dopuszcza 10,9 mW dla slabej diody.", "bad")
+    "(3) moc lasera to NIE zawsze 24,3 mW - nota dopuszcza 10,9 mW dla slabej diody.\n\n"
+    "(4) WER. 4: sprawnosc zbioru to NIE 0,553%, tylko 0,958%. Wersja 3 uzywala plamki "
+    "fi 30 mm dla wszystkich kanalow, a laser daje fi 16,8 mm. Mniejsza plamka = punkty "
+    "blizej detektora = wiecej swiatla. Fotoprad rosnie z 47 na 79 uA. Pelny rachunek "
+    "w dokumencie 03, rozdz. 9.", "bad")
 
 H2("4.2 Skad 0,553% sprawnosci zbioru - i dlaczego soczewka wypada")
-p("Wartosc 0,553% polkuli pochodzi z ray tracingu Monte Carlo (dokumentacja/mc_optyka.py, "
-  "400 000 promieni, rozklad Lamberta na plamce fi 30 mm, okno fi 50 mm o transmisji 0,92). "
+p("WER. 4: wartosc 0,958% polkuli (dla plamki fi 16,8 mm) pochodzi z tego samego "
+  "ray tracingu, przeliczonego dla realnej geometrii. Ponizej opisany jest rachunek "
+  "dla plamki fi 30 mm (0,553%) - zachowany, bo sluzy jako kontrola metody. "
+  "Ray tracing Monte Carlo (dokumentacja/mc_optyka.py, "
+  "400 000 promieni, rozklad Lamberta, okno fi 50 mm o transmisji 0,92). "
   "Kontrola analityczna (inny wzor, liczona niezaleznie): dla detektora 7,0 mm2 "
   "prostopadle do kierunku patrzenia, w odleglosci d, udzial w polkuli to "
   "A x h^2 / (pi x d^4). Dla plamki punktowej w osi (h = 12 mm) daje 1,55%, dla "
@@ -398,16 +406,23 @@ p("Ten sam skrypt policzyl soczewke fi25 f=+42 w odleglosci 10 mm od ziarna: 0,4
   "i pelna tabela wariantow w rozdziale 11.3.", 8.6)
 
 H2("4.3 Dobor rezystora sprzezenia")
-tab(["Kanal", "Fotoprad", "Rf dla 1,0 V", "Rf = 4,7 kOhm", "Uwaga"],
-    [["Ch1 890 nm", "158,5 uA", "6,3 kOhm", "0,745 V", "referencja"],
-     ["Ch2 940 nm", "108,3 uA", "9,2 kOhm", "0,509 V", "pomocniczy"],
-     ["Ch3 975 nm", "47,0 uA", "21,3 kOhm", "0,221 V", "glowny pomiar"],
-     ["Ch4 1040 nm", "78,0 uA", "12,8 kOhm", "0,366 V", "korekcja dryfu"]],
-    [28, 30, 32, 32, 52])
-box("ZALECENIE: Rf = 4,7 kOhm nominalnie (jedna wartosc dla wszystkich czterech kanalow), "
-    "plus zworka 1 kOhm (dla slabej diody laserowej) i 10 kOhm (tylko Ch3). "
-    "Przy 4,7 kOhm wymagane Cf,min = 40 pF (C_in = 70 pF, GBW 1,5 MHz), pasmo 852 kHz - "
-    "zapas 6600x wobec 128 SPS. Pady Cf: 0 / 10 / 22 / 47 pF.", "good")
+p("UWAGA - WER. 4 ZMIENILA TE LICZBY. Fotoprady w wer. 3 liczone byly dla plamki "
+  "fi 30 mm na wszystkich kanalach. Realne katy wiazek z not daja plamki fi 9,7-41,6 mm, "
+  "a mniejsza plamka = wiekszy sygnal. Szczegoly w dokumencie 03, rozdz. 9.", 8.4)
+tab(["Kanal", "Kat", "Fotoprad", "Rf wer. 4", "Napiecie", "Uwaga"],
+    [["Ch1 890 nm", "+-22 st.", "352 uA", "2,4 kOhm", "0,844 V", "referencja"],
+     ["Ch2 940 nm", "+-25 st.", "230 uA", "3,0 kOhm", "0,689 V", "pomocniczy"],
+     ["Ch3 975 nm", "35 st.", "79 uA", "4,7 kOhm", "0,371 V", "glowny pomiar"],
+     ["Ch4 1040 nm", "+-60 st.", "45 uA", "4,7 kOhm", "0,212 V", "korekcja dryfu"]],
+    [24, 20, 24, 24, 24, 40])
+p("Dla porownania wer. 3 (plamka fi 30 mm wszedzie): 158,5 / 108,3 / 47,0 / 78,0 uA "
+  "przy jednym Rf = 4,7 kOhm. Te liczby sa poprawne tylko dla plamki, ktorej nie ma.", 8.4)
+box("ZALECENIE WER. 4: KAZDY kanal ma WLASNY rezystor sprzezenia - uklad jest "
+    "multipleksowany, wiec to nic nie komplikuje. Ch1 2,4 kOhm / Ch2 3,0 kOhm / "
+    "Ch3 4,7 kOhm / Ch4 4,7 kOhm. Napiecia 0,214-0,844 V, jeden zakres PGA +-1,024 V "
+    "obsluguje wszystkie. Jeden Rf = 4,7 kOhm dalby na Ch1 1,65 V i na Ch2 1,08 V, "
+    "czyli PRZESTEROWANIE. Cf = 220 pF na wszystkich kanalach (pasmo 154-301 kHz), "
+    "bez zworek.", "bad")
 
 H2("4.4 Szum i rozdzielczosc")
 p("Szum Johnsona rezystora 4,7 kOhm w pasmie 10 Hz to 0,87 uV. ADS1115 przy PGA "

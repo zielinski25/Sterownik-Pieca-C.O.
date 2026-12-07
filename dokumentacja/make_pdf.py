@@ -18,7 +18,7 @@ class PDF(FPDF):
             return
         self.set_font("DejaVu", "", 7.5)
         self.set_text_color(*GREY)
-        self.cell(0, 6, "Czujnik wilgotnosci ziarna - karta katalogowa elementow (NIR 890-1050 nm)  |  wer. 3", 0, 0, "L")
+        self.cell(0, 6, "Czujnik wilgotnosci ziarna - karta katalogowa elementow (NIR 890-1050 nm)  |  wer. 4", 0, 0, "L")
         self.cell(0, 6, "str. %d" % self.page_no(), 0, 1, "R")
         self.set_draw_color(*LIGHT)
         self.line(10, 15, 200, 15)
@@ -199,7 +199,7 @@ bullet([
     "(0 V) nota podaje prad zwarcia 47 uA - czyli prawie tyle samo. Do szacunkow mozna uzywac 50 uA.",
     "Uwaga: nota podaje 25 pF, ale to przy polaryzacji 3 V. My pracujemy przy 0 V, wiec realnie jest 70 pF. "
     "Do obliczen stabilnosci trzeba brac 70 pF - kto wezmie 25 pF, ten zaprojektuje uklad, ktory dzwoni.",
-    "Przy Rf = 4,7 kOhm (nowy nominal) Cf,min = sqrt(Cin/(2pi x Rf x GBW)) = 40 pF, a pasmo f-3dB = "
+    "Przy Rf = 2,4-4,7 kOhm (wer. 4: osobny Rf na kanal) Cf,min wynosi 40-55 pF, a pasmo f-3dB = "
     "sqrt(GBW/(2pi x Rf x Cin)) = 852 kHz. To 852 kHz przy potrzebnych 128 SPS - zapas 6600x.",
     "Przy Rf = 1 kOhm wystarczy Cf = 0 pF (pasmo ogranicza wzmacniacz), przy 10 kOhm trzeba 27 pF, "
     "przy 22 kOhm 18 pF. Dlatego na plytce sa CZTERY pady Cf: 0 / 10 / 22 / 47 pF (C0G), wybor zworka.",
@@ -369,12 +369,11 @@ p("Praktyka: zaczynamy od +-1,024 V dla wszystkich kanali, a po pierwszych pomia
 p("UWAGA: napiecie na wejsciu ADS1115 nie moze przekroczyc VDD + 0,3 V = 3,6 V przy VDD = 3,3 V. "
   "PGA +-1,024 V obetnie wszystko powyzej 1,024 V, ale obciecie to nie jest zabezpieczenie - "
   "dlatego dioda-klemra BAT85S na wyjsciu TIA zostaje.", 8.5)
-p("SPRAWDZENIE TORU SYGNALOWEGO (nowe w wersji 3): przy Rf = 4,7 kOhm i mocy typowej zaden "
-  "kanal nie przekracza 1,024 V - Ch1 0,745 V (73% skali), Ch2 0,509 V (50%), Ch3 0,221 V (22%), "
-  "Ch4 0,366 V (36%). Ustawienie PGA +-1,024 V jest wiec wlasciwe dla wszystkich czterech kanalow "
-  "bez przelaczania. Jedyne ryzyko to zworka 10 kOhm wlaczona na Ch1: 158,5 uA x 10 kOhm = 1,59 V, "
-  "czyli przekroczenie PGA (ale nadal ponizej 3,6 V, wiec bez uszkodzenia). Dlatego zworka 10 kOhm "
-  "jest opisana jako 'tylko Ch3' i tak ma byc zmontowana.", 8.5)
+p("SPRAWDZENIE TORU SYGNALOWEGO (wer. 4, po korekcie plamek): przy wlasnym Rf na "
+  "kazdy kanal zaden nie przekracza 1,024 V - Ch1 0,844 V (82% skali), Ch2 0,689 V (67%), "
+  "Ch3 0,371 V (36%), Ch4 0,212 V (21%). Ustawienie PGA +-1,024 V jest wlasciwe dla "
+  "wszystkich czterech kanalow bez przelaczania wzmocnienia. Najwiekszy zapas na offset "
+  "wzmacniacza (+-4,5 mV) jest na Ch1: 178 mV, czyli 40x wiecej niz trzeba.", 8.5)
 
 # ------------------------------------------------------------------ 9. PTFE
 pdf.add_page()
@@ -487,11 +486,13 @@ p("Kondensator na wyjsciu LM317: 1 uF tantalowy lub 25 uF elektrolit (zalecenie 
 
 # ------------------------------------------------------------------ 12. budzet optyczny
 pdf.add_page()
-h1("12. Budzet optyczny - policzony od podstaw (wersja poprawiona)")
-p("Ten rozdzial byl juz poprawiany dwa razy i za kazdym razem zawieral blad. Wersja pierwsza: "
-  "fotoprad 1-4 nA i Rf 10-100 MOhm (blad o 5 rzedow wielkosci). Wersja druga: sprawnosc zbioru "
-  "5% (zawyzenie 9x, sprawdzone ray tracingiem - rozdz. 10). Wersja trzecia, ponizej, opiera sie "
-  "na Monte Carlo i na pelnej nocie lasera. Model optyczny: Kubelka-Munk, szczegoly w dokumencie 02.", 8.5)
+h1("12. Budzet optyczny - policzony od podstaw (wer. 4)")
+p("Ten rozdzial byl poprawiany TRZY razy i kazdym razem zawieral blad. Wersja 1: "
+  "fotoprad 1-4 nA i Rf 10-100 MOhm (blad o 5-6 rzedow wielkosci). Wersja 2: sprawnosc "
+  "zbioru 5% (zawyzenie 9x, sprawdzone ray tracingiem - rozdz. 10). Wersja 3: poprawne "
+  "Monte Carlo, ale plamka fi 30 mm dla wszystkich kanalow - a taka plamka nie istnieje "
+  "(rozdz. 9 dokumentu 03). Wersja 4, ponizej, uzywa realnych katow wiazek z not "
+  "producentow. Model optyczny: Kubelka-Munk, szczegoly w dokumentach 02 i 03.", 8.5)
 
 h2("Krok 1 - ile swiatla wychodzi ze zrodla (przy naszej nastawie)")
 table([
@@ -506,49 +507,81 @@ h2("Krok 2 - ile wraca do fotodiody")
 table([
     ["Pozycja", "Wartosc", "Skad"],
     ["Refleksja ziarna R (975 nm, 16% m.c.)", "0,711", "model Kubelka-Munk"],
-    ["Sprawnosc zbioru (samo BPW34, 12 mm)", "0,553%", "Monte Carlo, 400 000 promieni"],
+    ["Plamka lasera na ziarnie", "fi 16,8 mm", "kat 35 st. z noty, okno 12 mm"],
+    ["Sprawnosc zbioru (samo BPW34, 12 mm)", "0,958%", "wzor zamkniety + MC, mc_plamka.py"],
     ["Czulosc BPW34 przy 975 nm", "0,52 A/W", "0,65 A/W x Srel 0,80"],
-    ["FOTOPRAD Ch3 (moc 24,3 mW)", "47 uA", "iloczyn powyzszych"],
-    ["FOTOPRAD Ch3 (moc 10,9 mW, najgorszy egz.)", "21 uA", "skrajny przypadek z noty"],
+    ["FOTOPRAD Ch3 (moc 23,0 mW)", "79 uA", "iloczyn powyzszych"],
+    ["FOTOPRAD Ch3 (moc 10,9 mW, najgorszy egz.)", "35 uA", "skrajny przypadek z noty"],
 ], [80, 32, 74], size=8.0)
+p("WER. 4: sprawnosc zbioru 0,958% (nie 0,553%) i fotoprad 79 uA (nie 47 uA), "
+  "bo plamka lasera ma fi 16,8 mm, a nie fi 30 mm jak zakladala symulacja. "
+  "Mniejsza plamka = punkty blizej detektora = wiecej swiatla. Kontrola: "
+  "niezalezne Monte Carlo odtwarza 0,553% dla fi 30 mm z dokladnoscia 1%, "
+  "wiec rachunek jest poprawny - zmienila sie tylko geometria.", 8.3)
 p("Poprzednia wersja tego kroku miala 5% i fotoprad 1,0 mA. To bylo 21x za duzo: "
   "5% bylo zgadywane, a poza tym nie uwzglednialo, ze soczewka w tej geometrii "
-  "nic nie daje. Wartosc 0,553% jest policzona, nie oszacowana, i jest zgodna "
-  "z niezaleznym rachunkiem analitycznym: dla plamki punktowej 5,3 mm w osi "
-  "wychodzi 1,55%, dla plamki fi 30 mm (nasza) 0,61% - MC daje 0,60% bez okna, "
-  "0,553% z oknem. Zgodnosc 2%.", 8.5)
+  "nic nie daje.", 8.5)
+p("TRZY NIEZALEZNE RACHUNKI tej samej liczby (dokumentacja/mc_plamka.py): "
+  "(a) wzor zamkniety eta = A*T/(pi*(H^2+R^2)), (b) kwadratura po katach, "
+  "(c) Monte Carlo z jawnym losowaniem. Dla plamki Ch3 (fi 16,8 mm) daja "
+  "0,958 / 0,940 / 0,965 %, czyli rozrzut 2,6 % - mniejszy niz blad "
+  "statystyczny MC. Dla fi 30 mm, ktorego uzywala wer. 3, wzor daje 0,557 %, "
+  "a oryginalny mc_optyka.py 0,553 % - zgodnosc 0,8 %. To jest kontrola, "
+  "ktora mowi, ze metoda jest dobra i ze zmienila sie tylko geometria.", 8.5)
 
 h2("Krok 3 - dobor rezystora sprzezenia")
+p("UWAGA - WER. 4 ZMIENILA TE LICZBY. W wer. 3 fotoprady liczono dla plamki "
+  "fi 30 mm na wszystkich kanalach. Sprawdzone katy wiazek z not producentow "
+  "daja jednak plamki od fi 9,7 do fi 41,6 mm, a mniejsza plamka daje wiekszy "
+  "sygnal (punkty blizej detektora). Nowe fotoprady sa w tabeli; szczegoly "
+  "w dokumencie 03, rozdz. 9.", 8.3)
 table([
-    ["Kanal", "Moc na ziarnie", "Fotoprad", "Rf dla 1,0 V", "Rf = 4,7 kOhm daje"],
-    ["Ch1 890 nm", "50 mW", "158,5 uA", "6,3 kOhm", "0,745 V"],
-    ["Ch2 940 nm", "40 mW", "108,3 uA", "9,2 kOhm", "0,509 V"],
-    ["Ch3 975 nm", "23 mW", "47,0 uA", "21,3 kOhm", "0,221 V"],
-    ["Ch4 1040 nm", "55 mW (przy 300 mA)", "78,0 uA", "12,8 kOhm", "0,366 V"],
-], [28, 34, 30, 34, 40], size=8.0)
-p("NOMINAL: Rf = 4,7 kOhm dla wszystkich czterech kanalow (jedna wartosc, mniej bledow "
-  "montazu). Wtedy Ch3 daje 0,22 V, Ch1 0,75 V - oba mieszcza sie w zakresie PGA "
-  "+-1,024 V bez przelaczania. Zworka daje dodatkowo 1 kOhm (dla slabej diody laserowej: "
-  "47 uA -> 47 mV, za malo) i 10 kOhm (Ch3 -> 0,47 V, Ch1 -> 1,6 V - przekracza zakres, "
-  "wiec tylko dla Ch3). Kondensator kompensacyjny: przy Rf = 4,7 kOhm i C_in = 70 pF "
-  "wymagane Cf,min = 40 pF (wzor z rozdz. 2), a nie 2,2 pF. Dlatego miejsca: 0 pF / "
-  "10 pF / 22 pF / 47 pF, wybor zworka. Przy Rf = 1 kOhm wystarczy 0 pF.", 8.5)
-p("Dlaczego NIE 10 ani 100 MOhm: najwiekszy fotoprad to 158,5 uA (Ch1). Na 10 MOhm daloby to "
-  "1,59 kV, na 100 MOhm 15,9 kV. Wzmacniacz bylby zatkany przy pierwszym pomiarze. Rezystory "
-  "10 MOhm i 100 MOhm wypadaja z listy zakupowej - ta pozycja jest w BOM i jest bledna.", 8.5)
+    ["Kanal", "Kat", "Plamka", "Fotoprad", "Rf (wer. 4)", "Napiecie"],
+    ["Ch1 890 nm", "+-22 st.", "fi 9,7 mm", "352 uA", "2,4 kOhm", "0,844 V"],
+    ["Ch2 940 nm", "+-25 st.", "fi 11,2 mm", "230 uA", "3,0 kOhm", "0,689 V"],
+    ["Ch3 975 nm", "35 st.", "fi 16,8 mm", "79 uA", "4,7 kOhm", "0,371 V"],
+    ["Ch4 1040 nm", "+-60 st.", "fi 41,6 mm", "45 uA", "4,7 kOhm", "0,212 V"],
+], [24, 22, 26, 26, 26, 26], size=8.0)
+p("WER. 3 (dla porownania, plamka fi 30 mm wszedzie): 158,5 / 108,3 / 47,0 / "
+  "78,0 uA przy jednym Rf = 4,7 kOhm. Przy tych liczbach Ch1 dawal 0,745 V, "
+  "czyli wszystko wygladalo dobrze - i to jest wlasnie powod, dla ktorego blad "
+  "byl grozny. Plamka fi 30 mm nie istnieje na zadnym kanale: to bylo zalozenie "
+  "symulacji, nie geometria diod z not.", 8.3)
+p("NOMINAL WER. 4: KAZDY kanal ma WLASNY rezystor sprzezenia. Uklad jest "
+  "multipleksowany (kanaly nigdy nie pracuja jednoczesnie), wiec to nie "
+  "komplikuje plytki - i tak sa cztery osobne tory TIA. Wartosci: Ch1 2,4 kOhm, "
+  "Ch2 3,0 kOhm, Ch3 4,7 kOhm, Ch4 4,7 kOhm. Napiecia 0,214-0,844 V, czyli "
+  "21-82 % zakresu PGA +-1,024 V - jeden zakres obsluguje wszystkie kanaly, "
+  "bez przelaczania wzmocnienia.", 8.5)
+p("DLACZEGO NIE JEDEN Rf = 4,7 kOhm (jak w wer. 3): przy realnych fotopradach "
+  "Ch1 dalby 352 uA x 4,7 kOhm = 1,65 V, a Ch2 230 uA x 4,7 kOhm = 1,08 V. "
+  "Oba przekraczaja zakres PGA +-1,024 V. To jest blad, ktory ujawnilby sie "
+  "dopiero po zmontowaniu plytki.", 8.5)
+p("Kondensator kompensacyjny: dla Rf 2,4-4,7 kOhm i C_in = 70 pF wymagane "
+  "Cf,min = 40-55 pF (wzor z rozdz. 2), a nie 2,2 pF. Przyjmuje 220 pF na "
+  "wszystkich kanalach - daje pasmo 154-301 kHz, czyli i tak 1200x wiecej "
+  "niz potrzeba (ADC probkuje 128 razy na sekunde), a tnie szum 4x. "
+  "Zworka Cf nie jest potrzebna.", 8.5)
+p("Dlaczego NIE 10 ani 100 MOhm: najwiekszy fotoprad to 352 uA (Ch1). Na 10 MOhm "
+  "daloby to 3,5 kV, na 100 MOhm 35 kV. Wzmacniacz bylby zatkany przy pierwszym "
+  "pomiarze. Rezystory 10 MOhm i 100 MOhm wypadaja z listy zakupowej - ta pozycja "
+  "jest w BOM i jest bledna.", 8.5)
 
 h2("Krok 4 - stabilnosc wzmacniacza (krok, ktorego wczesniej nie bylo)")
-p("Wzmacniacz transimpedancyjny z Rf = 4,7 kOhm i BPW34 (C = 70 pF przy 0 V) "
-  "wymaga kondensatora kompensacyjnego, inaczej dzwoni. Warunek: Cf >= sqrt(C_in / (2 pi Rf GBW)). "
-  "Dla LMC6482 (GBW 1,5 MHz) i Rf = 4,7 kOhm wychodzi Cf,min = 39,8 pF, a pasmo spada do "
-  "852 kHz. To nadal 6600x wiecej niz potrzeba (ADC probkuje 128 razy na sekunde).", 8.5)
+p("Wzmacniacz transimpedancyjny z BPW34 (C = 70 pF przy 0 V) wymaga kondensatora "
+  "kompensacyjnego, inaczej dzwoni. Warunek: Cf >= sqrt(C_in / (2 pi Rf GBW)). Dla LMC6482 "
+  "(GBW 1,5 MHz) i Rf = 4,7 kOhm wychodzi Cf,min = 39,8 pF. Przyjmuje sie 220 pF na "
+  "wszystkich kanalach, co daje pasmo 154-301 kHz - nadal 1200-2300x wiecej niz potrzeba "
+  "(ADC probkuje 128 razy na sekunde), a tnie szum 4x.", 8.5)
 table([
-    ["Rf", "Cf,min", "Pasmo f-3dB", "Kiedy uzywac"],
-    ["1 kOhm", "0 pF", "1,8 MHz", "tylko bardzo slaba dioda laserowa"],
-    ["4,7 kOhm (NOMINAL)", "40 pF", "852 kHz", "ustawienie fabryczne"],
-    ["10 kOhm", "27 pF", "584 kHz", "Ch3, gdy trzeba wiecej sygnalu"],
-    ["22 kOhm", "18 pF", "394 kHz", "skrajny przypadek, wymaga testu"],
-], [42, 28, 34, 72], size=8.0)
+    ["Rf", "Cf,min", "Cf przyjete", "Pasmo f-3dB", "Kanaly"],
+    ["2,4 kOhm", "55 pF", "220 pF", "301 kHz", "Ch1"],
+    ["3,0 kOhm", "50 pF", "220 pF", "241 kHz", "Ch2"],
+    ["4,7 kOhm", "40 pF", "220 pF", "154 kHz", "Ch3, Ch4"],
+], [34, 28, 28, 32, 40], size=8.0)
+p("Wszystkie Rf maja ten sam Cf = 220 pF, wiec na plytce sa cztery rezystory "
+  "i cztery kondensatory - bez zworek. To prostsze niz wer. 3 i odporniejsze "
+  "na pomylke przy montazu.", 8.5)
 p("Na plytce: cztery pady C0G 0 / 10 / 22 / 47 pF, wybor zworka razem z Rf. To 0,60 zl "
   "i ochrona przed zamawianiem plytki drugi raz. Wczesniej w karcie bylo 'Cf = 2,2 pF', "
   "co jest 18x za malo dla Rf = 4,7 kOhm - kondensator 2,2 pF dawalby dzwonienie na "
@@ -633,7 +666,7 @@ p("Dlaczego az taka roznica: maka to czastki 5-20 um, ktore rozpraszaja bardzo m
 box_green = ("WNIOSEK: kubek 50 mm spelnia OBA warunki z zapasem (43 mm i 5,4 mm). "
              "Minimum sensowne to 30 mm. Warstwa 20 mm jest niedopuszczalna. "
              "Dobra wiadomoscia: fotoprad NIE zalezy od S - refleksja R_inf zalezy tylko "
-             "od stosunku K/S - wiec 0,553% i 47 uA zostaja bez zmian.")
+             "od stosunku K/S - wiec sprawnosc zbioru i fotoprad zostaja bez zmian.")
 pdf.set_font("DejaVu", "", 8.5)
 pdf.set_fill_color(228, 244, 234)
 pdf.multi_cell(0, 4.6, box_green, border=1, fill=True, new_x=XPos.LMARGIN, new_y=YPos.NEXT)

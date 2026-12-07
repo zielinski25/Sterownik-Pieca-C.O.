@@ -9,9 +9,9 @@ wszystkich czterech kanałów — a taka plamka nie istnieje.** Realnie:
 
 | Kanał | Kąt z noty | Plamka | Fotoprąd realny | U @ Rf 4,7 kΩ |
 |---|---|---|---|---|
-| Ch1 | ±22° | fi 9,7 mm | 340 µA | **1,60 V — przesterowanie** |
-| Ch2 | ±25° | fi 11,2 mm | 224 µA | **1,05 V — przesterowanie** |
-| Ch3 | 35° | fi 16,8 mm | 80 µA | 0,37 V — OK |
+| Ch1 | ±22° | fi 9,7 mm | 351 µA | **1,65 V — przesterowanie** |
+| Ch2 | ±25° | fi 11,2 mm | 230 µA | **1,08 V — przesterowanie** |
+| Ch3 | 35° | fi 16,8 mm | 79 µA | 0,37 V — OK |
 | Ch4 | ±60° | fi 41,6 mm | 45 µA | 0,21 V — OK |
 
 **Rf = 4,7 kΩ dla wszystkich kanałów jest błędne.** Poprawnie — osobny Rf na
@@ -19,12 +19,19 @@ kanał (układ jest multipleksowany, więc to nic nie komplikuje):
 
 | Kanał | Rf | U | SNR na 1 % |
 |---|---|---|---|
-| Ch1 | 2,4 kΩ | 817 mV | 6754 |
-| Ch2 | 3,0 kΩ | 673 mV | 5525 |
-| Ch3 | 4,7 kΩ | 374 mV | 3110 |
-| Ch4 | 4,7 kΩ | 212 mV | 1882 |
+| Ch1 | 2,4 kΩ | 844 mV | 6942 |
+| Ch2 | 3,0 kΩ | 689 mV | 5639 |
+| Ch3 | 4,7 kΩ | 371 mV | 3093 |
+| Ch4 | 4,7 kΩ | 212 mV | 1878 |
 
 Szczegóły i rachunki: `03_BILANS_DOKLADNOSCI.pdf`, rozdz. 8–9.
+
+**Sprawność zbioru — poprawiona druga wersja.** Pierwsze podejście (1,216 /
+1,145 / 0,876 / 0,319 %) skalowało wynik dla fi 30 mm kwadratem stosunku
+średnic. To było złe: sprawność spada jak 1/(H²+R²), nie jak 1/R².
+Poprawnie 1,228 / 1,173 / 0,958 / 0,357 %, potwierdzone trzema metodami
+(`dokumentacja/mc_plamka.py`). Wpływ na decyzję: żaden — Ch1 i Ch2 są
+przesterowane na wspólnym Rf nawet przy błędzie 10 % w sprawności.
 **Płytki nie zamawiać według wer. 3** — najpierw wer. 4 dokumentów 00 i 02.
 
 ## Gdzie jesteśmy

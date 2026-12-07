@@ -1,6 +1,21 @@
 // =====================================================================
-// CZUJNIK WILGOTNOSCI ZIARNA NIR - FIRMWARE  wer. 3
-// Zsynchronizowany z dokumentacja wer. 3 (7.12.2026).
+// CZUJNIK WILGOTNOSCI ZIARNA NIR - FIRMWARE  wer. 4
+// Zsynchronizowany z dokumentacja wer. 4 (7.12.2026).
+//
+// CO SIE ZMIENILO W WER. 4 (KRYTYCZNE - bez tego sprzet czyta zle):
+//   0a. Rf NIE JEST JEDEN. KAZDY KANAL MA SWOJ (2,4 / 3,0 / 4,7 / 4,7
+//       kOhm). Powod: plamka lasera nie ma fi 30 mm na wszystkich
+//       kanalach - ma 9,7 / 11,2 / 16,8 / 41,6 mm, wiec fotoprad rozni
+//       sie 4x (352 / 230 / 79 / 45 uA). Jeden Rf 4,7k dawal 1,65 V na
+//       Ch1 i 1,07 V na Ch2, czyli PRZESTEROWANIE. Szczegoly: dokument
+//       03, rozdz. 9; dokument 02, rozdz. 4.3.
+//   0b. Auto-gain NIE MOZE startowac od +-0,256 V. Przy wzorcu PTFE
+//       (odbicie ~0,99) sygnal jest ~1,4x wiekszy niz przy ziarnie
+//       (R ~ 0,72), wiec pomiar "rozpoznawczy" obcinal sie na FS i
+//       wybieral za niski zakres. Teraz start od +-1,024 V.
+//   0c. Napiecie mierzone jest na wyjsciu TIA, wiec mnozy sie je przez
+//       Rf danego kanalu, zeby dostac prad - a prad jest niezalezny od
+//       Rf. Dopiero potem liczone jest R i A.
 //
 // CO SIE ZMIENILO WOBEC WERSJI Z ZIP-a "paczka-pl":
 //   1. Rf = 4,7 kOhm (NIE 10 MOhm). Poprzednia wersja byla o 3 rzedy
@@ -70,15 +85,26 @@ Adafruit_ADS1115 ads;
 OneWire oneWire(PIN_DS18B20);
 DallasTemperature tempSensor(&oneWire);
 
-// --- Rezystor sprzezenia TIA (JEDEN, nieprzelaczany) ---
-// Dokumentacja wer. 3: Rf = 4,7 kOhm (2 x 9,4k rownolegle albo 1 x 4,7k 1%).
-// Przy tej wartosci: Ch1 745 mV @14 %, PTFE ok. 1040 mV - oba w zakresie
-// PGA +-1,024 V, wiec ZADNEGO przelaczania nie potrzeba.
-const float Rf_ohm = 4700.0f;
+// --- Rezystor sprzezenia TIA - OSOBNY NA KAZDY KANAL (wer. 4) ---
+// Wartosci z dokumentu 03 rozdz. 9.4 i dokumentu 02 rozdz. 4.3.
+// Wszystkie 1 %, 0,1 W, SMD 0805.
+//   Ch1 (880 nm, plamka  9,7 mm, 352 uA) -> 2,4 kOhm -> 844 mV
+//   Ch2 (940 nm, plamka 11,2 mm, 230 uA) -> 3,0 kOhm -> 689 mV
+//   Ch3 (980 nm, plamka 16,8 mm,  79 uA) -> 4,7 kOhm -> 371 mV
+//   Ch4 (1050 nm, plamka 41,6 mm, 45 uA) -> 4,7 kOhm -> 212 mV
+// Wszystkie w zakresie PGA +-1,024 V, zapas 21-82 %.
+// UWAGA: jesli na plytce sa 4 x 4,7k (wer. 3), to Ch1 i Ch2 BEDA
+// PRZESTEROWANE. Albo zmien rezystory, albo popraw te tablice.
+const float Rf_ohm[4]  = { 2400.0f, 3000.0f, 4700.0f, 4700.0f };
+const float I_TYP_uA[4] = { 352.0f, 230.0f,  79.0f,  45.0f };
 
-// Wzorzec PTFE - mierzony przy KAZDYM pomiarze (komenda 'r' albo
-// automatycznie przed 'm'). To normalizuje moc lasera i brud na oknie.
-float refPTFE_mV[4] = { 1000.0f, 1000.0f, 1000.0f, 1000.0f };
+// Wzorzec PTFE - mierzony przy KAZDYM pomiarze (komenda 'r').
+// To normalizuje moc lasera i brud na oknie.
+// Wer. 4: start od NAN, nie od 1000 mV. Stara wartosc 1000 mV byla
+// "zapasem", ktory dawal R = 0,075 i A = 1,12 - czyli WIARYGODNIE
+// wygladajaca bzdure, gdy ktos zapomnial zmierzyc wzorzec. Teraz
+// firmware odmawia policzenia R, dopoki 'r' nie zostanie wykonane.
+float refPTFE_mV[4] = { NAN, NAN, NAN, NAN };
 
 // Przykladowe puste wspolczynniki (WPISZ WLASNE po kalibracji!)
 // Wilgotnosc [%] = c0 + c1*A0 + c2*A1 + c3*A2 + c4*A3 + c5*(T - 20)
@@ -141,7 +167,11 @@ const int   PGA_GAIN[5] = { GAIN_SIXTEEN, GAIN_EIGHT, GAIN_FOUR, GAIN_TWO, GAIN_
 // co typowy sygnal 745 mV byl mierzony na zakresie +-1,024 V, choc
 // moglby byc na +-0,8 V. Teraz startujemy od dolu.
 float measureChannelAuto_mV(int ch) {
-  ads.setGain(GAIN_SIXTEEN);           // ±0,256 V - najczulszy
+  // Start od +-1,024 V, NIE od +-0,256 V (wer. 4, punkt 0b).
+  // Wzorzec PTFE daje ~1,4x wiekszy sygnal niz ziarno, a najwiekszy
+  // kanal ma 844 mV przy ziarnie, czyli ~1,19 V przy PTFE. Start od
+  // +-0,256 V obcinalby ten pomiar na FS i wybieral za niski zakres.
+  ads.setGain(GAIN_FOUR);              // ±1,024 V
   float v = measureChannel_mV(ch, 3, 25);
   if (isnan(v)) return NAN;
   float a = fabsf(v);
@@ -212,7 +242,7 @@ void loop() {
   }
 
   if (cmd == 'r') {
-    Serial.println("--- POMIAR WZORCA PTFE (ustaw zworke Rf np. na 100k) ---");
+    Serial.println("--- POMIAR WZORCA PTFE (bez zworki - Rf jest stale na kanale) ---");
     for (int i = 0; i < NUM_CH; i++) {
       refPTFE_mV[i] = measureChannelAuto_mV(i);
       Serial.printf("  %s: %.4f mV\n", NAME_LED[i], refPTFE_mV[i]);
@@ -242,10 +272,13 @@ void loop() {
         allLedsOff();
         return;
       }
-      if (sig[i] > 2950.0f) {
-        Serial.printf("  %s: PRZESTEROWANIE (%.1f mV) - zmniejsz Rf!\n", NAME_LED[i], sig[i]);
+      // Prog zalezny od kanalu: 97 % zakresu +-1,024 V (wer. 4).
+      // Stala 2950 mV z wer. 3 byla pozostaloscia z czasow PGA +-4,096 V.
+      if (fabsf(sig[i]) > 993.0f) {
+        Serial.printf("  %s: PRZESTEROWANIE (%.1f mV przy Rf %.0f Ohm) - sprawdz Rf!\n",
+                      NAME_LED[i], sig[i], Rf_ohm[i]);
       } else if (sig[i] <= 0.05f) {
-        Serial.printf("  %s: ZA SLABY SYGNAL (%.4f mV) - zwieksz Rf lub zmniejsz szczeline!\n",
+        Serial.printf("  %s: ZA SLABY SYGNAL (%.4f mV) - sprawdz LED, okno i Rf!\n",
                       NAME_LED[i], sig[i]);
       } else if (refPTFE_mV[i] <= 0.05f || isnan(refPTFE_mV[i])) {
         Serial.printf("  %s: %9.4f mV | brak wzorca PTFE (wpisz najpierw 'r'!)\n", NAME_LED[i], sig[i]);
@@ -253,7 +286,12 @@ void loop() {
         // Refleksja wzgledna: R = sygnal_ziarna / sygnal_PTFE.
         // PTFE ma odbicie ~0,99, wiec R ~ 0,99 * (V_ziarno/V_PTFE).
         // ZADNYCH stalych "ratio" - to bylo zrodlem bledu wersji 2.
-        float R = sig[i] / refPTFE_mV[i];
+        // Wer. 4: przeliczamy napiecie na prad (I = V/Rf), bo Rf rozni
+        // sie miedzy kanalami. Stosunek pradu jest niezalezny od Rf,
+        // wiec normalizacja jest poprawna takze przy roznych Rf.
+        float I_ziarno = sig[i]         / Rf_ohm[i];
+        float I_PTFE   = refPTFE_mV[i]  / Rf_ohm[i];
+        float R = I_ziarno / I_PTFE;
         A[i] = -log10f(R);
         Serial.printf("  %s: %9.4f mV | R = %.5f | A = %.5f\n", NAME_LED[i], sig[i], R, A[i]);
       }
@@ -291,11 +329,16 @@ void loop() {
                   tempC, sig[0], sig[1], sig[2], sig[3], A[0], A[1], A[2], A[3], mc);
   }
   else if (cmd == 'g') {
-    // Wersja 2 przelaczala tu "refGainRatio". Wersja 3 nie przelacza Rf,
+    // Wersja 2 przelaczala tu "refGainRatio". Wersja 4 nie przelacza Rf,
     // wiec komenda pokazuje konfiguracje sprzetowa - do sprawdzenia,
     // czy plytka zgadza sie z dokumentacja.
     Serial.println("--- KONFIGURACJA SPRZETOWA ---");
-    Serial.printf("  Rf (TIA)        = %.0f Ohm  (dokumentacja wer. 3: 4700)\n", Rf_ohm);
+    Serial.println("  Rf (TIA) na kanal (dokumentacja wer. 4):");
+    for (int i = 0; i < NUM_CH; i++) {
+      Serial.printf("    %-9s = %5.0f Ohm | fotoprad typ. %5.0f uA -> %4.0f mV\n",
+                    NAME_LED[i], Rf_ohm[i], I_TYP_uA[i],
+                    I_TYP_uA[i] * 1e-6f * Rf_ohm[i] * 1000.0f);
+    }
     Serial.printf("  PGA             = %s (dobierany automatycznie)\n",
                   ads.getGain() == GAIN_SIXTEEN ? "+-0,256 V" :
                   ads.getGain() == GAIN_EIGHT   ? "+-0,512 V" :

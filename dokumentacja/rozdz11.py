@@ -10,7 +10,7 @@ Wszystkie liczby w tym rozdziale pochodza z:
   - noty Vishay 81521 (BPW34), Vishay 81011 (TSAL6400), 81303 (TSHF5410)
   - TI SNOS674 (LMC6482), TI SBAS444 (ADS1115)
   - noty Vishay 28729 (PR01/PR02/PR03)
-  - symulacji: dokumentacja/mc_optyka.py (Monte Carlo, 400 000 promieni)
+  - symulacji: dokumentacja/mc_optyka.py (wzor zamkniety + MC, mc_plamka.py)
 """
 
 H1("11. Trzecia tura weryfikacji - 4 rzeczy, ktore sie nie zgadzaly")
@@ -71,10 +71,11 @@ box("WNIOSEK PRAKTYCZNY: moc lasera w tym egzemplarzu moze byc 2x mniejsza od "
     "monitorem PD przy pierwszym uruchomieniu i zapisac wynik w kalibracji; "
     "(c) przy doborze Rf kierowac sie POMIAREM, nie tabela. Monitor PD jest w "
     "obudowie i kosztuje 0 zl - to jedyny sensowny sposob.\n\n"
-    "Dobra wiadomosc: fotoprad 47 uA (moc typowa, sprawnosc zbioru 0,553% z ray "
-    "tracingu) spada do 21 uA w najgorszym przypadku. Na Rf = 4,7 kOhm to 221 mV "
-    "i 99 mV - oba poziomy mieszcza sie w zakresie PGA +-1,024 V bez przelaczania, "
-    "a 99 mV to 25 000 ziaren przetwornika. Zapas jest, tylko trzeba o nim wiedziec.", "info")
+    "Dobra wiadomosc: fotoprad 79 uA (moc typowa, sprawnosc zbioru 0,958% dla "
+    "plamki fi 16,8 mm - wer. 4) spada do 34 uA w najgorszym przypadku. Na Rf = "
+    "4,7 kOhm to 354 mV i 160 mV - oba poziomy mieszcza sie w zakresie PGA "
+    "+-1,024 V bez przelaczania, a 160 mV to 20 000 ziaren przetwornika. "
+    "Zapas jest, tylko trzeba o nim wiedziec.", "info")
 
 # --------------------------------------------------------------------- 11.2
 H2("11.2 Napiecie na laserze - nota podaje Vop przy 10 mW, nie przy 25 mW")
@@ -120,20 +121,21 @@ img("dokumentacja/_mc_wykres.png", 150,
     "Wartosc 1,0 = samo BPW34.")
 
 box("DLACZEGO SOCZEWKA NIE DZIALA - i dlaczego to nie jest blad modelu:\n\n"
-    "Plamka na ziarnie ma fi 30 mm, a detektor 2,65 mm. Zeby soczewka pomogla, "
-    "musialaby zobrazowac plamke w skali 1:11. Taka soczewka musi byc w odleglosci "
-    "ogniskowej od ziarna (42 mm) i miec srednice wieksza od plamki. Nasza lezy "
-    "10 mm od ziarna, czyli PRAWIE NA ZIARNIE - kazdy punkt plamki rozlewa sie "
-    "wtedy po calej powierzchni soczewki, a detektor 2 mm za nia lapie tylko "
-    "waske wycinka. To jest podstawowa zasada etendue: nie da sie zwiekszyc "
+    "Plamka na ziarnie ma fi 9,7-41,6 mm (zaleznie od kanalu, wer. 4), a detektor "
+    "2,65 mm. Zeby soczewka pomogla, musialaby zobrazowac plamke w skali 1:4 do "
+    "1:16. Taka soczewka musi byc w odleglosci ogniskowej od ziarna i miec "
+    "srednice wieksza od plamki. Nasza lezy 10 mm od ziarna, czyli PRAWIE NA "
+    "ZIARNIE - kazdy punkt plamki rozlewa sie wtedy po calej powierzchni soczewki, "
+    "a detektor 2 mm za nia lapie tylko waske wycinka. To jest podstawowa zasada etendue: nie da sie zwiekszyc "
     "strumienia soczewka, ktora nie zbiera wiekszego kata.\n\n"
     "Wniosek: soczewka w tym ukladzie jest SZKODLIWA (0,86x) i wypada z listy "
     "zakupowej. Zostaje samo BPW34.", "bad")
 
-p("Poprzednia wartosc 5% byla 9x ZAWYZONA. Poprawna wartosc dla samego BPW34 to "
-  "0,553% polkuli. Wszystkie liczby w rozdziale 12 karty zostaly przeliczone na "
-  "tej wartosci - fotoprad spada z 1,0 mA do 0,13 mA, a Rf rosnie z 1 kOhm do "
-  "ok. 7,7 kOhm (dla 1 V). To nadal komfortowo miesci sie w zakresie ADS1115.", 8.6)
+p("Poprzednia wartosc 5% byla 10x ZAWYZONA. Poprawna wartosc dla samego BPW34 to "
+  "0,958% polkuli dla plamki Ch3 (0,553% to wartosc historyczna dla plamki fi 30 mm, "
+  "ktorej zaden kanal nie ma - wer. 4). Wszystkie liczby w rozdziale 12 karty zostaly "
+  "przeliczone: fotoprad Ch3 to 79 uA, a Rf jest inny na kazdym kanale "
+  "(2,4 / 3,0 / 4,7 / 4,7 kOhm). To nadal komfortowo miesci sie w zakresie ADS1115.", 8.6)
 
 H2("11.3a Co w zamian - i dlaczego NIC nie trzeba kupowac")
 
@@ -242,22 +244,27 @@ box("ROZWIAZANIE KONFLIKTU: oba modele sa wewnetrznie spojne, bo daja to samo R_
     "dlatego, ze tak wyszlo z przyjetego S. Poprawiona wersja: '45-50 mm, czyli powyzej "
     "3 x glebokosc wnikania w kazdym ze stosowanych modeli'.", "good")
 
-p("Czego to NIE zmienia: fotopradu. R_inf jest ten sam w obu modelach, wiec 0,553% "
-  "i 47 uA zostaja. Zmienia sie tylko zdanie o grubosci warstwy - i to na mocniejsze.", 8.6)
+p("Czego to NIE zmienia: fotopradu. R_inf jest ten sam w obu modelach, wiec wartosci "
+  "z rozdz. 9 dokumentu 03 (0,958%, 79 uA dla Ch3) zostaja. Zmienia sie tylko zdanie "
+  "o grubosci warstwy - i to na mocniejsze.", 8.6)
 
 # --------------------------------------------------------------------- 11.7
 H2("11.7 Blad w mojej wlasnej kontroli analitycznej - znaleziony i poprawiony")
 
 p("Do tej pory w rozdziale 4.2 bylo napisane, ze Monte Carlo (0,553%) zgadza sie "
   "z rachunkiem analitycznym A_det/(2 pi d^2) = 0,77%. Sprawdzilem ten wzor od "
-  "podstaw, bo mial dziwna wlasnosc: dawal zgode 2% przypadkiem. Nie zgadza sie.", 8.6)
+  "podstaw, bo mial dziwna wlasnosc: dawal zgode 2% przypadkiem. Nie zgadza sie. "
+  "UWAGA WER. 4: ponizsza kontrola dotyczy GEOMETRII HISTORYCZNEJ (plamka fi 30 mm). "
+  "Dla realnych plamek z wer. 4 sprawa jest jeszcze prostsza - im mniejsza plamka, "
+  "tym blizej detektora i tym mniej bledow krawedziowych, wiec wniosek sie tylko "
+  "wzmacnia.", 8.6)
 
 tab(["Liczba", "Wzor", "Wynik", "Ocena"],
     [["Stary wzor z dokumentu", "A / (2 pi d^2)", "0,776%", "BLAD - brakuje czynnika 2"],
      ["Poprawny, zrodlo punktowe w osi", "A / (pi d^2)", "1,552%", "zgodne z MC 1,525%"],
      ["Poprawny, plamka fi 30 mm", "calka po plamce", "0,606%", "zgodne z MC 0,601%"],
      ["MC bez okna", "-", "0,601%", "odniesienie"],
-     ["MC z oknem fi 50 (T = 0,92)", "-", "0,553%", "wartosc uzywana w budzecie"]],
+     ["MC z oknem fi 50 (T = 0,92)", "-", "0,553%", "geometria historyczna (fi 30 mm)"]],
     [56, 40, 26, 42], size=7.6, highlight=[1])
 
 p("Skad wzor: dla emisji Lamberta dF/F = (cos theta / pi) x dOmega, a detektor "
@@ -266,10 +273,13 @@ p("Skad wzor: dla emisji Lamberta dF/F = (cos theta / pi) x dOmega, a detektor "
   "Czynnik 2 bierze sie z pomylenia polkuli (2 pi sr) z calka po kacie brylowym "
   "wazona cosinusem (ktora daje pi sr).", 8.6)
 
-box("CO TO ZMIENIA: NIC w decyzjach. Sprawnosc zbioru 0,553% pochodzi z Monte Carlo, "
+box("CO TO ZMIENIA: NIC w decyzjach o optyce. Sprawnosc zbioru pochodzi z Monte Carlo, "
     "nie z tego wzoru - MC byl poprawny przez caly czas. Zmienia sie tylko zdanie "
-    "o kontroli: poprawna kontrola daje 0,601% (bez okna) i zgadza sie z MC "
-    "w 0,8%, a nie w 2%. Fotoprad 47 uA, Rf 4,7 kOhm i odrzucenie soczewki zostaja.\n\n"
+    "o kontroli: poprawna kontrola daje 0,601% (bez okna) dla plamki fi 30 mm i zgadza "
+    "sie z MC w 0,8%, a nie w 2%.\n\n"
+    "UWAGA WER. 4: fotoprad i Rf zmienily sie z INNEGO powodu - plamka nie ma fi 30 mm. "
+    "Aktualne wartosci to 79 uA dla Ch3 i osobny Rf na kanal (rozdz. 9 dokumentu 03). "
+    "Odrzucenie soczewki zostaje bez zmian.\n\n"
     "DLACZEGO TO WAZNE: to jest trzeci blad w tym rozdziale znaleziony przez "
     "przeliczenie wlasnej pracy. Wzory przepisywane z pamieci sa najczestszym "
     "zrodlem 'byka', ktory potem kosztuje zamowienie plytki drugi raz.", "bad")

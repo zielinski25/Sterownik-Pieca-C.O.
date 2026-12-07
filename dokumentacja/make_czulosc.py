@@ -56,7 +56,7 @@ class Doc(FPDF):
             return
         self.set_font(FONT, "", 7.5)
         self.set_text_color(*GRY)
-        self.cell(0, 5, "Czujnik NIR - bilans dokladnosci  |  wer. 3  |  2026-12-07",
+        self.cell(0, 5, "Czujnik NIR - bilans dokladnosci  |  wer. 4  |  2026-12-07",
                   align="R", new_x="LMARGIN", new_y="NEXT")
         self.set_draw_color(*ACC)
         self.set_line_width(0.3)
@@ -482,29 +482,59 @@ table([["Kanal", "Element", "Kat", "Plamka przy 12 mm"],
        ["-", "zalozenie symulacji", "-", "fi 30 mm"]],
       [16, 48, 34, 40], highlight=[4])
 
-h2("9.2 Sprawnosc zbioru dla realnych plamek")
-p("Policzone niezaleznym Monte Carlo (150 000 promieni na punkt). "
-  "Kontrola: dla fi 30 mm wychodzi 0,547 %, a oryginalny mc_optyka.py "
-  "daje 0,553 % - zgodnosc 1 %, wiec rachunek jest poprawny.", 8.6)
-table([["Plamka", "Sprawnosc zbioru", "Wzgledem fi 30 mm"],
-       ["fi 9,7 mm", "1,216 %", "2,20x"],
-       ["fi 11,2 mm", "1,145 %", "2,07x"],
-       ["fi 16,8 mm", "0,876 %", "1,58x"],
-       ["fi 30 mm (zalozenie)", "0,547 %", "1,00x"],
-       ["fi 41,6 mm", "0,319 %", "0,58x"]],
-      [40, 44, 44])
+h2("9.2 Sprawnosc zbioru dla realnych plamek - liczba naprawiona")
+box("POPRAWKA WEWNETRZNA (ta sama tura). W pierwszym podejsciu do tego "
+    "rozdzialu podalem 1,216 / 1,145 / 0,876 / 0,319 %. Te liczby byly "
+    "BLEDNE - pochodzily z przeskalowania wyniku dla plamki fi 30 mm "
+    "kwadratem stosunku srednic. To zalozenie jest falszywe, bo sprawnosc "
+    "spada jak 1/(H^2+R^2), a nie jak 1/R^2. Poprawne wartosci sa nizej "
+    "i sa policzone trzema metodami (dokumentacja/mc_plamka.py).\n\n"
+    "Blad mial znaczenie praktyczne: przy 0,876 % fotoprad Ch3 wychodzil "
+    "75 uA, przy poprawnej wartosci 0,958 % wychodzi 79 uA. Roznica 5 %. "
+    "Decyzji o Rf nie zmienia, ale dokumenty musza miec jedna liczbe.", "bad")
+
+p("Sprawnosc zbioru dla plamki o promieniu R ma wzor zamkniety. Detektor "
+  "o polu A widziany z punktu odleglego o r od osi ma kat brylowy "
+  "A*H/d^3, gdzie d = sqrt(H^2+r^2). Po wazeniu rozkladem Lamberta "
+  "(czynnik cos(psi) = H/d) i usrednieniu po plamce dostajemy:", 8.6)
+box("eta = A * T_okna / (pi * (H^2 + R^2))\n\n"
+    "A = 2,65^2 = 7,02 mm2, T_okna = 0,92, H = 12 mm.\n"
+    "Dla fi 30 mm (R = 15 mm):  eta = 7,02*0,92/(pi*(144+225)) = 0,557 %.\n"
+    "mc_optyka.py (400 000 promieni) dal 0,553 % - zgodnosc 0,8 %. "
+    "To jest kontrola wzoru na geometrii, ktora byla uzywana w wer. 3.", "good")
+
+p("Ten sam wzor policzony dla czterech realnych plamek, sprawdzony "
+  "dwiema niezaleznymi metodami numerycznymi (kwadratura po katach i "
+  "Monte Carlo):", 8.6)
+table([["Plamka", "Wzor", "Kwadratura", "Monte Carlo", "Wzgledem fi 30"],
+       ["fi 9,7 mm", "1,228 %", "1,207 %", "1,140 %", "2,20x"],
+       ["fi 11,2 mm", "1,173 %", "1,153 %", "1,217 %", "2,11x"],
+       ["fi 16,8 mm", "0,958 %", "0,940 %", "0,965 %", "1,72x"],
+       ["fi 30 mm (zalozenie)", "0,557 %", "-", "0,559 %", "1,00x"],
+       ["fi 41,6 mm", "0,357 %", "0,349 %", "0,362 %", "0,64x"]],
+      [40, 30, 32, 32, 36], highlight=[3])
+p("Rozrzut miedzy metodami to 3-7 %, przy czym Monte Carlo przy 60 000 "
+  "promieni ma blad statystyczny wlasnie rzedu 3 %. Zgodnosc jest wiec "
+  "taka, jaka moze byc. Do rachunku przyjmujemy wartosc ze wzoru - jest "
+  "scisla i nie ma szumu.", 8.6)
 p("Mniejsza plamka daje WIEKSZY sygnal, bo punkty leza blizej detektora. "
   "Ale mniej ziaren w plamce, czyli wiekszy blad losowania. To jest "
   "klasyczny kompromis i nie da sie go rozwiazac optyka - mozna go tylko "
   "swiadomie wybrac.", 8.6)
 
 h2("9.3 Konsekwencja: fotoprady sa 2,2x wieksze niz w budzecie")
-table([["Kanal", "Fotoprad w budzecie", "Fotoprad realny", "U @ Rf 4,7 kOhm"],
-       ["Ch1", "158,5 uA", "340,4 uA", "1,60 V - PRZESTEROWANIE"],
-       ["Ch2", "108,3 uA", "224,3 uA", "1,05 V - PRZESTEROWANIE"],
-       ["Ch3", "47,0 uA", "79,5 uA", "0,37 V - OK"],
-       ["Ch4", "78,0 uA", "45,1 uA", "0,21 V - OK"]],
-      [22, 44, 40, 52], highlight=[0, 1])
+p("Fotoprad to iloczyn czterech liczb, kazda z noty albo z rachunku: "
+  "moc optyczna * odbicie warstwy * sprawnosc zbioru * czulosc BPW34.", 8.6)
+table([["Kanal", "P_opt", "Odbicie", "Sprawnosc", "Czulosc", "Fotoprad", "U @ 4,7k"],
+       ["Ch1", "50 mW", "0,885", "1,228 %", "0,647 A/W", "352 uA", "1,65 V - PRZEST."],
+       ["Ch2", "40 mW", "0,791", "1,173 %", "0,619 A/W", "230 uA", "1,08 V - PRZEST."],
+       ["Ch3", "23 mW", "0,711", "0,958 %", "0,504 A/W", "79 uA", "0,37 V - OK"],
+       ["Ch4", "55 mW", "0,835", "0,357 %", "0,275 A/W", "45 uA", "0,21 V - OK"]],
+      [18, 20, 22, 26, 26, 24, 40], highlight=[0, 1])
+p("Uwaga na Ch3: moc 23 mW to laser LCU982561A przy 41,7 mA (nota). "
+  "Ch1, Ch2 i Ch4 to diody LED - ich moce sa deklaracjami not przy prądzie "
+  "znamionowym, wiec maja rozrzut wiekszy niz laser. To wlasnie dlatego "
+  "kazdy kanal musi miec wlasny Rf, a nie wspolny.", 8.6)
 box("To jest realny problem, ktory wyszedlby dopiero po zmontowaniu plytki: "
     "Ch1 dalby 1,6 V przy zakresie PGA +-1,024 V. ADC by sie nasycil, a po "
     "zmniejszeniu wzmocnienia sygnal spadlby do 2 bitow. Wniosek: Rf = 4,7 "
@@ -516,31 +546,54 @@ p("Uklad jest multipleksowany - kanaly nigdy nie pracuja jednoczesnie - "
   "plytki: i tak sa cztery osobne tory TIA. Trzeba tylko dobrac cztery "
   "wartosci zamiast jednej.", 8.6)
 table([["Kanal", "Fotoprad", "Rf (E24)", "Napiecie", "Cf", "Szum", "SNR na 1 %"],
-       ["Ch1", "340 uA", "2,4 kOhm", "817 mV", "220 pF", "0,0014 mV", "6754"],
-       ["Ch2", "224 uA", "3,0 kOhm", "673 mV", "220 pF", "0,0014 mV", "5525"],
-       ["Ch3", "80 uA", "4,7 kOhm", "374 mV", "220 pF", "0,0014 mV", "3110"],
-       ["Ch4", "45 uA", "4,7 kOhm", "212 mV", "220 pF", "0,0013 mV", "1882"]],
+       ["Ch1", "352 uA", "2,4 kOhm", "844 mV", "220 pF", "0,0014 mV", "6942"],
+       ["Ch2", "230 uA", "3,0 kOhm", "689 mV", "220 pF", "0,0014 mV", "5639"],
+       ["Ch3", "79 uA", "4,7 kOhm", "371 mV", "220 pF", "0,0014 mV", "3093"],
+       ["Ch4", "45 uA", "4,7 kOhm", "212 mV", "220 pF", "0,0013 mV", "1878"]],
       [16, 24, 28, 26, 22, 30, 26])
-p("Wszystkie cztery kanaly mieszcza sie w zakresie 212-817 mV, czyli "
-  "21-80 % pelnej skali PGA +-1,024 V. Jeden zakres obsluguje wszystko, "
-  "bez przelaczania wzmocnienia. Najgorszy SNR to 1882 - nadal trzy rzedy "
+p("Wszystkie cztery kanaly mieszcza sie w zakresie 212-844 mV, czyli "
+  "21-82 % pelnej skali PGA +-1,024 V. Jeden zakres obsluguje wszystko, "
+  "bez przelaczania wzmocnienia. Najgorszy SNR to 1878 - nadal trzy rzedy "
   "wielkosci zapasu.", 8.6)
 p("Uwaga o Cf: 220 pF daje pasmo 154-301 kHz, czyli znacznie wiecej niz "
   "potrzeba (pomiar jest wolny). To nie szkodzi, ale mozna spokojnie "
   "zwiekszyc Cf do 1 nF i zyskac 4x mniej szumu. Warunek stabilnosci "
   "TIA (Cf >= 39,8 pF dla 4,7 kOhm) jest spelniony z duzym zapasem.", 8.6)
 
-h2("9.5 Co to znaczy dla dokumentow 00 i 02")
-box("Dokument 00 (karta) i 02 (audyt) podaja fotoprady 158,5 / 108,3 / "
-    "47,0 / 78,0 uA i jeden Rf = 4,7 kOhm. Te liczby sa poprawne dla "
-    "plamki fi 30 mm, ktorej - jak sie okazalo - nie ma. Wymagaja "
-    "aktualizacji do wer. 4. Ten dokument (03) jest zrodlem nowych "
-    "wartosci i ma pierwszenstwo. NIE zamawiac plytki wedlug wer. 3.",
-    "bad")
-p("Kolejnosc prac: (1) potwierdzic katy wiazek pomiarem, bo noty podaja "
-  "kat polowy przy 50 % mocy, a realna plamka zalezy tez od rozproszenia "
-  "w oslonie diody; (2) przeliczyc budzet dla zmierzonych plamek; "
-  "(3) wydac wer. 4 dokumentow 00 i 02 razem z firmware.", 8.6)
+h2("9.5 Co to znaczy dla dokumentow 00 i 02 - stan po synchronizacji")
+box("ZAKTUALIZOWANE (ta sama tura). Dokumenty 00 (karta) i 02 (audyt) byly "
+    "jeszcze w wer. 3 z fotopradami 158,5 / 108,3 / 47,0 / 78,0 uA i jednym "
+    "Rf = 4,7 kOhm. Zostaly przeliczone i wydane jako wer. 4: te same liczby "
+    "co w tym rozdziale. Zrodlem prawdy jest dokumentacja/mc_plamka.py - "
+    "jeden skrypt, ktory liczy sprawnosc trzema metodami i wypisuje fotoprady.\n\n"
+    "Zasada na przyszlosc: jesli jakas liczba pojawia sie w dwoch dokumentach, "
+    "musi pochodzic z jednego skryptu. Inaczej po nastepnej poprawce znow sie "
+    "rozejda - tak jak te 352 vs 340 uA.", "good")
+p("Co zostaje do zrobienia: (1) potwierdzic katy wiazek pomiarem, bo noty "
+  "podaja kat polowy przy 50 % mocy, a realna plamka zalezy tez od "
+  "rozproszenia w oslonie diody - to pomiar na stole, nie na papierze; "
+  "(2) jesli zmierzona plamka rozni sie od noty o wiecej niz 20 %, "
+  "przeliczyc Rf jeszcze raz (skrypt zrobi to w jednej linii); "
+  "(3) zapisac zmierzone katy w kalibracji, zeby byly powiazane z "
+  "konkretnym egzemplarzem czujnika.", 8.6)
+
+h2("9.6 Szum i SNR - przeliczone dla nowych fotopradow")
+p("Szum toru to trzy skladniki: strzalowy (rosnie z fotopradem), "
+  "Johnsona rezystora Rf (spada z Rf) i napieciowy wzmacniacza "
+  "(przeliczony na prad dzieleniem przez Rf). Sygnal uzyteczny to "
+  "zmiana napiecia na 1 punkt procentowy wilgotnosci, czyli ok. 1,18 % "
+  "napiecia spoczynkowego (z symulacji Kubelka-Munk: 8,79 mV przy 745 mV).", 8.6)
+table([["Kanal", "Fotoprad", "Rf", "U", "Szum [pA]", "Szum [mV]", "Sygnal/1 %", "SNR"],
+       ["Ch1", "352 uA", "2,4 kOhm", "844 mV", "598", "0,00143", "9,96 mV", "6942"],
+       ["Ch2", "230 uA", "3,0 kOhm", "689 mV", "481", "0,00144", "8,13 mV", "5639"],
+       ["Ch3", "79 uA", "4,7 kOhm", "371 mV", "301", "0,00142", "4,38 mV", "3093"],
+       ["Ch4", "45 uA", "4,7 kOhm", "212 mV", "283", "0,00133", "2,50 mV", "1878"]],
+      [16, 22, 24, 20, 22, 22, 26, 20])
+p("Najgorszy kanal (Ch4) ma SNR 1878, czyli 65 dB. To i tak trzy rzedy "
+  "wielkosci wiecej, niz potrzeba - blad elektroniki to 0,0005 pkt proc. "
+  "wilgotnosci, podczas gdy blad probkowania ziarna to 1,2 pkt proc. "
+  "Wniosek: dalsze ulepszanie toru analogowego nie ma sensu, caly budzet "
+  "bledu siedzi w probce.", 8.6)
 
 pdf.output(OUT)
 print("OK -> %s" % OUT)
