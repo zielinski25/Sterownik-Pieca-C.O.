@@ -36,6 +36,16 @@ _rys3_przod.png            _rys4_optyka.png
 ```
 LINKI_do_not_PDF.txt       149 linii, 47 pozycji zrodlowych
 CZYTAJ_MNIE_dropbox.txt    kopia pliku CZYTAJ_MNIE.txt z Dropboxa
+PLAN_BUDOWY.md             etapy 1-5, koszty, ryzyka (tura 49)
+```
+
+**Nowe w turze 49:**
+```
+03_BILANS_DOKLADNOSCI.pdf  4 s., 46 KB - ile mV na 1 % wilgotnosci,
+                           szum, temperatura, punk izozbestyczny 996 nm
+make_czulosc.py            generator powyzszego
+firmware_nir_wer3.ino      firmware ZSYNCHRONIZOWANY z dokumentacja
+                           (byl pod Rf 10 MOhm - teraz 4,7 kOhm)
 ```
 
 ## Podfoldery - archiwum, nie do codziennej pracy
@@ -62,7 +72,7 @@ jedyne miejsce, gdzie jest firmware. Szczegoly w `CZYTAJ_TO.txt` w srodku.
 ## Stan na 7.12.2026, godz. 17:16
 
 - korzen repo: `git status` czysty (0 plikow niesledzonych)
-- `dokumentacja/`: 23 pliki w poziomie glownym + 2 podfoldery
+- `dokumentacja/`: 27 plikow w poziomie glownym + 2 podfoldery
 - 3 PDF-y regenerowane po sprzataniu, rozmiary identyczne co do bajta
   (79979 / 384260 / 305743) - czyli przenoszenie niczego nie zepsulo
 - Drive i Dropbox: po jednej kopii kazdego pliku, wer. 3
