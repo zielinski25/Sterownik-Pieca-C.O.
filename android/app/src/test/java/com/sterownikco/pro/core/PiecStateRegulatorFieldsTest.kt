@@ -35,7 +35,7 @@ class PiecStateRegulatorFieldsTest {
     @Test
     fun outOfRangeValuesAreRejected() {
         val state = PiecState()
-        state.applyIncomingData(JSONObject("""{"trybRegSerw":2,"wyprzedzenieServo":121,"minOdstepServo":0}"""))
+        state.applyIncomingData(JSONObject("""{"trybRegSerw":3,"wyprzedzenieServo":121,"minOdstepServo":0}"""))
 
         assertFalse(state.hasData("trybRegSerw"))
         assertFalse(state.hasData("wyprzedzenieServo"))
