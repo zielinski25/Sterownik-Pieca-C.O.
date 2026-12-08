@@ -207,7 +207,7 @@ tab(["Element", "Nota / zrodlo", "Kluczowy parametr", "Stan TME", "Cena netto"],
      ["LM317BT", "ST LM317", "1,5 A, TO-220, adj.", "na proformie", "-"],
      ["LM317LZ", "ST LM317L", "0,1 A, TO-92", "36566 szt.", "~1,40 zl"],
      ["BPW34", "Vishay 81521 Rev.2.1", "50 uA @1 mW/cm2, 900 nm", "na proformie", "-"],
-     ["TSHF5410", "Vishay 91000", "890 nm, 50 mW, +-22 st.", "na proformie", "-"],
+     ["TSHF5410", "Vishay 91000", "890 nm, 53 mW, +-27 st.", "na proformie", "-"],
      ["TSAL6400", "Vishay 81011 Rev.2.1", "940 nm, 40 mW, +-25 st.", "na proformie", "-"],
      ["SFH 4544", "ams OSRAM", "950 nm, 550 mW, 10 st.", "3604 szt.", "~2,30 zl"],
      ["SFH 4546", "ams OSRAM", "950 nm, 130 mW, 20 st.", "4637 szt.", "~2,50 zl"],
@@ -364,37 +364,40 @@ p("Wniosek praktyczny: zostawiamy wszystkie 4 kanaly, ale w firmware liczymy "
 
 H1("4. Bilans optyczny i elektryczny - poprawiony")
 
-H2("4.1 Ile swiatla faktycznie dolatuje do fotodiody")
-tab(["Pozycja", "Wartosc", "Zrodlo"],
-    [["Moc lasera przy 41,7 mA", "23 mW", "nota LCU982561A (0,82 mW/mA, typ.)"],
-     ["Moc lasera - skrajny egzemplarz", "10,9 mW", "Ith 20 mA, eta 0,5 mW/mA"],
-     ["Refleksja R(975, 16%)", "0,711", "model Kubelka-Munk"],
-     ["Plamka lasera na ziarnie (kat 35 st.)", "fi 16,8 mm", "nota LCU982561A, okno 12 mm"],
-     ["Droga swiatla ziarno -> BPW34", "12,25 mm", "PTFE 0,25 + szklo 2 + szczelina 10"],
-     ["Sprawnosc zbioru (samo BPW34, 12,25 mm)", "0,932%", "wzor zamkniety + MC, mc_plamka.py"],
-     ["  w tym okno fi 50, T = 92%", "0,92", "zawarte w liczbie powyzej"],
-     ["Czulosc BPW34 @ 975 nm", "0,52 A/W", "0,65 A/W @900 nm x Srel(0,80)"],
-     ["FOTOPRAD (moc typowa)", "69 uA", "iloczyn powyzszych"],
-     ["FOTOPRAD (moc minimalna)", "31 uA", "skrajny egzemplarz z noty"]],
-    [62, 34, 78], highlight=[9, 10])
+H2("4.1 Ile swiatla faktycznie dolatuje do fotodiody (WER. 6)")
+box("PRZELICZONE OD ZERA W TURZE 55 - dwie niezalezne poprawki.\n\n"
+    "(A) Wzor eta = A*T/(pi*(H^2+R^2)) zaklada ROWNOMMIERNE oswietlenie "
+    "plamki. Dioda swieci kosinusowo, wiec poprawny wzor to "
+    "eta = rho*T*A/(3*pi*h^2) - dokladnie 3x mniej.\n\n"
+    "(B) Wszystkie rachunki zakladaly diode NA OSI detektora. Dokument 01 "
+    "opisuje diody na okregu - i to na okregu R = 33-34 mm, ktory traci "
+    "89 % swiatla na ramce okna fi 50.\n\n"
+    "Po przebudowie optyki na pierscien R = 10 mm z oknem fi 40 mm fotoprady "
+    "sa 6-9x mniejsze niz w wer. 5. To nie jest kosmetyka - stary czujnik "
+    "zmierzylby praktycznie tylko kanal laserowy.", "bad")
+tab(["Kanal", "Sprawnosc zbioru", "Moc", "Fotoprad", "U @ 4,7k", "SNR"],
+    [["Ch1 890 nm", "0,174 %", "53,0 mW", "52,9 uA", "248 mV", "128"],
+     ["Ch2 940 nm", "0,231 %", "40,0 mW", "45,3 uA", "213 mV", "110"],
+     ["Ch3 978 nm", "0,674 %", "23,0 mW", "55,6 uA", "261 mV", "134"],
+     ["Ch4 1050 nm", "0,213 %", "55,0 mW", "26,9 uA", "127 mV", "65"]],
+    [26, 34, 26, 28, 28, 22], highlight=[1, 2, 3, 4])
+p("Sprawnosc zbioru to iloczyn rho = 0,78 (odbicie ziarna z Kubelki-Munka), "
+  "T = 0,92 (okno) i udzialu geometrii, ktory liczy Monte Carlo "
+  "(optyka_mc.py). Trzy niezalezne metody: MC foton po fotonie, calka po "
+  "siatce punktow ziarna i analityka dla przypadku osiowego - zgodnosc 1,2 %.", 8.4)
 
-box("TRZY SPROSTOWANIA W TYM ROZDZIALE (wersje 1, 2 i 3):\n\n"
-    "(1) fotoprad to NIE 100 nA, tylko 47 uA (moc typowa) - rezystory 10 MOhm i 100 MOhm "
-    "z BOM sa bledne o 6 rzedow wielkosci.\n\n"
-    "(2) fotoprad to NIE 1,0 mA - ta liczba powstawala z 5% sprawnosci zbioru, ktora bylo "
-    "zgadywana. Ray tracing (rozdz. 11.3) dal 0,553% - czyli 1,0 mA bylo 21x zawyzone.\n\n"
-    "(3) moc lasera to NIE zawsze 24,3 mW - nota dopuszcza 10,9 mW dla slabej diody.\n\n"
-    "(4) WER. 4: sprawnosc zbioru to NIE 0,553%, tylko 0,932%. Wersja 3 uzywala plamki "
-    "fi 30 mm dla wszystkich kanalow, a laser daje fi 16,8 mm. Mniejsza plamka = punkty "
-    "blizej detektora = wiecej swiatla. Fotoprad rosnie z 47 na 69 uA. Pelny rachunek "
-    "w dokumencie 03, rozdz. 9.\n\n"
-    "(5) POPRAWKA GEOMETRII (audyt zewnetrzny, punkt 1): droga swiatla to 12,25 mm, "
-    "nie 12,00 mm i nie 22,6 mm. Rysunki dawaly trzy rozne odczyty. Ziarno MUSI "
-    "dotykac okna - inaczej szczelina powietrzna zabiera 55 % sygnalu. Rachunek "
-    "warstwa po warstwie jest w dokumencie 03, rozdz. 9.2.", "bad")
+box("HISTORIA TYCH LICZB - po to, zeby bylo widac skale bledu:\n\n"
+    "  wer. 1:  fotoprad 1,0 mA          <- 5 % sprawnosci, zgadywane\n"
+    "  wer. 2:  100 nA                   <- odwrotny blad, 470x za malo\n"
+    "  wer. 3:  47 uA                    <- plamka fi 30 mm dla lasera\n"
+    "  wer. 4-5: 69 uA                   <- poprawny wzor, bledne zalozenie "
+    "o rownomiernym oswietleniu (3x za duzo)\n"
+    "  wer. 6:  55,6 uA                  <- MC po przebudowie optyki\n\n"
+    "Kazda z tych liczb wygladala wiarygodnie. Zadna nie byla prawdziwa poza "
+    "ostatnia - i tylko ona jest poparta trzema niezaleznymi metodami.", "bad")
 
 H2("4.2 Skad 0,553% sprawnosci zbioru - i dlaczego soczewka wypada")
-p("WER. 4: wartosc 0,932% polkuli (dla plamki fi 16,8 mm) pochodzi z tego samego "
+p("WER. 5: wartosc 0,932% polkuli (dla plamki fi 16,8 mm) pochodzi z tego samego "
   "ray tracingu, przeliczonego dla realnej geometrii. Ponizej opisany jest rachunek "
   "dla plamki fi 30 mm (0,553%) - zachowany, bo sluzy jako kontrola metody. "
   "Ray tracing Monte Carlo (dokumentacja/mc_optyka.py, "
@@ -411,25 +414,26 @@ p("Ten sam skrypt policzyl soczewke fi25 f=+42 w odleglosci 10 mm od ziarna: 0,4
   "i pelna tabela wariantow w rozdziale 11.3.", 8.6)
 
 H2("4.3 Dobor rezystora sprzezenia")
-p("UWAGA - WER. 4 ZMIENILA TE LICZBY. Fotoprady w wer. 3 liczone byly dla plamki "
-  "fi 30 mm na wszystkich kanalach. Realne katy wiazek z not daja plamki fi 9,7-41,6 mm, "
-  "a mniejsza plamka = wiekszy sygnal. Szczegoly w dokumencie 03, rozdz. 9.", 8.4)
-tab(["Kanal", "Kat", "Fotoprad", "Rf", "Napiecie", "Zakres PGA"],
-    [["Ch1 890 nm", "+-22 st.", "339 uA", "4,7 kOhm", "1,60 V", "+-2,048 V"],
-     ["Ch2 940 nm", "+-25 st.", "222 uA", "4,7 kOhm", "1,04 V", "+-2,048 V"],
-     ["Ch3 975 nm", "35 st.", "69 uA", "4,7 kOhm", "0,33 V", "+-0,512 V"],
-     ["Ch4 1040 nm", "+-60 st.", "40 uA", "4,7 kOhm", "0,19 V", "+-0,256 V"]],
-    [24, 20, 24, 22, 24, 34])
-p("Dla porownania wer. 3 (plamka fi 30 mm wszedzie): 158,5 / 108,3 / 47,0 / 78,0 uA "
-  "przy jednym Rf = 4,7 kOhm. Te liczby sa poprawne tylko dla plamki, ktorej nie ma.", 8.4)
-box("WER. 4 (poprawiona decyzja): JEDEN rezystor 4,7 kOhm, JEDEN tor TIA, "
-    "przelaczanie ZAKRESU PGA. Poprzednia wersja twierdzila, ze potrzebny jest "
-    "osobny Rf na kanal - to bylo oparte na zalozeniu, ze wszystkie kanaly musza "
-    "dzielic jeden zakres +-1,024 V. ADS1115 ma piec zakresow (0,256 / 0,512 / "
-    "1,024 / 2,048 / 4,096 V): Ch1 i Ch2 na +-2,048 V (78 % i 51 % skali), "
-    "Ch3 na +-0,512 V (63 %), Ch4 na +-0,256 V (74 %). Wszystko na jednym Rf, "
-    "bez klucza analogowego. Cf = 220 pF (pasmo 154 kHz). Szczegoly: dokument "
-    "03, rozdz. 10.", "good")
+p("JEDEN rezystor 4,7 kOhm na wszystkie cztery kanaly, JEDEN tor TIA. Rozne "
+  "poziomy sygnalu zalatwia przelaczanie zakresu PGA. Po poprawce optyki "
+  "wszystkie kanaly mieszcza sie na JEDNYM zakresie +-0,512 V - firmware nie "
+  "musi wiec nawet przelaczac zakresu miedzy kanalami.", 8.4)
+tab(["Kanal", "Kat", "Fotoprad", "Rf", "Napiecie", "Zakres PGA", "SNR"],
+    [["Ch1 890 nm", "+-27 st.", "52,9 uA", "4,7 kOhm", "248 mV", "+-0,512 V (49 %)", "128"],
+     ["Ch2 940 nm", "+-25 st.", "45,3 uA", "4,7 kOhm", "213 mV", "+-0,512 V (42 %)", "110"],
+     ["Ch3 978 nm", "13/35 st.", "55,6 uA", "4,7 kOhm", "261 mV", "+-0,512 V (51 %)", "134"],
+     ["Ch4 1050 nm", "+-60 st.", "26,9 uA", "4,7 kOhm", "127 mV", "+-0,512 V (25 %)", "65"]],
+    [24, 20, 24, 22, 24, 34, 18])
+p("Dlaczego NIE osobny Rf na kanal (decyzja z wer. 4, utrzymana): przy jednym "
+  "Rf jest jeden zestaw bledow (offset, dryf, szum), jedna kalibracja, cztery "
+  "elementy mniej do pomylenia przy montazu i brak klucza analogowego w petli "
+  "sprzezenia. Roznica poziomow sygnalu miedzy kanalami (27-56 uA po poprawce) "
+  "to zaledwie 2:1 - zakres PGA zalatwia to z zapasem 25-51 % skali.", 8.4)
+box("POPRAWKA WOBEC WER. 5: tabela podawala +-2,048 V dla Ch1/Ch2 i osobne "
+    "zakresy dla Ch3/Ch4, przy fotopradach 339/222/69/40 uA. Po przeliczeniu "
+    "optyki (rozdz. 4.1) wszystkie kanaly leza w zakresie +-0,512 V. To "
+    "UPRASZCZA firmware: jedna konfiguracja PGA dla wszystkich czterech "
+    "kanalow, zero przelaczania.", "good")
 
 H2("4.4 Szum i rozdzielczosc")
 p("Szum Johnsona rezystora 4,7 kOhm w pasmie 10 Hz to 0,87 uV. ADS1115 przy PGA "

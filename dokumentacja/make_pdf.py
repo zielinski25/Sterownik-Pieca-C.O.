@@ -104,6 +104,18 @@ def table(rows, widths, head=True, size=8.2, fill=True):
     pdf.ln(2)
 
 
+def box(t, style="info"):
+    """Ramka z opisem poprawki. style: info / bad / good"""
+    kol = {"info": (60, 90, 140), "bad": (160, 60, 50), "good": (40, 130, 70)}[style]
+    tlo = {"info": (240, 247, 250), "bad": (253, 240, 238), "good": (232, 246, 234)}[style]
+    pdf.set_fill_color(*tlo)
+    pdf.set_draw_color(*kol)
+    pdf.set_text_color(0, 0, 0)
+    pdf.set_font("DejaVu", "", 8.4)
+    pdf.multi_cell(0, 4.2, t, border=1, fill=True, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+    pdf.ln(2)
+
+
 # ------------------------------------------------------------------ OKLADKA
 pdf.add_page()
 pdf.set_fill_color(*NAVY)
@@ -154,7 +166,7 @@ p("Cztery kanaly pracuja naprzemiennie (multipleksowane), kazdy przez wlasny rez
   "Kanaly 1-2 to diody 5 mm, kanal 3 to laser w obudowie TO-18, kanal 4 to dioda mocy 3 W na podlozu PCB.", 9)
 table([
     ["Kanal", "Element", "Lambda", "Moc / strumien", "Kat", "Naped", "Rola"],
-    ["Ch1", "TSHF5410", "890 nm", "50 mW (100 mA)", "+-22 st.", "100 mA", "referencja krotka"],
+    ["Ch1", "TSHF5410", "890 nm", "53 mW (100 mA)", "+-27 st.", "100 mA", "referencja krotka"],
     ["Ch2", "TSAL6400", "940 nm", "40 mW (100 mA)", "+-25 st.", "100 mA", "referencja + slaby water"],
     ["Ch3", "LCU982561A", "975 nm", "25 mW CW", "13 / 35 st.", "42 mA", "GLOWNY water band"],
     ["Ch4", "LED 3W 3535", "1030-1050 nm", "55 mW przy 300 mA", "60-120 st.", "300 mA", "referencja dluga"],
@@ -212,7 +224,7 @@ table([
     ["Parametr", "Wartosc", "Warunek"],
     ["Pik dlugosci fali", "890 nm (+-20 nm)", "-"],
     ["Szerokosc widmowa", "40 nm", "IF = 100 mA"],
-    ["Kat polczulosci", "+-22 st. (44 st. calkowicie)", "-"],
+    ["Kat polczulosci", "+-27 st. (54 st. calkowicie)", "PCN-OPT-1275-2023: bylo +-22"],
     ["Strumien promieniowania", "50 mW", "IF = 100 mA, tp = 20 ms"],
     ["Intensywnosc prom.", "45 / 70 / 135 mW/sr (min/typ/max)", "IF = 100 mA"],
     ["Napiecie przewodzenia", "1,4 V typ. / 1,6 V max", "IF = 100 mA"],
@@ -398,7 +410,7 @@ pdf.multi_cell(0, 4.8,
     "WER. 4 - GRUBOSC ROZPRASZACZA: 0,1-0,25 mm, NIE 1 mm.\n"
     "Zmierzone transmisje PTFE: 0,109 mm -> 42,5 %; 0,259 mm -> 28,2 %; "
     "0,522 mm -> 17,9 %; 1,057 mm -> 9,0 %. Arkusz 1 mm przepuszcza wiec tylko 9 % - "
-    "na Ch3 zostaje 2,4 uA z 69 uA i kanal przestaje byc uzyteczny. Folia "
+    "na Ch3 zostaje 1,9 uA z 55,6 uA i kanal przestaje byc uzyteczny. Folia "
     "0,1-0,25 mm daje 28-42 %, czyli 22-33 uA na Ch3.\n"
     "Jesli folia ma tylko rozpraszac wiazke laserowa, to i tak trzeba ja zostawic - "
     "ale wtedy trzeba PRZELICZYC Rf dla Ch3. Rachunek: dokument 03, rozdz. 8.4.",
@@ -522,74 +534,58 @@ table([
     ["Ch4", "LED 3W 3535 1040 nm", "300 mA", "55 mW (karta sklepu, 300/700)"],
 ], [20, 62, 40, 64], size=8.0)
 
-h2("Krok 2 - ile wraca do fotodiody")
+h2("Krok 2 - ile wraca do fotodiody (WER. 6 - PO POPRAWCE OPTYKI)")
+box("UWAGA: ten krok zostal PRZELICZONY OD ZERA w turze 55. Poprzednia "
+    "wersja (sprawnosc 0,932 %, fotoprad 69 uA) opierala sie na wzorze, "
+    "ktory zaklada ROWNOMMIERNE oswietlenie plamki. Dioda swieci kosinusowo, "
+    "wiec poprawny wzor to eta = rho*T*A/(3*pi*h^2), czyli 3x mniej. "
+    "Dodatkowo stary rachunek zakladal diode NA OSI detektora, a obudowa "
+    "(dokument 01) ma diody na okregu - i to na okregu R = 33-34 mm, ktory "
+    "traci 89 % swiatla na ramce okna.\n\n"
+    "Po przebudowie (pierscien R = 10 mm, okno fi 40 mm) fotoprady sa "
+    "52,9 / 45,3 / 55,6 / 26,9 uA - ok. 6x mniejsze niz w wer. 5, ale nadal "
+    "z 1,5 rzedu wielkosci zapasu SNR. Szczegoly: dokument 03 rozdz. 9.3.",
+    "bad")
 table([
-    ["Pozycja", "Wartosc", "Skad"],
-    ["Refleksja ziarna R (975 nm, 16% m.c.)", "0,711", "model Kubelka-Munk"],
-    ["Plamka lasera na ziarnie", "fi 16,8 mm", "kat 35 st. z noty, okno 12 mm"],
-    ["Droga swiatla ziarno -> BPW34", "12,25 mm", "PTFE 0,25 + szklo 2 + szczelina 10"],
-    ["Sprawnosc zbioru (samo BPW34, 12,25 mm)", "0,932%", "wzor zamkniety + MC, mc_plamka.py"],
-    ["Czulosc BPW34 przy 975 nm", "0,52 A/W", "0,65 A/W x Srel 0,80"],
-    ["FOTOPRAD Ch3 (moc 23,0 mW)", "69 uA", "iloczyn powyzszych"],
-    ["FOTOPRAD Ch3 (moc 10,9 mW, najgorszy egz.)", "31 uA", "skrajny przypadek z noty"],
-], [80, 32, 74], size=8.0)
-p("WER. 4: sprawnosc zbioru 0,932% (nie 0,553%) i fotoprad 69 uA (nie 47 uA), "
-  "bo plamka lasera ma fi 16,8 mm, a nie fi 30 mm jak zakladala symulacja. "
-  "Mniejsza plamka = punkty blizej detektora = wiecej swiatla. Kontrola: "
-  "niezalezne Monte Carlo odtwarza 0,548% dla fi 30 mm z dokladnoscia 1%, "
-  "wiec rachunek jest poprawny - zmienila sie tylko geometria.", 8.3)
-p("Poprzednia wersja tego kroku miala 5% i fotoprad 1,0 mA. To bylo 21x za duzo: "
-  "5% bylo zgadywane, a poza tym nie uwzglednialo, ze soczewka w tej geometrii "
-  "nic nie daje.", 8.5)
-p("TRZY NIEZALEZNE RACHUNKI tej samej liczby (dokumentacja/mc_plamka.py): "
-  "(a) wzor zamkniety eta = A*T/(pi*(H^2+R^2)), (b) kwadratura po katach, "
-  "(c) Monte Carlo z jawnym losowaniem. Dla plamki Ch3 (fi 16,8 mm) daja "
-  "0,932 / 0,915 / 0,963 %, czyli rozrzut 5,2 % - mniejszy niz blad "
-  "statystyczny MC. Dla fi 30 mm, ktorego uzywala wer. 3, wzor daje 0,548 %, "
-  "a oryginalny mc_optyka.py 0,553 % - zgodnosc 0,8 %. To jest kontrola, "
-  "ktora mowi, ze metoda jest dobra i ze zmienila sie tylko geometria.", 8.5)
+    ["Kanal", "Dioda", "Kat", "Sprawnosc", "Moc", "Fotoprad", "U @ 4,7k"],
+    ["Ch1", "TSHF5410 890 nm", "+-27 st.", "0,174 %", "53,0 mW", "52,9 uA", "248 mV"],
+    ["Ch2", "TSAL6400 940 nm", "+-25 st.", "0,231 %", "40,0 mW", "45,3 uA", "213 mV"],
+    ["Ch3", "LCU982561A 978 nm", "13/35 st.", "0,674 %", "23,0 mW", "55,6 uA", "261 mV"],
+    ["Ch4", "LED 3W 1050 nm", "+-60 st.", "0,213 %", "55,0 mW", "26,9 uA", "127 mV"],
+], [16, 46, 22, 26, 22, 24, 22], size=8.0)
+p("Dlaczego Ch3 ma najwieksza sprawnosc: wiazka lasera jest waska (13 x 35 st.), "
+  "wiec swiatlo pada blisko detektora i nie ucieka na ramke okna. Diody LED "
+  "o szerokich wiazkach placa za to nizsza sprawnoscia - ale i tak maja "
+  "wieksza moc calkowita, wiec fotoprady wychodza podobne.", 8.4)
+p("Sprawdzenie metoda: trzy niezalezne rachunki (Monte Carlo foton po fotonie, "
+  "calka po siatce punktow ziarna, analityka dla przypadku osiowego) zgadzaja "
+  "sie do 1,2 %. Kontrola samego silnika: dla zrodla na osi Monte Carlo daje "
+  "0,4904 %, a wzor zamkniety 0,4965 % - roznica 1,2 %, czyli mniej niz blad "
+  "statystyczny. Wszystko w dokumentacja/optyka_mc.py.", 8.4)
 
 h2("Krok 3 - dobor rezystora sprzezenia")
-p("UWAGA - WER. 4 ZMIENILA TE LICZBY. W wer. 3 fotoprady liczono dla plamki "
-  "fi 30 mm na wszystkich kanalach. Sprawdzone katy wiazek z not producentow "
-  "daja jednak plamki od fi 9,7 do fi 41,6 mm, a mniejsza plamka daje wiekszy "
-  "sygnal (punkty blizej detektora). Nowe fotoprady sa w tabeli; szczegoly "
-  "w dokumencie 03, rozdz. 9.", 8.3)
+p("JEDEN rezystor sprzezenia 4,7 kOhm na wszystkie cztery kanaly. Rozne "
+  "poziomy sygnalu zalatwia przelaczanie zakresu PGA w ADS1115. Po poprawce "
+  "optyki wystarcza JEDEN zakres +-0,512 V dla wszystkich kanalow - sygnaly "
+  "zajmuja 25-51 % skali.", 8.4)
 table([
-    ["Kanal", "Kat", "Plamka", "Fotoprad", "Rf", "Napiecie", "Zakres PGA"],
-    ["Ch1 890 nm", "+-22 st.", "fi 9,7 mm", "339 uA", "4,7 kOhm", "1,60 V", "+-2,048 V"],
-    ["Ch2 940 nm", "+-25 st.", "fi 11,2 mm", "222 uA", "4,7 kOhm", "1,04 V", "+-2,048 V"],
-    ["Ch3 975 nm", "35 st.", "fi 16,8 mm", "69 uA", "4,7 kOhm", "0,33 V", "+-0,512 V"],
-    ["Ch4 1040 nm", "+-60 st.", "fi 41,6 mm", "40 uA", "4,7 kOhm", "0,19 V", "+-0,256 V"],
-], [24, 20, 24, 22, 22, 22, 30], size=8.0)
-p("WER. 3 (dla porownania, plamka fi 30 mm wszedzie): 158,5 / 108,3 / 47,0 / "
-  "78,0 uA przy jednym Rf = 4,7 kOhm. Przy tych liczbach Ch1 dawal 0,745 V, "
-  "czyli wszystko wygladalo dobrze - i to jest wlasnie powod, dla ktorego blad "
-  "byl grozny. Plamka fi 30 mm nie istnieje na zadnym kanale: to bylo zalozenie "
-  "symulacji, nie geometria diod z not.", 8.3)
-p("NOMINAL WER. 4: JEDEN rezystor sprzezenia 4,7 kOhm, JEDEN tor TIA, "
-  "i przelaczanie ZAKRESU PGA w ADS1115. To jest zmiana wobec pierwotnego "
-  "zalozenia o osobnym Rf na kanal - okazalo sie niepotrzebne, bo przetwornik "
-  "ma piec zakresow, a firmware i tak dobiera je automatycznie.", 8.5)
-p("Sprawdzenie: przy Rf 4,7 kOhm Ch1 daje 1,60 V (zakres +-2,048 V, 78 % "
-  "skali), Ch2 1,04 V (+-2,048 V, 51 %), Ch3 0,33 V (+-0,512 V, 63 %), "
-  "Ch4 0,19 V (+-0,256 V, 74 %). Kazdy kanal zajmuje ponad polowe swojego "
-  "zakresu, wiec rozdzielczosc jest zachowana. Poprzednia wersja tego "
-  "rozdzialu twierdzila, ze potrzebny jest osobny Rf - to bylo oparte na "
-  "zalozeniu, ze wszystkie kanaly musza dzielic JEDEN zakres +-1,024 V. "
-  "Nie musza.", 8.5)
-p("ZYSK z jednego Rf: jeden zestaw bledow zamiast czterech (offset, dryf, "
-  "szum), jedna kalibracja, cztery rezystory mniej do pomylenia przy "
-  "montazu, brak klucza analogowego w petli sprzezenia. Szczegoly i "
-  "architektura: dokument 03, rozdz. 10.", 8.5)
+    ["Kanal", "Fotoprad", "Rf", "Napiecie", "% skali +-0,512 V", "SNR (1 %)"],
+    ["Ch1 890 nm", "52,9 uA", "4,7 kOhm", "248 mV", "49 %", "128"],
+    ["Ch2 940 nm", "45,3 uA", "4,7 kOhm", "213 mV", "42 %", "110"],
+    ["Ch3 978 nm", "55,6 uA", "4,7 kOhm", "261 mV", "51 %", "134"],
+    ["Ch4 1050 nm", "26,9 uA", "4,7 kOhm", "127 mV", "25 %", "65"],
+], [30, 26, 24, 26, 42, 24], size=8.0)
+p("Zapas 25-51 % skali zostawia miejsce na rozrzut mocy diod (+-20 % wedlug "
+  "not) i na wzorzec PTFE, ktory jest ok. 1,4x jasniejszy od ziarna. Najgorszy "
+  "kanal (Ch4) ma SNR 65, czyli 36 dB - 1,5 rzedu wielkosci wiecej niz "
+  "potrzeba, bo blad probkowania ziarna to 1,2 pkt proc. wilgotnosci.", 8.4)
+p("Dlaczego NIE 10 ani 100 MOhm: najwiekszy fotoprad to 55,6 uA (Ch3). Na "
+  "10 MOhm daloby to 556 V, na 100 MOhm 5,6 kV. Wzmacniacz bylby zatkany przy "
+  "pierwszym pomiarze. Rezystory 10 MOhm i 100 MOhm nie sa potrzebne.", 8.4)
 p("Kondensator kompensacyjny: dla Rf 4,7 kOhm i C_in = 70 pF wymagane "
-  "Cf,min = 39,8 pF (wzor z rozdz. 2), a nie 2,2 pF. Przyjmuje 220 pF - "
-  "daje pasmo 154 kHz, czyli i tak 1200x wiecej niz potrzeba (ADC probkuje "
-  "128 razy na sekunde), a tnie szum 4x. Zworka Cf nie jest potrzebna.", 8.5)
-p("Dlaczego NIE 10 ani 100 MOhm: najwiekszy fotoprad to 339 uA (Ch1). Na 10 MOhm "
-  "daloby to 3,5 kV, na 100 MOhm 35 kV. Wzmacniacz bylby zatkany przy pierwszym "
-  "pomiarze. Rezystory 10 MOhm i 100 MOhm wypadaja z listy zakupowej - ta pozycja "
-  "jest w BOM i jest bledna.", 8.5)
+  "Cf,min = 39,8 pF (wzor z rozdz. 2). Przyjmuje 220 pF - daje pasmo 154 kHz, "
+  "czyli i tak 1200x wiecej niz potrzeba (ADC probkuje 128 razy na sekunde), "
+  "a tnie szum 4x.", 8.4)
 
 h2("Krok 4 - stabilnosc wzmacniacza (krok, ktorego wczesniej nie bylo)")
 p("Wzmacniacz transimpedancyjny z BPW34 (C = 70 pF przy 0 V) wymaga kondensatora "

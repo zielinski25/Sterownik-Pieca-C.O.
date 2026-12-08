@@ -1,11 +1,12 @@
 # PLAN BUDOWY CZUJNIKA NIR — ETAPY, KOSZTY, KOLEJNOŚĆ
 
-Stan na 7.12.2026, po turze 49. Dokument żywy — aktualizować po każdym etapie.
+Stan na 7.12.2026, po turze 55 (wer. 6 - przebudowa optyki). Dokument żywy — aktualizować po każdym etapie.
 
 ## ⚠ ZMIANA NAJWAŻNIEJSZA — PRZECZYTAJ PRZED ZAMÓWIENIEM PŁYTKI
 
-**Wersja po audycie zewnętrznym (7.12.2026).** Trzy rzeczy zmieniły się
-względem tego, co było wcześniej w tym planie:
+**Wersja po przeliczeniu optyki (tura 55, 7.12.2026).** Cztery rzeczy
+zmieniły się względem tego, co było wcześniej w tym planie — pierwsza jest
+krytyczna dla całej budowy:
 
 ### 1. JEDEN rezystor Rf, nie cztery
 
@@ -13,18 +14,41 @@ Wcześniejsza wersja mówiła „osobny Rf na kanał". **To było niepotrzebne.*
 ADS1115 ma pięć zakresów PGA (±0,256 / 0,512 / 1,024 / 2,048 / 4,096 V),
 a firmware dobiera zakres automatycznie. Przy jednym Rf = 4,7 kΩ:
 
-| Kanał | Plamka | Fotoprąd | U | Zakres PGA | % skali | SNR/1 % |
-|---|---|---|---|---|---|---|
-| Ch1 | fi 9,7 mm | 339 µA | 1,60 V | ±2,048 V | 78 % | 8373 |
-| Ch2 | fi 11,2 mm | 222 µA | 1,04 V | ±2,048 V | 51 % | 6188 |
-| Ch3 | fi 16,8 mm | 69 µA | 0,33 V | ±0,512 V | 63 % | 2404 |
-| Ch4 | fi 41,6 mm | 40 µA | 0,19 V | ±0,256 V | 74 % | 1476 |
+| Kanał | Fotoprąd | U | Zakres PGA | % skali | SNR/1 % |
+|---|---|---|---|---|---|
+| Ch1 890 nm | 52,9 µA | 248 mV | ±0,512 V | 49 % | 128 |
+| Ch2 940 nm | 45,3 µA | 213 mV | ±0,512 V | 42 % | 110 |
+| Ch3 978 nm | 55,6 µA | 261 mV | ±0,512 V | 51 % | 134 |
+| Ch4 1050 nm | 26,9 µA | 127 mV | ±0,512 V | 25 % | 65 |
 
-Zysk: jeden zestaw błędów zamiast czterech, jedna kalibracja, brak klucza
-analogowego w pętli sprzężenia. Architektura i uzasadnienie:
-`03_BILANS_DOKLADNOSCI.pdf` rozdz. 10.
+**Wszystkie kanały na JEDNYM zakresie** — firmware nie przełącza PGA między
+kanałami. Najgorszy SNR to 65 (36 dB), czyli 1,5 rzędu wielkości zapasu nad
+błędem próbkowania ziarna (1,2 pkt proc.).
 
-### 2. Geometria: 12,25 mm, i ziarno MUSI dotykać okna
+### 2. OPTYKA PRZEBUDOWANA: pierścień R = 10 mm, nie 33-34 mm
+
+**To jest zmiana konstrukcyjna, nie kosmetyczna.** Do wer. 5 dokument 01
+opisywał diody na okręgu R = 33-34 mm pod 45°, a wszystkie rachunki zakładały
+diodę NA OSI detektora, 12,25 mm nad ziarnem. Monte Carlo
+(`dokumentacja/optyka_mc.py`) pokazał, że pierścień R = 33,5 mm wysyła
+**89 % światła poza okno** — na ramkę. Fotoprądy byłoby 9,0 / 7,9 / 24,0 /
+4,7 µA, a SNR 22 / 19 / 58 / 11. Czujnik zmierzyłby praktycznie tylko laser.
+
+Nowa geometria: **pierścień R = 10 mm, 4 mm nad oknem, kąt 35,5°**,
+okno fi 40 mm (zamiast fi 50). Fotoprądy wracają do 53 / 45 / 56 / 27 µA.
+Kąt 35,5° nadal eliminuje odbicie lustrzane (odbicie idzie w bok).
+
+**Co to zmienia przy budowie:** płytka optyki ma otwory na okręgu R = 10 mm
+(ciaśniej!), okno ma fi 40 mm, górna komora jest niższa o 20 mm.
+Kubek bez zmian.
+
+### 3. Wzór na sprawność zbioru był 3× za duży
+
+`η = A·T/(π(H²+R²))` zakłada **równomierne oświetlenie plamki**. Dioda świeci
+kosinusowo, więc poprawnie `η = ρ·T·A/(3πh²)`. Sprawdzone trzema metodami
+(MC foton po fotonie, całka po siatce, analityka) — zgodność 1,2 %.
+
+### 4. Geometria detektora: 12,25 mm, i ziarno MUSI dotykać okna, i ziarno MUSI dotykać okna
 
 Dokumentacja podawała jednocześnie „BPW34 10 mm nad szybą" i H = 12 mm,
 a rysunki dawały trzy różne odczyty (14 / 22,6 / 12 mm). Rozstrzygnięcie:
@@ -57,11 +81,13 @@ automatycznego wznowienia i kontrola przerwania przewodu. Szczegóły:
 |---|---|---|
 | pierwotna | 1,216 / 1,145 / 0,876 / 0,319 % | skalowanie kwadratem stosunku średnic |
 | pośrednia | 0,553 % dla wszystkich | plamka fi 30 mm, która nie istnieje |
-| **aktualna** | **1,185 / 1,134 / 0,932 / 0,353 %** | **trzy metody zgodne** |
+| wer. 4-5 | 1,185 / 1,134 / 0,932 / 0,353 % | wzór 3× za duży + pierścień R 33,5 mm |
+| **aktualna (wer. 6)** | **0,174 / 0,231 / 0,674 / 0,213 %** | **MC dla prawdziwej geometrii** |
 
-Wszystko z jednego skryptu: `dokumentacja/mc_plamka.py` (wzór zamknięty +
-kwadratura po kątach + Monte Carlo). Kontrola: dla fi 30 mm wychodzi 0,548 %,
-a oryginalny `mc_optyka.py` daje 0,553 % — zgodność 0,8 %.
+Wszystko z jednego miejsca: `dokumentacja/stale_projektu.py`, który woła
+`optyka_mc.py` (Monte Carlo foton po fotonie + całka po siatce + analityka).
+Trzy metody zgodne do 1,2 %. **Żadna liczba optyczna nie jest wpisywana do
+dokumentów ręcznie.**
 
 ### BOM — błąd arytmetyczny do poprawienia w koszyku
 
@@ -69,19 +95,21 @@ Pozycja „4 × 10 Ω równolegle = 36 Ω" była **błędna**: 4 × 10 Ω równo
 to 2,5 Ω (prąd 1,44 A zamiast 100 mA — spalona dioda), a szeregowo 40 Ω.
 Właściwa część: **1 × rezystor 36 Ω / 1 W** (PR01-36R). Sprawdzić koszyk.
 
-**Płytki nie zamawiać według wer. 3.**
+**Płytki nie zamawiać według wer. 3 ANI wer. 5.** Płytka optyki musi być
+przeprojektowana: otwory na okręgu R = 10 mm zamiast 33-34 mm, okno fi 40 mm.
+Reszta elektroniki bez zmian.
 
 ## Gdzie jesteśmy
 
 | Obszar | Stan | Pewność |
 |---|---|---|
-| Model optyczny | gotowy | **wysoka** — 3 niezależne metody zgodne, H = 12,25 mm |
-| Budżet elektryczny (fotoprądy, Rf, Cf) | gotowy | wysoka — jeden wspólny Rf 4,7 kΩ |
+| Model optyczny | **przebudowany (wer. 6)** | **wysoka** — 3 niezależne metody zgodne, pierścień R 10 mm |
+| Budżet elektryczny (fotoprądy, Rf, Cf) | gotowy | wysoka — jeden Rf 4,7 kΩ, jeden zakres PGA |
 | Dobór części (BOM) | **wymaga korekty koszyka** | 1 × 36 Ω zamiast „4 × 10 Ω" |
-| Projekt obudowy + kubka | gotowy (12 s. PDF) | średnia — do weryfikacji po wydruku |
+| Projekt obudowy + kubka | gotowy (14 s. PDF) | średnia — **geometria optyki zmieniona, płytka do przeprojektowania** |
 | Interlock lasera | **zaprojektowany sprzętowo** (rozdz. 4c) | wysoka — do zbudowania i przetestowania |
 | Bilans dokładności | gotowy | średnia — oparty na literaturze, nie na pomiarze |
-| Firmware | wer. 4, jeden Rf, per-kanał PGA | **skompilowany** (stuby), niesprawdzony na sprzęcie |
+| Firmware | wer. 4, jeden Rf, **jeden zakres PGA** | **skompilowany** (stuby), niesprawdzony na sprzęcie |
 | Kalibracja | **nie rozpoczęta** | — to jest następny krok |
 
 ### Czego nadal NIE ma i bez czego nie wolno deklarować dokładności
@@ -91,8 +119,11 @@ Audyt zewnętrzny słusznie to wytknął — poniższe jest nadal otwarte:
 - **Schemat ideowy.** Dokumentacja opisuje bloki, ale nie ma rysunku
   połączeń (piny BPW34, Rf, Cf, ADC, zasilanie, stany przełączania).
   Bez tego płytki nie można zamówić.
-- **Widma źródeł.** Symulacja traktuje kanały jak linie widmowe
-  890/940/975/1050 nm. Rzeczywiste diody mają pasma 20–40 nm.
+- ~~**Widma źródeł.**~~ **ZROBIONE w turze 55** (`dokumentacja/widma_zrodel.py`):
+  całka po widmie źródeł (FWHM 40/30/3/60 nm z not) zamiast linii widmowych.
+  Różnica względem rachunku monochromatycznego: 0,1–5 % — rzędu wielkości nie
+  zmienia. Parametry potwierdzone u producenta: TSHF5410 ±27° (nie ±22°,
+  PCN-OPT-1275-2023), Δλ 40 nm, 53 mW.
 - **Gęstość nasypowa.** `S = 2,0 1/cm` jest parametrem modelu, nie
   zmierzoną własnością pszenicy. Tak jest oznaczony w dokumencie 03.
 - **Procedura próbki.** Dokumenty podają docisk 200 g i nasypywanie
@@ -102,13 +133,13 @@ Audyt zewnętrzny słusznie to wytknął — poniższe jest nadal otwarte:
 
 ## Kolejność prac — dlaczego właśnie taka
 
-Kolejność wynika z jednego faktu z bilansu dokładności: **elektronika ma 5486×
+Kolejność wynika z jednego faktu z bilansu dokładności: **elektronika ma 65–134×
 zapasu na szum, a ubicie próbki wnosi ±1,5 pp wilgotności.** Dokładanie
 precyzji do toru analogowego nie da nic. Trzeba najpierw opanować próbkę.
 
 ### Etap 1 — uruchomienie na stole (1–2 dni, koszt 0 zł)
 
-Cel: sprawdzić, czy płytka w ogóle żyje i czy firmware wer. 3 liczy sensownie.
+Cel: sprawdzić, czy płytka w ogóle żyje i czy firmware wer. 4 liczy sensownie.
 
 1. Zmontować tor TIA z Rf = 4,7 kΩ **przed** wlutowaniem lasera.
 2. Zasilić, zmierzyć napięcie na wyjściu TIA bez światła — powinno być ~0 mV
@@ -166,11 +197,17 @@ Kryterium: błąd walidacji krzyżowej < 0,5 pp.
 Dopiero teraz, bo obudowa ma sens, gdy wiadomo, jak wygląda procedura
 nasypywania. Kolejność: kubek → okno → optyka → elektronika → klapka.
 
+**Uwaga po wer. 6:** płytkę optyki trzeba przeprojektować przed drukiem —
+otwory na okręgu **R = 10 mm** (nie 33-34 mm), okno **fi 40 mm** (nie 50),
+górna komora niższa o 20 mm. Płytka elektroniki bez zmian. Sprawdzić
+w `01_PROJEKT_OBUDOWY_i_KUBKA_POMIAROWEGO.pdf` rozdz. 3 przed wysłaniem
+do druku — to najdroższy element całej budowy po laserze.
+
 ## Czego świadomie NIE robimy
 
 | Pomysł | Dlaczego nie |
 |---|---|
-| Lepszy wzmacniacz (np. OPA) | szum już 5486× poniżej sygnału |
+| Lepszy wzmacniacz (np. OPA) | szum już 65–134× poniżej sygnału |
 | Zewnętrzny ADC 24-bit | ADS1115 ma 281 LSB na 1 pp — zapas 100× |
 | Soczewka / kolimator | MC pokazał 0,86× — pogarsza |
 | Chłodzenie lasera | 386 mW na LM317, laser 23 mW — zimny |

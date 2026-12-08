@@ -174,7 +174,7 @@ pdf.ln(1)
 bullet([
     "1. Wymiary i rysunki (4 rysunki: przekroj, widok z gory, panel, geometria optyczna)",
     "2. Kubek probki - jaki gabaryt, dlaczego taki, ile ziarna",
-    "3. Uklad optyczny - 4 kanaly pod 45 stopni, przegrody, BPW34 bez soczewki",
+    "3. Uklad optyczny - pierscien R 10 mm, kat 35,5 st., przegrody, BPW34 bez soczewki",
     "4. Uklad mechaniczny - klapka, zawias, uszczelka, interlock lasera",
     "5. Materialy i druk 3D - co drukowac z czego, jak czernic",
     "6. Wykaz ciecia i otworow - lista do warsztatu",
@@ -196,17 +196,17 @@ table([
     ["Klapka (gora)", "130 x 110 x 24 mm", "uchylna na zawiasie z tylu"],
     ["Komora pomiarowa", "88 x 88 x 50 mm", "miesci kubek fi 80"],
     ["Komora elektroniki", "22 x 96 x 90 mm", "sucha, oddzielona scianka"],
-    ["Okno pomiarowe", "fi 50 mm", "2 x szkiełko 76 x 26 mm"],
+    ["Okno pomiarowe", "fi 40 mm", "2 x szkiełko 60 x 20 mm"],
     ["Otwor na kubek", "fi 84 mm", "kubek wchodzi z luzem 2 mm"],
-    ["Wysokosc calosci", "122 mm z klapka", "bez ucha do noszenia"],
+    ["Wysokosc calosci", "102 mm z klapka", "komora gorna nizsza o 20 mm (wer. 5)"],
 ], [48, 46, 88])
 rys("dokumentacja/_rys1_bok.png", 178,
-    "Rys. 1 - przekroj z boku. Strzalki pokazuja bieg swiatla: dioda pod 45 st. -> okno -> ziarno -> "
-    "BPW34 (bez soczewki). Uwaga: w rzeczywistosci diody sa na gornej plytce, a swiatlo leci w dol.")
+    "Rys. 1 - przekroj z boku (skala pionowa skrocona). Bieg swiatla: dioda 35,5 st. -> okno -> ziarno -> "
+    "BPW34 (bez soczewki). Diody sa na gornej plytce, a swiatlo leci w dol.")
 
 rys("dokumentacja/_rys2_gora.png", 150,
-    "Rys. 2 - widok z gory bez klapki. Cztery kanaly na okregu R 34 mm, miedzy nimi cztery grube "
-    "przegrody. Na srodku okno, nad nim BPW34 na wsporniku.")
+    "Rys. 2 - widok z gory bez klapki. Cztery kanaly na okregu R 10 mm (wer. 5), miedzy nimi cztery cienkie "
+    "przegrody. Na srodku okno fi 40, nad nim BPW34 na wsporniku.")
 
 # ================================================================ 2. KUBEK
 pdf.add_page()
@@ -229,9 +229,9 @@ table([
     ["NIST Handbook 44, 5.56(a)", "minimalna probka do pomiaru wilgotnosci: 100 g lub 400 ziaren",
      "kubek fi 80 x 50 = ok. 190-205 g pszenicy (V = 250 cm3 x 0,78 g/cm3)"],
     ["Czujnik NIR pszenicy (2022)", "okno pomiarowe fi 20 mm, LED pod 45 st., oslona kwarcowa",
-     "nasze fi 50 jest wieksze i bezpieczniejsze"],
+     "nasze fi 40 jest wieksze i bezpieczniejsze"],
     ["Czujnik NIR gleby", "6 LED pod 45 st. na okregu, dystans 15 mm, plamka fi 8 mm",
-     "nasz uklad 4 x 45 st. to ta sama zasada"],
+     "nasz uklad 4 diod na okregu, kat 35,5 st., to ta sama zasada"],
 ], [46, 76, 68], size=7.9)
 
 h2("2b. Wybrane wymiary kubka")
@@ -262,32 +262,74 @@ bullet([
     "Wiekszy (fi 100 mm) nie wnosi nic poza gabarytem - dlatego zostajemy przy 80 mm.",
 ])
 
+
 # ================================================================ 3. OPTYKA
 pdf.add_page()
-h1("3. Uklad optyczny")
-p("Cztery diody leza na jednej plytce, na okregu o promieniu 33-34 mm, kazda pochylona pod 45 stopni "
-  "do osi okna. To nie jest przypadkowa liczba - 45 stopni to standard w czujnikach NIR, poniewaz "
-  "odbicie lustrzane (to od powierzchni ziarna) leci wtedy w bok, a do detektora trafia tylko swiatlo, "
-  "ktore weszlo W GLAB ziarna i wyszlo rozproszone. To jest cala roznica miedzy pomiarem wilgotnosci "
-  "a pomiarem polysku ziarna.", 9)
+h1("3. Uklad optyczny - geometria poprawiona (wer. 5)")
+note("POPRAWKA STRUKTURALNA. Do wer. 4 ten rozdzial podawal diody na okregu "
+     "R = 33-34 mm, 24 mm nad oknem, pod katem 45 st. Wszystkie rachunki "
+     "fotopradow w dokumentach 00/02/03 zakladaly jednak diode NA OSI "
+     "detektora, 12,25 mm nad ziarnem. Te dwa opisy sa sprzeczne i nikt tego "
+     "nie zauwazyl przez cztery wersje dokumentacji.\n\n"
+     "Policzone metoda Monte Carlo (dokumentacja/optyka_mc.py, 2 mln fotonow, "
+     "sprzezone z analityka do 0,5 %): pierscien R = 33,5 mm pod 45 st. "
+     "wysyla 89 % swiatla POZA okno fi 50 - reszta pada na ramke. Fotoprady "
+     "byloby 9,0 / 7,9 / 24,0 / 4,7 uA zamiast 339 / 222 / 69 / 40 uA, a SNR "
+     "spadlby do 22 / 19 / 58 / 11. Czujnik zmierzylby praktycznie tylko "
+     "kanal laserowy.", WARN, (253, 246, 232))
 
+h2("3a. Nowa geometria: pierscien R = 10 mm, 4 mm nad oknem")
+p("Diody leza na okregu o promieniu 10 mm, 4 mm nad plaszczyzna okna, kazda "
+  "pochylona tak, ze jej os przecina srodek okna. Kat padania w srodku okna "
+  "wynosi 35,5 st. (atan 10/14). Okno zmniejsza sie z fi 50 do fi 40 mm, bo "
+  "przy wiekszym pierscieniu wieksze okno i tak nie pomagalo - swiatlo "
+  "omijalo je bokiem i padalo na ramke.", 9)
+table([
+    ["Parametr", "Wer. 4 (bledna)", "Wer. 5 (poprawna)", "Dlaczego"],
+    ["Promien okregu diod", "33-34 mm", "10 mm",
+     "przy 10 mm wiazka trafia w okno"],
+    ["Wysokosc diod nad ziarnem", "34 mm", "14 mm",
+     "4 mm nad oknem + 10 mm szyby"],
+    ["Kat padania w srodku", "45 st.", "35,5 st.", "atan(10/14)"],
+    ["Srednica okna", "50 mm", "40 mm", "wieksze i tak bylo omijane"],
+    ["Sprawnosc zbioru Ch1", "0,030 %", "0,174 %", "5,8x wiecej sygnalu"],
+    ["Fotoprad Ch1", "9,0 uA", "52,9 uA", "MC, optyka_mc.py"],
+    ["SNR Ch4 (najgorszy)", "11", "65", "nadal 1,5 rzedu zapasu"],
+], [46, 40, 40, 60], size=8.0)
+p("Kat 35,5 st. nadal spelnia warunek, dla ktorego w ogole wybrano 45 st.: "
+  "odbicie lustrzane od powierzchni ziarna leci wtedy w bok i nie trafia do "
+  "detektora. Zysk sygnalu jest 5,8-krotny, a roznica katow niewielka - "
+  "kompromis jest jednoznaczny.", 9)
 rys("dokumentacja/_rys4_optyka.png", 168,
-    "Rys. 4 - geometria jednego kanalu. Wiazka czerwona = swiatlo diody. Zolte = odbicie rozproszone, "
-    "to jest sygnal. Odbicie lustrzane idzie w bok i nie trafia do detektora.")
+    "Rys. 4 - geometria jednego kanalu (rysunek w skali pionowej skroconej). "
+    "Wiazka czerwona = swiatlo diody. Zolte = odbicie rozproszone, to jest sygnal. "
+    "Odbicie lustrzane idzie w bok i nie trafia do detektora.")
 
-h2("3a. Katy i odleglosci")
+h2("3b. Co to zmienia w mechanice")
+bullet([
+    "Plytka optyki: okrag otworow fi 5,1 mm zmniejsza sie z R = 33,5 do R = 10 mm. "
+    "Diody sa teraz blisko siebie - miedzy nimi a BPW34 trzeba zostawic miejsce "
+    "na 4 przegrody 3 mm (rozdz. 3d).",
+    "Okno: fi 40 mm zamiast fi 50 mm. Ramka jest waska, wiec przestaje odcinac "
+    "swiatlo.",
+    "Wysokosc komory gornej: 4 mm nad oknem zamiast 24 mm. Obudowa jest NIZSZA "
+    "o 20 mm - z 98 na ok. 78 mm.",
+    "Kubek bez zmian: fi 80 x 50 mm. Zmiana dotyczy tylko gornej plytki.",
+])
+
+h2("3c. Katy i odleglosci")
 table([
     ["Parametr", "Wartosc", "Skad to wynika"],
-    ["Kat padania swiatla", "45 st. do osi okna", "eliminacja odbicia lustrzanego (standard NIR)"],
-    ["Promien okregu diod", "33-34 mm", "przy 45 st. daje plamke na srodku okna"],
-    ["Odleglosc dioda - okno", "24 mm (w osi pionowej)", "z geometrii 45 st."],
-    ["Odleglosc okno - BPW34", "10 mm", "BPW34 na wsporniku, bez soczewki (rozdz. 12 karty)"],
-    ["Pole widzenia BPW34 z 10 mm", "fi 43 mm", "kat +-65 st. - obejmuje cala plamke fi 30 mm"],
-    ["Srednica okna", "50 mm", "2,5x srednica plamki swiatla"],
+    ["Kat padania swiatla", "35,5 st. do osi okna", "atan(10/14); eliminuje odbicie lustrzane"],
+    ["Promien okregu diod", "10 mm", "MC: przy 33-34 mm 89 % swiatla omijalo okno"],
+    ["Odleglosc dioda - okno", "4 mm", "z geometrii 35,5 st."],
+    ["Odleglosc okno - BPW34", "10 mm", "BPW34 na wsporniku, bez soczewki"],
+    ["Plamka na ziarnie (Ch1)", "r90 = 27 mm", "MC: 90 % energii w tym promieniu"],
+    ["Srednica okna", "40 mm", "MC: wieksze i tak bylo omijane"],
     ["Przegrody miedzy kanalami", "4 szt., grubosc 3 mm", "brak przeciekow miedzy kanalami"],
 ], [52, 50, 88], size=8.0)
 
-h2("3b. Kolejnosc kanalow (wazne przy montazu)")
+h2("3d. Kolejnosc kanalow (wazne przy montazu)")
 table([
     ["Pozycja (godzina)", "Kanal", "Dioda", "Kabel / kolor"],
     ["10:30", "Ch1", "TSHF5410 (890 nm, przezroczysta)", "zolty"],
@@ -495,15 +537,16 @@ note("RAZEM dodatkowe zakupy: ok. 50-85 zl. Najdrozsza pozycja to farba w sprayu
 pdf.add_page()
 h1("8. Skladanie krok po kroku")
 p("Kolejnosc ma znaczenie: najpierw optyka, potem elektronika, na koncu kubek i klapka - bo inaczej "
-  "nie da sie ustawic diod pod 45 stopniami.", 9)
+  "nie da sie ustawic diod pod wlasciwym katem.", 9)
 num([
     "Wydrukuj korpus (2 polowki), klapke, pierscien dociskowy PTFE i plytke optyki.",
     "Wtop nakretki M3 w polowki korpusu (lutownica z koncowka szeroka, 220 C) albo uzyj wkladke gwintowane.",
     "Skrec dolna polowke z gorna 4 srubami M3 - sprawdz, czy szczelina nie przekracza 0,3 mm.",
     "Wklej ramke okna: dolne szkiełko 76 x 26 mm na cienka warstwe uszczelki, NIE na klej.",
-    "Poloz PTFE 1 mm (przyciety do fi 50) i przylap go pierscieniem dociskowym - bez kleju.",
+    "Poloz PTFE 1 mm (przyciety do fi 40) i przylap go pierscieniem dociskowym - bez kleju.",
     "Przykrec plytke optyki 4 srubami M3 x 8. Diody wsuwaj od dolu, klej tylko na krawedzi oprawki.",
-    "Ustaw kazda diode pod 45 st. - uzyj kartonowego trojkata 45 st. jako przyrzadu.",
+    "Ustaw kazda diode pod katem 35,5 st. - uzyj szablonu z wydruku 3D albo kartonowego trojkata "
+    "przycietego do tego kata. Kat mierzy sie do OSI okna, nie do podstawy.",
     "Wsuń BPW34 w gniazdo nad oknem (noga dluzsza = anoda), 10 mm nad szyba - bez soczewki.",
     "Zamontuj mikroprzelacznik w klapce tak, zeby przy zamknieciu byl wcisniety na 1 mm.",
     "Przykrec plytke elektroniki w komorze suchej, przeciagnij taseme przez otwor fi 10.",
@@ -571,7 +614,7 @@ h1("11. Najczestsze bledy przy budowie (z forow i literatury)")
 table([
     ["Blad", "Skutek", "Poprawka"],
     ["Za cienka warstwa ziarna", "wynik zalezy od grubosci, nie od wilgotnosci", "kubek 50 mm, zawsze do pelna (>= 30 mm)"],
-    ["Diody pod katem 0 st. (prostopadle)", "odbicie lustrzane zaniża wynik", "45 st. - obowiazkowo"],
+    ["Diody pod katem 0 st. (prostopadle)", "odbicie lustrzane zaniża wynik", "35,5 st. - obowiazkowo"],
     ["Brak przegrod miedzy kanalami", "kanal 890 nm 'przeswietla' kanal 940 nm", "4 przegrody z czarnego plastiku"],
     ["Gladkie, blyszczace wnetrze", "swiatlo krazy w komorze", "matowe + czarna farba"],
     ["Brak pomiaru ciemnego", "offset wzmacniacza dryfuje", "mierzyc ciemno przed kazda seria"],
@@ -584,10 +627,10 @@ h1("12. Podsumowanie wymiarow (do wydruku)")
 note("ZEWNETRZNE: 130 x 110 x 98 mm (z klapka 122 mm)\n"
      "KOMORA PROBKI: 88 x 88 x 50 mm, otwor na kubek fi 84\n"
      "KOMORA ELEKTRONIKI: 22 x 96 x 90 mm\n"
-     "OKNO: fi 50 mm (2 x szkiełko 76 x 26 x 1 mm + PTFE 1 mm)\n"
+     "OKNO: fi 40 mm (2 x szkiełko 60 x 20 x 1 mm + PTFE 1 mm)\n"
      "BPW34: 10 mm nad szyba, na osi okna, BEZ soczewki\n"
      "       (soczewka odrzucona po ray tracingu - rozdz. 12 karty)\n"
-     "DIODY: 4 szt. na okregu R 34 mm, kat 45 st., odleglosc od okna 24 mm w osi\n"
+     "DIODY: 4 szt. na okregu R 10 mm, 4 mm nad oknem, kat 35,5 st. (wer. 5)\n"
      "KUBEK: fi 80 x 50 mm, warstwa ziarna 45-50 mm, ok. 200 g pszenicy\n"
      "KLAPKA: uchylna, zawias 2 szt., uszczelka EPDM 3 mm, magnesy fi 6, docisk M4\n"
      "BEZPIECZENSTWO: mikroprzelacznik SS-5GL w klapce, etykieta laserowa kl. 3B", ACC, (240, 247, 250))
