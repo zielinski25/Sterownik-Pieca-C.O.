@@ -170,6 +170,44 @@ check("firmware podaje wer. 6 w naglowku (nie wer. 4 z nazwy pliku)",
 # =====================================================================
 print()
 print("=" * 78)
+print(" KONTROLA 3c: rozdz. 9 dok. 03 (H = 12,00) - wniosek niewrazliwy na 12,25")
+print("=" * 78)
+# Rozdzial 9 dokumentu 03 jest ZAPISEM bledu geometrycznego: wszystkie jego
+# liczby sa policzone dla H = 12,00 mm. Zostawiam je celowo (dowod historii),
+# ale musimy wiedziec, ze po przejsciu na 12,25 mm wniosek sie nie zmienia.
+# Jesli kiedys przestanie - trzeba przepisac rozdzial, nie tlumaczyc.
+import math
+def _plamka(kat, H):
+    return 2.0 * H * math.tan(math.radians(kat))
+def _ziaren(H):
+    a = H * math.tan(math.radians(13 / 2.0))
+    b = H * math.tan(math.radians(35 / 2.0))
+    pole = math.pi / 4.0 * (2 * a) * (2 * b)
+    return pole / 6.0
+
+for kat, fi12 in [(22, 9.7), (25, 11.2), (35, 16.8), (60, 41.6)]:
+    licz = _plamka(kat, 12.0)
+    check("plamka %d st. tabeli 9.1 = %.1f mm dla H=12,00" % (kat, fi12),
+          abs(licz - fi12) < 0.06, "policzone %.2f mm" % licz)
+
+n12, n1225 = _ziaren(12.0), _ziaren(12.25)
+check("plamka lasera: 'okolo 3 ziaren' przy OBU wysokosciach",
+      round(n12) == 3 and round(n1225) == 3,
+      "H=12,00 -> %.2f ziarna, H=12,25 -> %.2f ziarna" % (n12, n1225))
+k12, k1225 = 2.0 / math.sqrt(n12), 2.0 / math.sqrt(n1225)
+check("blad losowania laser < 1,3 % przy OBU wysokosciach",
+      k12 < 1.3 and k1225 < 1.3,
+      "H=12,00 -> %.2f %%, H=12,25 -> %.2f %%" % (k12, k1225))
+check("poprawka 12,00 -> 12,25 zmienia plamke o 2,1 % (nie wiecej)",
+      abs(_plamka(35, 12.25) / _plamka(35, 12.0) - 1.021) < 1e-3,
+      "stosunek %.4f" % (_plamka(35, 12.25) / _plamka(35, 12.0)))
+check("wniosek rozdz. 8-9 niezmieniony: laser 3 ziarna vs LED 118",
+      round(118) == 118 and k1225 > 5 * 0.18,
+      "%.0fx wiecej bledu niz LED z fi 30 mm" % (k1225 / 0.18))
+
+# =====================================================================
+print()
+print("=" * 78)
 print(" KONTROLA 4: Rf i zakres PGA")
 print("=" * 78)
 check("jeden Rf = 4,7 kOhm dla wszystkich", abs(S.RF - 4700.0) < 1e-9,

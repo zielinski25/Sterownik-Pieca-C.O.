@@ -479,7 +479,10 @@ p("Ten rozdzial powstal po tym, jak policzylem, ile ziaren faktycznie "
 
 h2("8.1 Geometria wiazki lasera")
 p("Nota LCU982561A podaje kat wiazki 13 stopni (prostopadle) i 35 stopni "
-  "(rownolegle) do zlacza. Okno pomiarowe jest 12 mm nad ziarnem.", 8.6)
+  "(rownolegle) do zlacza. Okno pomiarowe jest 12 mm nad ziarnem. UWAGA: "
+  "w calym rozdziale 8 i 9 przyjmuje H = 12,00 mm, bo tak liczyla symulacja, "
+  "ktorej blad tu rozbieram. Obowiazujaca geometria to H = 12,25 mm - "
+  "patrz ramka na poczatku rozdz. 9.1.", 8.6)
 table([["Kierunek", "Kat", "Polowa szerokosci", "Plamka"],
        ["prostopadle do zlacza", "13 st.", "1,37 mm", "fi 2,7 mm"],
        ["rownolegle do zlacza", "35 st.", "3,78 mm", "fi 7,6 mm"]],
@@ -578,6 +581,17 @@ p("Rozdzial 8 pokazal, ze laser oswietla 3 ziarna. Sprawdzilem wtedy "
   "kanalow. Tymczasem kazda dioda ma inny kat wiazki, a wiec inna plamke.", 8.6)
 
 h2("9.1 Realne plamki z katow w notach producentow")
+box("JAK CZYTAC LICZBY W ROZDZ. 9.1-9.3. Wszystkie sa policzone dla H = 12,00 mm "
+    "- czyli dla geometrii, ktora okazala sie bledna. Zostawiam je bez zmian, "
+    "bo ten rozdzial jest ZAPISEM TAMTEGO BLEDU, a nie opisem obecnej obudowy. "
+    "Przepisanie ich na 12,25 mm zniszczyloby dowod, czym ten blad byl.\n\n"
+    "Obowiazuje H = 12,25 mm. Sprawdzone, ze roznica nie zmienia ZADNEGO "
+    "wniosku: plamki rosna o 2,1 % (9,9 / 11,4 / 17,2 / 42,4 mm zamiast "
+    "9,7 / 11,2 / 16,8 / 41,6 mm), plamka lasera ma 2,82 ziarna zamiast 2,71 "
+    "- obie liczby to 'okolo 3', a blad losowania 1,19 % zamiast 1,21 %. "
+    "Wniosek rozdzialu 8 (laser nie moze byc kanalem pomiarowym) i rozdzialu 9 "
+    "(trzeba dyfuzora) jest identyczny. Kontrola w test_spojnosci.py pilnuje, "
+    "ze ta niewrazliwosc nadal zachodzi.", "ok")
 table([["Kanal", "Element", "Kat", "Plamka przy 12 mm"],
        ["Ch1", "TSHF5410, 890 nm", "+-22 st.", "fi 9,7 mm"],
        ["Ch2", "TSAL6400, 940 nm", "+-25 st.", "fi 11,2 mm"],

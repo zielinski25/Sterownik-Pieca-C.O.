@@ -137,11 +137,12 @@ KONTROLA SPOJNOSCI - URUCHOM PRZED KAZDA ZMIANA LICZB
 ----------------------------------------------------
   python3 dokumentacja/test_spojnosci.py        (kod 0 = wszystko OK)
 
-24 kontrole: geometria plamki (analityka vs Monte Carlo, plus odrzucone
+32 kontrole: geometria plamki (analityka vs Monte Carlo, plus odrzucone
 bledne wzory jako strazaki), R w tabelach policzone przy gestosci ziarna
 1,35 a nie nasypowej 0,78, stos warstw 12,25 mm, fotoprady zgodne
 z PDF-ami co do 0,15 uA, stale w firmware zgodne z projektem, Rf 4,7 kOhm
-i PGA 0,512 V bez przesterowania.
+i PGA 0,512 V bez przesterowania, oraz to, ze rozdz. 9 dok. 03 (policzony
+dla starego H = 12,00 mm) daje te same wnioski po przejsciu na 12,25 mm.
 
 Test byl celowo psuty (rho 0,78; PTFE 1,0 mm) - zadal kodu 1 i wskazal
 ktora kontrola pekla. Jesli po Twojej zmianie test przechodzi, a liczby
@@ -194,5 +195,11 @@ wer. 9  (kontrola spojnosci, bez zmian fizyki) test_spojnosci.py - 24 kontrole,
         (2 x 12,25 x tg 65 st.; fi 56 mm wymagaloby 66,8 st.), "12 mm nad
         ziarnem" -> 12,25 mm; zapisane jako POPRAWKA w rozdz. 2.
         Zmiana dotyczy tylko dokumentu 00 - pozostale mialy juz 12,25 mm
+wer. 9a dokument 03: rozdz. 8-9 jest ZAPISEM bledu H = 12,00 mm i zostaje
+        bez zmian liczb (przepisanie na 12,25 zniszczyloby dowod). Dodana
+        ramka "jak czytac liczby 9.1-9.3" z przeliczeniem: plamki +2,1 %,
+        laser 2,82 ziarna zamiast 2,71 (nadal "okolo 3"), blad losowania
+        1,19 % zamiast 1,21 % - wniosek identyczny. Kontrole 25-32 w
+        test_spojnosci.py pilnuja, ze ta niewrazliwosc nie zniknie
 
 Data: 8 grudnia 2026

@@ -59,7 +59,7 @@ kodem 1 przy rozjezdzie. Grubosc PTFE nie moze juz dryfowac niezauwazenie.
 
 **Kontrola spojnosci (uruchamiac PO kazdej zmianie liczb):**
 ```
-test_spojnosci.py    -> 24 kontrole w 6 blokach, kod wyjscia 0 = OK
+test_spojnosci.py    -> 32 kontrole w 7 blokach, kod wyjscia 0 = OK
                         python3 dokumentacja/test_spojnosci.py
 ```
 Bloki: (1) geometria plamki - analityka `A/(3 pi h^2)` vs Monte Carlo,
@@ -67,8 +67,9 @@ z odrzuconymi blednymi wzorami jako strazakami; (2) R w tabeli kanalow
 policzone przy `RHO_ZIARNA` = 1,35, nie przy nasypowej 0,78; (2b) stos
 warstw = 12,25 mm, PTFE 0,25, R_WIN 20, diody R 10 / z 14 / 35,5 st.;
 (3) fotoprady zgodne z PDF-ami co do 0,15 uA; (3b) stale w firmware
-(`I_TYP_uA`, `Rf_ohm`) zgodne z projektem; (4) Rf 4,7 kOhm, PGA 0,512 V,
-zaden kanal nie przekracza zakresu.
+(`I_TYP_uA`, `Rf_ohm`) zgodne z projektem; (3c) rozdz. 9 dok. 03 jest
+zapisem bledu H = 12,00 mm i jego wnioski MUSZA byc identyczne dla 12,25 mm;
+(4) Rf 4,7 kOhm, PGA 0,512 V, zaden kanal nie przekracza zakresu.
 
 Ten test jest celowo psuty przy kazdej wiekszej zmianie (podmiana rho
 na 0,78, PTFE na 1,0 mm) - musi wtedy zwrocic kod 1 i wskazac, ktora
@@ -139,5 +140,5 @@ jedyne miejsce, gdzie jest firmware. Szczegoly w `CZYTAJ_TO.txt` w srodku.
   + 3 wykresy + 3 rysunki w podfolderze - wszystko w wer. 8
 - Dropbox: to samo lustro, folder przemianowany na "(wer. 8)"
 - `dokumentacja/`: 38 pozycji w poziomie glownym + 2 podfoldery
-- `test_spojnosci.py`: 24 kontrole, wszystkie przechodza (kod 0)
+- `test_spojnosci.py`: 32 kontrole, wszystkie przechodza (kod 0)
 - korzen repo: `git status` czysty
