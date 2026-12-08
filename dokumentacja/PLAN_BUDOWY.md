@@ -29,14 +29,21 @@ a firmware dobiera zakres automatycznie. Przy jednym Rf = 4,7 kΩ:
 
 | Kanał | Fotoprąd | U | Zakres PGA | % skali | SNR/1 % |
 |---|---|---|---|---|---|
-| Ch1 890 nm | 52,9 µA | 248 mV | ±0,512 V | 49 % | 128 |
-| Ch2 940 nm | 45,3 µA | 213 mV | ±0,512 V | 42 % | 110 |
-| Ch3 978 nm | 55,6 µA | 261 mV | ±0,512 V | 51 % | 134 |
-| Ch4 1050 nm | 26,9 µA | 127 mV | ±0,512 V | 25 % | 65 |
+| Ch1 890 nm | 82,1 µA | 386 mV | ±0,512 V | 75 % | 96 |
+| Ch2 940 nm | 63,8 µA | 300 mV | ±0,512 V | 59 % | 143 |
+| Ch3 975 nm | 87,5 µA | 411 mV | ±0,512 V | 80 % | 283 |
+| Ch4 1050 nm | 13,7 µA | 65 mV | ±0,512 V | 13 % | 24 |
+
+*(Tabela przeliczona 8.12.2026 ze `stale_projektu.py` — wcześniej stały tu
+wartości sprzed poprawki E4 i przed poprawką SNR per kanał: 52,9 / 45,3 /
+55,6 / 26,9 µA i SNR 128 / 110 / 134 / 65. Liczby w tamtej wersji były
+zaniżone o dzielnik 0,78, a SNR zawyżony, bo czułość widmową Ch3 mnożono
+przez wszystkie kanały. Patrz PROWENIENCJA_LICZB.md §2e i §7.)*
 
 **Wszystkie kanały na JEDNYM zakresie** — firmware nie przełącza PGA między
-kanałami. Najgorszy SNR to 65 (36 dB), czyli 1,5 rzędu wielkości zapasu nad
-błędem próbkowania ziarna (1,2 pkt proc.).
+kanałami. Najgorszy SNR to **24 (27,6 dB) na Ch4**. To nadal zapas nad błędem
+próbkowania ziarna, ale **Ch4 nie nadaje się na wzorzec mocy lasera** — jest
+najsłabszym ogniwem toru i tak trzeba go traktować przy kalibracji.
 
 ### 2. OPTYKA PRZEBUDOWANA: pierścień R = 10 mm, nie 33-34 mm
 
@@ -94,7 +101,7 @@ automatycznego wznowienia i kontrola przerwania przewodu. Szczegóły:
 |---|---|---|
 | pierwotna | 1,216 / 1,145 / 0,876 / 0,319 % | skalowanie kwadratem stosunku średnic |
 | pośrednia | 0,553 % dla wszystkich | plamka fi 30 mm, która nie istnieje |
-| wer. 4-5 | 1,185 / 1,134 / 0,932 / 0,353 % | wzór 3× za duży + pierścień R 33,5 mm |
+| wer. 4-5 | 1,185 / 1,134 / 0,932 / 0,353 % (wartosci HISTORYCZNE, wycofane) | wzór 3× za duży + pierścień R 33,5 mm |
 | **aktualna (wer. 6)** | **0,174 / 0,231 / 0,674 / 0,213 %** | **MC dla prawdziwej geometrii** |
 
 Wszystko z jednego miejsca: `dokumentacja/stale_projektu.py`, który woła
@@ -146,7 +153,7 @@ Audyt zewnętrzny słusznie to wytknął — poniższe jest nadal otwarte:
 
 ## Kolejność prac — dlaczego właśnie taka
 
-Kolejność wynika z jednego faktu z bilansu dokładności: **elektronika ma 65–134×
+Kolejność wynika z jednego faktu z bilansu dokładności: **elektronika ma 24–283×
 zapasu na szum, a ubicie próbki wnosi ±1,5 pp wilgotności.** Dokładanie
 precyzji do toru analogowego nie da nic. Trzeba najpierw opanować próbkę.
 
@@ -282,7 +289,7 @@ do druku — to najdroższy element całej budowy po laserze.
 
 | Pomysł | Dlaczego nie |
 |---|---|
-| Lepszy wzmacniacz (np. OPA) | szum już 65–134× poniżej sygnału |
+| Lepszy wzmacniacz (np. OPA) | szum już 24–283× poniżej sygnału |
 | Zewnętrzny ADC 24-bit | ADS1115 ma 281 LSB na 1 pp — zapas 100× |
 | Soczewka / kolimator | MC pokazał 0,86× — pogarsza |
 | Chłodzenie lasera | 386 mW na LM317, laser 23 mW — zimny |
@@ -314,14 +321,14 @@ wstrzymywać zamówienie.
 
 | Etap | Koszt | Uwaga |
 |---|---|---|
-| 1. Uruchomienie | 0 zł | części już zamówione (proforma 179,42 zł) |
+| 1. Uruchomienie | 0 zł | **części NIE są zamówione** — koszyk w TME usunięty 8.12.2026, trzeba złożyć zamówienie od zera (lista: ZMIANY_W_ZAKUPACH.md) |
 | 2. Opanowanie próbki | ~122 zł | **waga 0,1 g (~60 zł, wer. 7)**, **DS18B20 + R (~12 zł, wer. 8b)**, miarka, docisk, słoiki |
 | 3. Wzorce | ~100 zł | piekarnik jest, potrzebna waga 0,01 g |
 | 4. Kalibracja | 0 zł | obliczenia |
 | 5. Obudowa | wg BOM | wydruk / sklejka |
-| **RAZEM dodatkowo** | **~222 zł** | plus to, co już zamówione |
+| **RAZEM dodatkowo** | **~222 zł** | + zamówienie główne TME wg ZMIANY_W_ZAKUPACH.md |
 
-Najdroższym elementem projektu nie jest elektronika (179 zł), a **waga
+Najdroższym pojedynczym elementem projektu nie jest elektronika, a **waga
 laboratoryjna 0,01 g** (~120 zł), jeśli jej nie masz. Bez niej etap 3
 nie ma sensu.
 

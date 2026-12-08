@@ -203,3 +203,35 @@ wer. 9a dokument 03: rozdz. 8-9 jest ZAPISEM bledu H = 12,00 mm i zostaje
         test_spojnosci.py pilnuja, ze ta niewrazliwosc nie zniknie
 
 Data: 8 grudnia 2026
+
+────────────────────────────────────────────────────────────────────────
+AKTUALIZACJA 8.12.2026 — PRZECZYTAJ, ZANIM ZACZNIESZ CZYTAK COKOLWIEK
+────────────────────────────────────────────────────────────────────────
+
+Jesli przejmujesz ten projekt (czlowiek albo AI), otworz najpierw:
+
+    STAN_PRZEKAZANIA.md
+
+To jest jednorazowy dokument "stan na dzis": co jest zrobione, co jest
+zalozeniem, czego NIE wolno robic i jaki jest nastepny krok.
+
+Zmiany wersji 8 z 8.12.2026:
+
+1. LICZBY MAJA JEDNO ZRODLO. Wszystkie tabele w szesciu PDF-ach sa liczone
+   ze stale_projektu.py. Wczesniej te same liczby byly przepisywane recznie
+   okolo 230 razy w 8 plikach - i dlatego co ture wychodzil jakis blad.
+
+2. NOWY TEST CZYTA GOTOWE PDF-Y (_weryfikator.py). Porownuje 88 komorek
+   tabel z modelem. Sprawdzony mutacyjnie: 5 wstrzyknietych bledow zostalo
+   zlapanych 5/5. Test_spojnosci.py ma teraz 41 kontroli (bylo 34).
+
+3. POPRAWIONY REZYSTOR NAPEDU LED w dokumencie 01: bylo PR01-10R (10 Ohm,
+   palil sie - 1,16 W w rezystorze 1 W), jest PR01-36R (36 Ohm, 94 mA).
+
+4. COFNIETY MOJ WLASNY BLAD: sprawnosci 0,238 / 0,317 / 1,106 / 0,292 %
+   sa poprawne. Wersja 0,277 / 0,365 / 1,181 / 0,686 % byla bledna.
+
+5. KOSZYK W TME USUNIETY, nic nie jest zamowione. Lista zakupowa do
+   zlozenia od zera: ZMIANY_W_ZAKUPACH.md.
+
+Stan testow: 41/41 zielonych. Nastepny krok: etap 1 z PLAN_BUDOWY.md.

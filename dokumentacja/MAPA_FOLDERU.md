@@ -1,6 +1,6 @@
 # Czujnik NIR - mapa folderu `dokumentacja/`
 
-Ten folder JEST w gicie (51 plikow, ~2,1 MB - decyzja z 7.12.2026: git jako
+Ten folder JEST w gicie (53 pliki, ~2,1 MB - decyzja z 7.12.2026: git jako
 TRZECIA kopia, bo chmury ograniczaja liczbe wgranych plikow). Poza gitem sa
 tylko `__pycache__/` i `*.pyc`. Zyje tez jako lustro na Google Drive +
 Dropbox. Zeby nie zrobic sobie smietnika drugi raz - kazdy plik ma tu swoje
@@ -59,8 +59,10 @@ kodem 1 przy rozjezdzie. Grubosc PTFE nie moze juz dryfowac niezauwazenie.
 
 **Kontrola spojnosci (uruchamiac PO kazdej zmianie liczb):**
 ```
-test_spojnosci.py    -> 32 kontrole w 7 blokach, kod wyjscia 0 = OK
+test_spojnosci.py    -> 41 kontroli, kod wyjscia 0 = OK
                         python3 dokumentacja/test_spojnosci.py
+_weryfikator.py      -> czyta GOTOWE PDF-y i porownuje kazda liczbe
+                        w tabelach z modelem (88 komorek w 6 PDF-ach)
 ```
 Bloki: (1) geometria plamki - analityka `A/(3 pi h^2)` vs Monte Carlo,
 z odrzuconymi blednymi wzorami jako strazakami; (2) R w tabeli kanalow
@@ -69,7 +71,12 @@ warstw = 12,25 mm, PTFE 0,25, R_WIN 20, diody R 10 / z 14 / 35,5 st.;
 (3) fotoprady zgodne z PDF-ami co do 0,15 uA; (3b) stale w firmware
 (`I_TYP_uA`, `Rf_ohm`) zgodne z projektem; (3c) rozdz. 9 dok. 03 jest
 zapisem bledu H = 12,00 mm i jego wnioski MUSZA byc identyczne dla 12,25 mm;
-(4) Rf 4,7 kOhm, PGA 0,512 V, zaden kanal nie przekracza zakresu.
+(4) Rf 4,7 kOhm, PGA 0,512 V, zaden kanal nie przekracza zakresu;
+(5) wycofane wartosci (PR01-10R, 0,277 %, 978 nm, ...) nie wrocily do
+generatorow. KONTROLA 4 jest inna niz wszystkie pozostale: nie porownuje
+modelu z modelem, tylko czyta PDF-y - czyli to, co widzi czlowiek.
+Sprawdzona mutacyjnie: 5 wstrzyknietych bledow (fotoprad, napiecie,
+sprawnosc, % FS, SNR) zostalo zlapanych 5/5.
 
 Ten test jest celowo psuty przy kazdej wiekszej zmianie (podmiana rho
 na 0,78, PTFE na 1,0 mm) - musi wtedy zwrocic kod 1 i wskazac, ktora
