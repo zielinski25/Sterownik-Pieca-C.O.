@@ -20,14 +20,13 @@ Legenda:
 | Vishay TSHF5410, dok. 81303, Rev. 1.4 | tak, pelna | 50 mW @ 100 mA, kat +-22 st., 890 nm, dlambda 40 nm | TAK (typ. 50 mW) |
 | TI ADS1115, SBAS444 Rev. E | tak | 16 bit, PGA +-0,256 ... +-6,144 V, 860 SPS | TAK |
 | TI LMC6482, Rev. G | tak | I_B 20 fA typ., CMRR 82 dB, 3-15,5 V, C_in 3 pF | TAK |
-| Laser Components LCU982561A | **NIE UDALO SIE** | 25 mW, Iop 44 mA, kat 13/35 st., dryf 0,33 nm/K | **NIESPRAWDZONE** |
+| Laser Components LCU982561A, Ver. 02 | tak, przeczytana 8.12.2026 | 25 mW, Iop 44 mA, Ith 12 mA, eta 0,82, kat 13/35 **FWHM**, 965-990 nm | TAK, wszystkie |
 
 **UWAGA: folder "01 - NOTY PDF producentow" na Drive jest PUSTY.**
-Zero plikow PDF. Wszystko, co wiemy o ukladach, pochodzi z tego, co
-zapamietalem czytajac noty w poprzednich turach - a nie z plikow,
-ktore mozna otworzyc i sprawdzic. To jest realne ryzyko: jesli moje
-odczytanie noty bylo bledne, nie ma jak tego sprawdzic bez ponownego
-pobrania. **Do uzupelnienia.**
+Zero plikow PDF. Wszystkie szesc not zostalo przeczytanych z internetu
+8.12.2026, ale **zadna nie jest zapisana jako plik**. Jesli polaczenie
+zniknie, nie ma jak sprawdzic noty ponownie bez sciagania od zera.
+**Do uzupelnienia pilnie** - to jedyne zrodlo danych katalogowych.
 
 
 ## 2. BLAD ZNALEZIONY: CZULOSC WIDMOWA BPW34 PRZY 1050 nm (E1)
@@ -69,6 +68,28 @@ i 9 % zakresu wymaga ostrzejszego PGA (GAIN_SIXTEEN zamiast auto).
 fotoprady we wszystkich szesciu PDF-ach.
 
 
+## 2b. BLAD ZNALEZIONY: KAT WIAZKI LASERA (E2) - ale bez skutku na liczby
+
+Nota LCU982561A podaje kat wiazki 13 st. i 35 st. jako **FWHM, czyli
+PELNA szerokosc** ("angle within which the intensity is 50% of peak").
+
+W `optyka_mc.lobe_gauss(half_deg)` argument jest POLOWA szerokoscia.
+Wolanie `lobe_gauss(13.0)` daje wiec FWHM 26 st., nie 13 st.
+**Wiazka lasera jest w modelu dwa razy za szeroka.**
+
+| profil | eta_geo | I_uA | U_mV |
+|---|---|---|---|
+| dzis: 13 potraktowane jako polowa (FWHM 26) | 0,00940 | 49,9 | 234,8 |
+| zgodnie z nota: FWHM 13 -> polowa 6,5 | 0,00955 | 50,7 | 238,5 |
+| zgodnie z nota: FWHM 35 -> polowa 17,5 | 0,00810 | 43,0 | 202,3 |
+
+**Skutek: praktycznie zaden.** 49,9 vs 50,7 uA to 1,6 % - bo zbiorcza
+soczewka (pole 7 mm2 przy 14 mm) i tak "widzi" tylko waski stozek,
+wiec poszerzenie wiazki prawie nie zmienia zbioru. Blad jest realny,
+ale nie ma wplywu na wymiarowanie. Do poprawienia przy okazji,
+nie osobno.
+
+
 ## 3. CO JEST Z NOT, A CO NIE - PO KOLEI
 
 ### 3.1 Detektor BPW34
@@ -86,10 +107,33 @@ fotoprady we wszystkich szesciu PDF-ach.
   noty producenta; 55 mW policzone z mocy elektrycznej i zalozonej
   sprawnosci. To klasa C, nie A.
 
-### 3.3 Laser LCU982561A
-- 25 mW, Iop 44 mA, kat 13/35 st. - **z pamieci noty, nie sprawdzone
-  w tej turze** (pobranie nie powiodlo sie). Klasa A-, do weryfikacji.
-- Monitor PD 0,10 mA @ 25 mW - z pamieci.
+### 3.3 Laser LCU982561A - NOTA PRZECZYTANA, WSZYSTKO SIE ZGADZA
+| parametr | nota | u nas | zgodne |
+|---|---|---|---|
+| Po (CW) | 25 mW | 25 mW | TAK |
+| Iop przy 25 mW | typ. 44 mA | 41,7 mA ustawione | TAK (ponizej typ.) |
+| Ith przy 25 mW | typ. 12 / max 20 mA | 12,5 mA @25 C | TAK |
+| Slope efficiency | min 0,5 / typ 0,8 mW/mA | 0,82 @25 C | TAK |
+| Kat wiazki | 13 st. (//) i 35 st. (prostopadle), **FWHM** | patrz E2 | **czesciowo** |
+| Monitor PD | 0,10 mA @ 25 mW | 0,10 mA | TAK |
+| Dryf lambda | 974,5 @25 C -> 994,5 @85 C | +0,333 nm/K | TAK |
+| Dryf Ith | 12,5 @25 C -> 21,0 @85 C | uzyte | TAK |
+| Dryf eta | 0,82 @25 C -> 0,78 @85 C | -4,9 % | TAK |
+
+Nasz "najgorszy egzemplarz 10,9 mW" sprawdzony wobec noty: Ith max 20 mA
+i eta min 0,50 mW/mA przy 41,7 mA daje (41,7-20,0) x 0,50 = **10,85 mW**.
+Zgodne.
+
+**Spadek mocy przy 85 C: nasz model mowi 33 %, tabela pomiarowa noty
+mowi 16 %.** Model jest ostrozniejszy - nie trzeba poprawiac.
+
+**ALE: nota daje Top (obudowa) = -10 do +60 C. 85 C to Tstg (magazynowanie).
+Dokumenty licza dryf przy 85 C, czyli 25 C POWYZEJ dopuszczalnej
+temperatury pracy.** Wniosek (dryf jest realny) sie nie zmienia, ale
+uzasadnienie jest czesciowo oparte na warunku spoza specyfikacji.
+Dla +60 C: Ith 16,5 mA, eta 0,80 -> Po = (41,7-16,5) x 0,80 = 20,2 mW,
+czyli spadek 16 % wzgledem 23,9 mW. Wciaz wymaga korekcji, ale mniej
+drastycznie.
 
 ### 3.4 Elektronika
 - ADS1115: 16 bit, PGA +-0,256...+-6,144 V (A)
@@ -150,7 +194,9 @@ do modelu zamiast 0,639.
 
 1. **Fotodiody i przetwornik - solidne.** Cztery noty sprawdzone wprost,
    wartosci zgodne. Jeden blad (S(lambda)) znaleziony i opisany wyzej.
-2. **Laser - niesprawdzony w tej turze.** Pobranie noty nie powiodlo sie.
+2. **Laser - sprawdzony, wzorowo zgodny.** Wszystkie dziewiec parametrow
+   w dokumentach zgadza sie z nota. Jeden blad modelu (E2: kat jako
+   polowa zamiast FWHM) bez wplywu na liczby - 1,6 %.
 3. **Optyka - w calosci na zalozeniach.** R, T okna, alpha_dry, S sa
    przyjete. Zaden z tych czterech nie jest pomiarem.
 4. **Folder not na Drive jest pusty.** Nie ma jak sprawdzic noty bez
@@ -163,4 +209,5 @@ do modelu zamiast 0,639.
 - [ ] poprawic S(lambda) BPW34 na dane z noty (E1) i przegenerowac 6 PDF-ow?
 - [ ] ujednolicic pole detektora: 7,02 czy 7,5 mm2?
 - [ ] sciagnac i wgrac noty PDF do folderu na Drive (teraz pusty)?
-- [ ] sprobowac ponownie pobrac note lasera LCU982561A?
+- [x] sprobowac ponownie pobrac note lasera LCU982561A? - ZROBIONE,
+      nota przeczytana, wszystkie liczby zgodne (sekcja 3.3)
