@@ -325,3 +325,21 @@ Eksport potwierdza, że alert z 21:38 był zgodny z 30-minutowym progiem: po prz
 ## Ograniczenie replayu
 
 Wskazane `sym_replay.py` i `sym_final.py` wymagają `okna5d.json` z parametrami modelu; plik został wyłączony zgodnie z poleceniem, a modele fizyczne są zakazane do rankingu. Dlatego Q porównuje pomiar z nocami w P i nie przedstawia rankingu symulowanych nastaw. Surowy eksport pozostał w `/tmp` i nie został dodany do repozytorium.
+
+---
+# R. Nastawy PI względem przebiegów temperatury i powietrza
+
+**Tak — da się odczytać nastawy z tego eksportu pośrednio i zestawić je z wykresem.** Eksport nie zapisuje `piKp`, `piTi`, `wyprzedzenieServo` ani osobnego pola zadanej; są tylko wyjście `zd_u`, `zd_pred` i mierzone temperatury. Dlatego nastawy wyznaczyłem regresją z kolejnych próbek, a przebieg oceniam na podstawie temperatury zasilania `a[2]/10`, powietrza oraz ruchów serw. To identyfikacja z zachowania regulatora, nie odczyt bezpośredniego dziennika nastaw.
+
+| noc / oszacowane nastawy (Kp/Ti/wyprz) | Co pokazuje wykres T względem celu 55°C | Powietrze i reakcja regulatora | Ocena |
+|---|---|---|---|
+| 02/03 — 80/20/10 | T śr 56,23°C; std 1,91°C; pasmo 1,49°C; ±2°C przez 69,9%; zakres 52,8–63,0°C | u śr 15,3%, std 13,5%; 8,6 ruchu serw/h | Punkt odniesienia. Większa zmienność pasma niż w następnej nocy. |
+| 03/04 — 80/50/10 | T śr 56,10°C; std 1,83°C; pasmo 0,86°C; ±2°C przez 70,8%; zakres 52,8–61,8°C | u śr 25,1%, std 18,5%; 7,8 ruchu/h | Najmniejsze wolne wahania z tych trzech nocy na Kp≈80. Ti≈50 wyciszyło wolne pasmo względem 02/03; czas w ±2°C poprawił się tylko nieznacznie. |
+| 04/05 — 147/50/10 | T śr 55,42°C; std 1,93°C; pasmo 1,58°C; ±2°C przez 68,8%; zakres 51,5–60,5°C | u śr 40,8%, std 31,8%; 10,2 ruchu/h | Podwyższone Kp wiązało się z większym wachlowaniem powietrzem i ruchem serw. Nie poprawiło udziału w ±2°C; ta noc miała jednak inne warunki spalania, więc nie jest to czysty test przyczynowy. |
+| 05/06 — 76/29/0 | T śr 54,75°C; std 1,48°C; pasmo 1,16°C; ±2°C przez 86,0%; zakres 52,3–59,3°C | u śr 69,7%, std 13,5%; klapa k>0 przez 100%; 4,9 ruchu/h | Najlepszy pomiar nocny z tabeli P: najwyższy czas w ±2/±3°C oraz najmniej ruchów. Regresja potwierdza około 80/30/0. To zgodność wyniku z nastawą, ale nie dowód, że same nastawy spowodowały całą poprawę — siła palenia i obciążenie też się różniły. |
+| 06/07 — wyjście nasycone | T śr 43,66°C; cały czas ponad 5°C poniżej celu 55°C; 39,5–47,3°C | u=99,0% ze std 0; k≈180°, bez ruchów serw; płaszcz trocin 66→59°C w przedziale 22:00–06:00 | To nie wygląda na problem do skorygowania przez zmianę Ti/Kp: regulator żądał maksymalnego powietrza, ale temperatura dalej opadała. Zbiega się to z wyczerpywaniem paliwa. Nastawy w stanie nasycenia są nieidentyfikowalne z tych danych. |
+| 07/08 — 75/28/0, tylko 22:00–00:37; cel 52°C | T śr 53,66°C; std 1,16°C; ±2°C przez 67,3%; ±3°C przez 85,3%; zakres 51,3–55,8°C | u śr 15,1%, std 9,0%; 9,2 ruchu/h | Krótki odcinek po wcześniejszym spadku temperatury. Po dołku 45,3°C o 21:45 temperatura odbiła; około 22:00 osiągnęła 55,3°C. Nie porównywać z pełną nocą. |
+
+**Jak czytać wykres 07.12:** w godzinach 00–07 temperatura była daleko poniżej celu, a `zd_u` tkwiło przy 99% bez ruchu serw — regulator był nasycony i nie mógł już zwiększyć żądania. Później temperatura odbiła, wzrosła ponad cel około południa, a po południu regulator ograniczał powietrze. Wieczorem, przy celu około 52°C, od 21:07 znów wzrosło żądanie powietrza; w chwili ostrzeżenia 21:38 temperatura zasilania wynosiła 45,8°C, `zd_u=100%`, `zd_v=−4,9°C/h`, a płaszcz paleniska 67,3°C. O 21:52 `zd_u` spadło poniżej 90%, a o 21:55 trend stał się dodatni. Czyli w tym epizodzie sygnał PI i spadek temperatury zgadzały się z ostrzeżeniem o możliwym słabnięciu ognia; samo zwiększenie Kp/Ti nie jest uzasadnione.
+
+**Wniosek nastawowy:** wykresy wspierają dwa ograniczone wnioski: (1) 80/50/10 miało spokojniejsze wolne pasmo niż 80/20/10; (2) potwierdzona regresją nastawa około 80/30/0 dała najlepsze wyniki nocy 05/06. Noc 06/07 pokazuje natomiast, że przy braku mocy ognia nawet 99% powietrza nie utrzyma temperatury — to nie jest argument za podkręcaniem PI. **Rekomendacja pozostaje: nie zmieniać obecnie PI; zachować alert wygasania i oceniać kolejną pełną noc na porównywalnym paliwie oraz obciążeniu.**
