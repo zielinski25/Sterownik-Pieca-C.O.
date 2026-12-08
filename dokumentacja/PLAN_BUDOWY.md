@@ -124,7 +124,7 @@ Reszta elektroniki bez zmian.
 | Obszar | Stan | Pewność |
 |---|---|---|
 | Model optyczny | **przebudowany (wer. 6)** | **wysoka** — 3 niezależne metody zgodne, pierścień R 10 mm |
-| Budżet elektryczny (fotoprądy, Rf, Cf) | gotowy | wysoka — jeden Rf 4,7 kΩ, jeden zakres PGA |
+| Budżet elektryczny + schemat TIA (fotoprądy, Rf, Cf, połączenia) | gotowy — schemat w `dokumentacja/SCHEMAT_TIA_C_O.md` | wysoka — jeden Rf 4,7 kΩ, jeden zakres PGA; schemat pozwala zamówić płytkę; GBW LMC6482 do weryfikacji na stoisku (rozdz. 13 schematu) |
 | Dobór części (BOM) | **wymaga korekty koszyka** | 1 × 36 Ω zamiast „4 × 10 Ω" |
 | Projekt obudowy + kubka | gotowy (14 s. PDF) | średnia — **geometria optyki zmieniona, płytka do przeprojektowania** |
 | Interlock lasera | **zaprojektowany sprzętowo** (rozdz. 4c) | wysoka — do zbudowania i przetestowania |
@@ -136,9 +136,7 @@ Reszta elektroniki bez zmian.
 
 Audyt zewnętrzny słusznie to wytknął — poniższe jest nadal otwarte:
 
-- **Schemat ideowy.** Dokumentacja opisuje bloki, ale nie ma rysunku
-  połączeń (piny BPW34, Rf, Cf, ADC, zasilanie, stany przełączania).
-  Bez tego płytki nie można zamówić.
+- ~~**Schemat ideowy.**~~ **ZROBIONE w tej turze** — `dokumentacja/SCHEMAT_TIA_C_O.md`: rysunek połączeń TIA (piny BPW34, Rf 4,7 kΩ, Cf 220 pF, ADC ADS1115 0x48, zasilanie 5 V/3,3 V, stany przełączania GPIO) + interlock lasera sprzętowy (klasa 3B, przekaźnik K1 w obwodzie cewki, RESET bez auto-wznowienia). Schemat pozwala zamówić płytkę; pozostała tylko weryfikacja GBW LMC6482 i kompensacja offsetu na stoisku (rozdz. 13 schematu).
 - ~~**Widma źródeł.**~~ **ZROBIONE w turze 55** (`dokumentacja/widma_zrodel.py`):
   całka po widmie źródeł (FWHM 40/30/3/60 nm z not) zamiast linii widmowych.
   Różnica względem rachunku monochromatycznego: 0,1–5 % — rzędu wielkości nie
