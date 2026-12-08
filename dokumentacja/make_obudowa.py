@@ -293,8 +293,8 @@ table([
      "4 mm nad oknem + 10 mm szyby"],
     ["Kat padania w srodku", "45 st.", "35,5 st.", "atan(10/14)"],
     ["Srednica okna", "50 mm", "40 mm", "wieksze i tak bylo omijane"],
-    ["Sprawnosc zbioru Ch1", "0,030 %", "0,174 %", "5,8x wiecej sygnalu"],
-    ["Fotoprad Ch1", "9,0 uA", "50,9 uA", "MC, optyka_mc.py, rho=1,35"],
+    ["Sprawnosc zbioru Ch1", "0,032 %", "0,238 %", "5,8x wiecej sygnalu"],
+    ["Fotoprad Ch1", "9,0 uA", "69,7 uA", "MC, optyka_mc.py, pole 7,5 mm2"],
     ["SNR Ch4 (najgorszy)", "11", "65", "nadal 1,5 rzedu zapasu"],
 ], [46, 40, 40, 60], size=8.0)
 p("Kat 35,5 st. nadal spelnia warunek, dla ktorego w ogole wybrano 45 st.: "

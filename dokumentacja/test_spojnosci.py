@@ -111,10 +111,14 @@ print("=" * 78)
 # Wartosci, ktore sa wpisane na sztywno w generatorach PDF-ow.
 # Jesli ktoras sie zmieni, ten test to wylapie.
 OCZEKIWANE = {
-    # wer. 8a: pole detektora 7,02 -> 7,50 mm2 (nota Vishay 81521: 7,5 mm2),
-    # dlatego +6,8 % wobec wartosci z PDF-ow wer. 8.
-    "Ch1": (54.3, 255.4), "Ch2": (45.0, 211.4),
-    "Ch3": (53.3, 250.7), "Ch4": (27.2, 127.7),
+    # wer. 8b: dwie poprawki naraz, obie z not producentow (8.12.2026):
+    #   (1) pole detektora 7,02 -> 7,50 mm2 (nota Vishay: 7,5 mm2)  -> +6,8 %
+    #   (2) BLAD E4: odbicie ziarna liczone DWA RAZY (R kanalu i RHO = 0,78
+    #       ukryte w sprawnosci) -> fotoprady byly zanizone o 22 %
+    # Razem +24 % wobec PDF-ow wer. 8. Sprawnosc zbioru = eta_geo * T
+    # (geometria * okno); odbicie siada w I = P*R*eta*S, dokladnie raz.
+    "Ch1": (69.7, 327.4), "Ch2": (57.7, 271.0),
+    "Ch3": (81.9, 385.0), "Ch4": (34.8, 163.7),
 }
 for d in S.licz():
     i_oc, u_oc = OCZEKIWANE[d["nazwa"]]

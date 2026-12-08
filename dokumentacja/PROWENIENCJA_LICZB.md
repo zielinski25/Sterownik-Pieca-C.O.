@@ -126,6 +126,53 @@ Dokument 00 rozdz. 9 poprawnie rozdziela "krazek 4 mm jako zero" od
 Ale karta producenta Thunder Optics **nie podaje zadnej liczby odbicia**
 ("high diffuse reflectance"), wiec 97-99 % jest z literatury, nie z noty.
 
+
+## 2e. BLAD E4 (NAJWAZNIEJSZY) - ODBICIE ZIARNA LICZONE DWA RAZY
+
+Znalezione 8.12.2026 przy kontroli krzyzowej not z kodem, **po** tym jak
+sam wprowadzilem bledna poprawke i ja cofnalem. Warto przeczytac oba kroki.
+
+**Co bylo zle.** Fotoprad liczyl sie tak:
+
+    I = P * R * eta * S      gdzie eta = eta_geo * RHO * T
+
+`R` to odbicie ziarna dla danego kanalu (0,8520 / 0,7356 / 0,6389 / 0,7887),
+a `M.RHO` to **0,78** - czyli w kodzie bylo odbicie 0,78 dla wszystkich
+kanalow naraz. To odbicie wchodzilo wiec **dwa razy**: raz jako `R`,
+raz jako `RHO` schowane w sprawnosci.
+
+**Skutek:** fotoprady byly zanizone o dzielnik 0,78, czyli o **22 %**.
+A „sprawnosc zbioru" w dokumentach (0,186 / 0,247 / 0,720 / 0,228 %)
+byla iloczynem dwoch roznych odbic - liczba bez sensu fizycznego.
+
+**Jak sprawdzilem, ze `calka()` jest czysta geometrycznie.** Docstring:
+„Zwraca dict: eta (**bez rho i T**)". Wzór: `dE.sum()*dA / pemit` -
+zadnego rho, zadnej transmisji. Czyli `M.T_WIN` jest jedyna rzecza,
+jaka wolno dopisac.
+
+**Poprawka:**
+
+    eta = r["eta"] * M.T_WIN          (bylo: * M.RHO * M.T_WIN)
+    I   = P * R * eta * S             (bez zmian - R siada dokladnie raz)
+
+**Skutek liczbowy - fotoprady +24 %** (22 % z E4 x 1,068 z pola 7,5 mm2):
+
+| kanal | wer. 8 | po E4 | U_mV | %FS | zapas |
+|---|---|---|---|---|---|
+| Ch1 | 50,9 | **69,7 uA** | 327 | 64 % | 1,56x |
+| Ch2 | 42,1 | **57,7 uA** | 271 | 53 % | 1,89x |
+| Ch3 | 49,9 | **81,9 uA** | 385 | 75 % | **1,33x** |
+| Ch4 | 25,4 | **34,8 uA** | 164 | 32 % | 3,13x |
+
+**UWAGA - nowe ryzyko, ktorego wczesniej nie bylo:** Ch3 ma **75 % zakresu**,
+zapas 1,33x. Rozrzut mocy lasera miedzy egzemplarzami (nota: 10-25 mW)
+plus rozrzut czulosci BPW34 (nota: 40-50 uA, czyli +-11 %) moze to
+przekroczyc. **Do decyzji: zapas Rf dla Ch3 albo praca na 20 mW.**
+Nie zmieniam tego sam - to zmiana sprzetowa.
+
+**Sprawnosc zbioru po poprawce** (eta_geo * T, bez odbicia):
+0,238 / 0,317 / 1,106 / 0,292 %.
+
 ## 3. CO JEST Z NOT, A CO NIE - PO KOLEI
 
 ### 3.1 Detektor BPW34

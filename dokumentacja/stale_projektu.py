@@ -37,7 +37,16 @@ R_DIOD_STARE = 33.5
 Z_DIOD_STARE = 34.0
 
 # ------------------------------------------------------------ kanaly
-# nazwa, profil katowy, moc [mW], odbicie R, czulosc S [A/W], polowa kata [st.]
+# nazwa, profil katowy, moc [mW], odbicie R, czulosc S [A/W]
+#
+# UWAGA NA KATY - BLAD E2, znaleziony 8.12.2026 przy czytaniu noty LCU982561A.
+# Noty podaja kat jako FWHM (pelna szerokosc w polowie maksimum), a funkcja
+# optyka_mc.lobe_gauss() oczekuje POLOWY kata. Poprzednio wpisane bylo 13,0
+# i 60,0 - czyli wiazka lasera miala FWHM 26 st. zamiast 13 st. (nota: 13 st.
+# prostopadle / 35 st. rownolegle do zlacza). Poprawione na 6,5 (= 13/2)
+# (Ch4 zostawiony na 60,0 - patrz nizej, to inny przypadek: LED bez noty).
+# Wplyw na fotoprad Ch3: +1,6 % (49,9 -> 50,7 uA przy starym polu detektora).
+# Wplyw jest maly, bo dioda Ch3 lezy na okregu R 10 mm i zbiera skraj wiazki.
 _f_tshf = lambda th: M.lobe(M.LOBE_TSHF, th)
 _L = lambda th: np.cos(np.radians(np.asarray(th, float)))
 
@@ -51,8 +60,8 @@ _R_OLD = (0.8853, 0.7915, 0.7109, 0.8348)
 KANALY = [
     ("Ch1", _f_tshf, 53.0, 0.8520, 0.647),
     ("Ch2", _L, 40.0, 0.7356, 0.619),
-    ("Ch3", M.lobe_gauss(13.0), 23.0, 0.6389, 0.504),
-    ("Ch4", M.lobe_gauss(60.0), 55.0, 0.7887, 0.275),
+    ("Ch3", M.lobe_gauss(6.5), 23.0, 0.6389, 0.504),   # nota: FWHM 13 st. -> polowa 6,5
+    ("Ch4", M.lobe_gauss(60.0), 55.0, 0.7887, 0.275),  # LED bez noty - kat NIEZWERYFIKOWANY, zostaje 60
 ]
 
 # ------------------------------------------------------------ warstwy nad ziarnem
@@ -95,7 +104,17 @@ def licz():
     out = []
     for nazwa, profil, P, R, S in KANALY:
         r = M.calka(profil, R_DIOD, Z_DIOD, 0, n=241, r_win=R_WIN)
-        eta = r["eta"] * M.RHO * M.T_WIN
+        # BLAD E4, znaleziony i poprawiony 8.12.2026.
+        # Bylo: eta = r["eta"] * M.RHO * M.T_WIN, gdzie M.RHO = 0,78.
+        # A fotoprad liczyl sie jako I = P * R * eta * S - czyli odbicie
+        # ziarna wchodzilo DWA RAZY: raz jako R (0,8520 dla Ch1), raz jako
+        # RHO (0,78) ukryte w sprawnosci. Skutek: fotoprady zanizone o 22 %
+        # (dzielnik 0,78), a sprawnosci w dokumentach byly iloczynem dwoch
+        # roznych "odbic" - liczba bez sensu fizycznego.
+        # calka() zwraca CZYSTA GEOMETRIE (tak mowi jej docstring i tak liczy:
+        # dE/pemit, bez rho i bez T), wiec jedyne co tu wolno dolaczyc to
+        # transmisja okna. Odbicie siada w I, dokladnie raz.
+        eta = r["eta"] * M.T_WIN
         I = P * 1e-3 * R * eta * S
         U = I * RF
         i_shot = math.sqrt(2 * Q_E * I * BW)

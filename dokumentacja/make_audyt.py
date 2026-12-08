@@ -228,7 +228,7 @@ tab(["R [Ohm]", "I [mA]", "Po wyliczone [mW]", "P_R [mW]", "Ocena"],
     [["33", "37,9", "21,2", "47", "ponizej optimum"],
      ["30 (2 x 15R)", "41,7", "24,3", "52", "OK - 3% pod limitem"],
      ["27", "46,3", "28,1", "58", "PRZECIAZENIE + MOQ 1000"],
-     ["18", "69,4", "47,1", "87", "PRZECIAZENIE"],
+     ["18", "69,4", "47,1", "110", "PRZECIAZENIE"],
      ["15", "83,3", "58,5", "104", "PRZECIAZENIE (stara wartosc)"]],
     [28, 22, 40, 24, 60], highlight=[1])
 
@@ -385,10 +385,10 @@ box("PRZELICZONE OD ZERA W TURZE 55 - dwie niezalezne poprawki.\n\n"
     "sa 6-9x mniejsze niz w wer. 5. To nie jest kosmetyka - stary czujnik "
     "zmierzylby praktycznie tylko kanal laserowy.", "bad")
 tab(["Kanal", "Sprawnosc zbioru", "Moc", "Fotoprad", "U @ 4,7k", "SNR"],
-    [["Ch1 890 nm", "0,174 %", "53,0 mW", "50,9 uA", "239 mV", "161"],
-     ["Ch2 940 nm", "0,231 %", "40,0 mW", "42,1 uA", "198 mV", "134"],
-     ["Ch3 978 nm", "0,674 %", "23,0 mW", "49,9 uA", "235 mV", "158"],
-     ["Ch4 1050 nm", "0,213 %", "55,0 mW", "25,4 uA", "120 mV", "81"]],
+    [["Ch1 890 nm", "0,238 %", "53,0 mW", "69,7 uA", "327 mV", "221"],
+     ["Ch2 940 nm", "0,317 %", "40,0 mW", "57,7 uA", "271 mV", "183"],
+     ["Ch3 978 nm", "1,106 %", "23,0 mW", "81,9 uA", "385 mV", "260"],
+     ["Ch4 1050 nm", "0,292 %", "55,0 mW", "34,8 uA", "164 mV", "110"]],
     [26, 34, 26, 28, 28, 22], highlight=[1, 2, 3, 4])
 p("Sprawnosc zbioru to iloczyn rho = 0,78 (odbicie ziarna z Kubelki-Munka), "
   "T = 0,92 (okno) i udzialu geometrii, ktory liczy Monte Carlo "
@@ -411,8 +411,8 @@ box("TA SEKCJA JEST HISTORYCZNA - NIE UZYWAC TYCH LICZB. Wartosc 0,553 % "
     "poprawna dla tej geometrii. Ale ta geometria NIE ISTNIEJE w projekcie: "
     "zaden kanal nie ma plamki fi 30 mm, a od wer. 6 diody nie sa na osi, "
     "tylko na pierscieniu R = 10 mm. AKTUALNE liczby (sprawnosci per kanal "
-    "0,174 / 0,231 / 0,674 / 0,213 % i fotoprady 50,9 / 42,1 / 49,9 / "
-    "25,4 uA) sa w rozdz. 4.1."
+    "0,238 / 0,317 / 1,106 / 0,292 % i fotoprady 69,7 / 57,7 / 81,9 / "
+    "34,8 uA) sa w rozdz. 4.1."
     "Sekcja zostaje, bo dokumentuje DWIE wlasne pomylki i sposob ich "
     "znalezienia - to jest czesc wartosci tego dokumentu.", "bad")
 p("Historia kontroli analitycznej. Wczesniejsza wersja tego zdania miala wzor "
@@ -439,10 +439,10 @@ p("JEDEN rezystor 4,7 kOhm na wszystkie cztery kanaly, JEDEN tor TIA. Rozne "
   "wszystkie kanaly mieszcza sie na JEDNYM zakresie +-0,512 V - firmware nie "
   "musi wiec nawet przelaczac zakresu miedzy kanalami.", 8.4)
 tab(["Kanal", "Kat", "Fotoprad", "Rf", "Napiecie", "Zakres PGA", "SNR"],
-    [["Ch1 890 nm", "+-27 st.", "50,9 uA", "4,7 kOhm", "239 mV", "+-0,512 V (47 %)", "161"],
-     ["Ch2 940 nm", "+-25 st.", "42,1 uA", "4,7 kOhm", "198 mV", "+-0,512 V (39 %)", "134"],
-     ["Ch3 978 nm", "13/35 st.", "49,9 uA", "4,7 kOhm", "235 mV", "+-0,512 V (46 %)", "158"],
-     ["Ch4 1050 nm", "+-60 st.", "25,4 uA", "4,7 kOhm", "120 mV", "+-0,512 V (23 %)", "81"]],
+    [["Ch1 890 nm", "+-27 st.", "69,7 uA", "4,7 kOhm", "327 mV", "+-0,512 V (64 %)", "221"],
+     ["Ch2 940 nm", "+-25 st.", "57,7 uA", "4,7 kOhm", "271 mV", "+-0,512 V (53 %)", "183"],
+     ["Ch3 978 nm", "13/35 st.", "81,9 uA", "4,7 kOhm", "385 mV", "+-0,512 V (75 %)", "260"],
+     ["Ch4 1050 nm", "+-60 st.", "34,8 uA", "4,7 kOhm", "164 mV", "+-0,512 V (32 %)", "110"]],
     [24, 20, 24, 22, 24, 34, 18])
 p("Dlaczego NIE osobny Rf na kanal (decyzja z wer. 4, utrzymana): przy jednym "
   "Rf jest jeden zestaw bledow (offset, dryf, szum), jedna kalibracja, cztery "
