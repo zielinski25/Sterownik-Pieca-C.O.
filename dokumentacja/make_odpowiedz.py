@@ -30,7 +30,7 @@ class PDF(FPDF):
         self.set_y(-14)
         self.set_font("DejaVu", "", 7.4)
         self.set_text_color(*GREY)
-        self.cell(0, 5, "Odpowiedz na audyt zewnetrzny v3  |  wer. 1 (7.12.2026)", 0, 0, "L")
+        self.cell(0, 5, "Odpowiedz na audyt zewnetrzny v3  |  wer. 2, tura 57 (7.12.2026)", 0, 0, "L")
         self.cell(0, 5, "str. %d" % self.page_no(), 0, 0, "R", new_x=XPos.RIGHT, new_y=YPos.TOP)
 
 

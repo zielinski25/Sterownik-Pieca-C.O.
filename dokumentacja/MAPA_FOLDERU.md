@@ -89,7 +89,7 @@ jedyne miejsce, gdzie jest firmware. Szczegoly w `CZYTAJ_TO.txt` w srodku.
    PDF, wgraj na Drive I na Dropboxa (lustro 1:1), usun stara kopie.
 5. Nie dodawac `dokumentacja/` do gita - decyzja z tury 47.
 
-## Stan na 7.12.2026, godz. 17:16
+## Stan na 7.12.2026 (wer. 8), godz. 17:16
 
 - korzen repo: `git status` czysty (0 plikow niesledzonych)
 - `dokumentacja/`: 27 plikow w poziomie glownym + 2 podfoldery

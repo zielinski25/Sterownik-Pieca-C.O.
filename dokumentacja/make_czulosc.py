@@ -79,7 +79,7 @@ class Doc(FPDF):
             return
         self.set_font(FONT, "", 7.5)
         self.set_text_color(*GRY)
-        self.cell(0, 5, "Czujnik NIR - bilans dokladnosci  |  wer. 4  |  2026-12-07",
+        self.cell(0, 5, "Czujnik NIR - bilans dokladnosci  |  wer. 8  |  2026-12-07",
                   align="R", new_x="LMARGIN", new_y="NEXT")
         self.set_draw_color(*ACC)
         self.set_line_width(0.3)
@@ -88,9 +88,10 @@ class Doc(FPDF):
 
     def footer(self):
         self.set_y(-13)
-        self.set_font(FONT, "", 7.5)
+        self.set_font(FONT, "", 7.2)
         self.set_text_color(*GRY)
-        self.cell(0, 5, "%d" % self.page_no(), align="C")
+        self.cell(0, 5, "Bilans dokladnosci i czulosci  |  wer. 8, tura 57 (7.12.2026)", 0, 0, "L")
+        self.cell(0, 5, "str. %d" % self.page_no(), 0, 0, "R")
 
 
 pdf = Doc(orientation="P", unit="mm", format="A4")

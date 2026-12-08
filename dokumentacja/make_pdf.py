@@ -18,13 +18,19 @@ class PDF(FPDF):
             return
         self.set_font("DejaVu", "", 7.5)
         self.set_text_color(*GREY)
-        self.cell(0, 6, "Czujnik wilgotnosci ziarna - karta katalogowa elementow (NIR 890-1050 nm)  |  wer. 4", 0, 0, "L")
+        self.cell(0, 6, "Czujnik wilgotnosci ziarna - karta katalogowa elementow (NIR 890-1050 nm)  |  wer. 8", 0, 0, "L")
         self.cell(0, 6, "str. %d" % self.page_no(), 0, 1, "R")
         self.set_draw_color(*LIGHT)
         self.line(10, 15, 200, 15)
 
     def footer(self):
-        pass
+        # Numer wersji jest TYLKO tutaj - zeby nie bylo dwoch sprzecznych.
+        self.set_y(-13)
+        self.set_font("DejaVu", "", 7.2)
+        self.set_text_color(115, 122, 133)
+        self.cell(0, 5, "%d" % self.page_no(), 0, 0, "R",
+                  new_x=XPos.RIGHT, new_y=YPos.TOP)
+
 
 
 pdf = PDF(format="A4")
@@ -521,7 +527,7 @@ p("Kondensator na wyjsciu LM317: 1 uF tantalowy lub 25 uF elektrolit (zalecenie 
 
 # ------------------------------------------------------------------ 12. budzet optyczny
 pdf.add_page()
-h1("12. Budzet optyczny - policzony od podstaw (wer. 5)")
+h1("12. Budzet optyczny - policzony od podstaw")
 p("Ten rozdzial byl poprawiany CZTERY razy i kazdym razem zawieral blad. Wersja 1: "
   "fotoprad 1-4 nA i Rf 10-100 MOhm (blad o 5-6 rzedow wielkosci). Wersja 2: sprawnosc "
   "zbioru 5% (zawyzenie 10x, sprawdzone ray tracingiem - rozdz. 10). Wersja 3: poprawne "

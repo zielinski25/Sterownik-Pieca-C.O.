@@ -25,7 +25,7 @@ class PDF(FPDF):
         self.set_y(-14)
         self.set_font("DejaVu", "", 7.4)
         self.set_text_color(*GREY)
-        self.cell(0, 5, "Raport z badania modelu  |  tura 56, 7.12.2026", 0, 0, "L")
+        self.cell(0, 5, "Raport z badania modelu  |  wer. 1, tura 57 (7.12.2026)", 0, 0, "L")
         self.cell(0, 5, "str. %d" % self.page_no(), 0, 0, "R",
                   new_x=XPos.RIGHT, new_y=YPos.TOP)
 

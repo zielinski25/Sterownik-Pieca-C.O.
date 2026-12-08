@@ -20,7 +20,7 @@ class PDF(FPDF):
         self.set_font("DejaVu", "", 7.4)
         self.set_text_color(*GREY)
         self.set_y(9)
-        self.cell(0, 5, "Projekt obudowy i kubka pomiarowego - czujnik NIR 4-kanalowy  |  wer. 3", 0, 0, "L")
+        self.cell(0, 5, "Projekt obudowy i kubka pomiarowego - czujnik NIR 4-kanalowy  |  wer. 8", 0, 0, "L")
         self.cell(0, 5, "str. %d" % self.page_no(), 0, 0, "R", new_x=XPos.RIGHT, new_y=YPos.TOP)
         self.set_draw_color(*LIGHT)
         self.line(12, 14.5, 198, 14.5)

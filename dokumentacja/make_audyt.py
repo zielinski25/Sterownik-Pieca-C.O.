@@ -25,7 +25,7 @@ class Doc(FPDF):
             return
         self.set_font("D", "", 7)
         self.set_text_color(130, 130, 130)
-        self.cell(0, 5, "Audyt i symulacja - czujnik wilgotnosci zboza NIR  |  wer. 4, 2026-12-07",
+        self.cell(0, 5, "Audyt i symulacja - czujnik wilgotnosci zboza NIR  |  wer. 8, 2026-12-07",
                   align="R", new_x=XPos.LMARGIN, new_y=YPos.NEXT)
         self.set_text_color(0, 0, 0)
         self.ln(1)
@@ -34,10 +34,11 @@ class Doc(FPDF):
         self.ln(3)
 
     def footer(self):
+        # numer strony tylko tutaj; wersja jest w naglowku
         self.set_y(-14)
-        self.set_font("D", "", 7)
         self.set_text_color(130, 130, 130)
-        self.cell(0, 5, "%d / {nb}" % self.page_no(), align="C")
+        self.set_font("D", "", 7)
+        self.cell(0, 5, "%d" % self.page_no(), align="C")
         self.set_text_color(0, 0, 0)
 
 
