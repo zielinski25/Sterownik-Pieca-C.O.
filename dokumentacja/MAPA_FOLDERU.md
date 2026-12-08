@@ -6,11 +6,13 @@ plik ma tu swoje miejsce.
 
 ## Poziom glowny - TYLKO rzeczy potrzebne do pracy
 
-**Wynik (3 PDF-y, nie edytuje sie ich recznie):**
+**Wynik (4 PDF-y, nie edytuje sie ich recznie):**
 ```
-00_KARTA_KATALOGOWA_elementy_czujnika_NIR.pdf      16 s.   79 979 B
-01_PROJEKT_OBUDOWY_i_KUBKA_POMIAROWEGO.pdf         12 s.  384 260 B
-02_AUDYT_i_SYMULACJA_czujnika_NIR.pdf              17 s.  305 743 B
+00_KARTA_KATALOGOWA_elementy_czujnika_NIR.pdf      16 s.   karta + BOM
+01_PROJEKT_OBUDOWY_i_KUBKA_POMIAROWEGO.pdf         14 s.   obudowa, geometria R 10 mm
+02_AUDYT_i_SYMULACJA_czujnika_NIR.pdf              17 s.   audyt + symulacja
+03_BILANS_DOKLADNOSCI.pdf                          12 s.   budzet bledu
+04_ODPOWIEDZ_NA_AUDYT.pdf                           9 s.   22 punkty, werdykt po werdykcie
 ```
 
 **Zrodla do PDF-ow - 7 generatorow (ASCII, fpdf2):**
@@ -19,10 +21,22 @@ make_pdf.py          -> 00     (uruchamiac Z KATALOGU GLOWNEGO repo!)
 make_obudowa.py      -> 01
 make_audyt.py        -> 02     (na koncu exec'uje rozdz11.py)
 rozdz11.py           -> rozdzial 11 audytu (11.1 ... 11.8)
+make_czulosc.py      -> 03
+make_odpowiedz.py    -> 04     (odpowiedz na audyt zewnetrzny v3)
 make_rysunki.py      -> 4 rysunki PNG
 symulacja_czujnik.py -> budzet optyczny, fotoprady, 2 wykresy
-mc_optyka.py         -> Monte Carlo, 400 000 promieni, wykres
+mc_optyka.py         -> Monte Carlo osiowy, 400 000 promieni (kontrola)
+optyka_mc.py         -> PRAWDZIWA geometria obudowy: MC fotonowy +
+                        calka po siatce + analityka, przeglad wariantow
+stale_projektu.py    -> JEDNO ZRODLO PRAWDY: liczby optyczne wer. 6
+widma_zrodel.py      -> calka po widmie zrodel (FWHM z not producentow)
 ```
+
+**Wazne (tura 55):** liczby optyczne NIE sa wpisywane recznie do generatorow.
+Biora sie ze `stale_projektu.py`, ktory wola `optyka_mc.py`. Jesli zmieniasz
+geometrie - zmien `R_DIOD`, `Z_DIOD`, `R_WIN` w `stale_projektu.py`
+i przegeneruj WSZYSTKIE cztery dokumenty, inaczej liczby sie rozjada
+(dokladnie tak stalo sie cztery razy przed tura 55).
 
 **Wyniki symulacji (generowane, ale warto miec pod reka):**
 ```
@@ -36,7 +50,7 @@ _rys3_przod.png            _rys4_optyka.png
 ```
 LINKI_do_not_PDF.txt       149 linii, 47 pozycji zrodlowych
 CZYTAJ_MNIE_dropbox.txt    kopia pliku CZYTAJ_MNIE.txt z Dropboxa
-PLAN_BUDOWY.md             etapy 1-5, koszty, ryzyka (tura 49)
+PLAN_BUDOWY.md             etapy 1-5, koszty, ryzyka (tura 55)
 ```
 
 **Nowe w turze 49:**
