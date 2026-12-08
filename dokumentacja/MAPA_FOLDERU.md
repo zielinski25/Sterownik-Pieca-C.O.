@@ -10,9 +10,9 @@ miejsce.
 
 **Wynik (6 PDF-ow, 80 stron, nie edytuje sie ich recznie):**
 ```
-00_KARTA_KATALOGOWA_elementy_czujnika_NIR.pdf      17 s.   85 901 B   karta + BOM
-01_PROJEKT_OBUDOWY_i_KUBKA_POMIAROWEGO.pdf         14 s.  503 528 B   obudowa, rys. 1-4
-02_AUDYT_i_SYMULACJA_czujnika_NIR.pdf              17 s.  307 532 B   audyt + symulacja
+00_KARTA_KATALOGOWA_elementy_czujnika_NIR.pdf      17 s.   85 897 B   karta + BOM
+01_PROJEKT_OBUDOWY_i_KUBKA_POMIAROWEGO.pdf         14 s.  503 641 B   obudowa, rys. 1-4
+02_AUDYT_i_SYMULACJA_czujnika_NIR.pdf              17 s.  307 947 B   audyt + symulacja
 03_BILANS_DOKLADNOSCI.pdf                          14 s.   81 783 B   budzet bledu
 04_ODPOWIEDZ_NA_AUDYT.pdf                          11 s.   71 879 B   22 punkty + autokorekta
 05_RAPORT_BADANIA_MODELU.pdf                        7 s.   55 452 B   degeneracja kanalow
@@ -106,6 +106,8 @@ jedyne miejsce, gdzie jest firmware. Szczegoly w `CZYTAJ_TO.txt` w srodku.
 ## Stan na 8.12.2026 (wer. 8)
 
 - 6 PDF-ow, 80 stron razem, wszystkie przegenerowane w wer. 8
+- tabele odbicia R(m.c.), czulosci i grubosci warstwy przeliczone na
+  rho = 1,35 g/cm3 (bylo 0,78) - R(975,16%) 0,711 -> 0,639
 - 4 rysunki PNG przepisane i sprawdzone wizualnie (rys1, rys2, rys4)
 - Drive: 6 PDF-ow + PLAN_BUDOWY + MAPA_FOLDERU + symulacja + 14 skryptow
   + 3 wykresy + 3 rysunki w podfolderze - wszystko w wer. 8
