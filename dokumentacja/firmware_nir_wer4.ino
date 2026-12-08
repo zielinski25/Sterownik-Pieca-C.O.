@@ -11,11 +11,15 @@
 // CO SIE ZMIENILO W WER. 6 (tura 55-56) - NAJWAZNIEJSZE:
 //   - I_TYP_uA = {82.11, 63.82, 87.54, 13.74} - PO POPRAWKACH E4 i E1.
 //     Zrodlo: stale_projektu.licz() (resp() z noty BPW34 Fig. 7).
-//     UWAGA: Ch4 ma teraz tylko 13,7 uA, czyli 13 % zakresu i SNR 44.
+//     UWAGA: Ch4 ma teraz tylko 13,7 uA, czyli 13 % zakresu i SNR 24.
+//     (Bylo "SNR 44" - poprawione 8.12.2026: 44 liczylo sie z zawyzona
+//      czuloscia widmowa Ch3 mnozona przez wszystkie kanaly.)
 //     To wystarcza, ale bez zapasu - przy slabszej diodzie Ch4 zejdzie
 //     pod 10 % i wtedy potrzebny bedzie GAIN_SIXTEEN.
 //   - Jedna wartosc Rf = 4,7 kOhm dla wszystkich czterech kanalow.
-//   - PGA +-0,512 V (nie +-1,024 V): najwyzszy kanal to 47 % zakresu.
+//   - PGA +-0,512 V (nie +-1,024 V): najwyzszy kanal to 80 % zakresu
+//     (411 mV z 512 mV). Wczesniej stalo tu "47 %" - to byla wartosc
+//     sprzed poprawki E4, jeszcze z fotopradami zanizonymi o dzielnik 0,78.
 //
 // CO SIE ZMIENILO W WER. 4 (nadal aktualne):
 //   0a. Rf JEST JEDEN: 4,7 kOhm, wspolny dla wszystkich kanalow.
@@ -140,7 +144,15 @@ const float I_TYP_uA[4] = { 82.11f, 63.82f, 87.54f, 13.74f };
 float refPTFE_mV[4] = { NAN, NAN, NAN, NAN };
 
 // Przykladowe puste wspolczynniki (WPISZ WLASNE po kalibracji!)
-// Wilgotnosc [%] = c0 + c1*A0 + c2*A1 + c3*A2 + c4*A3 + c5*(T - 20)
+// WZOR JEST JEDEN - ten, ktory faktycznie liczy kod w petli (komenda 'm'):
+//   Wilgotnosc[%] = c0 + c1*A0 + c2*A1 + c3*dA_H2O + c4*(T - 20) + c5
+// gdzie dA_H2O to cecha wodna liczona z A0, A2, A3 (patrz kod 'm').
+//
+// POPRAWIONE 8.12.2026: poprzedni komentarz mowil
+//   "c0 + c1*A0 + c2*A1 + c3*A2 + c4*A3 + c5*(T - 20)"
+// czyli 7 skladnikow i indeksy przesuniete o jeden wzgledem tablicy [6].
+// Ktos wpisujacy wspolczynniki z tego komentarza trafilby o jedno pole
+// obok - a blad wyszedlby dopiero na kalibracji, po dniach pracy.
 float calPszenica[6] = { 0, 0, 0, 0, 0, 0 };
 
 bool isLidClosed() {

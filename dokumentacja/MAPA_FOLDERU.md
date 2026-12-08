@@ -59,7 +59,7 @@ kodem 1 przy rozjezdzie. Grubosc PTFE nie moze juz dryfowac niezauwazenie.
 
 **Kontrola spojnosci (uruchamiac PO kazdej zmianie liczb):**
 ```
-test_spojnosci.py    -> 44 kontrole, kod wyjscia 0 = OK
+test_spojnosci.py    -> 45 kontroli, kod wyjscia 0 = OK
                         python3 dokumentacja/test_spojnosci.py
 _weryfikator.py      -> czyta GOTOWE PDF-y i porownuje kazda liczbe
                         w tabelach z modelem (88 komorek w 6 PDF-ach)

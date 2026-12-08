@@ -12,7 +12,7 @@ Jeśli data na górze jest starsza niż ostatni commit — najpierw sprawdź
 | **Ostatnia aktualizacja** | 2026-12-08 |
 | **Ostatni commit** | `e8077b5` — refaktor „jedno źródło liczb" |
 | **Gałąź** | `arena/b6b60e59-sterownik-pieca-c-o` |
-| **Stan testów** | `test_spojnosci.py` → **44/44 zielonych** |
+| **Stan testów** | `test_spojnosci.py` → **45/45 zielonych** |
 | **Następny krok** | Etap 1 z `PLAN_BUDOWY.md`: uruchomienie na stole |
 
 ---
@@ -32,12 +32,14 @@ dokumentacja/
 ├── STAN_PRZEKAZANIA.md      <- TEN PLIK, czytaj pierwszy
 ├── PROWENIENCJA_LICZB.md    <- skąd bierze się KAŻDA liczba (§7 = refaktor)
 ├── PLAN_BUDOWY.md           <- etapy, koszty, kolejność prac
+├── ETAP1_URUCHOMIENIE.md    <- procedura krok po kroku (7 kroków)
+├── WYNIKI_ETAP1.md          <- arkusz do wypełnienia przy płytce
 ├── ZMIANY_W_ZAKUPACH.md     <- lista zakupowa (koszyk usunięty, od zera)
 ├── LISTA_TME_do_wklejenia.txt <- GOTOWA lista do wklejenia w TME (generowana)
 ├── DECYZJE_Rf_i_SENS.md     <- dwie decyzje inżynierskie z uzasadnieniem
 ├── stale_projektu.py        <- JEDNO ŹRÓDŁO LICZB (licz() + warstwa I/U/...)
 ├── _weryfikator.py          <- czyta gotowe PDF-y i porównuje z modelem
-├── test_spojnosci.py        <- 44 kontrole, w tym 6 niezależnych metod
+├── test_spojnosci.py        <- 45 kontroli, w tym 7 niezależnych metod
 ├── make_*.py + rozdz11.py <- 8 generatorów PDF-ów
 └── 00..05_*.pdf             <- gotowe dokumenty (NIE edytuje się ręcznie)
 ```
@@ -122,7 +124,7 @@ python3 -m venv .venv
 ### Potem testy
 
 ```bash
-.venv/bin/python dokumentacja/test_spojnosci.py   # ma dać: 44/44, kod 0
+.venv/bin/python dokumentacja/test_spojnosci.py   # ma dać: 45/45, kod 0
 .venv/bin/python dokumentacja/make_pdf.py         # regeneracja dokumentu 00
 .venv/bin/python dokumentacja/_weryfikator.py     # 88 komórek, 0 rozjazdów
 .venv/bin/python dokumentacja/make_lista_tme.py   # lista zakupowa
@@ -150,4 +152,6 @@ KONTROLA 4 = rozjazd PDF vs model. KONTROLA 5 = wróciła wycofana wartość.
   przenieś stary ID do kosza i sprawdź, że zostało 22 pliki.
 - Generatory uruchamiać **z katalogu głównego repo**, nie z `dokumentacja/`.
 - Kompilacja firmware: `cd _fwstub && g++ -std=c++17 -fsyntax-only -I.
-  -include Arduino.h fw.cpp`.
+  -include Arduino.h fw.cpp`. Stuby są **w repo** (od 8.12.2026) — wcześniej
+  były ignorowane i zniknęły razem z resetem repo. KONTROLA 7 w teście
+  robi to samo automatycznie.

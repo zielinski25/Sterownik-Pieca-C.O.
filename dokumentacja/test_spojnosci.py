@@ -338,6 +338,37 @@ else:
           all(ord(_c) < 128 for _c in _txt),
           "wklejanie do TME nie moze zalezec od kodowania")
 
+# =====================================================================
+print()
+print("=" * 78)
+print(" KONTROLA 7: firmware kompiluje sie (bez Arduino IDE)")
+print("=" * 78)
+# Po co: firmware to jedyny plik, ktorego NIE da sie sprawdzic testem
+# liczbowym. Kompilacja lapie literowki, zle typy i brakujace funkcje.
+# Stuby sa w _fwstub/ i sa w repo (wczesniej byly ignorowane i zniknely).
+import shutil
+import subprocess
+
+_korzen = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_stub = os.path.join(_korzen, "_fwstub")
+_ino = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                    "firmware_nir_wer4.ino")
+if not os.path.isdir(_stub):
+    check("stuby firmware istnieja", False, "brak katalogu _fwstub/")
+elif not os.path.exists(_ino):
+    check("firmware istnieje", False, "brak firmware_nir_wer4.ino")
+else:
+    _fw = os.path.join(_stub, "fw.cpp")
+    shutil.copyfile(_ino, _fw)
+    _wynik = subprocess.run(
+        ["g++", "-std=c++17", "-fsyntax-only", "-I.", "-include", "Arduino.h",
+         "fw.cpp"],
+        cwd=_stub, capture_output=True, text=True)
+    _pierwszy = (_wynik.stderr.strip().split("\n")[0]
+                 if _wynik.stderr.strip() else "")
+    check("firmware kompiluje sie (g++ -fsyntax-only)", _wynik.returncode == 0,
+          _pierwszy[:70] if _pierwszy else "0 bledow, 0 ostrzezen")
+
 if FAIL:
     print(" WYNIK: %d kontroli OK, %d BLEDOW" % (len(OK), len(FAIL)))
     for n, s in FAIL:
