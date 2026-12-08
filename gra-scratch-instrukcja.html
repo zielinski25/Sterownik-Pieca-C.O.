@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gra w Scratchu: Skacz i Zbieraj! 🎮 — instrukcja ze zrozumieniem</title>
+<style>
+  :root{
+    --ruch:#4C97FF; --wyglad:#9966FF; --dzwiek:#CF63CF; --zdarzenia:#FFBF00;
+    --sterowanie:#FFAB19; --czucie:#5CB1D6; --zmienne:#FF8C1A;
+    --tlo:#23243a; --karta:#ffffff0d;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; font-family:'Segoe UI', Arial, sans-serif; background:linear-gradient(180deg,#17182b,#2b2d42); color:#f1f1f1; line-height:1.65}
+  header{text-align:center; padding:44px 20px 16px; background:radial-gradient(circle at 50% 0%, #3d405b 0%, transparent 70%)}
+  header h1{font-size:2.5rem; margin:0 0 10px; color:#ffd166}
+  header p{font-size:1.1rem; color:#c9d1ff; max-width:1100px; margin:0 auto}
+  .wrap{max-width:none; margin:0 auto; padding:0 24px 60px}
+  section{background:var(--karta); border:1px solid #ffffff22; border-radius:16px; padding:24px; margin:26px 0}
+  h2{color:#ffd166; margin-top:0; font-size:1.55rem}
+  h3{color:#8ecae6; margin-bottom:6px}
+  kbd{background:#444; border-radius:5px; padding:1px 8px; font-family:monospace; border-bottom:3px solid #222}
+
+  /* ============ BLOKI SCRATCH 3.0 (1:1) ============ */
+  .scena{background:#1e2038; border-radius:14px; padding:18px; margin:14px 0; overflow-x:auto; border:1px solid #ffffff14}
+  .b{
+    position:relative; display:inline-block; color:#fff; font-weight:700; font-size:15px;
+    padding:8px 14px; border-radius:6px; margin:3px 0;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.22), 0 2px 4px rgba(0,0,0,.35);
+    transition:box-shadow .2s, transform .2s;
+  }
+  .b .val{background:rgba(255,255,255,.38); border-radius:10px; padding:1px 9px; font-weight:400; white-space:nowrap}
+  .m{background:var(--ruch)} .l{background:var(--wyglad)} .s{background:var(--dzwiek)}
+  .e{background:var(--zdarzenia); color:#4a3b00; border-radius:20px 20px 6px 6px; padding-top:11px}
+  .c{background:var(--sterowanie)} .se{background:var(--czucie)} .v{background:var(--zmienne)}
+  /* blok C */
+  .cblock{display:block; width:fit-content; max-width:100%; background:var(--sterowanie); border-radius:8px; padding:4px; margin:4px 0;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.22), 0 2px 4px rgba(0,0,0,.35)}
+  .cblock .chead{color:#fff; font-weight:700; font-size:15px; padding:5px 10px; display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+  .cblock .cbody{display:block; margin:3px 3px 3px 24px; background:rgba(0,0,0,.18); border-radius:4px; padding:7px 8px; min-height:8px}
+  .cblock .cfoot{display:block; height:9px}
+  /* symulacja przepływu logiki przez bloki */
+  .wykonywany{box-shadow:0 0 0 3px #06d6a0, 0 0 24px #06d6a0 !important; transform:scale(1.04); position:relative; z-index:2}
+  .pominiety{opacity:.4; filter:grayscale(.6)}
+  .odpowiedz{display:inline-block; border-radius:999px; padding:2px 12px; font-size:.85rem; font-weight:bold; margin-left:6px}
+  .odpowiedz.tak{background:#06d6a0; color:#06281e}
+  .odpowiedz.nie{background:#ef476f; color:#fff}
+  .sim-status{background:#ffffff0a; border-radius:10px; padding:10px 14px; font-weight:bold; color:#ffd166; min-height:1.5em; margin-top:10px}
+  /* kreski przepływu informacji między blokami */
+  .sciezka{fill:none; stroke:#ffffff30; stroke-width:3; stroke-linecap:round; transition:stroke .3s}
+  .sciezka.aktywna{stroke:#06d6a0; stroke-width:4; stroke-dasharray:10 8; animation:przeplyw .5s linear infinite; filter:drop-shadow(0 0 5px #06d6a0)}
+  @keyframes przeplyw{to{stroke-dashoffset:-18}}
+  /* edytowalne wartości w blokach (kliknij i zmień liczbę!) */
+  .val.edytowalna{cursor:text; border-bottom:2px dashed #ffffff99; min-width:1.1em; text-align:center; transition:.15s}
+  .val.edytowalna:hover{background:#ffffff55}
+  .val.edytowalna:focus{outline:none; background:#ffffff77; border-bottom:2px solid #ffd166}
+  .podpowiedz-edycji{color:#aab; font-size:.9rem; margin-top:8px}
+  /* czytanie tekstu na głos */
+  .do-czytania{cursor:pointer; transition:background .15s}
+  .do-czytania:hover{background:#ffd16618}
+  .do-czytania.czytane{background:#06d6a022 !important; outline:2px solid #06d6a0}
+  .przycisk-czytania{background:#9966FF; color:#fff; border:none; border-radius:10px; padding:8px 16px; font-weight:bold; cursor:pointer; font-size:.95rem; margin:6px 4px; transition:.15s}
+  .przycisk-czytania:hover{transform:scale(1.05); background:#7d4fd6}
+  #stopCzytania{position:fixed; right:18px; bottom:18px; z-index:100; background:#ef476f; color:#fff; border:none; border-radius:50%; width:56px; height:56px; font-size:1.4rem; cursor:pointer; box-shadow:0 4px 14px #0008; display:none}
+  #stopCzytania:hover{transform:scale(1.1)}
+  /* blok logiczny (sześciokąt) */
+  .bool{display:inline-block; clip-path:polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+    padding:7px 22px; font-weight:700; font-size:14px; color:#fff; box-shadow:none}
+  /* reporter (okrągły) */
+  .rep{display:inline-block; border-radius:999px; padding:4px 14px; font-weight:700; font-size:14px; color:#fff}
+  /* numer kolejności wykonania */
+  .nr{display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%;
+    background:#06d6a0; color:#06281e; font-size:.8rem; font-weight:bold; margin-right:8px; vertical-align:middle;
+    animation:puls 1.6s infinite}
+  @keyframes puls{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+  .b.podswietlona, .cblock.podswietlona{box-shadow:0 0 0 3px #ffd166, 0 0 18px #ffd166; transform:scale(1.03)}
+  /* animacja pojawiania bloków */
+  .anim-blok{opacity:0; transform:translateY(-14px)}
+  .anim-blok.widoczny{opacity:1; transform:none; transition:opacity .45s ease, transform .45s ease}
+
+  /* ============ KROKI / POSTĘP ============ */
+  .krok-sekcja{position:relative}
+  .krok-sekcja.zablokowana .zawartosc{filter:blur(3px) grayscale(.6); pointer-events:none; user-select:none}
+  .krok-sekcja.zablokowana::after{
+    content:'🔒 Ten krok odblokuje się po ukończeniu poprzedniego'; position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center; font-weight:bold; font-size:1.1rem;
+    color:#ffd166; text-align:center; padding:20px; text-shadow:0 2px 8px #000;
+  }
+  .numer{display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%;
+    background:#06d6a0; color:#06281e; font-weight:bold; font-size:1.25rem; margin-right:10px; vertical-align:middle}
+  .numer.zrobiony{background:#ffd166}
+  .cel{background:#4C97FF22; border-left:5px solid #4C97FF; padding:12px 16px; border-radius:8px; margin:12px 0}
+  .cel b{color:#8ecae6}
+  .pomysl{background:#9966FF22; border-left:5px solid #9966FF; padding:12px 16px; border-radius:8px; margin:12px 0}
+  .pomysl b{color:#cdb4ff}
+  .tip{background:#06d6a022; border-left:5px solid #06d6a0; padding:12px 16px; border-radius:8px; margin:14px 0}
+  .tip b{color:#06d6a0}
+  .ostrzezenie{background:#ef476f22; border-left:5px solid #ef476f; padding:12px 16px; border-radius:8px; margin:14px 0}
+  .ostrzezenie b{color:#ef476f}
+  .wyjasnienia{list-style:none; padding:0}
+  .wyjasnienia li{background:#ffffff0a; border-radius:10px; padding:10px 14px; margin:8px 0; cursor:default; transition:.2s}
+  .wyjasnienia li:hover{background:#ffd16622; transform:translateX(4px)}
+
+  /* ============ QUIZ ============ */
+  .quiz{background:#ffffff08; border:2px dashed #ffd16666; border-radius:14px; padding:18px; margin:18px 0}
+  .quiz h4{margin:0 0 10px; color:#ffd166}
+  .quiz .pytanie{font-weight:bold; margin:14px 0 8px}
+  .quiz .odpowiedzi{display:flex; flex-direction:column; gap:8px}
+  .quiz button.odp{
+    text-align:left; background:#2b2d42; color:#eee; border:2px solid #ffffff33; border-radius:10px;
+    padding:10px 14px; font-size:1rem; cursor:pointer; transition:.15s;
+  }
+  .quiz button.odp:hover{border-color:#ffd166; transform:translateX(4px)}
+  .quiz button.odp.dobrze{background:#06d6a033; border-color:#06d6a0}
+  .quiz button.odp.zle{background:#ef476f33; border-color:#ef476f; animation:drzyj .3s}
+  @keyframes drzyj{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .quiz .info{margin-top:10px; font-weight:bold; min-height:1.4em}
+  .quiz .info.ok{color:#06d6a0} .quiz .info.nie{color:#ef476f}
+
+  /* ============ DEMO / GRA ============ */
+  canvas{background:linear-gradient(180deg,#87CEEB 0%,#cdeffd 60%,#f7e8b0 100%); border-radius:12px; width:100%; height:auto; display:block; margin:0 auto; border:3px solid #ffd166; box-shadow:0 8px 30px #0008}
+  #hud{display:flex; justify-content:space-between; align-items:center; margin:10px auto 0; max-width:none; font-size:1.2rem; font-weight:bold}
+  #wynik{color:#ffd166}
+  .przyciski{display:flex; gap:10px; justify-content:center; margin-top:14px; flex-wrap:wrap}
+  .przyciski button{font-size:1.3rem; padding:12px 22px; border:none; border-radius:12px; cursor:pointer; background:#4C97FF; color:#fff; font-weight:bold; transition:.15s}
+  .przyciski button:hover{background:#3a7bd5; transform:scale(1.05)}
+  .przyciski button:active{transform:scale(.95)}
+  #startBtn{background:#06d6a0} #startBtn:hover{background:#05b889}
+  .podpowiedz{color:#aab; font-size:.95rem; margin-top:10px; text-align:center}
+  .demo-box{background:#1e2038; border-radius:14px; padding:18px; margin:14px 0; text-align:center; border:1px solid #ffffff14}
+  .demo-box .pole{position:relative; height:210px; background:linear-gradient(180deg,#87CEEB,#f7e8b0); border-radius:10px; overflow:hidden; margin:10px auto; max-width:none}
+  .demo-box .pole .postać{position:absolute; font-size:44px; transition:left .1s linear, bottom .35s cubic-bezier(.3,1.6,.5,1)}
+  .demo-box .pole .klon{position:absolute; font-size:40px; bottom:6px}
+  .demo-box .pole .gwiazdka{position:absolute; font-size:36px; transition:bottom .5s ease}
+  .demo-box button.akcja{background:#FFAB19; color:#fff; border:none; border-radius:10px; padding:10px 20px; font-size:1rem; font-weight:bold; cursor:pointer; margin:4px; transition:.15s}
+  .demo-box button.akcja:hover{transform:scale(1.06)}
+  .demo-box button.akcja:active{transform:scale(.94)}
+  .demo-box input[type=range]{width:220px; vertical-align:middle}
+  .pudelko{display:inline-block; background:#FF8C1A; color:#fff; border-radius:12px; padding:14px 26px; font-size:1.4rem; font-weight:bold; margin:10px; box-shadow:0 4px 0 #b35f00}
+  @keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
+  .pop{animation:pop .35s ease}
+  .siatka{position:relative; height:320px; max-width:none; margin:10px auto; border-radius:10px;
+    background:
+      repeating-linear-gradient(0deg, #ffffff22 0 1px, transparent 1px 20px),
+      repeating-linear-gradient(90deg, #ffffff22 0 1px, transparent 1px 20px),
+      linear-gradient(180deg,#87CEEB,#f7e8b0); overflow:hidden}
+  .siatka .kot{position:absolute; font-size:46px; transform:translate(-50%,-50%); cursor:grab; touch-action:none;
+    user-select:none; -webkit-user-select:none; transition:left .8s cubic-bezier(.3,1.4,.5,1), top .8s cubic-bezier(.3,1.4,.5,1)}
+  .siatka .kot.ciagnij{transition:none; cursor:grabbing}
+  .siatka .kot::after{content:''; position:absolute; inset:-10px; border:2px dashed #4C97FF; border-radius:50%; animation:puls 1.6s infinite; pointer-events:none}
+  .siatka .osie{position:absolute; font-size:.8rem; color:#333; background:#ffffffaa; border-radius:6px; padding:2px 8px}
+  .demo-flex{display:flex; gap:22px; flex-wrap:wrap; align-items:flex-start; text-align:left}
+  .demo-flex .siatka{flex:1 1 520px; margin:0}
+  .demo-flex .demo-box{flex:1 1 480px; margin:0}
+  .blok-panel{flex:1 1 420px; background:#ffffff08; border-radius:12px; padding:16px; border:1px solid #ffffff14}
+  .blok-panel .odczyt{margin:14px 0 10px; font-size:1.05rem}
+  .blok-panel .akcja{background:#FFAB19; color:#fff; border:none; border-radius:10px; padding:10px 20px; font-size:1rem; font-weight:bold; cursor:pointer; transition:.15s}
+  .blok-panel .akcja:hover{transform:scale(1.06)}
+  .legenda{display:flex; flex-wrap:wrap; gap:8px; margin:10px 0}
+  .legenda span{border-radius:8px; padding:4px 12px; font-weight:bold; font-size:.9rem; color:#fff}
+  .sprite{display:inline-block; background:#ffffff14; border-radius:10px; padding:8px 14px; margin:4px; font-weight:bold}
+  #pasekPostepu{position:sticky; top:0; z-index:50; background:#17182bee; padding:10px 18px; display:flex; align-items:center; gap:12px; backdrop-filter:blur(6px)}
+  #pasekPostepu .tor{flex:1; height:14px; background:#ffffff22; border-radius:8px; overflow:hidden}
+  #pasekPostepu .wypelnienie{height:100%; width:0%; background:linear-gradient(90deg,#06d6a0,#ffd166); transition:width .5s ease}
+  #pasekPostepu span{font-weight:bold; color:#ffd166; white-space:nowrap}
+  #odblokujWszystko{background:none; border:1px solid #ffffff44; color:#aab; border-radius:8px; padding:4px 10px; cursor:pointer; font-size:.8rem}
+  #odblokujWszystko:hover{color:#ffd166; border-color:#ffd166}
+  footer{text-align:center; color:#889; padding:20px; font-size:.9rem}
+  .konfetti{position:fixed; width:10px; height:14px; z-index:9999; pointer-events:none; border-radius:2px}
+</style>
+</head>
+<body>
+
+<div id="pasekPostepu">
+  <span>🎓 Postęp: <span id="procent">0%</span></span>
+  <div class="tor"><div class="wypelnienie" id="wypelnienie"></div></div>
+  <button id="odblokujWszystko" title="Dla rodzica — odblokowuje wszystkie kroki">🔓 dla rodzica</button>
+</div>
+
+<button id="stopCzytania" title="Przestań czytać">⏹</button>
+
+<header>
+  <h1>🎮 Gra w Scratchu: „Skacz i Zbieraj!"</h1>
+  <p>Instrukcja po polsku, która uczy <b>rozumieć</b> programowanie — nie tylko przepisywać bloki. Każdy krok: najpierw zobacz, <b>jak to działa</b>, odpowiedz na quiz, i dopiero wtedy idź dalej! 🧠</p>
+  <p style="color:#ffd166; font-weight:bold">🔊 Nie umiesz jeszcze dobrze czytać? Kliknij dowolny tekst, a strona przeczyta go na głos!</p>
+</header>
+
+<div class="wrap">
+
+  <!-- ============ GRA DEMO ============ -->
+  <section>
+    <h2>▶️ Najpierw zagraj — zobacz, co zbudujesz!</h2>
+    <p>To gotowa wersja gry. Kotek chodzi, skacze nad beczkami i zbiera spadające gwiazdki. Teraz zbudujesz <b>dokładnie taką grę</b> w Scratchu — blok po bloku, rozumiejąc każdy z nich.</p>
+    <div style="text-align:center">
+      <canvas id="gra" width="800" height="400"></canvas>
+      <div id="hud"><span>⭐ Punkty: <span id="wynik">0</span></span><span id="status">Naciśnij START, aby grać!</span></div>
+      <div class="przyciski">
+        <button id="startBtn">▶ START</button>
+        <button id="btnLewo">⬅</button>
+        <button id="btnSkok">⬆ SKOCZ</button>
+        <button id="btnPrawo">➡</button>
+      </div>
+      <p class="podpowiedz">Klawiatura: <kbd>←</kbd> <kbd>→</kbd> ruch • <kbd>Spacja</kbd> skok • Omijaj beczki 🛢️, zbieraj gwiazdki ⭐!</p>
+    </div>
+  </section>
+
+  <!-- ============ LEGENDA BLOKÓW ============ -->
+  <section>
+    <h2>🎨 Poznaj kolory bloków (jak w polskim Scratchu)</h2>
+    <p>Scratch grupuje bloki w kategorie — każda ma swój kolor i kształt. To jak pudełka z klockami: kolor mówi Ci, do czego blok służy.</p>
+    <div class="legenda">
+      <span style="background:var(--ruch)">🔵 Ruch</span>
+      <span style="background:var(--wyglad)">🟣 Wygląd</span>
+      <span style="background:var(--dzwiek)">🩷 Dźwięk</span>
+      <span style="background:var(--zdarzenia); color:#4a3b00">🟡 Zdarzenia</span>
+      <span style="background:var(--sterowanie)">🟠 Sterowanie</span>
+      <span style="background:var(--czucie)">🩵 Czucie</span>
+      <span style="background:var(--zmienne)">🟧 Zmienne</span>
+    </div>
+    <p>Kształty też mają znaczenie:</p>
+    <ul>
+      <li><span class="b e" style="font-size:.85rem">kiedy kliknięto zieloną flagę</span> — blok <b>z kapeluszem</b> (zaokrąglona góra) = <b>start programu</b></li>
+      <li><span class="b c" style="font-size:.85rem">powtarzaj w nieskończoność</span> — blok <b>C</b> = <b>obejmuje inne bloki</b> i każe im pracować w kółko</li>
+      <li><span class="bool se" style="font-size:.85rem">klawisz spacja naciśnięty?</span> — blok <b>sześciokąt</b> = <b>pytanie</b> (odpowiedź: tak/nie)</li>
+      <li><span class="rep se" style="font-size:.85rem">losowo od 1 do 10</span> — blok <b>okrągły</b> = <b>liczba</b>, którą można wstawić do innego bloku</li>
+    </ul>
+  </section>
+
+  <!-- ============ CO POTRZEBUJESZ ============ -->
+  <section>
+    <h2>🧰 Co potrzebujesz?</h2>
+    <p>Wejdź na <b>scratch.mit.edu</b> → kliknij <b>„Utwórz"</b>. Przygotuj:</p>
+    <ul>
+      <li><b>Tło:</b> scena „pustynia" lub „łąka" (ikona tła, prawy dolny róg).</li>
+      <li><b>Duszek-gracz:</b> kotek 🐱 (jest na scenie domyślnie).</li>
+      <li><b>Duszek-przeszkoda:</b> beczka 🛢️ (dodaj z biblioteki dusków).</li>
+      <li><b>Duszek-przedmiot:</b> gwiazdka ⭐ (narysuj w edytorze kostiumów).</li>
+      <li><b>Zmienna:</b> „punkty" — pomarańczowe bloki <b>Zmienne → Utwórz zmienną</b>.</li>
+    </ul>
+    <div><span class="sprite">🐱 Kot (gracz)</span><span class="sprite">🛢️ Beczka (przeszkoda)</span><span class="sprite">⭐ Gwiazdka (do zbierania)</span></div>
+  </section>
+
+  <!-- ============ KROK 1 ============ -->
+  <section class="krok-sekcja" id="krok1">
+    <div class="zawartosc">
+      <span class="numer" id="num1">1</span><h2 style="display:inline">Start programu — zielona flaga 🚩</h2>
+      <div class="cel"><b>🎯 Cel:</b> po kliknięciu zielonej flagi kot ustawia się na starcie, a licznik punktów wraca do zera.</div>
+      <div class="pomysl"><b>🤔 Pomyśl:</b> w każdej grze jest przycisk START. W Scratchu tym przyciskiem jest <b>zielona flaga</b>. Program nie działa sam — czeka, aż ją klikniesz. Blok z kapeluszem mówi: „gdy to się stanie, zacznij mój skrypt".</div>
+
+      <h3>🧩 Bloki — klikaj je po kolei i czytaj wyjaśnienia</h3>
+      <div class="scena" id="scena1">
+        <span class="b e anim-blok"><span class="nr">1</span>kiedy kliknięto zieloną flagę</span><br>
+        <span class="b m anim-blok"><span class="nr">2</span>ustaw x na <span class="val">-200</span> y na <span class="val">-100</span></span><br>
+        <span class="b m anim-blok"><span class="nr">3</span>ustaw kierunek na <span class="val">90</span></span><br>
+        <span class="b v anim-blok"><span class="nr">4</span>ustaw <span class="val">punkty</span> na <span class="val">0</span></span>
+      </div>
+      <ul class="wyjasnienia">
+        <li><span class="nr">1</span> <b>Kapelusz „kiedy kliknięto zieloną flagę"</b> — to jest <b>start</b>. Bez niego program nigdy się nie uruchomi. Wyobraź sobie, że to włącznik światła.</li>
+        <li><span class="nr">2</span> <b>„ustaw x na -200, y na -100"</b> — scena Scratcha to siatka współrzędnych: <b>x</b> to pozycja w poziomie (od -240 do 240), <b>y</b> to pozycja w pionie (od -180 do 180). Kot startuje po lewej stronie, blisko dołu. <b>Przeciągnij kota po mapie</b> — liczby w bloku obok zmieniają się same!</li>
+        <li><span class="nr">3</span> <b>„ustaw kierunek na 90"</b> — 90 stopni to <b>prawo</b>. Kot będzie patrzył w stronę, z której nadjadą beczki.</li>
+        <li><span class="nr">4</span> <b>„ustaw punkty na 0"</b> — zmienna <b>punkty</b> to pudełko z liczbą. Na starcie wkładamy do niego 0. Bez tego przy nowej grze stare punkty by zostały!</li>
+      </ul>
+
+      <h3>🔬 Zobacz, jak to działa — złap kota!</h3>
+      <div class="demo-box">
+        <p>Scena Scratcha jak mapa. <b>Złap kota myszką i przeciągnij go</b> — liczby w bloku obok zmieniają się same!</p>
+        <div class="demo-flex">
+          <div class="siatka" id="siatka">
+            <span class="osie" style="left:6px; top:6px">x: -240 … 240 →</span>
+            <span class="osie" style="left:6px; bottom:6px">y: -180 … 180 ↑</span>
+            <span class="kot" id="kotSiatka" style="left:50%; top:50%">🐱</span>
+          </div>
+          <div class="blok-panel">
+            <span class="b e">kiedy kliknięto zieloną flagę</span><br>
+            <span class="b m">ustaw x na <span class="val" id="wartX">0</span> y na <span class="val" id="wartY">0</span></span><br>
+            <span class="b m">ustaw kierunek na <span class="val">90</span></span>
+            <p class="odczyt">Pozycja kota: <b id="odczytXY">x = 0, y = 0</b></p>
+            <button class="akcja" id="btnFlaga">🚩 Kliknij zieloną flagę!</button>
+            <p id="opisSiatki" style="color:#aab">Flaga ustawia kota na starcie: x = -200, y = -100.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="quiz" data-krok="1">
+        <h4>✏️ Sprawdź, czy rozumiesz (odpowiedz na oba pytania)</h4>
+        <p class="pytanie">1. Co się stanie, gdy klikniesz zieloną flagę?</p>
+        <div class="odpowiedzi">
+          <button class="odp" data-ok="1">Kot ustawi się na starcie, a punkty wrócą do 0</button>
+          <button class="odp">Kot zacznie skakać sam</button>
+          <button class="odp">Nic — flaga tylko ozdabia scenę</button>
+        </div>
+        <p class="pytanie">2. Po co ustawiamy „punkty na 0" na starcie?</p>
+        <div class="odpowiedzi">
+          <button class="odp">Żeby kot był szybszy</button>
+          <button class="odp" data-ok="1">Żeby nowa gra zaczynała się od zera, a nie od starego wyniku</button>
+          <button class="odp">Żeby beczki jechały wolniej</button>
+        </div>
+        <div class="info"></div>
+      </div>
+      <div class="tip"><b>🎮 Teraz Ty:</b> w Scratchu zaznacz duszka kota i ułóż te 4 bloki dokładnie tak jak powyżej.</div>
+    </div>
+  </section>
+
+  <!-- ============ KROK 2 ============ -->
+  <section class="krok-sekcja zablokowana" id="krok2">
+    <div class="zawartosc">
+      <span class="numer" id="num2">2</span><h2 style="display:inline">Chodzenie strzałkami ← → 🚶</h2>
+      <div class="cel"><b>🎯 Cel:</b> kot chodzi w lewo i w prawo, <b>tylko wtedy</b>, gdy trzymasz strzałkę.</div>
+      <div class="pomysl"><b>🤔 Pomyśl:</b> jak działa przycisk w grze? Gdy go <b>przytrzymasz</b>, postać idzie. Puszczasz — staje. Program musi <b>ciągle sprawdzać</b>: „czy strzałka jest wciśnięta?". Do tego służy pętla nieskończona + strażnik „jeżeli".</div>
+
+      <h3>🧩 Bloki i demonstracja — obok siebie! Przytrzymaj strzałkę i patrz, jak logika przepływa:</h3>
+      <div class="demo-flex">
+        <div class="demo-box">
+          <div class="pole"><span class="postać" id="kotChodzenie" style="left:40px; bottom:6px">🐱</span></div>
+          <button class="akcja" id="btnPrawoDemo">➡ przytrzymaj: strzałka w prawo</button>
+          <button class="akcja" id="btnLewoDemo">⬅ przytrzymaj: strzałka w lewo</button>
+          <p style="color:#aab">Widzisz? Kot idzie <b>tylko</b>, gdy przycisk jest wciśnięty — dokładnie tak działa blok „jeżeli" w pętli.</p>
+        </div>
+        <div class="blok-panel">
+          <div class="scena" id="scena2" style="margin:0; position:relative">
+            <svg id="svgPrzeplyw" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; overflow:visible">
+              <defs>
+                <marker id="grot" markerWidth="9" markerHeight="9" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#06d6a0"/></marker>
+                <marker id="grotSzary" markerWidth="9" markerHeight="9" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#ffffff55"/></marker>
+              </defs>
+              <path id="seg1" class="sciezka" marker-end="url(#grotSzary)"/>
+              <path id="seg2" class="sciezka" marker-end="url(#grotSzary)"/>
+              <path id="seg3" class="sciezka" marker-end="url(#grotSzary)"/>
+              <path id="seg4" class="sciezka" marker-end="url(#grotSzary)"/>
+              <path id="seg5" class="sciezka" marker-end="url(#grotSzary)"/>
+              <path id="seg6" class="sciezka" marker-end="url(#grotSzary)"/>
+              <circle id="kropkaPrzeplywu" r="7" fill="#06d6a0" style="filter:drop-shadow(0 0 6px #06d6a0)"/>
+            </svg>
+            <span class="b e anim-blok"><span class="nr">1</span>kiedy kliknięto zieloną flagę</span><br>
+            <span class="cblock anim-blok" id="sim-powtarzaj"><span class="chead"><span class="nr">2</span>powtarzaj w nieskończoność</span>
+              <span class="cbody">
+                <span class="cblock" id="sim-jezeli-prawo"><span class="chead"><span class="nr">3</span>jeżeli <span class="bool se">klawisz <span class="val">strzałka w prawo</span> naciśnięty?</span> to <span class="odpowiedz" id="odp-prawo">?</span></span>
+                  <span class="cbody"><span class="b m" id="sim-zmien-prawo"><span class="nr">4</span>zmień x o <span class="val edytowalna" id="s2-predkoscP" contenteditable="true" spellcheck="false">5</span></span></span>
+                  <span class="cfoot"></span></span><br>
+                <span class="cblock" id="sim-jezeli-lewo"><span class="chead"><span class="nr">5</span>jeżeli <span class="bool se">klawisz <span class="val">strzałka w lewo</span> naciśnięty?</span> to <span class="odpowiedz" id="odp-lewo">?</span></span>
+                  <span class="cbody"><span class="b m" id="sim-zmien-lewo"><span class="nr">6</span>zmień x o <span class="val edytowalna" id="s2-predkoscL" contenteditable="true" spellcheck="false">-5</span></span></span>
+                  <span class="cfoot"></span></span>
+              </span><span class="cfoot"></span></span>
+          </div>
+          <p class="sim-status" id="simStatus">▶ Program działa! Patrz, jak logika przepływa przez bloki…</p>
+          <p class="podpowiedz-edycji">✏️ Kliknij liczbę <b>5</b> lub <b>-5</b> w blokach i zmień ją — kot będzie chodził szybciej lub wolniej!</p>
+        </div>
+      </div>
+      <ul class="wyjasnienia">
+        <li><span class="nr">2</span> <b>„powtarzaj w nieskończoność"</b> — pętla jak <b>karuzela</b>: bloki w środku wykonują się w kółko, bez końca. Dzięki temu program <b>ciągle</b> sprawdza klawiaturę.</li>
+        <li><span class="nr">3</span> <b>„jeżeli klawisz strzałka w prawo naciśnięty?"</b> — to <b>strażnik</b>. Zadaje pytanie (blok sześciokąt = tak/nie). Jeśli odpowiedź to „tak", blok w środku się wykona. Jeśli „nie" — program idzie dalej.</li>
+        <li><span class="nr">4</span> <b>„zmień x o 5"</b> — kot przesuwa się o 5 kroków w prawo. Liczba 5 to <b>prędkość</b>: większa liczba = szybszy kot!</li>
+        <li><span class="nr">5</span> <b>„jeżeli klawisz strzałka w lewo naciśnięty?"</b> — drugi strażnik, dla lewej strzałki.</li>
+        <li><span class="nr">6</span> <b>„zmień x o -5"</b> — minus oznacza ruch w <b>lewo</b>. Ten sam blok, tylko liczba ujemna!</li>
+      </ul>
+
+      <div class="quiz" data-krok="2">
+        <h4>✏️ Sprawdź, czy rozumiesz</h4>
+        <p class="pytanie">1. Po co pętla „powtarzaj w nieskończoność"?</p>
+        <div class="odpowiedzi">
+          <button class="odp">Żeby program sprawdził klawiaturę tylko raz</button>
+          <button class="odp" data-ok="1">Żeby program ciągle, bez końca sprawdzał, czy strzałka jest wciśnięta</button>
+          <button class="odp">Żeby kot był większy</button>
+        </div>
+        <p class="pytanie">2. Co by się stało, gdybyśmy usunęli blok „jeżeli", a zostawili samo „zmień x o 5"?</p>
+        <div class="odpowiedzi">
+          <button class="odp">Kot chodziłby tylko w prawo</button>
+          <button class="odp" data-ok="1">Kot jechałby w prawo sam, bez naciskania strzałki</button>
+          <button class="odp">Nic by się nie zmieniło</button>
+        </div>
+        <div class="info"></div>
+      </div>
+      <div class="tip"><b>🎮 Teraz Ty:</b> dopisz ten skrypt do kota. Przetestuj: przytrzymaj strzałkę — kot idzie, puść — staje.</div>
+    </div>
+  </section>
+
+  <!-- ============ KROK 3 ============ -->
+  <section class="krok-sekcja zablokowana" id="krok3">
+    <div class="zawartosc">
+      <span class="numer" id="num3">3</span><h2 style="display:inline">Skakanie spacją ⬆️</h2>
+      <div class="cel"><b>🎯 Cel:</b> po naciśnięciu spacji kot podskakuje w górę i opada z powrotem.</div>
+      <div class="pomysl"><b>🤔 Pomyśl:</b> jak skacze piłka? Najpierw <b>w górę</b>, potem <b>w dół</b>. Skok to dwie fazy! Dlatego potrzebne są <b>dwie pętle</b>: jedna podnosi kota, druga go opuszcza.</div>
+
+      <h3>🧩 Bloki i demonstracja — obok siebie! Przesuń suwak i skocz:</h3>
+      <div class="demo-flex">
+        <div class="demo-box">
+          <div class="pole"><span class="postać" id="kotSkok" style="left:240px; bottom:6px">🐱</span></div>
+          <p>Wysokość jednego kroku: <b id="wartoscKroku">2</b> &nbsp;<input type="range" id="suwakKroku" min="1" max="6" value="2"></p>
+          <button class="akcja" id="btnSkokDemo">⬆ Skocz!</button>
+          <p style="color:#aab">Większa liczba = wyższy skok. Dokładnie tak działa liczba w bloku „zmień y o …"!</p>
+        </div>
+        <div class="blok-panel">
+          <div class="scena" id="scena3" style="margin:0; position:relative">
+            <svg id="svgPrzeplyw3" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; overflow:visible">
+              <defs>
+                <marker id="grot3" markerWidth="9" markerHeight="9" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#06d6a0"/></marker>
+                <marker id="grotSzary3" markerWidth="9" markerHeight="9" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#ffffff55"/></marker>
+              </defs>
+              <path id="s3seg1" class="sciezka" marker-end="url(#grotSzary3)"/>
+              <path id="s3seg2" class="sciezka" marker-end="url(#grotSzary3)"/>
+              <path id="s3seg3" class="sciezka" marker-end="url(#grotSzary3)"/>
+              <path id="s3seg4" class="sciezka" marker-end="url(#grotSzary3)"/>
+              <path id="s3seg5" class="sciezka" marker-end="url(#grotSzary3)"/>
+              <path id="s3seg6" class="sciezka" marker-end="url(#grotSzary3)"/>
+              <path id="s3seg7" class="sciezka" marker-end="url(#grotSzary3)"/>
+              <circle id="kropkaPrzeplywu3" r="7" fill="#06d6a0" style="filter:drop-shadow(0 0 6px #06d6a0)"/>
+            </svg>
+            <span class="b e anim-blok" id="s3-flaga"><span class="nr">1</span>kiedy kliknięto zieloną flagę</span><br>
+            <span class="cblock anim-blok" id="s3-powtarzaj"><span class="chead"><span class="nr">2</span>powtarzaj w nieskończoność</span>
+              <span class="cbody">
+                <span class="cblock" id="s3-jezeli"><span class="chead"><span class="nr">3</span>jeżeli <span class="bool se">klawisz <span class="val">spacja</span> naciśnięty?</span> to <span class="odpowiedz" id="s3-odp">?</span></span>
+                  <span class="cbody">
+                    <span class="cblock" id="s3-up"><span class="chead"><span class="nr">4</span>powtarzaj <span class="val">10</span> razy</span>
+                      <span class="cbody"><span class="b m" id="s3-zmienUp"><span class="nr">5</span>zmień y o <span class="val edytowalna" id="s3-krokUp" contenteditable="true" spellcheck="false">2</span></span></span>
+                      <span class="cfoot"></span></span><br>
+                    <span class="cblock" id="s3-down"><span class="chead"><span class="nr">6</span>powtarzaj <span class="val">10</span> razy</span>
+                      <span class="cbody"><span class="b m" id="s3-zmienDown"><span class="nr">7</span>zmień y o <span class="val edytowalna" id="s3-krokDown" contenteditable="true" spellcheck="false">-2</span></span></span>
+                      <span class="cfoot"></span></span>
+                  </span><span class="cfoot"></span></span>
+              </span><span class="cfoot"></span></span>
+          </div>
+          <p class="podpowiedz-edycji">✏️ Kliknij liczbę <b>2</b> lub <b>-2</b> w blokach i zmień ją — skok od razu się zmieni!</p>
+        </div>
+      </div>
+      <ul class="wyjasnienia">
+        <li><span class="nr">3</span> <b>„jeżeli klawisz spacja naciśnięty?"</b> — strażnik czeka na spację. Dopiero gdy ją naciśniesz, skok się zaczyna.</li>
+        <li><span class="nr">4</span> <b>„powtarzaj 10 razy"</b> — pętla z <b>liczbą</b>: blok w środku wykona się dokładnie 10 razy i koniec. To jak „policz do 10, robiąc to samo".</li>
+        <li><span class="nr">5</span> <b>„zmień y o 2"</b> — 10 razy po 2 kroki w górę = kot wznosi się o 20. Liczba 2 to wysokość <b>jednego kroku</b>.</li>
+        <li><span class="nr">6</span> <b>„powtarzaj 10 razy"</b> — druga pętla, faza opadania.</li>
+        <li><span class="nr">7</span> <b>„zmień y o -2"</b> — minus = w dół. Kot wraca dokładnie tam, skąd wystartował. Skok się zamyka!</li>
+      </ul>
+
+      <div class="quiz" data-krok="3">
+        <h4>✏️ Sprawdź, czy rozumiesz</h4>
+        <p class="pytanie">1. Dlaczego skok ma DWIE pętle „powtarzaj 10 razy"?</p>
+        <div class="odpowiedzi">
+          <button class="odp">Bo tak wymaga Scratch</button>
+          <button class="odp" data-ok="1">Bo skok ma dwie fazy: najpierw w górę, potem w dół</button>
+          <button class="odp">Żeby kot skakał dwa razy wyżej</button>
+        </div>
+        <p class="pytanie">2. Co się stanie, jeśli zmienisz „zmień y o 2" na „zmień y o 5" (w obu pętlach)?</p>
+        <div class="odpowiedzi">
+          <button class="odp">Kot skoczy wyżej, ale wyląduje w tym samym miejscu</button>
+          <button class="odp">Kot wyląduje niżej niż startował</button>
+          <button class="odp" data-ok="1">Kot skoczy wyżej, ale wyląduje w tym samym miejscu</button>
+        </div>
+        <div class="info"></div>
+      </div>
+      <div class="tip"><b>🎮 Teraz Ty:</b> dopisz skrypt skakania do kota. Bonus: dodaj blok <span class="b l" style="font-size:.85rem">powiedz <span class="val">Miau!</span> przez <span class="val">0.5</span> s</span> na początku skoku!</div>
+    </div>
+  </section>
+
+  <!-- ============ KROK 4 ============ -->
+  <section class="krok-sekcja zablokowana" id="krok4">
+    <div class="zawartosc">
+      <span class="numer" id="num4">4</span><h2 style="display:inline">Przeszkody — beczki i klony 🛢️</h2>
+      <div class="cel"><b>🎯 Cel:</b> beczki pojawiają się po prawej stronie, jadą w lewo, a uderzenie w kota kończy grę.</div>
+      <div class="pomysl"><b>🤔 Pomyśl:</b> gdyby każda beczka miała własny skrypt, musiałbyś pisać go 10 razy! Zamiast tego Scratch umie robić <b>klony</b> — kopie duszka. To jak kserokopia: jeden oryginał, wiele identycznych kopii, a każda żyje własnym życiem.</div>
+
+      <h3>🧩 Bloki i demonstracja — obok siebie! Klikaj i twórz klony:</h3>
+      <div class="demo-flex">
+        <div class="demo-box">
+          <div class="pole" id="poleKlonow"></div>
+          <button class="akcja" id="btnKlon">🛢️ Utwórz klon beczki</button>
+          <button class="akcja" id="btnKlonReset" style="background:#ef476f">🗑 Wyczyść</button>
+          <p style="color:#aab">Każdy klon jedzie sam — jeden może być już daleko, a drugi dopiero startuje. To są <b>niezależne kopie</b>!</p>
+        </div>
+        <div class="blok-panel">
+          <p style="margin:0 0 8px"><b>Skrypt 1 — fabryka klonów (duszek beczki):</b></p>
+          <div class="scena" id="scena4a" style="margin:0; position:relative">
+            <svg id="svgPrzeplyw4a" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; overflow:visible">
+              <defs>
+                <marker id="grot4a" markerWidth="9" markerHeight="9" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#06d6a0"/></marker>
+                <marker id="grotSzary4a" markerWidth="9" markerHeight="9" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#ffffff55"/></marker>
+              </defs>
+              <path id="s4aseg1" class="sciezka" marker-end="url(#grotSzary4a)"/>
+              <path id="s4aseg2" class="sciezka" marker-end="url(#grotSzary4a)"/>
+              <path id="s4aseg3" class="sciezka" marker-end="url(#grotSzary4a)"/>
+              <path id="s4aseg4" class="sciezka" marker-end="url(#grotSzary4a)"/>
+              <path id="s4aseg5" class="sciezka" marker-end="url(#grotSzary4a)"/>
+              <circle id="kropkaPrzeplywu4a" r="7" fill="#06d6a0" style="filter:drop-shadow(0 0 6px #06d6a0)"/>
+            </svg>
+            <span class="b e anim-blok" id="s4a-flaga"><span class="nr">1</span>kiedy kliknięto zieloną flagę</span><br>
+            <span class="cblock anim-blok" id="s4a-powtarzaj"><span class="chead"><span class="nr">2</span>powtarzaj w nieskończoność</span>
+              <span class="cbody">
+                <span class="b m" id="s4a-idz"><span class="nr">3</span>idź do x: <span class="val">240</span> y: <span class="val">-100</span></span><br>
+                <span class="b c" id="s4a-czekaj"><span class="nr">4</span>czekaj <span class="val">losowo od 1 do 3</span> s</span><br>
+                <span class="b c" id="s4a-klon"><span class="nr">5</span>utwórz klon <span class="val">beczka</span></span>
+              </span><span class="cfoot"></span></span>
+          </div>
+          <p style="margin:16px 0 8px"><b>Skrypt 2 — zachowanie każdego klona:</b></p>
+          <div class="scena" id="scena4b" style="margin:0; position:relative">
+            <svg id="svgPrzeplyw4b" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; overflow:visible">
+              <defs>
+                <marker id="grot4b" markerWidth="9" markerHeight="9" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#06d6a0"/></marker>
+                <marker id="grotSzary4b" markerWidth="9" markerHeight="9" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#ffffff55"/></marker>
+              </defs>
+              <path id="s4bseg1" class="sciezka" marker-end="url(#grotSzary4b)"/>
+              <path id="s4bseg2" class="sciezka" marker-end="url(#grotSzary4b)"/>
+              <path id="s4bseg3" class="sciezka" marker-end="url(#grotSzary4b)"/>
+              <path id="s4bseg4" class="sciezka" marker-end="url(#grotSzary4b)"/>
+              <path id="s4bseg5" class="sciezka" marker-end="url(#grotSzary4b)"/>
+              <circle id="kropkaPrzeplywu4b" r="7" fill="#06d6a0" style="filter:drop-shadow(0 0 6px #06d6a0)"/>
+            </svg>
+            <span class="b e anim-blok" id="s4b-start"><span class="nr">1</span>kiedy rozpocznę jako klon</span><br>
+            <span class="b m anim-blok" id="s4b-kierunek"><span class="nr">2</span>ustaw kierunek na <span class="val">-90</span></span><br>
+            <span class="cblock anim-blok" id="s4b-powtarzaj"><span class="chead"><span class="nr">3</span>powtarzaj w nieskończoność</span>
+              <span class="cbody">
+                <span class="b m" id="s4b-idz"><span class="nr">4</span>idź o <span class="val edytowalna" id="s4b-predkosc" contenteditable="true" spellcheck="false">5</span> kroków</span><br>
+                <span class="cblock" id="s4b-jezeli"><span class="chead"><span class="nr">5</span>jeżeli <span class="bool se">dotyka <span class="val">kot</span>?</span> to</span>
+                  <span class="cbody">
+                    <span class="b l"><span class="nr">6</span>powiedz <span class="val">Auć!</span> przez <span class="val">1</span> s</span><br>
+                    <span class="b c"><span class="nr">7</span>zatrzymaj <span class="val">wszystkie skrypty</span></span>
+                  </span><span class="cfoot"></span></span><br>
+                <span class="cblock"><span class="chead"><span class="nr">8</span>jeżeli <span class="bool se">x &gt; <span class="val">250</span></span> to</span>
+                  <span class="cbody"><span class="b c"><span class="nr">9</span>usuń ten klon</span></span>
+                  <span class="cfoot"></span></span>
+              </span><span class="cfoot"></span></span>
+          </div>
+          <p class="podpowiedz-edycji">✏️ Kliknij liczbę <b>5</b> w bloku „idź o 5 kroków" i zmień ją — beczki pojadą szybciej lub wolniej!</p>
+        </div>
+      </div>
+      <ul class="wyjasnienia">
+        <li><span class="nr">3</span> <b>„idź do x: 240, y: -100"</b> — beczka ustawia się po <b>prawej</b> stronie sceny, na dole. Stamtąd będzie jechała do kota.</li>
+        <li><span class="nr">4</span> <b>„czekaj losowo od 1 do 3 s"</b> — przerwa między beczkami jest <b>losowa</b>, więc gra jest za każdym razem inna. Blok <span class="rep se" style="font-size:.85rem">losowo od 1 do 3</span> to okrągły reporter z liczbą.</li>
+        <li><span class="nr">5</span> <b>„utwórz klon beczka"</b> — rodzi się <b>kopia</b> beczki. Oryginał zostaje w miejscu i robi kolejne kopie.</li>
+      </ul>
+      <ul class="wyjasnienia">
+        <li><span class="nr">1</span> <b>„kiedy rozpocznę jako klon"</b> — ten skrypt startuje <b>tylko dla kopii</b>, nie dla oryginału. Każdy klon dostaje go automatycznie przy narodzinach.</li>
+        <li><span class="nr">2</span> <b>„ustaw kierunek na -90"</b> — minus 90 stopni to <b>lewo</b>. Beczka odwraca się w stronę kota.</li>
+        <li><span class="nr">4</span> <b>„idź o 5 kroków"</b> — w pętli: beczka jedzie w lewo. Liczba 5 = prędkość beczki.</li>
+        <li><span class="nr">5</span> <b>„jeżeli dotyka kot?"</b> — strażnik sprawdza <b>kolizję</b>: czy beczka i kot się stykają? Blok „dotyka?" znajdziesz w kategorii <b>Czucie</b>.</li>
+        <li><span class="nr">6</span> <b>„powiedz Auć!"</b> — kot mówi, że go boli. Blok z kategorii <b>Wygląd</b>.</li>
+        <li><span class="nr">7</span> <b>„zatrzymaj wszystkie skrypty"</b> — <b>koniec gry</b>! Cały program staje. Blok z kategorii <b>Sterowanie</b>.</li>
+        <li><span class="nr">8</span> <b>„jeżeli x &gt; 250"</b> — sprzątanie: gdy beczka wyjedzie poza scenę (po prawej), usuwamy ją, żeby scena nie była zagracona. Blok porównania <b>&gt;</b> jest w kategorii <b>Sterowanie</b>.</li>
+        <li><span class="nr">9</span> <b>„usuń ten klon"</b> — klon znika. Oryginał dalej robi nowe.</li>
+      </ul>
+
+      <div class="quiz" data-krok="4">
+        <h4>✏️ Sprawdź, czy rozumiesz</h4>
+        <p class="pytanie">1. Co to jest klon w Scratchu?</p>
+        <div class="odpowiedzi">
+          <button class="odp">Nowy duszek z biblioteki</button>
+          <button class="odp" data-ok="1">Kopia duszka — identyczna, ale żyje i porusza się niezależnie</button>
+          <button class="odp">Rodzaj tła</button>
+        </div>
+        <p class="pytanie">2. Co się stanie, gdy beczka dotknie kota?</p>
+        <div class="odpowiedzi">
+          <button class="odp">Kot dostanie punkt</button>
+          <button class="odp">Beczka zniknie</button>
+          <button class="odp" data-ok="1">Kot powie „Auć!", a gra się zatrzyma</button>
+        </div>
+        <div class="info"></div>
+      </div>
+      <div class="tip"><b>🎮 Teraz Ty:</b> zaznacz duszka beczki i ułóż oba skrypty. Uważaj: skrypt 2 zaczyna się blokiem „kiedy rozpocznę jako klon" — nie zieloną flagą!</div>
+    </div>
+  </section>
+
+  <!-- ============ KROK 5 ============ -->
+  <section class="krok-sekcja zablokowana" id="krok5">
+    <div class="zawartosc">
+      <span class="numer" id="num5">5</span><h2 style="display:inline">Spadające gwiazdki i punkty ⭐</h2>
+      <div class="cel"><b>🎯 Cel:</b> gwiazdki spadają z góry w losowych miejscach. Gdy dotkną kota, licznik punktów rośnie o 1.</div>
+      <div class="pomysl"><b>🤔 Pomyśl:</b> zmienna <b>punkty</b> to jak <b>pudełko z etykietą</b>, w którym trzymamy liczbę. Blok „zmień punkty o 1" wkłada do pudełka jedną więcej. A gwiazdka po zebraniu <b>znika</b> — bo nie może być zebrana dwa razy!</div>
+
+      <h3>🧩 Bloki i demonstracja — obok siebie! Zbieraj gwiazdki:</h3>
+      <div class="demo-flex">
+        <div class="demo-box">
+          <span class="pudelko" id="pudelkoPunkty">punkty = 0</span>
+          <div class="pole" id="poleGwiazdek"><span class="postać" style="left:240px; bottom:6px">🐱</span></div>
+          <button class="akcja" id="btnGwiazdka">⭐ Zbierz gwiazdkę</button>
+          <button class="akcja" id="btnResetPunktow" style="background:#ef476f">🔄 Nowa gra (punkty = 0)</button>
+          <p style="color:#aab">Zmienna to pudełko z liczbą: „zmień o 1" dokłada jedną, „ustaw na 0" opróżnia. Spróbuj!</p>
+        </div>
+        <div class="blok-panel">
+          <p style="margin:0 0 8px"><b>Skrypt 1 — fabryka gwiazdek (duszek gwiazdki):</b></p>
+          <div class="scena" id="scena5a" style="margin:0; position:relative">
+            <svg id="svgPrzeplyw5a" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; overflow:visible">
+              <defs>
+                <marker id="grot5a" markerWidth="9" markerHeight="9" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#06d6a0"/></marker>
+                <marker id="grotSzary5a" markerWidth="9" markerHeight="9" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#ffffff55"/></marker>
+              </defs>
+              <path id="s5aseg1" class="sciezka" marker-end="url(#grotSzary5a)"/>
+              <path id="s5aseg2" class="sciezka" marker-end="url(#grotSzary5a)"/>
+              <path id="s5aseg3" class="sciezka" marker-end="url(#grotSzary5a)"/>
+              <path id="s5aseg4" class="sciezka" marker-end="url(#grotSzary5a)"/>
+              <path id="s5aseg5" class="sciezka" marker-end="url(#grotSzary5a)"/>
+              <circle id="kropkaPrzeplywu5a" r="7" fill="#06d6a0" style="filter:drop-shadow(0 0 6px #06d6a0)"/>
+            </svg>
+            <span class="b e anim-blok" id="s5a-flaga"><span class="nr">1</span>kiedy kliknięto zieloną flagę</span><br>
+            <span class="cblock anim-blok" id="s5a-powtarzaj"><span class="chead"><span class="nr">2</span>powtarzaj w nieskończoność</span>
+              <span class="cbody">
+                <span class="b m" id="s5a-idz"><span class="nr">3</span>idź do x: <span class="val">losowo od -220 do 220</span> y: <span class="val">170</span></span><br>
+                <span class="b c" id="s5a-klon"><span class="nr">4</span>utwórz klon <span class="val">gwiazdka</span></span><br>
+                <span class="b c" id="s5a-czekaj"><span class="nr">5</span>czekaj <span class="val">1</span> s</span>
+              </span><span class="cfoot"></span></span>
+          </div>
+          <p style="margin:16px 0 8px"><b>Skrypt 2 — zachowanie klona gwiazdki:</b></p>
+          <div class="scena" id="scena5b" style="margin:0; position:relative">
+            <svg id="svgPrzeplyw5b" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; overflow:visible">
+              <defs>
+                <marker id="grot5b" markerWidth="9" markerHeight="9" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#06d6a0"/></marker>
+                <marker id="grotSzary5b" markerWidth="9" markerHeight="9" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#ffffff55"/></marker>
+              </defs>
+              <path id="s5bseg1" class="sciezka" marker-end="url(#grotSzary5b)"/>
+              <path id="s5bseg2" class="sciezka" marker-end="url(#grotSzary5b)"/>
+              <path id="s5bseg3" class="sciezka" marker-end="url(#grotSzary5b)"/>
+              <path id="s5bseg4" class="sciezka" marker-end="url(#grotSzary5b)"/>
+              <circle id="kropkaPrzeplywu5b" r="7" fill="#06d6a0" style="filter:drop-shadow(0 0 6px #06d6a0)"/>
+            </svg>
+            <span class="b e anim-blok" id="s5b-start"><span class="nr">1</span>kiedy rozpocznę jako klon</span><br>
+            <span class="cblock anim-blok" id="s5b-powtarzaj"><span class="chead"><span class="nr">2</span>powtarzaj w nieskończoność</span>
+              <span class="cbody">
+                <span class="b m" id="s5b-zmien"><span class="nr">3</span>zmień y o <span class="val edytowalna" id="s5b-predkosc" contenteditable="true" spellcheck="false">-3</span></span><br>
+                <span class="cblock" id="s5b-jezeli"><span class="chead"><span class="nr">4</span>jeżeli <span class="bool se">dotyka <span class="val">kot</span>?</span> to</span>
+                  <span class="cbody">
+                    <span class="b v"><span class="nr">5</span>zmień <span class="val">punkty</span> o <span class="val">1</span></span><br>
+                    <span class="b s"><span class="nr">6</span>zagraj dźwięk <span class="val">Pop</span></span><br>
+                    <span class="b c"><span class="nr">7</span>usuń ten klon</span>
+                  </span><span class="cfoot"></span></span><br>
+                <span class="cblock"><span class="chead"><span class="nr">8</span>jeżeli <span class="bool se">y &lt; <span class="val">-170</span></span> to</span>
+                  <span class="cbody"><span class="b c"><span class="nr">9</span>usuń ten klon</span></span>
+                  <span class="cfoot"></span></span>
+              </span><span class="cfoot"></span></span>
+          </div>
+          <p class="podpowiedz-edycji">✏️ Kliknij liczbę <b>-3</b> w bloku „zmień y o -3" i zmień ją — gwiazdki będą spadać szybciej lub wolniej!</p>
+        </div>
+      </div>
+      <ul class="wyjasnienia">
+        <li><span class="nr">3</span> <b>„idź do x: losowo od -220 do 220, y: 170"</b> — gwiazdka pojawia się <b>u góry</b> (y = 170 to prawie sufit sceny), w <b>losowym</b> miejscu w poziomie. Blok <span class="rep se" style="font-size:.85rem">losowo od -220 do 220</span> losuje liczbę.</li>
+        <li><span class="nr">4</span> <b>„utwórz klon gwiazdka"</b> — kopia spada, oryginał zostaje u góry i robi kolejne.</li>
+        <li><span class="nr">5</span> <b>„czekaj 1 s"</b> — gwiazdki padają co sekundę. Większa liczba = rzadsze gwiazdki.</li>
+      </ul>
+      <ul class="wyjasnienia">
+        <li><span class="nr">3</span> <b>„zmień y o -3"</b> — gwiazdka spada w dół. Liczba -3 to <b>prędkość spadania</b>.</li>
+        <li><span class="nr">4</span> <b>„jeżeli dotyka kot?"</b> — strażnik sprawdza, czy gwiazdka wpadła na kota.</li>
+        <li><span class="nr">5</span> <b>„zmień punkty o 1"</b> — do pudełka „punkty" dokładamy 1. Blok z kategorii <b>Zmienne</b>. Licznik na scenie od razu pokaże nową liczbę!</li>
+        <li><span class="nr">6</span> <b>„zagraj dźwięk Pop"</b> — miły dźwięk zebrania. Blok z kategorii <b>Dźwięk</b>.</li>
+        <li><span class="nr">7</span> <b>„usuń ten klon"</b> — zebrana gwiazdka znika. Bez tego kot zbierałby tę samą gwiazdkę w kółko!</li>
+        <li><span class="nr">8</span> <b>„jeżeli y &lt; -170"</b> — gwiazdka spadła poza scenę (podłoga). Sprzątamy ją, żeby nie zalegały.</li>
+        <li><span class="nr">9</span> <b>„usuń ten klon"</b> — klon znika po cichu, bez punktu.</li>
+      </ul>
+
+      <div class="quiz" data-krok="5">
+        <h4>✏️ Sprawdź, czy rozumiesz</h4>
+        <p class="pytanie">1. Co robi blok „zmień punkty o 1"?</p>
+        <div class="odpowiedzi">
+          <button class="odp">Ustawia punkty na 1</button>
+          <button class="odp" data-ok="1">Dokłada 1 do liczby w pudełku „punkty"</button>
+          <button class="odp">Tworzy nową zmienną</button>
+        </div>
+        <p class="pytanie">2. Po co po zebraniu gwiazdki jest blok „usuń ten klon"?</p>
+        <div class="odpowiedzi">
+          <button class="odp" data-ok="1">Żeby ta sama gwiazdka nie dawała punktów w kółko</button>
+          <button class="odp">Żeby gra się zatrzymała</button>
+          <button class="odp">Żeby kot był szybszy</button>
+        </div>
+        <div class="info"></div>
+      </div>
+      <div class="tip"><b>🎮 Teraz Ty:</b> zaznacz duszka gwiazdki i ułóż oba skrypty. Pamiętaj o zmiennej „punkty" — bez niej blok „zmień punkty" nie będzie działał!</div>
+    </div>
+  </section>
+
+  <!-- ============ KROK 6 ============ -->
+  <section class="krok-sekcja zablokowana" id="krok6">
+    <div class="zawartosc">
+      <span class="numer" id="num6">6</span><h2 style="display:inline">Testowanie i ulepszenia 🚀</h2>
+      <div class="cel"><b>🎯 Cel:</b> zagraj w swoją grę, sprawdź, czy wszystko działa, i ulepsz ją po swojemu.</div>
+      <h3>✅ Lista kontrolna — sprawdź po kolei:</h3>
+      <ul>
+        <li>🚩 Po kliknięciu flagi kot stoi na starcie, a punkty = 0?</li>
+        <li>🚶 Kot chodzi tylko, gdy trzymasz strzałki?</li>
+        <li>⬆️ Spacja powoduje skok w górę i lądowanie w tym samym miejscu?</li>
+        <li>🛢️ Beczki jadą z prawej i gra kończy się po uderzeniu?</li>
+        <li>⭐ Gwiazdki spadają, a po dotknięciu kota punkty rosną?</li>
+      </ul>
+      <p><b>Jeśli coś nie działa — pytaj „dlaczego":</b></p>
+      <ul>
+        <li>Kot nie chodzi? → czy pętla „powtarzaj w nieskończoność" <b>obejmuje</b> bloki „jeżeli"? (bloki muszą być <b>wewnątrz</b> C!)</li>
+        <li>Beczki nie jadą? → czy skrypt klona zaczyna się od „kiedy rozpocznę jako klon"?</li>
+        <li>Punkty nie rosną? → czy istnieje zmienna „punkty" i czy gwiazdka ma blok „usuń ten klon"?</li>
+      </ul>
+      <h3>💡 Pomysły na ulepszenie (wybierz jeden!):</h3>
+      <ul>
+        <li>🎵 Dodaj muzykę w tle (kategoria <b>Dźwięk</b>).</li>
+        <li>⚡ Przyspiesz beczki po każdym punkcie.</li>
+        <li>❤️ Dodaj 3 życia — zmienna „życia" zmniejsza się po uderzeniu.</li>
+        <li>🏆 Dodaj ekran „Koniec gry" z wynikiem.</li>
+        <li>🐶 Zmień kota na psa, beczki na skałę, gwiazdkę na serce!</li>
+      </ul>
+      <div class="quiz" data-krok="6">
+        <h4>✏️ Ostatnie sprawdzenie</h4>
+        <p class="pytanie">1. Programista, którego gra nie działa, najpierw…</p>
+        <div class="odpowiedzi">
+          <button class="odp">Usuwa wszystko i zaczyna od zera</button>
+          <button class="odp" data-ok="1">Sprawdza krok po kroku, który blok nie działa tak, jak powinien</button>
+          <button class="odp">Zmienia wszystkie liczby na większe</button>
+        </div>
+        <p class="pytanie">2. Które pojęcia poznałeś w tej grze?</p>
+        <div class="odpowiedzi">
+          <button class="odp">Tylko klikanie myszą</button>
+          <button class="odp" data-ok="1">Pętle, warunki „jeżeli", klony, zmienne, kolizje i sterowanie klawiaturą</button>
+          <button class="odp">Tylko rysowanie duszków</button>
+        </div>
+        <div class="info"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PODSUMOWANIE ============ -->
+  <section>
+    <h2>✅ Podsumowanie — co robi każdy duszek</h2>
+    <table style="width:100%; border-collapse:collapse; font-size:.95rem">
+      <tr style="background:#ffffff18"><th style="padding:8px; text-align:left">Duszek</th><th style="padding:8px; text-align:left">Skrypty</th></tr>
+      <tr><td style="padding:8px">🐱 Kot</td><td style="padding:8px">Start, chodzenie ← →, skakanie spacją</td></tr>
+      <tr style="background:#ffffff08"><td style="padding:8px">🛢️ Beczka</td><td style="padding:8px">Fabryka klonów + ruch w lewo + kolizja = koniec gry</td></tr>
+      <tr><td style="padding:8px">⭐ Gwiazdka</td><td style="padding:8px">Fabryka klonów + spadanie + kolizja = +1 punkt</td></tr>
+    </table>
+    <div class="tip"><b>🎓 Jesteś prawdziwym programistą!</b> Rozumiesz pętle, warunki, klony, zmienne i kolizje. Teraz wymyśl <b>własną</b> grę — to najlepszy sposób na naukę!</div>
+  </section>
+
+</div>
+
+<footer>Instrukcja do nauki Scratcha • Scratch to darmowy projekt MIT Media Lab • scratch.mit.edu</footer>
+
+<script>
+// wspólny stan klawiatury — działa od razu, strzałki nie przewijają strony
+const klawisze = {};
+addEventListener('keydown', e => { klawisze[e.key] = true; if ([' ','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault(); });
+addEventListener('keyup', e => klawisze[e.key] = false);
+
+// ============ ANIMACJA BLOKÓW (pojawianie po kolei) ============
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(en => {
+    if (en.isIntersecting){
+      const bloki = en.target.querySelectorAll('.anim-blok');
+      bloki.forEach((b, i) => setTimeout(() => b.classList.add('widoczny'), i * 220));
+      obs.unobserve(en.target);
+    }
+  });
+}, { threshold: 0.25 });
+document.querySelectorAll('.scena').forEach(s => obs.observe(s));
+
+// podświetlanie bloku po najechaniu na wyjaśnienie
+document.querySelectorAll('.wyjasnienia li').forEach(li => {
+  const nr = li.querySelector('.nr');
+  if (!nr) return;
+  const sekcja = li.closest('.krok-sekcja');
+  li.addEventListener('mouseenter', () => {
+    sekcja.querySelectorAll('.b, .cblock').forEach(b => {
+      const badge = b.querySelector(':scope > .nr') || b.querySelector('.nr');
+      if (badge && badge.textContent === nr.textContent) b.classList.add('podswietlona');
+    });
+  });
+  li.addEventListener('mouseleave', () => sekcja.querySelectorAll('.podswietlona').forEach(b => b.classList.remove('podswietlona')));
+});
+
+// ============ QUIZY + ODBLOKOWANIE KROKÓW ============
+const LACZNA_KROKOW = 6;
+let ukonczone = new Set();
+function odswiezPostep(){
+  const pct = Math.round(ukonczone.size / LACZNA_KROKOW * 100);
+  document.getElementById('procent').textContent = pct + '%';
+  document.getElementById('wypelnienie').style.width = pct + '%';
+}
+document.querySelectorAll('.quiz').forEach(quiz => {
+  const krok = +quiz.dataset.krok;
+  const pytania = quiz.querySelectorAll('.pytanie');
+  const info = quiz.querySelector('.info');
+  const rozwiazane = new Set();
+  quiz.querySelectorAll('.odpowiedzi').forEach((grupa, idx) => {
+    grupa.querySelectorAll('.odp').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.ok){
+          btn.classList.add('dobrze');
+          grupa.querySelectorAll('.odp').forEach(b => b.disabled = true);
+          rozwiazane.add(idx);
+          info.textContent = '✅ Dobrze!'; info.className = 'info ok';
+          if (rozwiazane.size === pytania.length){
+            info.textContent = '🎉 Brawo! Krok ukończony — kolejny jest już odblokowany!';
+            ukonczone.add(krok);
+            document.getElementById('num' + krok).classList.add('zrobiony');
+            const nastepny = document.getElementById('krok' + (krok + 1));
+            if (nastepny) nastepny.classList.remove('zablokowana');
+            odswiezPostep();
+            konfetti();
+          }
+        } else {
+          btn.classList.add('zle');
+          info.textContent = '❌ Niezupełnie — pomyśl jeszcze raz!'; info.className = 'info nie';
+          setTimeout(() => btn.classList.remove('zle'), 500);
+        }
+      });
+    });
+  });
+});
+document.getElementById('odblokujWszystko').addEventListener('click', () => {
+  document.querySelectorAll('.krok-sekcja').forEach(s => s.classList.remove('zablokowana'));
+  for (let i = 1; i <= LACZNA_KROKOW; i++) ukonczone.add(i);
+  odswiezPostep();
+});
+
+function konfetti(){
+  const kolory = ['#ffd166','#06d6a0','#4C97FF','#ef476f','#9966FF'];
+  for (let i = 0; i < 60; i++){
+    const k = document.createElement('div');
+    k.className = 'konfetti';
+    k.style.background = kolory[i % kolory.length];
+    k.style.left = Math.random() * 100 + 'vw';
+    k.style.top = '-20px';
+    document.body.appendChild(k);
+    const dx = (Math.random() - 0.5) * 300, rot = Math.random() * 720;
+    k.animate([
+      { transform: 'translate(0,0) rotate(0deg)', opacity: 1 },
+      { transform: `translate(${dx}px, ${innerHeight + 60}px) rotate(${rot}deg)`, opacity: 0.7 }
+    ], { duration: 1600 + Math.random() * 1200, easing: 'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => k.remove();
+  }
+}
+
+// ============ DEMO 1: przeciągany kot + żywy blok ============
+(function(){
+  const siatka = document.getElementById('siatka');
+  const kot = document.getElementById('kotSiatka');
+  const wartX = document.getElementById('wartX');
+  const wartY = document.getElementById('wartY');
+  const odczyt = document.getElementById('odczytXY');
+  let fx = 0.5, fy = 0.5; // pozycja kota jako ułamek szerokości/wysokości siatki
+  function odswiez(){
+    kot.style.left = (fx * 100) + '%';
+    kot.style.top = (fy * 100) + '%';
+    const sx = Math.round((fx - 0.5) * 480);   // x: -240 … 240
+    const sy = Math.round((0.5 - fy) * 360);   // y: -180 … 180 (góra = +)
+    wartX.textContent = sx;
+    wartY.textContent = sy;
+    odczyt.textContent = 'x = ' + sx + ', y = ' + sy;
+  }
+  let przeciaganie = false;
+  kot.addEventListener('pointerdown', e => {
+    przeciaganie = true;
+    kot.classList.add('ciagnij');
+    try{ kot.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  });
+  kot.addEventListener('pointermove', e => {
+    if (!przeciaganie) return;
+    const r = siatka.getBoundingClientRect();
+    fx = Math.min(0.96, Math.max(0.04, (e.clientX - r.left) / r.width));
+    fy = Math.min(0.92, Math.max(0.08, (e.clientY - r.top) / r.height));
+    odswiez();
+  });
+  ['pointerup','pointercancel'].forEach(ev => kot.addEventListener(ev, () => {
+    przeciaganie = false; kot.classList.remove('ciagnij');
+  }));
+  document.getElementById('btnFlaga').addEventListener('click', () => {
+    fx = (-200 + 240) / 480; fy = 0.5 - (-100) / 360;
+    odswiez();
+    document.getElementById('opisSiatki').textContent = 'Kot jest na starcie: x = -200 (lewa strona), y = -100 (dół sceny).';
+  });
+  odswiez();
+})();
+
+// ============ DEMO 2: chodzenie + symulacja przepływu logiki przez bloki ============
+(function(){
+  const kot = document.getElementById('kotChodzenie');
+  const pole = kot.parentElement;
+  const btnP = document.getElementById('btnPrawoDemo');
+  const btnL = document.getElementById('btnLewoDemo');
+  const stan = { prawo: false, lewo: false };
+  let x = 40;
+
+  function czyPrawo(){ return stan.prawo || klawisze['ArrowRight']; }
+  function czyLewo(){ return stan.lewo || klawisze['ArrowLeft']; }
+
+  // --- edytowalna prędkość kota (liczby w blokach „zmień x o 5" / „zmień x o -5") ---
+  let predkoscP = 5, predkoscL = 5;
+  function podmieńPill(id, ustaw){
+    const pill = document.getElementById(id);
+    pill.addEventListener('blur', () => {
+      const v = parseInt(pill.textContent.replace(/[^\d-]/g,''), 10);
+      const wartosc = Math.max(1, Math.min(20, Math.round(Math.abs(isNaN(v) ? 5 : v))));
+      ustaw(wartosc);
+      pill.textContent = (id === 's2-predkoscL' ? -wartosc : wartosc);
+    });
+    pill.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); pill.blur(); } });
+  }
+  podmieńPill('s2-predkoscP', v => predkoscP = v);
+  podmieńPill('s2-predkoscL', v => predkoscL = v);
+
+  // ruch kota — działają przyciski na ekranie ORAZ klawisze ← →
+  (function ruch(){
+    if (czyPrawo()) x += predkoscP * 0.6;
+    if (czyLewo()) x -= predkoscL * 0.6;
+    x = Math.max(4, Math.min(pole.clientWidth - 50, x));
+    kot.style.left = x + 'px';
+    requestAnimationFrame(ruch);
+  })();
+
+  // przyciski na ekranie (touch-action:none, żeby przytrzymanie nie przewijało strony)
+  function przytrzymaj(el, klucz){
+    el.style.touchAction = 'none';
+    el.addEventListener('pointerdown', e => { e.preventDefault(); stan[klucz] = true; });
+    ['pointerup','pointerleave','pointercancel'].forEach(ev => el.addEventListener(ev, () => { stan[klucz] = false; }));
+  }
+  przytrzymaj(btnP, 'prawo'); przytrzymaj(btnL, 'lewo');
+
+  // kota można też złapać i przeciągnąć myszką/palcem
+  let ciag = false;
+  kot.style.cursor = 'grab';
+  kot.style.touchAction = 'none';
+  kot.addEventListener('pointerdown', e => {
+    ciag = true; kot.style.cursor = 'grabbing';
+    try{ kot.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  });
+  kot.addEventListener('pointermove', e => {
+    if (!ciag) return;
+    const r = pole.getBoundingClientRect();
+    x = Math.min(r.width - 50, Math.max(4, e.clientX - r.left - 22));
+    kot.style.left = x + 'px';
+  });
+  ['pointerup','pointercancel'].forEach(ev => kot.addEventListener(ev, () => { ciag = false; kot.style.cursor = 'grab'; }));
+
+  // ===== SYMULACJA: logika przepływa przez bloki jak w prawdziwym Scratchu =====
+  const el = {
+    powtarzaj: document.getElementById('sim-powtarzaj'),
+    jezeliPrawo: document.getElementById('sim-jezeli-prawo'),
+    zmienPrawo: document.getElementById('sim-zmien-prawo'),
+    jezeliLewo: document.getElementById('sim-jezeli-lewo'),
+    zmienLewo: document.getElementById('sim-zmien-lewo'),
+  };
+  const odpP = document.getElementById('odp-prawo');
+  const odpL = document.getElementById('odp-lewo');
+  const status = document.getElementById('simStatus');
+  let krok = 0;
+
+  // ===== KRESKI PRZEPLYWU INFORMACJI (strumień między blokami) =====
+  const scena2 = document.getElementById('scena2');
+  const kropka = document.getElementById('kropkaPrzeplywu');
+  const segs = ['seg1','seg2','seg3','seg4','seg5','seg6'].map(id => document.getElementById(id));
+  function pozycja(elm, punkt){
+    const sr = scena2.getBoundingClientRect();
+    const r = elm.getBoundingClientRect();
+    const x = r.left - sr.left, y = r.top - sr.top;
+    if (punkt === 'top') return [x + r.width/2, y];
+    if (punkt === 'bottom') return [x + r.width/2, y + r.height];
+    if (punkt === 'left') return [x, y + r.height/2];
+    return [x + r.width, y + r.height/2];
+  }
+  function P(a){ return a[0].toFixed(1) + ' ' + a[1].toFixed(1); }
+  function linia(a, b){ return 'M ' + P(a) + ' L ' + P(b); }
+  function rysujSciezki(){
+    const b1 = scena2.querySelector('.b.e');
+    const b2 = el.powtarzaj, b3 = el.jeżeliPrawo, b4 = el.zmienPrawo, b5 = el.jeżeliLewo, b6 = el.zmienLewo;
+    const b2h = b2.querySelector(':scope > .chead');
+    const b3h = b3.querySelector(':scope > .chead');
+    const b5h = b5.querySelector(':scope > .chead');
+    segs[0].setAttribute('d', linia(pozycja(b1,'bottom'), pozycja(b2,'top')));
+    segs[1].setAttribute('d', linia(pozycja(b2h,'bottom'), pozycja(b3,'top')));
+    segs[2].setAttribute('d', linia(pozycja(b3h,'bottom'), pozycja(b4,'top')));
+    segs[3].setAttribute('d', linia(pozycja(b4,'bottom'), pozycja(b5,'top')));
+    segs[4].setAttribute('d', linia(pozycja(b5h,'bottom'), pozycja(b6,'top')));
+    // pętla: z dołu ostatniego bloku w dół, w lewo, w górę i z powrotem do nagłówka pętli
+    const start = pozycja(b6,'bottom');
+    const dol = pozycja(b2,'bottom')[1] + 14;
+    const lewy = 10;
+    const srodekB2 = pozycja(b2h,'left')[1];
+    const cel = pozycja(b2,'left');
+    segs[5].setAttribute('d',
+      'M ' + P(start) +
+      ' L ' + start[0].toFixed(1) + ' ' + dol.toFixed(1) +
+      ' L ' + lewy + ' ' + dol.toFixed(1) +
+      ' L ' + lewy + ' ' + srodekB2.toFixed(1) +
+      ' L ' + cel[0].toFixed(1) + ' ' + srodekB2.toFixed(1));
+  }
+  function animujKropke(path){
+    try{
+      const len = path.getTotalLength();
+      const start = performance.now(), czas = 500;
+      (function frame(t){
+        const p = Math.min(1, (t - start) / czas);
+        const pt = path.getPointAtLength(p * len);
+        kropka.setAttribute('cx', pt.x); kropka.setAttribute('cy', pt.y);
+        if (p < 1) requestAnimationFrame(frame);
+      })(start);
+    }catch(e){}
+  }
+  // który odcinek jest aktywny w danym kroku symulacji
+  const segKroku = [5, 1, 2, 3, 4];
+  function ustawSegment(aktywny){
+    segs.forEach((s, i) => {
+      const on = (i === aktywny);
+      s.classList.toggle('aktywna', on);
+      s.setAttribute('marker-end', on ? 'url(#grot)' : 'url(#grotSzary)');
+    });
+    if (aktywny >= 0) animujKropke(segs[aktywny]);
+  }
+
+  function czysc(){ Object.values(el).forEach(e => e.classList.remove('wykonywany','pominiety')); }
+  function ustawOdpowiedz(badge, tak){
+    badge.textContent = tak ? 'TAK ✓' : 'NIE ✗';
+    badge.className = 'odpowiedz ' + (tak ? 'tak' : 'nie');
+  }
+  function symulacja(){
+    czysc();
+    rysujSciezki();
+    ustawSegment(segKroku[krok]);
+    if (krok === 0){
+      el.powtarzaj.classList.add('wykonywany');
+      status.textContent = '🔁 powtarzaj w nieskończoność — program zaczyna pętlę od nowa…';
+      krok = 1;
+    } else if (krok === 1){
+      el.jeżeliPrawo.classList.add('wykonywany');
+      const tak = czyPrawo();
+      ustawOdpowiedz(odpP, tak);
+      if (tak){
+        status.textContent = '❓ klawisz strzałka w prawo naciśnięty? TAK ✓ — wchodzę do środka bloku „jeżeli"!';
+        krok = 2;
+      } else {
+        el.zmienPrawo.classList.add('pominiety');
+        status.textContent = '❓ klawisz strzałka w prawo naciśnięty? NIE ✗ — pomijam blok „zmień x o 5"';
+        krok = 3;
+      }
+    } else if (krok === 2){
+      el.zmienPrawo.classList.add('wykonywany');
+      status.textContent = '✅ zmień x o 5 — kot idzie w prawo ➡';
+      krok = 3;
+    } else if (krok === 3){
+      el.jeżeliLewo.classList.add('wykonywany');
+      const tak = czyLewo();
+      ustawOdpowiedz(odpL, tak);
+      if (tak){
+        status.textContent = '❓ klawisz strzałka w lewo naciśnięty? TAK ✓ — wchodzę do środka bloku „jeżeli"!';
+        krok = 4;
+      } else {
+        el.zmienLewo.classList.add('pominiety');
+        status.textContent = '❓ klawisz strzałka w lewo naciśnięty? NIE ✗ — pomijam blok „zmień x o -5"';
+        krok = 0;
+      }
+    } else if (krok === 4){
+      el.zmienLewo.classList.add('wykonywany');
+      status.textContent = '✅ zmień x o -5 — kot idzie w lewo ⬅';
+      krok = 0;
+    }
+    setTimeout(symulacja, 600);
+  }
+  setTimeout(symulacja, 800);
+  addEventListener('resize', rysujSciezki);
+})();
+
+// ============ DEMO 3: skok + przepływ + edytowalne wartości ============
+(function(){
+  const kot = document.getElementById('kotSkok');
+  const suwak = document.getElementById('suwakKroku');
+  const wartosc = document.getElementById('wartoscKroku');
+  const pillUp = document.getElementById('s3-krokUp');
+  const pillDown = document.getElementById('s3-krokDown');
+  const scena = document.getElementById('scena3');
+  const kropka = document.getElementById('kropkaPrzeplywu3');
+  const segs = ['s3seg1','s3seg2','s3seg3','s3seg4','s3seg5','s3seg6','s3seg7'].map(id => document.getElementById(id));
+  const B = {
+    flaga: document.getElementById('s3-flaga'),
+    powtarzaj: document.getElementById('s3-powtarzaj'),
+    jezeli: document.getElementById('s3-jezeli'),
+    up: document.getElementById('s3-up'),
+    zmienUp: document.getElementById('s3-zmienUp'),
+    down: document.getElementById('s3-down'),
+    zmienDown: document.getElementById('s3-zmienDown'),
+  };
+  const odp = document.getElementById('s3-odp');
+  let krokWys = 2;
+
+  // --- edytowalne wartości: kliknij liczbę w bloku i ją zmień ---
+  function ustawKrok(v){
+    v = Math.max(1, Math.min(10, Math.round(v) || 2));
+    krokWys = v;
+    pillUp.textContent = v;
+    pillDown.textContent = -v;
+    suwak.value = v;
+    wartosc.textContent = v;
+  }
+  [pillUp, pillDown].forEach(pill => {
+    pill.addEventListener('blur', () => {
+      const v = parseInt(pill.textContent.replace(/[^\d-]/g,''), 10);
+      ustawKrok(Math.abs(isNaN(v) ? krokWys : v));
+    });
+    pill.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); pill.blur(); } });
+  });
+  suwak.addEventListener('input', () => ustawKrok(+suwak.value));
+
+  // --- kreski przepływu informacji ---
+  function pozycja(elm, punkt){
+    const sr = scena.getBoundingClientRect();
+    const r = elm.getBoundingClientRect();
+    const x = r.left - sr.left, y = r.top - sr.top;
+    if (punkt === 'top') return [x + r.width/2, y];
+    if (punkt === 'bottom') return [x + r.width/2, y + r.height];
+    if (punkt === 'left') return [x, y + r.height/2];
+    return [x + r.width, y + r.height/2];
+  }
+  function P(a){ return a[0].toFixed(1) + ' ' + a[1].toFixed(1); }
+  function linia(a, b){ return 'M ' + P(a) + ' L ' + P(b); }
+  function rysujSciezki(){
+    const b2h = B.powtarzaj.querySelector(':scope > .chead');
+    const b3h = B.jeżeli.querySelector(':scope > .chead');
+    const b4h = B.up.querySelector(':scope > .chead');
+    const b6h = B.down.querySelector(':scope > .chead');
+    segs[0].setAttribute('d', linia(pozycja(B.flaga,'bottom'), pozycja(B.powtarzaj,'top')));
+    segs[1].setAttribute('d', linia(pozycja(b2h,'bottom'), pozycja(B.jeżeli,'top')));
+    segs[2].setAttribute('d', linia(pozycja(b3h,'bottom'), pozycja(B.up,'top')));
+    segs[3].setAttribute('d', linia(pozycja(b4h,'bottom'), pozycja(B.zmienUp,'top')));
+    segs[4].setAttribute('d', linia(pozycja(B.zmienUp,'bottom'), pozycja(B.down,'top')));
+    segs[5].setAttribute('d', linia(pozycja(b6h,'bottom'), pozycja(B.zmienDown,'top')));
+    const start = pozycja(B.zmienDown,'bottom');
+    const dol = pozycja(B.powtarzaj,'bottom')[1] + 14;
+    const lewy = 10;
+    const srodekB2 = pozycja(b2h,'left')[1];
+    const cel = pozycja(B.powtarzaj,'left');
+    segs[6].setAttribute('d',
+      'M ' + P(start) +
+      ' L ' + start[0].toFixed(1) + ' ' + dol.toFixed(1) +
+      ' L ' + lewy + ' ' + dol.toFixed(1) +
+      ' L ' + lewy + ' ' + srodekB2.toFixed(1) +
+      ' L ' + cel[0].toFixed(1) + ' ' + srodekB2.toFixed(1));
+  }
+  function animujKropke(path){
+    try{
+      const len = path.getTotalLength();
+      const start = performance.now(), czas = 500;
+      (function frame(t){
+        const p = Math.min(1, (t - start) / czas);
+        const pt = path.getPointAtLength(p * len);
+        kropka.setAttribute('cx', pt.x); kropka.setAttribute('cy', pt.y);
+        if (p < 1) requestAnimationFrame(frame);
+      })(start);
+    }catch(e){}
+  }
+  function ustawSegment(aktywny){
+    segs.forEach((s, i) => {
+      const on = (i === aktywny);
+      s.classList.toggle('aktywna', on);
+      s.setAttribute('marker-end', on ? 'url(#grot3)' : 'url(#grotSzary3)');
+    });
+    if (aktywny >= 0) animujKropke(segs[aktywny]);
+  }
+
+  // --- symulacja: pętla czeka na spację, skok idzie blok po bloku ---
+  let skacze = false;
+  function czysc(){ Object.values(B).forEach(e => e.classList.remove('wykonywany','pominiety')); }
+  function symulacja(){
+    if (skacze) return;
+    czysc();
+    rysujSciezki();
+    B.powtarzaj.classList.add('wykonywany');
+    ustawSegment(1);
+    setTimeout(() => {
+      if (skacze) return;
+      B.jeżeli.classList.add('wykonywany');
+      odp.textContent = 'NIE ✗'; odp.className = 'odpowiedz nie';
+      B.up.classList.add('pominiety'); B.zmienUp.classList.add('pominiety');
+      B.down.classList.add('pominiety'); B.zmienDown.classList.add('pominiety');
+      ustawSegment(6);
+      setTimeout(symulacja, 500);
+    }, 450);
+  }
+  function skok(){
+    if (skacze) return;
+    skacze = true;
+    const h = krokWys * 22;
+    const kroki = [
+      () => { B.jeżeli.classList.add('wykonywany'); odp.textContent = 'TAK ✓'; odp.className = 'odpowiedz tak'; ustawSegment(2); },
+      () => { B.up.classList.add('wykonywany'); ustawSegment(3); kot.style.bottom = (6 + h) + 'px'; },
+      () => { B.zmienUp.classList.add('wykonywany'); ustawSegment(4); },
+      () => { B.down.classList.add('wykonywany'); ustawSegment(5); kot.style.bottom = '6px'; },
+      () => { B.zmienDown.classList.add('wykonywany'); ustawSegment(6); },
+    ];
+    kroki.forEach((fn, i) => setTimeout(fn, i * 380));
+    setTimeout(() => { skacze = false; symulacja(); }, kroki.length * 380 + 300);
+  }
+  document.getElementById('btnSkokDemo').addEventListener('click', skok);
+  setTimeout(symulacja, 800);
+  addEventListener('resize', rysujSciezki);
+})();
+
+// ============ DEMO 4: klony + przepływ + edytowalna prędkość ============
+(function(){
+  const pole = document.getElementById('poleKlonow');
+  let klony = [];
+  let predkosc = 5;
+
+  // --- edytowalna prędkość beczki (liczba w bloku „idź o 5 kroków") ---
+  const pill = document.getElementById('s4b-predkosc');
+  pill.addEventListener('blur', () => {
+    const v = parseInt(pill.textContent.replace(/[^\d-]/g,''), 10);
+    predkosc = Math.max(1, Math.min(20, Math.round(isNaN(v) ? predkosc : v)));
+    pill.textContent = predkosc;
+  });
+  pill.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); pill.blur(); } });
+
+  // --- pomocnicze do kresek przepływu ---
+  function pozycja(scena, elm, punkt){
+    const sr = scena.getBoundingClientRect();
+    const r = elm.getBoundingClientRect();
+    const x = r.left - sr.left, y = r.top - sr.top;
+    if (punkt === 'top') return [x + r.width/2, y];
+    if (punkt === 'bottom') return [x + r.width/2, y + r.height];
+    if (punkt === 'left') return [x, y + r.height/2];
+    return [x + r.width, y + r.height/2];
+  }
+  function P(a){ return a[0].toFixed(1) + ' ' + a[1].toFixed(1); }
+  function linia(a, b){ return 'M ' + P(a) + ' L ' + P(b); }
+  function petla(scena, odElm, doElm, naglowek){
+    const start = pozycja(scena, odElm, 'bottom');
+    const dol = pozycja(scena, doElm, 'bottom')[1] + 14;
+    const lewy = 10;
+    const srodek = pozycja(scena, naglowek, 'left')[1];
+    const cel = pozycja(scena, doElm, 'left');
+    return 'M ' + P(start) +
+      ' L ' + start[0].toFixed(1) + ' ' + dol.toFixed(1) +
+      ' L ' + lewy + ' ' + dol.toFixed(1) +
+      ' L ' + lewy + ' ' + srodek.toFixed(1) +
+      ' L ' + cel[0].toFixed(1) + ' ' + srodek.toFixed(1);
+  }
+  function animujKropke(path, dot){
+    try{
+      const len = path.getTotalLength();
+      const start = performance.now(), czas = 500;
+      (function frame(t){
+        const p = Math.min(1, (t - start) / czas);
+        const pt = path.getPointAtLength(p * len);
+        dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+        if (p < 1) requestAnimationFrame(frame);
+      })(start);
+    }catch(e){}
+  }
+  function ustawSeg(segs, dot, aktywny, grotOn, grotOff){
+    segs.forEach((s, i) => {
+      const on = (i === aktywny);
+      s.classList.toggle('aktywna', on);
+      s.setAttribute('marker-end', on ? grotOn : grotOff);
+    });
+    if (aktywny >= 0) animujKropke(segs[aktywny], dot);
+  }
+
+  // ===== SKRYPT 1 (fabryka) — przepływ przy kliknięciu =====
+  const scena4a = document.getElementById('scena4a');
+  const segs4a = ['s4aseg1','s4aseg2','s4aseg3','s4aseg4','s4aseg5'].map(id => document.getElementById(id));
+  const dot4a = document.getElementById('kropkaPrzeplywu4a');
+  const B4a = {
+    flaga: document.getElementById('s4a-flaga'),
+    powtarzaj: document.getElementById('s4a-powtarzaj'),
+    idz: document.getElementById('s4a-idz'),
+    czekaj: document.getElementById('s4a-czekaj'),
+    klon: document.getElementById('s4a-klon'),
+  };
+  function rysuj4a(){
+    const h = B4a.powtarzaj.querySelector(':scope > .chead');
+    segs4a[0].setAttribute('d', linia(pozycja(scena4a, B4a.flaga,'bottom'), pozycja(scena4a, B4a.powtarzaj,'top')));
+    segs4a[1].setAttribute('d', linia(pozycja(scena4a, h,'bottom'), pozycja(scena4a, B4a.idz,'top')));
+    segs4a[2].setAttribute('d', linia(pozycja(scena4a, B4a.idz,'bottom'), pozycja(scena4a, B4a.czekaj,'top')));
+    segs4a[3].setAttribute('d', linia(pozycja(scena4a, B4a.czekaj,'bottom'), pozycja(scena4a, B4a.klon,'top')));
+    segs4a[4].setAttribute('d', petla(scena4a, B4a.klon, B4a.powtarzaj, h));
+  }
+  function fabrykaPrzeplyw(){
+    rysuj4a();
+    Object.values(B4a).forEach(e => e.classList.remove('wykonywany'));
+    const kroki = [B4a.flaga, B4a.powtarzaj, B4a.idz, B4a.czekaj, B4a.klon];
+    kroki.forEach((elm, i) => setTimeout(() => {
+      elm.classList.add('wykonywany');
+      ustawSeg(segs4a, dot4a, i, 'url(#grot4a)', 'url(#grotSzary4a)');
+    }, i * 320));
+    setTimeout(() => {
+      Object.values(B4a).forEach(e => e.classList.remove('wykonywany'));
+      ustawSeg(segs4a, dot4a, -1, 'url(#grot4a)', 'url(#grotSzary4a)');
+    }, kroki.length * 320 + 400);
+  }
+
+  // ===== SKRYPT 2 (klon) — przepływ, póki beczki jadą =====
+  const scena4b = document.getElementById('scena4b');
+  const segs4b = ['s4bseg1','s4bseg2','s4bseg3','s4bseg4','s4bseg5'].map(id => document.getElementById(id));
+  const dot4b = document.getElementById('kropkaPrzeplywu4b');
+  const B4b = {
+    start: document.getElementById('s4b-start'),
+    kierunek: document.getElementById('s4b-kierunek'),
+    powtarzaj: document.getElementById('s4b-powtarzaj'),
+    idz: document.getElementById('s4b-idz'),
+    jeżeli: document.getElementById('s4b-jezeli'),
+  };
+  function rysuj4b(){
+    const h = B4b.powtarzaj.querySelector(':scope > .chead');
+    segs4b[0].setAttribute('d', linia(pozycja(scena4b, B4b.start,'bottom'), pozycja(scena4b, B4b.kierunek,'top')));
+    segs4b[1].setAttribute('d', linia(pozycja(scena4b, B4b.kierunek,'bottom'), pozycja(scena4b, B4b.powtarzaj,'top')));
+    segs4b[2].setAttribute('d', linia(pozycja(scena4b, h,'bottom'), pozycja(scena4b, B4b.idz,'top')));
+    segs4b[3].setAttribute('d', linia(pozycja(scena4b, B4b.idz,'bottom'), pozycja(scena4b, B4b.jeżeli,'top')));
+    segs4b[4].setAttribute('d', petla(scena4b, B4b.jeżeli, B4b.powtarzaj, h));
+  }
+  let krok4b = 0;
+  function symulacja4b(){
+    rysuj4b();
+    if (klony.length > 0){
+      Object.values(B4b).forEach(e => e.classList.remove('wykonywany'));
+      const seq = [B4b.powtarzaj, B4b.idz, B4b.jeżeli];
+      const segSeq = [2, 3, 4];
+      seq[krok4b % 3].classList.add('wykonywany');
+      ustawSeg(segs4b, dot4b, segSeq[krok4b % 3], 'url(#grot4b)', 'url(#grotSzary4b)');
+      krok4b++;
+    } else {
+      ustawSeg(segs4b, dot4b, -1, 'url(#grot4b)', 'url(#grotSzary4b)');
+    }
+    setTimeout(symulacja4b, 500);
+  }
+  setTimeout(symulacja4b, 800);
+
+  document.getElementById('btnKlon').addEventListener('click', () => {
+    fabrykaPrzeplyw();
+    const el = document.createElement('span');
+    el.className = 'klon'; el.textContent = '🛢️'; el.style.right = '6px';
+    pole.appendChild(el);
+    const obj = { el, x: pole.clientWidth - 40 };
+    klony.push(obj);
+    (function jedz(){
+      obj.x -= predkosc * 0.45;
+      if (obj.x < -40){ el.remove(); klony = klony.filter(k => k !== obj); return; }
+      el.style.right = (pole.clientWidth - obj.x - 40) + 'px';
+      requestAnimationFrame(jedz);
+    })();
+  });
+  document.getElementById('btnKlonReset').addEventListener('click', () => {
+    klony.forEach(k => k.el.remove()); klony = [];
+  });
+  addEventListener('resize', () => { rysuj4a(); rysuj4b(); });
+})();
+
+// ============ DEMO 5: zmienna + przepływ + edytowalna prędkość spadania ============
+(function(){
+  let punkty = 0;
+  let predkoscSpadania = 3;
+  let gwiazdkaSpada = false;
+  const pudelko = document.getElementById('pudelkoPunkty');
+  const pole = document.getElementById('poleGwiazdek');
+  function odswiez(){ pudelko.textContent = 'punkty = ' + punkty; }
+
+  // --- edytowalna prędkość spadania (liczba w bloku „zmień y o -3") ---
+  const pill = document.getElementById('s5b-predkosc');
+  pill.addEventListener('blur', () => {
+    const v = parseInt(pill.textContent.replace(/[^\d-]/g,''), 10);
+    predkoscSpadania = Math.max(1, Math.min(15, Math.round(Math.abs(isNaN(v) ? predkoscSpadania : v))));
+    pill.textContent = -predkoscSpadania;
+  });
+  pill.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); pill.blur(); } });
+
+  // --- pomocnicze do kresek przepływu ---
+  function pozycja(scena, elm, punkt){
+    const sr = scena.getBoundingClientRect();
+    const r = elm.getBoundingClientRect();
+    const x = r.left - sr.left, y = r.top - sr.top;
+    if (punkt === 'top') return [x + r.width/2, y];
+    if (punkt === 'bottom') return [x + r.width/2, y + r.height];
+    if (punkt === 'left') return [x, y + r.height/2];
+    return [x + r.width, y + r.height/2];
+  }
+  function P(a){ return a[0].toFixed(1) + ' ' + a[1].toFixed(1); }
+  function linia(a, b){ return 'M ' + P(a) + ' L ' + P(b); }
+  function petla(scena, odElm, doElm, naglowek){
+    const start = pozycja(scena, odElm, 'bottom');
+    const dol = pozycja(scena, doElm, 'bottom')[1] + 14;
+    const lewy = 10;
+    const srodek = pozycja(scena, naglowek, 'left')[1];
+    const cel = pozycja(scena, doElm, 'left');
+    return 'M ' + P(start) +
+      ' L ' + start[0].toFixed(1) + ' ' + dol.toFixed(1) +
+      ' L ' + lewy + ' ' + dol.toFixed(1) +
+      ' L ' + lewy + ' ' + srodek.toFixed(1) +
+      ' L ' + cel[0].toFixed(1) + ' ' + srodek.toFixed(1);
+  }
+  function animujKropke(path, dot){
+    try{
+      const len = path.getTotalLength();
+      const start = performance.now(), czas = 500;
+      (function frame(t){
+        const p = Math.min(1, (t - start) / czas);
+        const pt = path.getPointAtLength(p * len);
+        dot.setAttribute('cx', pt.x); dot.setAttribute('cy', pt.y);
+        if (p < 1) requestAnimationFrame(frame);
+      })(start);
+    }catch(e){}
+  }
+  function ustawSeg(segs, dot, aktywny, grotOn, grotOff){
+    segs.forEach((s, i) => {
+      const on = (i === aktywny);
+      s.classList.toggle('aktywna', on);
+      s.setAttribute('marker-end', on ? grotOn : grotOff);
+    });
+    if (aktywny >= 0) animujKropke(segs[aktywny], dot);
+  }
+
+  // ===== SKRYPT 1 (fabryka) — przepływ przy kliknięciu =====
+  const scena5a = document.getElementById('scena5a');
+  const segs5a = ['s5aseg1','s5aseg2','s5aseg3','s5aseg4','s5aseg5'].map(id => document.getElementById(id));
+  const dot5a = document.getElementById('kropkaPrzeplywu5a');
+  const B5a = {
+    flaga: document.getElementById('s5a-flaga'),
+    powtarzaj: document.getElementById('s5a-powtarzaj'),
+    idz: document.getElementById('s5a-idz'),
+    klon: document.getElementById('s5a-klon'),
+    czekaj: document.getElementById('s5a-czekaj'),
+  };
+  function rysuj5a(){
+    const h = B5a.powtarzaj.querySelector(':scope > .chead');
+    segs5a[0].setAttribute('d', linia(pozycja(scena5a, B5a.flaga,'bottom'), pozycja(scena5a, B5a.powtarzaj,'top')));
+    segs5a[1].setAttribute('d', linia(pozycja(scena5a, h,'bottom'), pozycja(scena5a, B5a.idz,'top')));
+    segs5a[2].setAttribute('d', linia(pozycja(scena5a, B5a.idz,'bottom'), pozycja(scena5a, B5a.klon,'top')));
+    segs5a[3].setAttribute('d', linia(pozycja(scena5a, B5a.klon,'bottom'), pozycja(scena5a, B5a.czekaj,'top')));
+    segs5a[4].setAttribute('d', petla(scena5a, B5a.czekaj, B5a.powtarzaj, h));
+  }
+  function fabrykaPrzeplyw(){
+    rysuj5a();
+    Object.values(B5a).forEach(e => e.classList.remove('wykonywany'));
+    const kroki = [B5a.flaga, B5a.powtarzaj, B5a.idz, B5a.klon, B5a.czekaj];
+    kroki.forEach((elm, i) => setTimeout(() => {
+      elm.classList.add('wykonywany');
+      ustawSeg(segs5a, dot5a, i, 'url(#grot5a)', 'url(#grotSzary5a)');
+    }, i * 320));
+    setTimeout(() => {
+      Object.values(B5a).forEach(e => e.classList.remove('wykonywany'));
+      ustawSeg(segs5a, dot5a, -1, 'url(#grot5a)', 'url(#grotSzary5a)');
+    }, kroki.length * 320 + 400);
+  }
+
+  // ===== SKRYPT 2 (klon) — przepływ, póki gwiazdka spada =====
+  const scena5b = document.getElementById('scena5b');
+  const segs5b = ['s5bseg1','s5bseg2','s5bseg3','s5bseg4'].map(id => document.getElementById(id));
+  const dot5b = document.getElementById('kropkaPrzeplywu5b');
+  const B5b = {
+    start: document.getElementById('s5b-start'),
+    powtarzaj: document.getElementById('s5b-powtarzaj'),
+    zmien: document.getElementById('s5b-zmien'),
+    jeżeli: document.getElementById('s5b-jezeli'),
+  };
+  function rysuj5b(){
+    const h = B5b.powtarzaj.querySelector(':scope > .chead');
+    segs5b[0].setAttribute('d', linia(pozycja(scena5b, B5b.start,'bottom'), pozycja(scena5b, B5b.powtarzaj,'top')));
+    segs5b[1].setAttribute('d', linia(pozycja(scena5b, h,'bottom'), pozycja(scena5b, B5b.zmien,'top')));
+    segs5b[2].setAttribute('d', linia(pozycja(scena5b, B5b.zmien,'bottom'), pozycja(scena5b, B5b.jeżeli,'top')));
+    segs5b[3].setAttribute('d', petla(scena5b, B5b.jeżeli, B5b.powtarzaj, h));
+  }
+  let krok5b = 0;
+  function symulacja5b(){
+    rysuj5b();
+    if (gwiazdkaSpada){
+      Object.values(B5b).forEach(e => e.classList.remove('wykonywany'));
+      const seq = [B5b.powtarzaj, B5b.zmien, B5b.jeżeli];
+      const segSeq = [1, 2, 3];
+      seq[krok5b % 3].classList.add('wykonywany');
+      ustawSeg(segs5b, dot5b, segSeq[krok5b % 3], 'url(#grot5b)', 'url(#grotSzary5b)');
+      krok5b++;
+    } else {
+      ustawSeg(segs5b, dot5b, -1, 'url(#grot5b)', 'url(#grotSzary5b)');
+    }
+    setTimeout(symulacja5b, 500);
+  }
+  setTimeout(symulacja5b, 800);
+
+  document.getElementById('btnGwiazdka').addEventListener('click', () => {
+    fabrykaPrzeplyw();
+    gwiazdkaSpada = true;
+    const g = document.createElement('span');
+    g.className = 'gwiazdka'; g.textContent = '⭐';
+    g.style.transition = 'none';
+    g.style.left = (30 + Math.random() * 460) + 'px';
+    let y = 130;
+    g.style.bottom = y + 'px';
+    pole.appendChild(g);
+    (function spadaj(){
+      y -= predkoscSpadania * 0.8;
+      if (y <= 6){
+        g.remove(); gwiazdkaSpada = false; punkty++; odswiez();
+        pudelko.classList.remove('pop'); void pudelko.offsetWidth; pudelko.classList.add('pop');
+        return;
+      }
+      g.style.bottom = y + 'px';
+      requestAnimationFrame(spadaj);
+    })();
+  });
+  document.getElementById('btnResetPunktow').addEventListener('click', () => { punkty = 0; odswiez(); });
+  addEventListener('resize', () => { rysuj5a(); rysuj5b(); });
+})();
+
+// ============ GRA DEMO (ulepszona animacja) ============
+const canvas = document.getElementById('gra');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height, ZIEMIA = H - 60;
+const gracz = { x: 120, y: ZIEMIA, vy: 0, naZiemi: true, rozmiar: 46 };
+let beczki = [], gwiazdki = [], punkty = 0, graAktywna = false, klatki = 0, chmury = [[150,60],[420,40],[600,90]];
+let audioCtx = null;
+function bindBtn(id, key){
+  const el = document.getElementById(id);
+  el.addEventListener('pointerdown', e => { e.preventDefault(); klawisze[key] = true; });
+  el.addEventListener('pointerup', () => klawisze[key] = false);
+  el.addEventListener('pointerleave', () => klawisze[key] = false);
+}
+bindBtn('btnLewo','ArrowLeft'); bindBtn('btnPrawo','ArrowRight'); bindBtn('btnSkok',' ');
+function dzwiek(f, t){
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = f; o.type = 'sine';
+    g.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + t);
+    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + t);
+  }catch(e){}
+}
+function startGry(){
+  beczki = []; gwiazdki = []; punkty = 0; klatki = 0;
+  gracz.x = 120; gracz.y = ZIEMIA; gracz.vy = 0; gracz.naZiemi = true; graAktywna = true;
+  document.getElementById('wynik').textContent = '0';
+  document.getElementById('status').textContent = 'Graj! Powodzenia! 🍀';
+}
+document.getElementById('startBtn').addEventListener('click', startGry);
+function kolizja(a, b){
+  return Math.abs(a.x - b.x) < (a.rozmiar + b.rozmiar) / 2 - 8 && Math.abs(a.y - b.y) < (a.rozmiar + b.rozmiar) / 2 - 8;
+}
+function rysuj(){
+  ctx.fillStyle = '#87CEEB'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#FFD93D'; ctx.beginPath(); ctx.arc(720, 60, 35, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffffffcc';
+  chmury.forEach(([cx, cy]) => {
+    ctx.beginPath(); ctx.arc(cx, cy, 22, 0, 7); ctx.arc(cx + 25, cy + 5, 18, 0, 7); ctx.arc(cx - 25, cy + 5, 18, 0, 7); ctx.fill();
+  });
+  ctx.fillStyle = '#e8c97a'; ctx.fillRect(0, ZIEMIA + 20, W, H - ZIEMIA);
+  ctx.fillStyle = '#c9a44f'; ctx.fillRect(0, ZIEMIA + 20, W, 6);
+  ctx.font = '46px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  gwiazdki.forEach((g, i) => {
+    const s = 1 + Math.sin(klatki / 6 + i) * 0.12;
+    ctx.save(); ctx.translate(g.x, g.y); ctx.scale(s, s); ctx.fillText('⭐', 0, 0); ctx.restore();
+  });
+  beczki.forEach(k => ctx.fillText('🛢️', k.x, k.y));
+  const bob = (klawisze['ArrowLeft'] || klawisze['ArrowRight']) && gracz.naZiemi ? Math.abs(Math.sin(klatki / 4)) * 5 : 0;
+  ctx.fillText('🐱', gracz.x, gracz.y - 20 - bob);
+  if (!graAktywna && punkty === 0){
+    ctx.fillStyle = '#00000088'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 34px Arial';
+    ctx.fillText('Naciśnij ▶ START, aby zagrać!', W / 2, H / 2);
+  }
+}
+function petla(){
+  // chmury stoją w miejscu — porusza się tylko kot!
+  if (graAktywna){
+    klatki++;
+    if (klawisze['ArrowLeft']) gracz.x -= 4;
+    if (klawisze['ArrowRight']) gracz.x += 4;
+    gracz.x = Math.max(30, Math.min(W - 30, gracz.x));
+    if ((klawisze[' '] || klawisze['ArrowUp']) && gracz.naZiemi){ gracz.vy = -15; gracz.naZiemi = false; dzwiek(600, 0.12); }
+    gracz.vy += 0.7; gracz.y += gracz.vy;
+    if (gracz.y >= ZIEMIA){ gracz.y = ZIEMIA; gracz.vy = 0; gracz.naZiemi = true; }
+    if (klatki % 110 === 0) beczki.push({ x: W + 30, y: ZIEMIA, rozmiar: 44 });
+    if (klatki % 55 === 0) gwiazdki.push({ x: 40 + Math.random() * (W - 80), y: -20, rozmiar: 36 });
+    beczki.forEach(k => k.x -= 4.5);
+    beczki = beczki.filter(k => k.x > -40);
+    gwiazdki.forEach(g => g.y += 3);
+    gwiazdki = gwiazdki.filter(g => g.y < H + 30);
+    for (const k of beczki){
+      if (kolizja(gracz, k)){
+        graAktywna = false;
+        document.getElementById('status').textContent = '💥 Auć! Koniec gry. Wynik: ' + punkty + ' — zagraj jeszcze raz!';
+        dzwiek(150, 0.4);
+      }
+    }
+    gwiazdki = gwiazdki.filter(g => {
+      if (kolizja(gracz, g)){
+        punkty++; document.getElementById('wynik').textContent = punkty; dzwiek(900, 0.1);
+        return false;
+      }
+      return true;
+    });
+  }
+  rysuj();
+  requestAnimationFrame(petla);
+}
+requestAnimationFrame(petla);
+
+// ============ CZYTANIE TEKSTU NA GŁOS (dla dzieci) ============
+(function(){
+  if (!('speechSynthesis' in window)) return;
+  const synth = window.speechSynthesis;
+  const stopBtn = document.getElementById('stopCzytania');
+  let czytanyEl = null;
+
+  function glosPL(){
+    const glosy = synth.getVoices();
+    return glosy.find(g => g.lang && g.lang.toLowerCase().startsWith('pl')) || null;
+  }
+  function zatrzymaj(){
+    synth.cancel();
+    document.querySelectorAll('.czytane').forEach(e => e.classList.remove('czytane'));
+    stopBtn.style.display = 'none';
+    czytanyEl = null;
+  }
+  function czytaj(tekst, el){
+    if (!tekst || !tekst.trim()) return;
+    if (synth.speaking && czytanyEl === el){ zatrzymaj(); return; }
+    synth.cancel();
+    document.querySelectorAll('.czytane').forEach(e => e.classList.remove('czytane'));
+    const u = new SpeechSynthesisUtterance(tekst);
+    u.lang = 'pl-PL';
+    const glos = glosPL();
+    if (glos) u.voice = glos;
+    u.rate = 0.95;
+    u.pitch = 1.05;
+    if (el){ el.classList.add('czytane'); czytanyEl = el; }
+    stopBtn.style.display = 'block';
+    u.onend = u.onerror = () => { stopBtn.style.display = 'none'; if (el) el.classList.remove('czytane'); if (czytanyEl === el) czytanyEl = null; };
+    synth.speak(u);
+  }
+  stopBtn.addEventListener('click', zatrzymaj);
+  // niektóre przeglądarki ładują głosy z opóźnieniem
+  if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = () => {};
+
+  // kliknij tekst, aby go przeczytać na głos
+  document.querySelectorAll('.cel, .pomysl, .tip, .ostrzezenie, .wyjasnienia li, .quiz .pytanie, .demo-box p, .podpowiedz-edycji, .sim-status').forEach(el => {
+    el.classList.add('do-czytania');
+    el.title = '🔊 Kliknij, aby przeczytać na głos';
+    el.addEventListener('click', () => czytaj(el.innerText, el));
+  });
+
+  // przycisk „Posłuchaj tego kroku" w każdym kroku
+  document.querySelectorAll('.krok-sekcja').forEach(sekcja => {
+    const btn = document.createElement('button');
+    btn.className = 'przycisk-czytania';
+    btn.textContent = '🔊 Posłuchaj tego kroku';
+    btn.addEventListener('click', () => {
+      const czesci = [];
+      sekcja.querySelectorAll('.cel, .pomysl, .wyjasnienia li, .tip').forEach(e => czesci.push(e.innerText));
+      czytaj(czesci.join('. '), btn);
+    });
+    const cel = sekcja.querySelector('.cel');
+    if (cel) cel.after(btn);
+  });
+})();
+</script>
+</body>
+</html>
