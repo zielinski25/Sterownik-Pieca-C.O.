@@ -195,13 +195,19 @@ bullet([
 pdf.add_page()
 h1("2. Detektor: BPW34 (Vishay) - wspolny dla wszystkich kanali")
 p("Zrodlo: Vishay Semiconductors, dokument nr 81521, 'BPW34, BPW34S - Silicon PIN Photodiode'.", 8.5)
+p("POPRAWKA wer. 8 (kontrola spojnosci): poprzednia wersja tej tabeli podawala kat "
+  "widzenia 'z 12 mm widzi fi 56 mm'. Arytmetyka tego nie potwierdza: przy polkacie "
+  "65 st. plamka to 2 x 12 x tg 65 st. = 51,5 mm, a fi 56 mm wymagaloby kata 66,8 st. "
+  "Dodatkowo wysokosc detektora to 12,25 mm (stos PTFE 0,25 + szklo 2 x 1 + powietrze "
+  "10 mm), nie 12,0 mm - poprawione w calym rozdziale. Wniosek sie nie zmienia: "
+  "detektor widzi cala plamke.", 8.0)
 table([
     ["Parametr", "Wartosc", "Uwaga praktyczna"],
     ["Powierzchnia czula", "7,5 mm2 (2,65 x 2,65 mm)", "maly chip, ale soczewka NIE pomaga - patrz rozdz. 10 i 12"],
     ["Zakres widmowy (10%)", "430 - 1100 nm", "1030-1050 nm na samej krawedzi - sygnal slaby, ale jest"],
     ["Pik czulosci", "900 nm", "kanaly 890/940 nm pracuja w optimum"],
     ["Czulosc odwrotna", "50 uA przy 1 mW/cm2, 950 nm, 5 V", "wzorcowa liczba do szacowania pradow"],
-    ["Kat polczulosci", "+-65 st.", "kat +-65 st. - z 12 mm widzi fi 56 mm, czyli cala plamke fi 30 mm"],
+    ["Kat polczulosci", "+-65 st.", "kat +-65 st. - z 12,25 mm widzi fi 52,5 mm (2 x 12,25 x tg 65 st.)"],
     ["Pojemnosc diody", "25 pF przy 3 V / 70 pF przy 0 V", "my pracujemy przy 0 V, wiec liczy sie 70 pF"],
     ["Prad ciemny", "2 nA typ. (30 nA max) przy 10 V", "dryf z temperatura: 2 nA/25 C -> 20 nA/60 C (Fig.1)"],
     ["NEP", "4 x 10^-14 W/sqrt(Hz)", "poziom szumu - dla naszych sygnalow bez znaczenia"],
@@ -445,7 +451,7 @@ p("Poprzednia wersja karty miala soczewke akrylowa fi 25 mm, f = +42 mm (AstroMe
   "wariantow miedzy soba. Absolutne sprawnosci dla realnych plamek sa w rozdz. 12.", 8.5)
 table([
     ["Wariant", "Zbior [% polkuli]", "Wzgledem samego BPW34"],
-    ["samo BPW34, 12 mm nad ziarnem", "0,553", "1,00 (odniesienie)"],
+    ["samo BPW34, 12,25 mm nad ziarnem", "0,553", "1,00 (odniesienie)"],
     ["+ soczewka f = +42, 10 mm nad ziarnem", "0,477", "0,86"],
     ["+ soczewka f = +25, przy szybie", "0,513", "0,93"],
     ["+ stozek skupiajacy fi 20 -> fi 3,2", "0,689", "1,24"],
@@ -465,7 +471,7 @@ pdf.set_draw_color(40, 140, 70)
 pdf.set_font("DejaVu", "B", 8.8)
 pdf.multi_cell(0, 4.8,
     "DECYZJA: soczewka wypada z projektu i z listy zakupowej (-7,99 zl soczewka, "
-    "-12,48 zl oprawka). BPW34 montujemy bezposrednio nad oknem, 12 mm nad ziarnem, "
+    "-12,48 zl oprawka). BPW34 montujemy bezposrednio nad oknem, 12,25 mm nad ziarnem, "
     "na osi. Zysk uboczny: cztery kanaly leca pod 45 stopniami i soczewka na osi i tak "
     "zbierala je niesymetrycznie.", border=1, fill=True,
     new_x=XPos.LMARGIN, new_y=YPos.NEXT)

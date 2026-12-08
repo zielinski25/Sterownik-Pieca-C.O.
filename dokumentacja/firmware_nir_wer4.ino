@@ -1,8 +1,22 @@
 // =====================================================================
-// CZUJNIK WILGOTNOSCI ZIARNA NIR - FIRMWARE  wer. 4
-// Zsynchronizowany z dokumentacja wer. 4 (7.12.2026).
+// CZUJNIK WILGOTNOSCI ZIARNA NIR - FIRMWARE  wer. 6
+// Zsynchronizowany z dokumentacja wer. 8 (8.12.2026).
 //
-// CO SIE ZMIENILO W WER. 4 (KRYTYCZNE - bez tego sprzet czyta zle):
+// UWAGA NA NAZWE PLIKU: "firmware_nir_wer4.ino" to nazwa HISTORYCZNA.
+// Firmware w srodku jest w wersji 6 - nazwy nie zmieniam, bo Arduino IDE
+// wymaga, zeby plik .ino nazywal sie tak jak folder szkicu, a ten folder
+// jest juz na dyskach uzytkownika. Numer wersji czytaj z tej linii, nie
+// z nazwy pliku.
+//
+// CO SIE ZMIENILO W WER. 6 (tura 55-56) - NAJWAZNIEJSZE:
+//   - I_TYP_uA = {50.9, 42.1, 49.9, 25.4} zamiast poprzednich wartosci.
+//     Przebudowa optyki (pierscien R = 10 mm zamiast R = 33,5 mm) plus
+//     korekta gestosci ziarna 0,78 -> 1,35 g/cm3 obnizyly fotoprady o 42 %.
+//     Stare liczby dawaly napiecie 3x za duze i auto-gain wybieral zly zakres.
+//   - Jedna wartosc Rf = 4,7 kOhm dla wszystkich czterech kanalow.
+//   - PGA +-0,512 V (nie +-1,024 V): najwyzszy kanal to 47 % zakresu.
+//
+// CO SIE ZMIENILO W WER. 4 (nadal aktualne):
 //   0a. Rf JEST JEDEN: 4,7 kOhm, wspolny dla wszystkich kanalow.
 //       Rozne poziomy sygnalu (1,60 / 1,04 / 0,33 / 0,19 V) zalatwia
 //       przelaczanie ZAKRESU PGA (0,256 / 0,512 / 1,024 / 2,048 V),

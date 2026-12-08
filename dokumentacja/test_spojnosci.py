@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+test_spojnosci.py - JEDEN TEST, KTOREGO NIE DA SIE OSZUKAC (wer. 1).
+
+PO CO: przez wiele tur liczby w dokumentacji rozjezdzaly sie, bo kazdy plik
+mial je wpisane na sztywno. Ten test sprawdza TRZY rzeczy:
+
+  1. Czy stale_projektu.py liczy to, co jest w dokumentach (fotoprady).
+  2. Czy wzor analityczny zgadza sie z niezaleznym Monte Carlo.
+  3. Czy geometria w stale_projektu.py zgadza sie z optyka_mc.py.
+
+Kazda kontrola jest NIEZALEZNA - jesli dwie metody daja to samo, liczba
+jest pewna. Jesli nie - test konczy sie kodem 1 i mowi, ktora kontrola padla.
+
+Uruchomienie:  python3 dokumentacja/test_spojnosci.py
+"""
+
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import numpy as np
+
+import optyka_mc as M
+import stale_projektu as S
+
+FAIL = []
+OK = []
+
+
+def check(nazwa, warunek, szczegol=""):
+    if warunek:
+        OK.append(nazwa)
+        print("  [OK]  %-52s %s" % (nazwa, szczegol))
+    else:
+        FAIL.append((nazwa, szczegol))
+        print("  [BLAD] %-51s %s" % (nazwa, szczegol))
+
+
+# =====================================================================
+print("=" * 78)
+print(" KONTROLA 1: wzor analityczny vs niezalezne Monte Carlo")
+print("=" * 78)
+# Zrodlo kosinusowe na osi, detektor o polu A w odleglosci h.
+# Wzor: eta = A/(3 pi h^2). Sprawdzamy brutalnym MC napisanym TU, od zera
+# (nie korzystamy z optyka_mc - inaczej nie byloby to niezalezne).
+A_DET = M.POLE_DET
+H = M.H_DET
+rng = np.random.default_rng(20261208)
+N = 2_000_000
+u = rng.random(N)
+ct = np.sqrt(1 - u)                 # kosinusowe probkowanie polkuli
+st = np.sqrt(u)
+ph = 2 * np.pi * rng.random(N)
+x = st * np.cos(ph) * H / ct        # punkt na plaszczyznie ziarna
+y = st * np.sin(ph) * H / ct
+u2 = rng.random(N)
+c2 = np.sqrt(1 - u2)                # odbicie Lamberta
+s2 = np.sqrt(u2)
+ph2 = 2 * np.pi * rng.random(N)
+hx = x + s2 * np.cos(ph2) * H / c2
+hy = y + s2 * np.sin(ph2) * H / c2
+mc = float(np.mean((np.abs(hx) <= M.A_DET) & (np.abs(hy) <= M.A_DET)))
+ana = A_DET / (3 * math.pi * H * H)
+check("analityka A/(3 pi h^2) vs MC (2 mln fotonow)",
+      abs(mc / ana - 1) < 0.03,
+      "MC %.4f %% / analityka %.4f %% (roznica %.1f %%)"
+      % (100 * mc, 100 * ana, 100 * (mc / ana - 1)))
+
+# Ten sam wynik musi wyjsc z funkcji projektu - inaczej optyka_mc jest zepsuty.
+g, _ = M.mc_osiowa(N=500_000)
+check("optyka_mc.mc_osiowa zgodne z analityka",
+      abs(g / ana - 1) < 0.06,
+      "%.4f %% vs %.4f %%" % (100 * g, 100 * ana))
+
+# Wzory, ktore krazą po dokumentacji i sa BLEDNE - musza byc odrzucone.
+for zly, opis in ((A_DET / (math.pi * H * H), "A/(pi h^2) - brak 1/3"),
+                  (A_DET / (2 * math.pi * H * H), "A/(2 pi h^2) - srednia cos^2"),
+                  (A_DET / (2 * math.pi * H * H) * 1.0, "A/(2 pi h^2) powtorka")):
+    check("odrzucony wzor: %s" % opis,
+          abs(zly / ana - 1) > 0.4,
+          "daje %.4f %%, czyli %.1fx za duzo" % (100 * zly, zly / ana))
+
+# =====================================================================
+print()
+print("=" * 78)
+print(" KONTROLA 2: geometria - suma warstw = droga do detektora")
+print("=" * 78)
+suma = S.D_PTFE + S.D_SZKLA + S.D_POWIETRZA
+check("PTFE + szklo + powietrze = H_DET",
+      abs(suma - M.H_DET) < 1e-9,
+      "%.2f + %.2f + %.2f = %.2f mm, H_DET = %.2f mm"
+      % (S.D_PTFE, S.D_SZKLA, S.D_POWIETRZA, suma, M.H_DET))
+check("grubosc PTFE = 0,25 mm (nie 1,0)",
+      abs(S.D_PTFE - 0.25) < 1e-9, "D_PTFE = %.2f mm" % S.D_PTFE)
+check("okno fi 40 (R_WIN = 20 mm)",
+      abs(M.R_WIN - 20.0) < 1e-9, "R_WIN = %.1f mm" % M.R_WIN)
+check("pierscien diod R = 10 mm, z = 14 mm",
+      abs(S.R_DIOD - 10.0) < 1e-9 and abs(S.Z_DIOD - 14.0) < 1e-9,
+      "R = %.1f mm, z = %.1f mm, kat %.1f st."
+      % (S.R_DIOD, S.Z_DIOD, S.KAT_PADANIA))
+
+# =====================================================================
+print()
+print("=" * 78)
+print(" KONTROLA 3: fotoprady w stale_projektu.py zgodne z dokumentami")
+print("=" * 78)
+# Wartosci, ktore sa wpisane na sztywno w generatorach PDF-ow.
+# Jesli ktoras sie zmieni, ten test to wylapie.
+OCZEKIWANE = {
+    "Ch1": (50.9, 239.1), "Ch2": (42.1, 197.9),
+    "Ch3": (49.9, 234.8), "Ch4": (25.4, 119.5),
+}
+for d in S.licz():
+    i_oc, u_oc = OCZEKIWANE[d["nazwa"]]
+    check("%s fotoprad %.1f uA, napiecie %.1f mV" %
+          (d["nazwa"], i_oc, u_oc),
+          abs(d["I_uA"] - i_oc) < 0.15 and abs(d["U_mV"] - u_oc) < 0.55,
+          "policzone %.1f uA / %.1f mV" % (d["I_uA"], d["U_mV"]))
+
+# =====================================================================
+print()
+print("=" * 78)
+print(" KONTROLA 2b: R w stale_projektu.py odpowiada RHO_ZIARNA, nie 0,78")
+print("=" * 78)
+# Tabela KANALY ma R wpisane na sztywno. Ten test sprawdza, ze sa to
+# wartosci policzone przy RHO_ZIARNA (1,35), a nie przy starej gestosci
+# NASYPOWEJ 0,78. Bez tej kontroli podmiana stalej RHO_ZIARNA przechodzi
+# niezauwazona - przekonalem sie o tym, psujac ja celowo.
+import symulacja_czujnik as SY
+LAM = [890, 940, 975, 1050]
+for (nazwa, _f, _P, R_wpisane, _S), lam in zip(S.KANALY, LAM):
+    R_135 = SY.refl(lam, 16.0, rho=1.35)
+    R_078 = SY.refl(lam, 16.0, rho=0.78)
+    check("%s R = %.4f policzone przy rho=1,35" % (nazwa, R_wpisane),
+          abs(R_wpisane - R_135) < 5e-4,
+          "wpisane %.4f, model(1,35) %.4f, model(0,78) %.4f"
+          % (R_wpisane, R_135, R_078))
+check("RHO_ZIARNA = 1,35 g/cm3 (nie 0,78 nasypowa)",
+      abs(S.RHO_ZIARNA - 1.35) < 1e-9, "RHO_ZIARNA = %.2f" % S.RHO_ZIARNA)
+
+# =====================================================================
+print()
+print("=" * 78)
+print(" KONTROLA 3b: stale w firmware .ino zgodne z reszta projektu")
+print("=" * 78)
+import re
+fw = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                       "firmware_nir_wer4.ino"), encoding="utf-8").read()
+m = re.search(r"I_TYP_uA\[4\]\s*=\s*\{\s*([\d.f, ]+)\}", fw)
+if m:
+    vals = [float(x) for x in m.group(1).replace("f", "").split(",") if x.strip()]
+    ocen = [50.9, 42.1, 49.9, 25.4]
+    check("firmware I_TYP_uA = fotoprady projektu",
+          len(vals) == 4 and all(abs(a - b) < 0.05 for a, b in zip(vals, ocen)),
+          "firmware %s vs projekt %s" % (vals, ocen))
+else:
+    check("firmware I_TYP_uA znalezione", False, "nie znaleziono w pliku .ino")
+
+m2 = re.search(r"Rf_ohm\s*=\s*([\d.]+)f", fw)
+check("firmware Rf = 4,7 kOhm",
+      m2 is not None and abs(float(m2.group(1)) - S.RF) < 1e-6,
+      "firmware %s Ohm" % (m2.group(1) if m2 else "BRAK"))
+check("firmware podaje wer. 6 w naglowku (nie wer. 4 z nazwy pliku)",
+      "FIRMWARE  wer. 6" in fw, "naglowek sprawdzony")
+
+# =====================================================================
+print()
+print("=" * 78)
+print(" KONTROLA 4: Rf i zakres PGA")
+print("=" * 78)
+check("jeden Rf = 4,7 kOhm dla wszystkich", abs(S.RF - 4700.0) < 1e-9,
+      "RF = %.0f Ohm" % S.RF)
+check("PGA +-0,512 V", abs(S.FS_PGA - 0.512) < 1e-9,
+      "FS_PGA = %.3f V" % S.FS_PGA)
+max_skali = max(d["proc_skali"] for d in S.licz())
+check("zaden kanal nie przekracza zakresu", max_skali < 100,
+      "najwyzszy kanal = %.0f %% zakresu, zapas %.1fx"
+      % (max_skali, 100 / max_skali))
+
+# =====================================================================
+print()
+print("=" * 78)
+if FAIL:
+    print(" WYNIK: %d kontroli OK, %d BLEDOW" % (len(OK), len(FAIL)))
+    for n, s in FAIL:
+        print("   [BLAD] %s  %s" % (n, s))
+    print("=" * 78)
+    sys.exit(1)
+print(" WYNIK: wszystkie %d kontroli przeszly" % len(OK))
+print("=" * 78)

@@ -1,6 +1,24 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
+analiza_plamki.py - PLIK HISTORYCZNY. NIE UZYWAC JEGO LICZB (oznaczony w wer. 8).
+
+!!! OSTRZEZENIE !!!
+Zaden generator ani dokument nie korzysta z tego pliku (sprawdzone grep-em).
+Zostaje jako zapis historii rozdzialu 8 dokumentu 03.
+
+CZYM JEST NIE AKTUALNY:
+  (1) H_WORK = 12,0 mm - poprawna droga to 12,25 mm (PTFE 0,25 + szklo
+      2 x 1 + 10 mm powietrza). Roznica 2 %.
+  (2) "plamka fi 30 mm dla wszystkich kanalow" - ta geometria NIE ISTNIEJE
+      w projekcie. Kazdy kanal ma inna plamke, a liczy je optyka_mc.py
+      z pierscieniem diod R = 10 mm.
+  (3) D_LED = 30 mm jako "zalozenie symulacji" - nieaktualne.
+
+GDZIE SA AKTUALNE LICZBY: stale_projektu.py (pole "ziaren" per kanal)
+i optyka_mc.py (r50 / r90 / pokrycie).
+
+--- ponizej oryginalny opis ---
 analiza_plamki.py - ile ziaren widzi kazdy kanal i co z tego wynika.
 
 PROBLEM: symulacja zakladala plamke fi 30 mm dla WSZYSTKICH kanalow.

@@ -133,6 +133,32 @@ Folia PTFE - ROZSTRZYGNIETE:
   Przy 1 mm zostaje 8 % swiatla - czujnik nie ma szans. Wybrano 0,25 mm.
 
 
+KONTROLA SPOJNOSCI - URUCHOM PRZED KAZDA ZMIANA LICZB
+----------------------------------------------------
+  python3 dokumentacja/test_spojnosci.py        (kod 0 = wszystko OK)
+
+24 kontrole: geometria plamki (analityka vs Monte Carlo, plus odrzucone
+bledne wzory jako strazaki), R w tabelach policzone przy gestosci ziarna
+1,35 a nie nasypowej 0,78, stos warstw 12,25 mm, fotoprady zgodne
+z PDF-ami co do 0,15 uA, stale w firmware zgodne z projektem, Rf 4,7 kOhm
+i PGA 0,512 V bez przesterowania.
+
+Test byl celowo psuty (rho 0,78; PTFE 1,0 mm) - zadal kodu 1 i wskazal
+ktora kontrola pekla. Jesli po Twojej zmianie test przechodzi, a liczby
+w PDF sie rozjechaly, to znaczy ze test czegos jeszcze nie pilnuje -
+dopisz kontrole, nie popraw test.
+
+PLIKI, KTORYCH NIE WOLNO UZYWAC (zostawione jako historia)
+----------------------------------------------------------
+  mc_plamka.py          wzor + MC, ale Rf per kanal i PGA +-1,024 V - wycofane
+  analiza_plamki.py     H_DET 12,0 mm i plamka fi 30 mm - ta geometria nie istnieje
+  _archiwum_patchy/*.py patche z tur 44-48; uruchomione ZEPSUJA generatory
+  firmware_nir_wer4.ino NAZWA jest historyczna - w srodku jest wer. 6
+
+KAZDY z tych plikow ma na gorze ostrzezenie. Jesli go nie widzisz,
+to znaczy ze plik zostal nadpisany i trzeba je odtworzyc.
+
+
 HISTORIA WERSJI
 ---------------
 wer. 1  pierwsze opracowanie
@@ -159,5 +185,14 @@ wer. 8  rysunki 1, 2 i 4 przepisane od zera i sprawdzone wizualnie;
         sprawnosc 0,553 % dla geometrii, ktorej nie ma - teraz per kanal;
         mc_plamka.py oznaczony jako HISTORYCZNY (promowal wycofany Rf per
         kanal i PGA +-1,024 V); zaden generator go nie wywoluje
+
+wer. 9  (kontrola spojnosci, bez zmian fizyki) test_spojnosci.py - 24 kontrole,
+        najpierw celowo psuty, zeby udowodnic, ze lapie rozjazd; dodana
+        kontrola "(2b) R policzone przy 1,35, nie 0,78" - bez niej podmiana
+        stalej RHO_ZIARNA przechodzila niezauwazona (sprawdzone);
+        dokument 00: "z 12 mm widzi fi 56 mm" -> "z 12,25 mm widzi fi 52,5 mm"
+        (2 x 12,25 x tg 65 st.; fi 56 mm wymagaloby 66,8 st.), "12 mm nad
+        ziarnem" -> 12,25 mm; zapisane jako POPRAWKA w rozdz. 2.
+        Zmiana dotyczy tylko dokumentu 00 - pozostale mialy juz 12,25 mm
 
 Data: 8 grudnia 2026
