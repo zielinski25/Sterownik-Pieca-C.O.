@@ -79,6 +79,14 @@ kontrola pekla. Test, ktory nigdy nie zawodzi, nic nie sprawdza.
 firmware_nir_wer4.ino   wer. 6 - jeden Rf 4,7 kOhm, PGA na kanal,
                         I_TYP_uA = {50.9, 42.1, 49.9, 25.4}
 ```
+UWAGA przy kompilowaniu poza Arduino: `_fwstub/` (w .gitignore) pozwala
+zbudowac firmware na PC:
+`g++ -std=c++17 -I_fwstub -include Arduino.h _fwstub/*.cpp -o _fwstub/fw`
+Taki build wypisuje TYLKO linie naglowka CSV, bo `loop()` czeka na znak
+z portu szeregowego (`if (!Serial.available()) return;`). To NIE jest
+awaria i NIE oznacza braku kanalow - zeby zobaczyc fotoprady i napiecia,
+trzeba podac komende `g` (albo `d` dla diagnostyki TIA). Cisza przy starcie
+jest zachowaniem poprawnym; sprawdzone w turze 62.
 
 **Wyniki symulacji (generowane, ale warto miec pod reka):**
 ```
@@ -131,4 +139,5 @@ jedyne miejsce, gdzie jest firmware. Szczegoly w `CZYTAJ_TO.txt` w srodku.
   + 3 wykresy + 3 rysunki w podfolderze - wszystko w wer. 8
 - Dropbox: to samo lustro, folder przemianowany na "(wer. 8)"
 - `dokumentacja/`: 38 pozycji w poziomie glownym + 2 podfoldery
+- `test_spojnosci.py`: 24 kontrole, wszystkie przechodza (kod 0)
 - korzen repo: `git status` czysty
