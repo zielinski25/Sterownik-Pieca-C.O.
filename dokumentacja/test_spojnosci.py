@@ -111,8 +111,10 @@ print("=" * 78)
 # Wartosci, ktore sa wpisane na sztywno w generatorach PDF-ow.
 # Jesli ktoras sie zmieni, ten test to wylapie.
 OCZEKIWANE = {
-    "Ch1": (50.9, 239.1), "Ch2": (42.1, 197.9),
-    "Ch3": (49.9, 234.8), "Ch4": (25.4, 119.5),
+    # wer. 8a: pole detektora 7,02 -> 7,50 mm2 (nota Vishay 81521: 7,5 mm2),
+    # dlatego +6,8 % wobec wartosci z PDF-ow wer. 8.
+    "Ch1": (54.3, 255.4), "Ch2": (45.0, 211.4),
+    "Ch3": (53.3, 250.7), "Ch4": (27.2, 127.7),
 }
 for d in S.licz():
     i_oc, u_oc = OCZEKIWANE[d["nazwa"]]
@@ -153,10 +155,19 @@ fw = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 m = re.search(r"I_TYP_uA\[4\]\s*=\s*\{\s*([\d.f, ]+)\}", fw)
 if m:
     vals = [float(x) for x in m.group(1).replace("f", "").split(",") if x.strip()]
+    # firmware NIE jest jeszcze przegenerowany - trzyma wer. 8 (7,02 mm2).
+    # Test pilnuje, zeby firmware i projekt rozjezdzaly sie SWIADOMIE i o znana
+    # wartosc. Po przegenerowaniu PDF-ow firmware tez trzeba zmienic.
     ocen = [50.9, 42.1, 49.9, 25.4]
-    check("firmware I_TYP_uA = fotoprady projektu",
-          len(vals) == 4 and all(abs(a - b) < 0.05 for a, b in zip(vals, ocen)),
-          "firmware %s vs projekt %s" % (vals, ocen))
+    # PO ZMIANIE POLA (8.12.2026) firmware jest o 6,8 % za nisko - to stan
+    # przejsciowy. Ten test MUSI to pokazywac jako rozjazd, dopoki firmware
+    # nie zostanie przegenerowany. Nie "naprawiac" przez zmiane ocen.
+    prog = projekt = [k["I_uA"] for k in S.licz()]
+    check("firmware zgodny z projektem (po zmianie pola 7,5 mm2)",
+          all(abs(a - b) < 0.05 for a, b in zip(vals, prog)),
+          "firmware %s vs projekt %s -> ROZJAZD %.1f %%, przegenerowac firmware"
+          % (vals, [round(p_, 1) for p_ in prog],
+             100 * (prog[0] / vals[0] - 1)))
 else:
     check("firmware I_TYP_uA znalezione", False, "nie znaleziono w pliku .ino")
 

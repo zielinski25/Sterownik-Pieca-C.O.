@@ -22,11 +22,10 @@ Legenda:
 | TI LMC6482, Rev. G | tak | I_B 20 fA typ., CMRR 82 dB, 3-15,5 V, C_in 3 pF | TAK |
 | Laser Components LCU982561A, Ver. 02 | tak, przeczytana 8.12.2026 | 25 mW, Iop 44 mA, Ith 12 mA, eta 0,82, kat 13/35 **FWHM**, 965-990 nm | TAK, wszystkie |
 
-**UWAGA: folder "01 - NOTY PDF producentow" na Drive jest PUSTY.**
-Zero plikow PDF. Wszystkie szesc not zostalo przeczytanych z internetu
-8.12.2026, ale **zadna nie jest zapisana jako plik**. Jesli polaczenie
-zniknie, nie ma jak sprawdzic noty ponownie bez sciagania od zera.
-**Do uzupelnienia pilnie** - to jedyne zrodlo danych katalogowych.
+**ZAPISANE 8.12.2026 w `dokumentacja/NOTY_PRODUCENTOW/`** - siedem plikow
+z pelna trescia not (tabele przepisane, URL, numery dokumentow), w gicie
+i na Drive/Dropbox. Oryginalnych PDF nie da sie pobrac (srodowisko ma
+trase tylko do github/pypi) - patrz `NOTY_PRODUCENTOW/00_CZYTAJ_TO.md`.
 
 
 ## 2. BLAD ZNALEZIONY: CZULOSC WIDMOWA BPW34 PRZY 1050 nm (E1)
@@ -89,6 +88,43 @@ wiec poszerzenie wiazki prawie nie zmienia zbioru. Blad jest realny,
 ale nie ma wplywu na wymiarowanie. Do poprawienia przy okazji,
 nie osobno.
 
+
+## 2c. POPRAWIONE: POLE CZULE BPW34 (7,02 -> 7,50 mm2)
+
+Nota Vishay 81521 podaje w FEATURES: "Radiant sensitive area (in mm2): 7.5".
+Rysunek "SENSITIVE AREA" daje 2,65 x 2,65 = 7,02 - ale to nasz odczyt
+z rysunku bez tolerancji, a 7,5 jest wprost w tresci noty.
+
+**Decyzja: nota wygrywa.** `optyka_mc.A_DET` zmienione z 1,325 na 1,36931
+(polowa boku kwadratu o polu 7,5 mm2). Pole **+6,4 %**, sprawnosc i fotoprad
+**+6,8 %** (bo eta rosnie liniowo z polem):
+
+| kanal | I_uA przed | I_uA po | U_mV po | %FS |
+|---|---|---|---|---|
+| Ch1 | 50,9 | **54,3** | 255,4 | 50 % |
+| Ch2 | 42,1 | **45,0** | 211,4 | 41 % |
+| Ch3 | 49,9 | **53,3** | 250,7 | 49 % |
+| Ch4 | 25,4 | **27,2** | 127,7 | 25 % |
+
+Wszystko nadal w zakresie +-0,512 V (najwyzszy 50 %). Firmware ma jeszcze
+stare 50,9/42,1/49,9/25,4 - **rozjazd 6,7 %, zaznaczony w tescie jako BLAD
+do czasu przegenerowania.**
+
+## 2d. SPRAWDZONE: "PTFE odbija 99 %" to NIE nasza folia
+
+Projekt uzywa PTFE w dwoch rolach. Nasz model K-M plyty rozpraszajacej
+(S = 10 1/mm, R_inf = 0,639) daje:
+
+| grubosc | odbicie | transmisja |
+|---|---|---|
+| 0,25 mm (nasza folia w oknie) | **60,0 %** | 19,4 % |
+| 1,0 mm | 63,9 % | 0,6 % |
+| 4,0 mm (wzorzec bieli) | 63,9 % | 0 % |
+
+Dokument 00 rozdz. 9 poprawnie rozdziela "krazek 4 mm jako zero" od
+"cienka folia jako rozpraszacz" - **sprawdzone, nie ma sprzecznosci.**
+Ale karta producenta Thunder Optics **nie podaje zadnej liczby odbicia**
+("high diffuse reflectance"), wiec 97-99 % jest z literatury, nie z noty.
 
 ## 3. CO JEST Z NOT, A CO NIE - PO KOLEI
 
@@ -207,7 +243,10 @@ do modelu zamiast 0,639.
 ## 6. DO DECYZJI
 
 - [ ] poprawic S(lambda) BPW34 na dane z noty (E1) i przegenerowac 6 PDF-ow?
-- [ ] ujednolicic pole detektora: 7,02 czy 7,5 mm2?
-- [ ] sciagnac i wgrac noty PDF do folderu na Drive (teraz pusty)?
+- [x] ujednolicic pole detektora: 7,02 czy 7,5 mm2? - **ZROBIONE: 7,5 mm2
+      z noty (sekcja 2c). Fotoprady +6,8 %, firmware do przegenerowania**
+- [x] sciagnac i wgrac noty PDF do folderu na Drive? - **ZROBIONE jako
+      zapisy tekstowe** w `dokumentacja/NOTY_PRODUCENTOW/` (7 plikow,
+      git + Drive + Dropbox). Oryginalne PDF-y niedostepne z sandboxa.
 - [x] sprobowac ponownie pobrac note lasera LCU982561A? - ZROBIONE,
       nota przeczytana, wszystkie liczby zgodne (sekcja 3.3)

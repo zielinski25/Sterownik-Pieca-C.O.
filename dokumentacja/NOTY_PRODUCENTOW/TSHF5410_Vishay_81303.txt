@@ -1,0 +1,108 @@
+# NOTA: TSHF5410 - Vishay High Speed Infrared Emitting Diode, 890 nm
+
+Zrodlo: Vishay Semiconductors, Document Number 81303, Rev. 1.4, 24-Aug-11
+URL: https://docs.rs-online.com/6910/0900766b80dea0d9.pdf
+Przeczytano: 8.12.2026 (dwa razy)
+
+**To nie jest oryginalny PDF** - patrz wyjasnienie w BPW34_Vishay_81521.txt.
+
+---
+
+## DESCRIPTION
+
+TSHF5410 is an infrared, 890 nm emitting diode in GaAlAs double hetero (DH)
+technology with high radiant power and high speed, molded in a clear,
+untinted plastic package.
+
+## FEATURES
+
+- Package type: leaded
+- Package form: T-1 3/4
+- Dimensions: fi 5 mm, leads with stand-off
+- **Peak wavelength: lambda_p = 890 nm**
+- **Angle of half intensity: phi = +- 22 deg**
+- High modulation bandwidth: f_c = 12 MHz
+- Good spectral matching with Si photodetectors
+
+## PRODUCT SUMMARY
+
+| COMPONENT | I_e (mW/sr) | phi (deg) | lambda_p (nm) | t_r (ns) |
+|---|---|---|---|---|
+| TSHF5410 | 70 | +-22 | 890 | 30 |
+
+## ABSOLUTE MAXIMUM RATINGS (Tamb = 25 C)
+
+| PARAMETER | TEST CONDITION | SYMBOL | VALUE | UNIT |
+|---|---|---|---|---|
+| Reverse voltage | | V_R | 5 | V |
+| Forward current | | I_F | 100 | mA |
+| Peak forward current | tp/T = 0.5, tp = 100 us | I_FM | 200 | mA |
+| Surge forward current | tp = 100 us | I_FSM | 1.5 | A |
+| Power dissipation | | P_V | 160 | mW |
+| Junction temperature | | T_j | 100 | C |
+| Operating temperature range | | T_amb | -40 to +85 | C |
+| Storage temperature range | | T_stg | -40 to +100 | C |
+| Soldering temperature | t <= 5 s | T_sd | 260 | C |
+| Thermal resistance junction/ambient | | R_thJA | 230 | K/W |
+
+## BASIC CHARACTERISTICS (Tamb = 25 C)
+
+| PARAMETER | TEST CONDITION | SYMBOL | MIN | TYP | MAX | UNIT |
+|---|---|---|---|---|---|---|
+| Forward voltage | I_F = 100 mA, tp = 20 ms | V_F | | 1.4 | 1.6 | V |
+| Forward voltage | I_F = 1 A, tp = 100 us | V_F | | 2.3 | | V |
+| Temp. coeff. of V_F | I_F = 1 mA | TK_VF | | -1.8 | | mV/K |
+| Reverse current | V_R = 5 V | I_R | | | 10 | uA |
+| Junction capacitance | V_R = 0 V, 1 MHz | C_j | | 125 | | pF |
+| Radiant intensity | I_F = 100 mA, tp = 20 ms | I_e | 45 | 70 | 135 | mW/sr |
+| Radiant intensity | I_F = 1 A, tp = 100 us | I_e | | 700 | | mW/sr |
+| **Radiant power** | **I_F = 100 mA, tp = 20 ms** | **phi_e** | | **50** | | **mW** |
+| Temp. coeff. of phi_e | I_F = 100 mA | TK_phie | | -0.35 | | %/K |
+| **Angle of half intensity** | | **phi** | | **+-22** | | **deg** |
+| **Peak wavelength** | I_F = 100 mA | **lambda_p** | | **890** | | **nm** |
+| **Spectral bandwidth** | I_F = 100 mA | **delta lambda** | | **40** | | **nm** |
+| Temp. coeff. of lambda_p | I_F = 100 mA | TK_lambda | | 0.25 | | nm/K |
+| Rise time | I_F = 100 mA | t_r | | 30 | | ns |
+| Fall time | I_F = 100 mA | t_f | | 30 | | ns |
+| Cut-off frequency | I_DC = 70 mA, I_AC = 30 mA pp | f_c | | 12 | | MHz |
+| **Virtual source diameter** | | **d** | | **2.1** | | **mm** |
+
+## FIG. 6 - Radiant Power vs. Forward Current
+
+| I_F (mA) | phi_e (mW) |
+|---|---|
+| 1 | 0.33 |
+| 5 | 2.5 |
+| 10 | 7.2 |
+| 20 | 16 |
+| 30 | 26 |
+| 40 | 37 |
+| 50 | 49 |
+| 60 | 61 |
+| 70 | 73 |
+| 80 | 85 |
+
+Przy 100 mA tabela daje **50 mW**. Fig. 6 konczy sie na 80 mA (85 mW), wiec
+ekstrapolacja do 100 mA daje ok. 100 mW - **znowu wyzej niz tabela**.
+Ta sama przyczyna co w TSAL6400: tabela 20 ms (quasi-CW), wykres 100 us
+(impuls). **Uzywamy 50 mW - wlasciwe dla pracy ciaglej.**
+
+## UWAGA O "VIRTUAL SOURCE DIAMETER" = 2,1 mm
+
+To jest rozmiar zrodla pozornego. Dla nas wazne: zrodlo **nie jest punktem**.
+Przy odleglosci 14 mm od ziarna rozmycie geometryczne od samego zrodla to
+2,1 mm - wieksze niz ziarno (ok. 3 mm). Model w optyka_mc.py traktuje zrodla
+jako punktowe. To zalozenie **optymistyczne** (punktowe zrodlo = wieksza
+sprawnosc zbierania przy tym samym polu detektora), ale blad jest rzedu
+kilku procent i w strone bezpieczna dla zapasu sygnalu.
+
+## CO Z TEGO WZIETO DO PROJEKTU
+
+| parametr | wartosc z noty | u nas | zgodne |
+|---|---|---|---|
+| moc optyczna @100 mA | 50 mW (tabela) | 53 mW | **+6 %, do sprawdzenia** |
+| kat | +-22 st. | profil z not (optyka_mc) | TAK |
+| lambda_p | 890 nm | 890 nm | TAK |
+| delta lambda | 40 nm | uzyte w widma_zrodel.py | TAK |
+| V_F | 1,4 V @100 mA | uzyte w bilansie ciepla | TAK |
+| f_c | 12 MHz | nieuzywane | - |

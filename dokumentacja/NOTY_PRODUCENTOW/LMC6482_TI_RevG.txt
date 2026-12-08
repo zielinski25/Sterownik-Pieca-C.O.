@@ -1,0 +1,139 @@
+# NOTA: LMC6482 - TI CMOS Dual Rail-to-Rail Input/Output Op-Amp
+
+Zrodlo: Texas Instruments, **SNOS674, Rev. G**
+URL: https://www.ti.com/lit/ds/symlink/lmc6482.pdf
+(mirror uzyty do odczytu: https://static.chipdip.ru/lib/660/DOC047660210.pdf)
+Przeczytano: 8.12.2026 (dwa razy)
+
+**To nie jest oryginalny PDF** - patrz wyjasnienie w BPW34_Vishay_81521.txt.
+
+---
+
+## DESCRIPTION
+
+The LMC6482 device provides a common-mode range that extends to both supply
+rails. This rail-to-rail performance combined with excellent accuracy, due to
+a high CMRR, makes this device unique among rail-to-rail input amplifiers.
+
+## FEATURES
+
+- Rail-to-rail input common-mode voltage range (specified over temperature)
+- Rail-to-rail output swing (within 20 mV of supply rail, 100 kOhm load)
+- Specified 3 V, 5 V, and 15 V performance
+- **Excellent CMRR and PSRR: 82 dB**
+- **Ultra-low input current: 20 fA**
+- High voltage gain (R_L = 500 kOhm): 130 dB
+- Specified for 2 kOhm and 600 Ohm loads
+- Packages: PDIP, SOIC, VSSOP
+
+## ABSOLUTE MAXIMUM RATINGS
+
+| PARAMETER | MIN | MAX | UNIT |
+|---|---|---|---|
+| Differential input voltage | | +-Supply Voltage | |
+| Voltage at input/output pin | (V-) - 0.3 | (V+) + 0.3 | V |
+| **Supply voltage (V+ - V-)** | | **16** | **V** |
+| Current at input pin | -5 | 5 | mA |
+| Current at output pin | -30 | 30 | mA |
+| Junction temperature | | 150 | C |
+| Storage temperature | -65 | 150 | C |
+
+## RECOMMENDED OPERATING CONDITIONS
+
+| PARAMETER | MIN | MAX | UNIT |
+|---|---|---|---|
+| **Supply voltage** | **3** | **15.5** | **V** |
+| Junction temperature (LMC6482I) | -40 | 85 | C |
+
+## ELECTRICAL CHARACTERISTICS (V+ = 5 V, T_J = 25 C)
+
+| PARAMETER | TEST CONDITION | MIN | TYP | MAX | UNIT |
+|---|---|---|---|---|---|
+| **V_OS (LMC6482I)** | | 0.11 | **3** | 3.7 | mV |
+| V_OS (LMC6482AI) | | 0.11 | 0.75 | 1.35 | mV |
+| **TCV_OS** | | | **1** | | **uV/C** |
+| **I_B (LMC6482I)** | | **0.02** | | **4** | **pA** |
+| I_OS | | 0.01 | | 2 | pA |
+| **C_IN** | wspolna pojemnosc wejscia | | **3** | | **pF** |
+| R_IN | | **10** | | | **TeraOhm** |
+| CMRR (V+ = 5 V, 0..5 V) | LMC6482I | 65 | **82** | | dB |
+| +PSRR | | 65 | 82 | | dB |
+| A_V (R_L = 2 kOhm, sourcing) | LMC6482I | 120 | 666 | | V/mV |
+| A_V (R_L = 2 kOhm, sinking) | LMC6482I | 35 | 75 | | V/mV |
+| **V_CM** | zakres wejscia wspolnego | V- - 0.3 | | V+ + 0.3 | V |
+| Output swing | R_L = 100 kOhm | | 20 mV od szyny | | |
+
+## ZNACZENIE DLA PROJEKTU
+
+### 1. Prad wejsciowy 20 fA - nie ma znaczenia dla bledu
+
+Przy Rf = 4,7 kOhm prad wejsciowy 4 pA (max) daje blad napieciowy
+4e-12 x 4700 = **0,019 uV**. Nasz najmniejszy krok ADC to 15,6 uV.
+**Prad wejsciowy jest 800x mniejszy niz krok przetwornika** - pomijalny.
+
+### 2. V_OS do 3,7 mV - to jest realne ograniczenie
+
+Wzmocnienie transimpedancyjne: 1 uA -> 4,7 mV. Wiec **offset 3,7 mV
+wyglada jak 0,79 uA pradowy**.
+
+Dla Ch4 (po korekcie BPW34: 10,0 uA) offset 0,79 uA to **7,9 % bledu**.
+Dla Ch1 (60 uA) - 1,3 %.
+
+**Ale:** offset jest staly i mierzalny. W firmware mozna go odjac
+(pomiar przy zgaszonych diodach, komenda 'd'). **To juz jest w firmware.**
+Po odjeciu offset przestaje byc bledem, zostaje tylko jego dryf:
+1 uV/C x 4,7 kOhm^-1 -> 0,2 nA/C - pomijalne.
+
+**UWAGA: LMC6482I ma V_OS typ. 3 mV, a LMC6482AI tylko 0,75 mV.
+Warto kupic wersje AI, jesli cena podobna** - 4x mniejszy offset.
+
+### 3. C_IN = 3 pF - wazne dla stabilnosci
+
+W projekcie jest zapisane "C_in 70 pF" przy liczeniu Cf,min = 40 pF.
+**70 pF to pojemnosc DIOODY BPW34 przy 0 V, nie wzmacniacza.**
+Nota LMC6482 podaje C_IN = 3 pF. Razem: 70 + 3 = 73 pF.
+
+Cf,min = sqrt(C_in / (2 pi Rf GBW)). Przy GBW ~1,5 MHz (wartosc z wykresu,
+**nie z tabeli - nie sprawdzona wprost**), Rf = 4,7 kOhm:
+Cf,min = sqrt(73e-12 / (2 pi x 4700 x 1,5e6)) = 40,6 pF.
+
+**Nasza wartosc 40 pF jest poprawna.** Ale GBW = 1,5 MHz nie pochodzi
+z tabeli - nota podaje je tylko na wykresie, ktorego nie odczytalem
+liczbowo. **Do weryfikacji przy pierwszym uruchomieniu.**
+
+### 4. Zapas napieciowy
+
+Supply 3-15,5 V. Nasz uklad: 5 V. Wyjscie rail-to-rail do 20 mV od szyny,
+wiec przy +-0,512 V zakresie PGA mamy pelne wykorzystanie.
+
+**Ale uwaga: TIA z Rf 4,7 kOhm i pradem 60 uA daje 282 mV. To daleko
+od szyn - dobrze.**
+
+### 5. LMC6482 jest DWOJNY - 2 sztuki na 4 kanaly
+
+Nota: "Dual Rail-to-Rail". 4 kanaly = 2 uklady. To jest juz w dokumencie 00.
+
+## CZEGO NIE UDALO SIE SPRAWDZIC
+
+**GBW (gain-bandwidth product)** - nota podaje je na wykresie "Open Loop
+Gain vs Frequency", nie w tabeli. Wartosc 1,5 MHz uzywana w projekcie
+**nie zostala potwierdzona liczbowa**. Wplyw: gdyby GBW bylo 2x mniejsze,
+Cf,min wzroslby 1,4x (do 57 pF) - nadal w zakresie padu 47 pF + tolerancja.
+**Do sprawdzenia przy uruchomieniu.**
+
+**Szum napieciowy 37 nV/sqrt(Hz)** uzywany w dokumencie 03 - nota podaje
+go na wykresie, nie w tabeli. **Nie potwierdzony liczbowa.** Wplyw na
+budzet szumu: przy Rf 4,7 kOhm szum wzmacniacza jest 10x mniejszy niz
+szum Johnsona rezystora, wiec nawet 2x blad nie zmienia wniosku.
+
+## CO Z TEGO WZIETO DO PROJEKTU
+
+| parametr | wartosc z noty | u nas | zgodne |
+|---|---|---|---|
+| I_B | 20 fA typ. | 20 fA | TAK |
+| C_IN | 3 pF | czesc "C_in 70 pF" (glownie dioda) | TAK |
+| V_OS (I) | 3 mV typ / 3,7 max | uzywane do korekty offsetu | TAK |
+| CMRR | 82 dB | nie krytyczne (praca jednokoncowkowa) | - |
+| zasilanie | 3-15,5 V | 5 V | TAK |
+| GBW | (wykres) | 1,5 MHz | **NIEPOTWIERDZONE** |
+| szum | (wykres) | 37 nV/sqrt(Hz) | **NIEPOTWIERDZONE** |

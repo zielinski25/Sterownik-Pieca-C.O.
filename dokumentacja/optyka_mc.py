@@ -45,8 +45,14 @@ import numpy as np
 rng = np.random.default_rng(20261207)
 
 # ------------------------------------------------------------ wymiary [mm]
-A_DET = 1.325           # POLOWKA boku BPW34 (2,65 x 2,65 mm)
-POLE_DET = (2 * A_DET) ** 2   # = 7,0225 mm2
+# POLA CZULEGO BPW34 - DECYZJA z 8.12.2026, po przeczytaniu noty Vishay 81521.
+# Nota podaje wprost "Radiant sensitive area (in mm2): 7.5" (FEATURES).
+# Rysunek "SENSITIVE AREA" daje 2,65 x 2,65 = 7,02 - ale 7,5 JEST w tresci
+# noty, a 2,65 to nasz odczyt z rysunku bez tolerancji. Nota wygrywa.
+# Roznica 6,4 % pola = 6,8 % sprawnosci = 6,8 % fotopradu (na plus).
+# A_DET to POLOWKA boku kwadratu o polu 7,5 mm2: sqrt(7,5)/2 = 1,36931.
+A_DET = 1.36931         # POLOWKA boku (pole 7,5 mm2 z noty, nie 2,65 x 2,65)
+POLE_DET = (2 * A_DET) ** 2   # = 7,5000 mm2 (nota); bylo 7,0225
 H_DET = 12.25           # ziarno -> detektor (mc_plamka.py)
 Z_WIN = 10.0            # plaszczyzna okna nad ziarnem
 # POPRAWKA wer. 8: bylo "okno fi 50" -sprzeczne z rys. 2/3/4 i z PLAN_BUDOWY

@@ -1,0 +1,122 @@
+# NOTA: TSAL6400 - Vishay High Power Infrared Emitting Diode, 940 nm
+
+Zrodlo: Vishay Semiconductors, Document Number 81011, Rev. 2.1
+URL: https://www.vishay.com/docs/81011/tsal6400.pdf
+(mirror: https://people.ece.cornell.edu/land/course/ece4760/IR_comm/tsal6400.pdf)
+Przeczytano: 8.12.2026 (dwa razy)
+
+**To nie jest oryginalny PDF** - patrz wyjasnienie w BPW34_Vishay_81521.txt.
+
+---
+
+## DESCRIPTION
+
+TSAL6400 is an infrared, 940 nm emitting diode in GaAlAs multi quantum well
+(MQW) technology with high radiant power and high speed, molded in a
+blue-gray plastic package.
+
+## FEATURES
+
+- Package type: leaded
+- Package form: T-1 3/4
+- Dimensions: fi 5 mm
+- **Peak wavelength: lambda_p = 940 nm**
+- High radiant power / High radiant intensity
+- **Angle of half intensity: phi = +- 25 deg**
+- Low forward voltage
+- Suitable for high pulse current operation
+- Good spectral matching with Si photodetectors
+
+## PRODUCT SUMMARY
+
+| COMPONENT | I_e (mW/sr) | phi (deg) | lambda_p (nm) | t_r (ns) |
+|---|---|---|---|---|
+| TSAL6400 | 50 | +-25 | 940 | 15 |
+
+## ABSOLUTE MAXIMUM RATINGS (Tamb = 25 C)
+
+| PARAMETER | TEST CONDITION | SYMBOL | VALUE | UNIT |
+|---|---|---|---|---|
+| Reverse voltage | | V_R | 5 | V |
+| Forward current | | I_F | 100 | mA |
+| Peak forward current | tp/T = 0.5, tp = 100 us | I_FM | 200 | mA |
+| Surge forward current | tp = 100 us | I_FSM | 1.5 | A |
+| Power dissipation | | P_V | 160 | mW |
+| Junction temperature | | T_j | 100 | C |
+| Operating temperature range | | T_amb | -40 to +85 | C |
+| Storage temperature range | | T_stg | -40 to +100 | C |
+| Soldering temperature | t <= 5 s | T_sd | 260 | C |
+| Thermal resistance junction/ambient | | R_thJA | 230 | K/W |
+
+## BASIC CHARACTERISTICS (Tamb = 25 C)
+
+| PARAMETER | TEST CONDITION | SYMBOL | MIN | TYP | MAX | UNIT |
+|---|---|---|---|---|---|---|
+| Forward voltage | I_F = 100 mA, tp = 20 ms | V_F | | 1.35 | 1.6 | V |
+| Forward voltage | I_F = 1 A, tp = 100 us | V_F | | 2.2 | 3 | V |
+| Temp. coeff. of V_F | I_F = 1 mA | TK_VF | | -1.8 | | mV/K |
+| Reverse current | V_R = 5 V | I_R | | | 10 | uA |
+| Junction capacitance | V_R = 0 V, 1 MHz | C_j | | 40 | | pF |
+| Radiant intensity | I_F = 100 mA, tp = 20 ms | I_e | 25 | 50 | 125 | mW/sr |
+| Radiant intensity | I_F = 1 A, tp = 100 us | I_e | 220 | 420 | | mW/sr |
+| **Radiant power** | **I_F = 100 mA, tp = 20 ms** | **phi_e** | | **40** | | **mW** |
+| Temp. coeff. of phi_e | I_F = 20 mA | TK_phie | | -0.6 | | %/K |
+| **Angle of half intensity** | | **phi** | | **+-25** | | **deg** |
+| **Peak wavelength** | I_F = 100 mA | **lambda_p** | | **940** | | **nm** |
+| **Spectral bandwidth** | I_F = 100 mA | **delta lambda** | | **30** | | **nm** |
+| Temp. coeff. of lambda_p | I_F = 100 mA | TK_lambda | | 0.2 | | nm/K |
+| Rise time | I_F = 100 mA | t_r | | 15 | | ns |
+| Fall time | I_F = 100 mA | t_f | | 15 | | ns |
+
+## FIG. 6 - Radiant Power vs. Forward Current (tp = 100 us)
+
+| I_F (mA) | phi_e (mW) |
+|---|---|
+| 1 | 0.35 |
+| 5 | 2.5 |
+| 10 | 5.8 |
+| 20 | 12 |
+| 30 | 19 |
+| 40 | 26 |
+| 50 | 33 |
+| 60 | 40 |
+| 70 | 47 |
+| 80 | 54 |
+| 90 | 61 |
+| 100 | 68 |
+| 200 | 130 |
+| 300 | 190 |
+| 500 | 310 |
+| 1000 | 610 |
+
+**UWAGA - rozbieznosc w nocie:** tabela BASIC CHARACTERISTICS podaje
+phi_e = **40 mW** przy 100 mA, a Fig. 6 podaje **68 mW** przy 100 mA.
+To ta sama dioda, ten sam prad. Roznica 70 %.
+
+Prawdopodobna przyczyna: tabela jest dla tp = 20 ms (quasi-CW, grzanie),
+Fig. 6 dla tp = 100 us (impuls, mniej grzania -> wieksza moc).
+
+**Dla nas wazne:** nasz uklad pracuje **ciagle (CW)**, wiec wlasciwa jest
+liczba z tabeli: **40 mW**. Uzyta wartosc 40 mW - POPRAWNA.
+Gdybysmy kiedys przeszli na impulsy, wolno liczyc do 68 mW.
+
+## FIG. 8 - Relative Radiant Intensity vs. Angular Displacement
+
+Profil +-25 st. (polowa intensywnosci). Uzyty jako profil kata w
+optyka_mc.py (`_L` = kosinus, dla TSAL6400 - patrz uwaga nizej).
+
+**UWAGA:** w `stale_projektu.py` kanal Ch2 ma profil `_L` czyli czysty
+kosinus, a nie `lobe_gauss(25)`. Kosinus daje FWHM ok. 60 st., czyli
+**znacznie szerszy niz nota (50 st. pelnej szerokosci)**. To swiadome
+zalozenie ostrozne (szersza wiazka = mniej swiatla w detektorze),
+ale nie jest to liczba z noty. Patrz punkt 3.2 w PROWENIENCJA_LICZB.md.
+
+## CO Z TEGO WZIETO DO PROJEKTU
+
+| parametr | wartosc z noty | u nas | zgodne |
+|---|---|---|---|
+| moc optyczna @100 mA | 40 mW (tabela) | 40 mW | TAK |
+| kat | +-25 st. | profil kosinus (szerszy) | celowo ostroznie |
+| lambda_p | 940 nm | 940 nm | TAK |
+| delta lambda | 30 nm | uzyte w widma_zrodel.py | TAK |
+| C_j | 40 pF | nieuzyte (dotyczy nadajnika) | - |
