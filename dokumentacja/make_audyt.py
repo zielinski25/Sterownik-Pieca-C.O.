@@ -385,10 +385,10 @@ box("PRZELICZONE OD ZERA W TURZE 55 - dwie niezalezne poprawki.\n\n"
     "sa 6-9x mniejsze niz w wer. 5. To nie jest kosmetyka - stary czujnik "
     "zmierzylby praktycznie tylko kanal laserowy.", "bad")
 tab(["Kanal", "Sprawnosc zbioru", "Moc", "Fotoprad", "U @ 4,7k", "SNR"],
-    [["Ch1 890 nm", "0,277 %", "53,0 mW", "82,1 uA", "386 mV", "260"],
-     ["Ch2 940 nm", "0,365 %", "40,0 mW", "63,8 uA", "300 mV", "202"],
-     ["Ch3 978 nm", "1,181 %", "23,0 mW", "87,5 uA", "411 mV", "278"],
-     ["Ch4 1050 nm", "0,686 %", "55,0 mW", "13,7 uA", "65 mV", "44"]],
+    [["Ch1 890 nm", "0,277 %", "53,0 mW", "82,1 uA", "386 mV", "96"],
+     ["Ch2 940 nm", "0,365 %", "40,0 mW", "63,8 uA", "300 mV", "143"],
+     ["Ch3 975 nm", "1,181 %", "23,0 mW", "87,5 uA", "411 mV", "283"],
+     ["Ch4 1050 nm", "0,686 %", "55,0 mW", "13,7 uA", "65 mV", "24"]],
     [26, 34, 26, 28, 28, 22], highlight=[1, 2, 3, 4])
 p("Sprawnosc zbioru to iloczyn rho = 0,78 (odbicie ziarna z Kubelki-Munka), "
   "T = 0,92 (okno) i udzialu geometrii, ktory liczy Monte Carlo "
@@ -439,10 +439,10 @@ p("JEDEN rezystor 4,7 kOhm na wszystkie cztery kanaly, JEDEN tor TIA. Rozne "
   "wszystkie kanaly mieszcza sie na JEDNYM zakresie +-0,512 V - firmware nie "
   "musi wiec nawet przelaczac zakresu miedzy kanalami.", 8.4)
 tab(["Kanal", "Kat", "Fotoprad", "Rf", "Napiecie", "Zakres PGA", "SNR"],
-    [["Ch1 890 nm", "+-27 st.", "82,1 uA", "4,7 kOhm", "386 mV", "+-0,512 V (75 %)", "260"],
-     ["Ch2 940 nm", "+-25 st.", "63,8 uA", "4,7 kOhm", "300 mV", "+-0,512 V (59 %)", "202"],
-     ["Ch3 978 nm", "13/35 st.", "87,5 uA", "4,7 kOhm", "411 mV", "+-0,512 V (80 %)", "278"],
-     ["Ch4 1050 nm", "+-60 st.", "13,7 uA", "4,7 kOhm", "65 mV", "+-0,512 V (13 %)", "44"]],
+    [["Ch1 890 nm", "+-27 st.", "82,1 uA", "4,7 kOhm", "386 mV", "+-0,512 V (75 %)", "96"],
+     ["Ch2 940 nm", "+-25 st.", "63,8 uA", "4,7 kOhm", "300 mV", "+-0,512 V (59 %)", "143"],
+     ["Ch3 975 nm", "13/35 st.", "87,5 uA", "4,7 kOhm", "411 mV", "+-0,512 V (80 %)", "283"],
+     ["Ch4 1050 nm", "+-60 st.", "13,7 uA", "4,7 kOhm", "65 mV", "+-0,512 V (13 %)", "24"]],
     [24, 20, 24, 22, 24, 34, 18])
 p("Dlaczego NIE osobny Rf na kanal (decyzja z wer. 4, utrzymana): przy jednym "
   "Rf jest jeden zestaw bledow (offset, dryf, szum), jedna kalibracja, cztery "

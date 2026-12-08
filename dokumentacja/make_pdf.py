@@ -627,10 +627,10 @@ p("JEDEN rezystor sprzezenia 4,7 kOhm na wszystkie cztery kanaly. Rozne "
   "zajmuja 25-51 % skali.", 8.4)
 table([
     ["Kanal", "Fotoprad", "Rf", "Napiecie", "% skali +-0,512 V", "SNR (1 %)"],
-    ["Ch1 890 nm", "82,1 uA", "4,7 kOhm", "386 mV", "75 %", "260"],
-    ["Ch2 940 nm", "63,8 uA", "4,7 kOhm", "300 mV", "59 %", "202"],
-    ["Ch3 975 nm", "87,5 uA", "4,7 kOhm", "411 mV", "80 %", "278"],
-    ["Ch4 1050 nm", "13,7 uA", "4,7 kOhm", "65 mV", "13 %", "44"],
+    ["Ch1 890 nm", "82,1 uA", "4,7 kOhm", "386 mV", "75 %", "96"],
+    ["Ch2 940 nm", "63,8 uA", "4,7 kOhm", "300 mV", "59 %", "143"],
+    ["Ch3 975 nm", "87,5 uA", "4,7 kOhm", "411 mV", "80 %", "283"],
+    ["Ch4 1050 nm", "13,7 uA", "4,7 kOhm", "65 mV", "13 %", "24"],
 ], [30, 26, 24, 26, 42, 24], size=8.0)
 p("Zapas 25-51 % skali zostawia miejsce na rozrzut mocy diod (+-20 % wedlug "
   "not) i na wzorzec PTFE, ktory jest ok. 1,4x jasniejszy od ziarna. Najgorszy "

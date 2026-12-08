@@ -139,7 +139,14 @@ def licz():
         v_j = math.sqrt(4 * K_B * T_K * RF * BW)
         v_a = V_AMP * BW
         v_n = math.sqrt((i_shot * RF) ** 2 + v_j ** 2 + v_a ** 2)
-        syg = SENS_REL * U
+        # POPRAWKA (tura 70): syg liczony z nachylenia WLASNEGO kanalu,
+        # nie z jednej stalej SENS_REL. SENS_REL = 1,35 %/pkt to nachylenie
+        # Ch3 (975 nm) - stosowanie go do Ch1 (0,499 %) zawyzalo SNR 2,8x,
+        # a do Ch4 (0,738 %) 1,9x. Blad byl ukryty, bo dla Ch3 pokrywalo sie
+        # dokladnie. Nachylenie liczone numerycznie z refl(), nie z tabeli.
+        from symulacja_czujnik import refl as _refl
+        _d = (_refl(lam, 16.5, 2.0) - _refl(lam, 15.5, 2.0)) / _refl(lam, 16.0, 2.0)
+        syg = abs(_d) * U
         out.append({
             "nazwa": nazwa, "P_mW": P, "R": R, "S": S, "lam": lam,
             "eta": eta, "eta_geo": r["eta"],

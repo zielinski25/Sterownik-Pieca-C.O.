@@ -731,10 +731,10 @@ p("Liczby po przebudowie optyki (pierscien R = 10 mm, okno fi 40 mm, "
   "kat 35,5 st. - dokument 01 rozdz. 3, obliczone w "
   "dokumentacja/stale_projektu.py metodą Monte Carlo):", 8.6)
 table([["Kanal", "Fotoprad", "Rf", "Napiecie", "Zakres PGA", "SNR na 1 %"],
-       ["Ch1", "82,1 uA", "4,7 kOhm", "386 mV", "+-0,512 V (75 %)", "260"],
-       ["Ch2", "63,8 uA", "4,7 kOhm", "300 mV", "+-0,512 V (59 %)", "202"],
-       ["Ch3", "87,5 uA", "4,7 kOhm", "411 mV", "+-0,512 V (80 %)", "278"],
-       ["Ch4", "13,7 uA", "4,7 kOhm", "65 mV", "+-0,512 V (13 %)", "44"]],
+       ["Ch1", "82,1 uA", "4,7 kOhm", "386 mV", "+-0,512 V (75 %)", "96"],
+       ["Ch2", "63,8 uA", "4,7 kOhm", "300 mV", "+-0,512 V (59 %)", "143"],
+       ["Ch3", "87,5 uA", "4,7 kOhm", "411 mV", "+-0,512 V (80 %)", "283"],
+       ["Ch4", "13,7 uA", "4,7 kOhm", "65 mV", "+-0,512 V (13 %)", "24"]],
       [16, 24, 24, 26, 40, 26])
 p("Zmiany wzgledem wer. 4 - i dlaczego sa tak duze:", 8.6)
 table([["Kanal", "Wer. 4 (bledna)", "Wer. 6 (poprawna)", "Przyczyna"],
@@ -744,7 +744,7 @@ table([["Kanal", "Wer. 4 (bledna)", "Wer. 6 (poprawna)", "Przyczyna"],
        ["Ch3", "69 uA / 325 mV", "87,5 uA / 251 mV",
         "laser: waska wiazka, mala strata"],
        ["Ch4", "40 uA / 188 mV", "13,7 uA / 128 mV", "to samo"],
-       ["SNR Ch4", "1476", "110", "18x mniej zapasu, nadal 1,5 rzedu"]],
+       ["SNR Ch4", "1476", "24", "61x mniej zapasu - najslabszy punkt toru"]],
       [18, 44, 44, 60], size=8.0)
 p("Wszystkie cztery kanaly mieszcza sie teraz na JEDNYM zakresie PGA "
   "+-0,512 V - to upraszcza firmware (nie trzeba przelaczac zakresu "
@@ -790,10 +790,10 @@ p("Szum toru to trzy skladniki: strzalowy (rosnie z fotopradem), "
   "zmiana napiecia na 1 punkt procentowy wilgotnosci, czyli 1,35 % "
   "napiecia spoczynkowego (rozdz. 2.2).", 8.6)
 table([["Kanal", "Fotoprad", "U", "Szum [nV]", "Sygnal/1 %", "SNR"],
-       ["Ch1", "82,1 uA", "386 mV", "2,56", "1,61 mV", "260"],
-       ["Ch2", "63,8 uA", "300 mV", "2,19", "2,26 mV", "202"],
-       ["Ch3", "87,5 uA", "411 mV", "2,69", "3,23 mV", "260"],
-       ["Ch4", "13,7 uA", "65 mV", "1,30", "0,30 mV", "44"]],
+       ["Ch1", "82,1 uA", "386 mV", "2,56", "1,61 mV", "96"],
+       ["Ch2", "63,8 uA", "300 mV", "2,19", "2,26 mV", "143"],
+       ["Ch3", "87,5 uA", "411 mV", "2,69", "3,64 mV", "283"],
+       ["Ch4", "13,7 uA", "65 mV", "1,30", "0,30 mV", "24"]],
       [18, 24, 24, 26, 30, 20])
 p("Szum jest zdominowany przez wzmacniacz (20 nV/sqrt(Hz) x 1 kHz = 20 uV "
   "napieciowo), a nie przez strzal - fotoprady sa po prostu male. Dlatego "
