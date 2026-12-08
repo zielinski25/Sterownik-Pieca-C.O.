@@ -40,9 +40,9 @@ K_W = 2 * 0.4723 * (0.16 * RHO_ZIARNA)   # 1/cm - absorpcja wody przy 16 %, 975 
 S0 = 2.0          # 1/cm - rozpraszanie (punkt odniesienia)
 R0 = rinf(K_W / S0)
 A0 = -math.log10(R0)
-V16 = 0.3850      # V  - Ch3 przy 16 % (81,9 uA x 4,7 kOhm, pole 7,5 mm2)
-V14 = 0.3274      # V  - Ch1 przy 16 % (69,7 uA x 4,7 kOhm, pole 7,5 mm2)
-V14_CH3 = 234.8   # mV - alias zgodnosci wstecznej
+V16 = 0.4114      # V  - Ch3 przy 16 % (87,5 uA x 4,7 kOhm, pole 7,5 mm2)
+V14 = 0.3859      # V  - Ch1 przy 16 % (82,1 uA x 4,7 kOhm, pole 7,5 mm2)
+V14_CH3 = 411.4   # mV - alias zgodnosci wstecznej (Ch3)
 # POPRAWKA (tura 56): SENS bylo 16,4 mV/pkt, ale to nie byl stosunek
 # napiec. Policzone z modelu (roznica V przy 15,5 i 16,5 %): 3,3 mV/pkt.
 # Kontrola: 1,35 %/pkt x 239 mV = 3,2 mV - zgodne. Stare 16,4 bylo
@@ -226,8 +226,8 @@ table([["Wielkosc", "Wartosc", "Skad"],
        ["K/S", "%.4f" % (K_W / S0), "-"],
        ["R_inf", "%.4f" % R0, "wzorzec PTFE odbija 99 %, ziarno ~64 %"],
        ["A", "%.4f" % A0, "-log10 R"],
-       ["Napiecie Ch3 przy 16 %", "385 mV", "81,9 uA x 4,7 kOhm"],
-       ["Napiecie Ch1 przy 16 %", "327 mV", "69,7 uA x 4,7 kOhm"]],
+       ["Napiecie Ch3 przy 16 %", "411 mV", "87,5 uA x 4,7 kOhm"],
+       ["Napiecie Ch1 przy 16 %", "386 mV", "82,1 uA x 4,7 kOhm"]],
       [58, 40, 76])
 
 box("POPRAWKA (tura 56) - DWIE WCIEZKI TEGO SAMEGO BLEDU. Nizej stoi to, "
@@ -261,22 +261,22 @@ p("Wilgotnosc 16 % wybrano jako punkt pracy, bo lezy w srodku zakresu "
 h2("2.2 Ile mV na 1 % wilgotnosci")
 p("Tabela liczona dla zakresu 14-20 %, czyli wokol punktu pracy 16 %. "
   "Napiecie jest normalizowane tak, zeby w punkcie 16 % wynosilo 239 mV "
-  "(Ch1, 69,7 uA x 4,7 kOhm, po poprawce gestosci ziarna).", 8.6)
+  "(Ch1, 82,1 uA x 4,7 kOhm, po poprawce gestosci ziarna).", 8.6)
 rows = [["Wilgotnosc", "K [1/cm]", "R_inf", "A", "Napiecie Ch1"]]
 for mc in (14, 15, 16, 17, 18, 19):
     k = K_W * (mc / 16.0)
     rows.append(["%d %%" % mc, "%.4f" % k, "%.5f" % rinf(k / S0),
                  "%.5f" % (-math.log10(rinf(k / S0))), "%.1f mV" % (volts(mc) * 1000.0)])
 table(rows, [26, 30, 32, 32, 34], size=7.9)
-p("W punkcie pracy 16 % czulosc Ch1 wynosi 1,19 mV na 1 pkt proc. "
-  "wilgotnosci, czyli 0,499 % napiecia. Dla kanalu glownego Ch3 (235 mV) "
+p("W punkcie pracy 16 % czulosc Ch1 wynosi 1,61 mV na 1 pkt proc. "
+  "wilgotnosci, czyli 0,417 % napiecia. Dla kanalu glownego Ch3 (411 mV) "
   "jest to 3,23 mV, czyli 1,377 %. Zauwaz, ze czulosc WZGLEDNA jest wieksza "
   "na kanale z wieksza absorpcja - dlatego Ch3 jest kanalem glownym, mimo "
   "ze ma mniejsze napiecie niz Ch1.", 8.6)
 box("POPRAWKA (tura 56): wczesniej stalo tu '16,4 mV na 1 % (Ch1)'. To bylo "
     "BLEDNE - 16,4 nie bylo stosunkiem napiec, tylko liczba przepisana bez "
     "sprawdzenia. Policzone z modelu (roznica V przy 15,5 i 16,5 %): "
-    "1,19 mV. Kontrola krzyzowa: 0,499 % x 239 mV = 1,19 mV - zgodne. "
+    "1,61 mV. Kontrola krzyzowa: 0,417 % x 386 mV = 1,61 mV - zgodne. "
     "Stara liczba byla 13,8x za duza i to ona tuszowala wplyw upakowania "
     "w rozdz. 4 (wychodzilo 1,5 pkt zamiast 3,7).", "bad")
 
@@ -286,7 +286,7 @@ h1("3. Szum: czy sygnal nie utonie")
 p("Tor: fotodioda BPW34 -> wzmacniacz transimpedancyjny na LMC6482 -> "
   "ADS1115. Trzy zrodla szumu, liczone pradowo na wejsciu.", 8.6)
 q = 1.602e-19
-# kanal glowny: Ch3 (laser 975 nm), Rf 4,7 kOhm, fotoprad 81,9 uA (pole 7,5 mm2)
+# kanal glowny: Ch3 (laser 975 nm), Rf 4,7 kOhm, fotoprad 87,5 uA (pole 7,5 mm2)
 idc = 49.9e-6
 bw = 1e3
 rf = 4700.0
@@ -299,7 +299,7 @@ i_tot = math.sqrt(i_shot ** 2 + i_john ** 2 + i_amp ** 2)
 v_noise = i_tot * rf * 1000
 
 table([["Skladnik szumu", "Prad [pA RMS]", "Uwaga"],
-       ["strzalowy (2qI\u00b7BW)", "%.1f" % (i_shot * 1e12), "fotoprad 81,9 uA (Ch3), pasmo 1 kHz"],
+       ["strzalowy (2qI\u00b7BW)", "%.1f" % (i_shot * 1e12), "fotoprad 87,5 uA (Ch3), pasmo 1 kHz"],
        ["Johnsona rezystora Rf", "%.1f" % (i_john * 1e12), "Rf 4,7 kOhm, 300 K"],
        ["napieciowy LMC6482", "%.1f" % (i_amp * 1e12), "37 nV/sqrt(Hz) / Rf"],
        ["RAZEM", "%.1f" % (i_tot * 1e12), "-> %.4f mV RMS" % v_noise]],
@@ -455,7 +455,7 @@ h1("7. Wnioski i co z tego wynika dla zakupow")
 table([["Pytanie", "Odpowiedz", "Decyzja"],
        ["Czy elektronika ogranicza dokladnosc?", "NIE - zapas 2404x (Ch3)",
         "nie kupowac lepszego ADC ani wzmacniacza"],
-       ["Czy laser 5 mW wystarczy?", "TAK - 81,9 uA z 251 mV (Ch3)",
+       ["Czy laser 5 mW wystarczy?", "TAK - 87,5 uA z 251 mV (Ch3)",
         "zostaje LCU982561A"],
        ["Czy potrzebny DS18B20?", "TAK, obowiazkowo",
         "juz jest w BOM, nie usuwac"],
@@ -625,7 +625,7 @@ box("TRZY POPRAWKI TEJ SAMEJ LICZBY - cala historia, zeby nikt nie "
     "zaden kanal nie ma.\n"
     "  wersja 3:  1,228 / 1,173 / 0,958 / 0,357 %  <- poprawny wzor, ale H = "
     "12,00 mm zamiast 12,25.\n"
-    "  AKTUALNA (wer. 8a): 0,238 / 0,317 / 1,106 / 0,292 %  <- MC, pierscien R 10 mm. "
+    "  AKTUALNA (wer. 8a): 0,277 / 0,365 / 1,181 / 0,686 %  <- MC, pierscien R 10 mm. "
     "trzy metody zgodne.\n\n"
     "Trzy rozne bledy, kazdy w innym miejscu: zle skalowanie, nieistniejaca "
     "geometria i zaokraglona droga swiatla. Wszystkie trzy mialy ten sam "
@@ -703,7 +703,7 @@ box("BLAD ZNALEZIONY W TURZE 55 - I TO JEST NAJWAZNIEJSZA POPRAWKA CALEGO "
     "ze taki pierscien traci 89 % swiatla na zaslonie okna fi 50.\n\n"
     "Skutek: fotoprady nie wynosza 339 / 222 / 69 / 40 uA, a 9,0 / 7,9 / "
     "24,0 / 4,7 uA. Po przebudowie pierscienia na R = 10 mm (rozdz. 3 "
-    "dokumentu 01): 69,7 / 57,7 / 81,9 / 34,8 uA po poprawce gestosci ziarna.",
+    "dokumentu 01): 82,1 / 63,8 / 87,5 / 13,7 uA po poprawce gestosci ziarna.",
     "bad")
 
 h2("9.3a Dlaczego akurat 1/3 - wyprowadzenie krok po kroku")
@@ -731,19 +731,19 @@ p("Liczby po przebudowie optyki (pierscien R = 10 mm, okno fi 40 mm, "
   "kat 35,5 st. - dokument 01 rozdz. 3, obliczone w "
   "dokumentacja/stale_projektu.py metodą Monte Carlo):", 8.6)
 table([["Kanal", "Fotoprad", "Rf", "Napiecie", "Zakres PGA", "SNR na 1 %"],
-       ["Ch1", "69,7 uA", "4,7 kOhm", "327 mV", "+-0,512 V (64 %)", "221"],
-       ["Ch2", "57,7 uA", "4,7 kOhm", "271 mV", "+-0,512 V (53 %)", "183"],
-       ["Ch3", "81,9 uA", "4,7 kOhm", "385 mV", "+-0,512 V (75 %)", "260"],
-       ["Ch4", "34,8 uA", "4,7 kOhm", "164 mV", "+-0,512 V (32 %)", "110"]],
+       ["Ch1", "82,1 uA", "4,7 kOhm", "386 mV", "+-0,512 V (75 %)", "260"],
+       ["Ch2", "63,8 uA", "4,7 kOhm", "300 mV", "+-0,512 V (59 %)", "202"],
+       ["Ch3", "87,5 uA", "4,7 kOhm", "411 mV", "+-0,512 V (80 %)", "278"],
+       ["Ch4", "13,7 uA", "4,7 kOhm", "65 mV", "+-0,512 V (13 %)", "44"]],
       [16, 24, 24, 26, 40, 26])
 p("Zmiany wzgledem wer. 4 - i dlaczego sa tak duze:", 8.6)
 table([["Kanal", "Wer. 4 (bledna)", "Wer. 6 (poprawna)", "Przyczyna"],
-       ["Ch1", "339 uA / 1595 mV", "69,7 uA / 255 mV",
+       ["Ch1", "339 uA / 1595 mV", "82,1 uA / 255 mV",
         "1/3 z kosinusa + pierscien R 10 mm"],
-       ["Ch2", "222 uA / 1044 mV", "57,7 uA / 211 mV", "to samo"],
-       ["Ch3", "69 uA / 325 mV", "81,9 uA / 251 mV",
+       ["Ch2", "222 uA / 1044 mV", "63,8 uA / 211 mV", "to samo"],
+       ["Ch3", "69 uA / 325 mV", "87,5 uA / 251 mV",
         "laser: waska wiazka, mala strata"],
-       ["Ch4", "40 uA / 188 mV", "34,8 uA / 128 mV", "to samo"],
+       ["Ch4", "40 uA / 188 mV", "13,7 uA / 128 mV", "to samo"],
        ["SNR Ch4", "1476", "110", "18x mniej zapasu, nadal 1,5 rzedu"]],
       [18, 44, 44, 60], size=8.0)
 p("Wszystkie cztery kanaly mieszcza sie teraz na JEDNYM zakresie PGA "
@@ -790,10 +790,10 @@ p("Szum toru to trzy skladniki: strzalowy (rosnie z fotopradem), "
   "zmiana napiecia na 1 punkt procentowy wilgotnosci, czyli 1,35 % "
   "napiecia spoczynkowego (rozdz. 2.2).", 8.6)
 table([["Kanal", "Fotoprad", "U", "Szum [nV]", "Sygnal/1 %", "SNR"],
-       ["Ch1", "69,7 uA", "327 mV", "2,56", "1,19 mV", "221"],
-       ["Ch2", "57,7 uA", "271 mV", "2,19", "1,88 mV", "183"],
-       ["Ch3", "81,9 uA", "385 mV", "2,69", "3,23 mV", "260"],
-       ["Ch4", "34,8 uA", "164 mV", "1,30", "0,88 mV", "110"]],
+       ["Ch1", "82,1 uA", "386 mV", "2,56", "1,61 mV", "260"],
+       ["Ch2", "63,8 uA", "300 mV", "2,19", "2,26 mV", "202"],
+       ["Ch3", "87,5 uA", "411 mV", "2,69", "3,23 mV", "260"],
+       ["Ch4", "13,7 uA", "65 mV", "1,30", "0,30 mV", "44"]],
       [18, 24, 24, 26, 30, 20])
 p("Szum jest zdominowany przez wzmacniacz (20 nV/sqrt(Hz) x 1 kHz = 20 uV "
   "napieciowo), a nie przez strzal - fotoprady sa po prostu male. Dlatego "

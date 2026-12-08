@@ -57,11 +57,17 @@ _L = lambda th: np.cos(np.radians(np.asarray(th, float)))
 # Wyprowadzenie RHO_ZIARNA = 1,35: patrz symulacja_czujnik.py, rozdz. stale.
 RHO_ZIARNA = 1.35
 _R_OLD = (0.8853, 0.7915, 0.7109, 0.8348)
+# POPRAWKA E1 (tura 69): poprzednio piaty element kazdej krotki byl opisany
+# jako "czulosc S [A/W]" i mial wartosci 0,647 / 0,619 / 0,504 / 0,275 -
+# czyli ZAMROZONE resp(lambda) ze STAREJ, mojej tabeli SREL. Gdy tabela
+# zostala poprawiona na note Fig. 7, te liczby zostaly w tyle i fotoprady
+# nie zmienilyby sie WCALE. Teraz piaty element to DLUGOSC FALI, a czulosc
+# widmowa jest liczona funkcja resp() - jedno zrodlo prawdy, bez duplikatu.
 KANALY = [
-    ("Ch1", _f_tshf, 53.0, 0.8520, 0.647),
-    ("Ch2", _L, 40.0, 0.7356, 0.619),
-    ("Ch3", M.lobe_gauss(6.5), 23.0, 0.6389, 0.504),   # nota: FWHM 13 st. -> polowa 6,5
-    ("Ch4", M.lobe_gauss(60.0), 55.0, 0.7887, 0.275),  # LED bez noty - kat NIEZWERYFIKOWANY, zostaje 60
+    ("Ch1", _f_tshf, 53.0, 0.8520, 890.0),
+    ("Ch2", _L, 40.0, 0.7356, 940.0),
+    ("Ch3", M.lobe_gauss(6.5), 23.0, 0.6389, 975.0),   # nota: FWHM 13 st. -> polowa 6,5
+    ("Ch4", M.lobe_gauss(60.0), 55.0, 0.7887, 1050.0), # LED bez noty - kat NIEZWERYFIKOWANY, zostaje 60
 ]
 
 # ------------------------------------------------------------ warstwy nad ziarnem
@@ -79,7 +85,15 @@ H_DET_CHECK = D_PTFE + H_NAD_OKNEM   # = 12,25 mm, musi zgadzac sie z M.H_DET
 
 RF = 4700.0          # wspolny Rf [Ohm]
 FS_PGA = 0.512       # zakres +-0,512 V dla wszystkich (wer. 5)
-SENS_REL = 0.0135    # 1,35 % napiecia na 1 pkt wilgotnosci (bylo 1,03 przy RHO=0,78)
+# SENS_REL = 0.0135 - NIE ZMIENIAC pod wplywem poprawki E1.
+# Uzasadnienie: w obrebie JEDNEGO kanalu resp(lambda) jest stala wobec
+# wilgotnosci, wiec dln(U)/dpkt = dln(R_lambda)/dpkt - czulosc widmowa
+# skraca sie. E1 zmienia fotoprady i SNR, ale NIE te wielkosc.
+# UWAGA - osobna, NIEROZWIAZANA sprzecznosc (znaleziona w turze 69):
+# model daje dln(R975)/dpkt = -1,89 %/pkt przy 16 %, a dln(R890)/dpkt =
+# -0,70 %/pkt. Stala 1,35 %/pkt nie odpowiada zadnemu z tych kanalow.
+# Do rozstrzygniecia - patrz PROWENIENCJA_LICZB.md, sekcja E1b.
+SENS_REL = 0.0135    # 1,35 % napiecia na 1 pkt wilgotnosci (zrodlo: nieustalone)
 
 # szum
 Q_E = 1.602e-19
@@ -102,7 +116,8 @@ def Rf_dla_kanalu(I_uA):
 def licz():
     """Zwraca liste dictow - wszystkie liczby optyczne projektu."""
     out = []
-    for nazwa, profil, P, R, S in KANALY:
+    from symulacja_czujnik import resp
+    for nazwa, profil, P, R, lam in KANALY:
         r = M.calka(profil, R_DIOD, Z_DIOD, 0, n=241, r_win=R_WIN)
         # BLAD E4, znaleziony i poprawiony 8.12.2026.
         # Bylo: eta = r["eta"] * M.RHO * M.T_WIN, gdzie M.RHO = 0,78.
@@ -115,6 +130,9 @@ def licz():
         # dE/pemit, bez rho i bez T), wiec jedyne co tu wolno dolaczyc to
         # transmisja okna. Odbicie siada w I, dokladnie raz.
         eta = r["eta"] * M.T_WIN
+        # Czulosc widmowa BPW34 - z noty (Fig. 7), przez resp(). Wchodzi
+        # dokladnie RAZ, tutaj. Wczesniej byla wpisana na sztywno w KANALY.
+        S = resp(lam)
         I = P * 1e-3 * R * eta * S
         U = I * RF
         i_shot = math.sqrt(2 * Q_E * I * BW)
@@ -123,7 +141,7 @@ def licz():
         v_n = math.sqrt((i_shot * RF) ** 2 + v_j ** 2 + v_a ** 2)
         syg = SENS_REL * U
         out.append({
-            "nazwa": nazwa, "P_mW": P, "R": R, "S": S,
+            "nazwa": nazwa, "P_mW": P, "R": R, "S": S, "lam": lam,
             "eta": eta, "eta_geo": r["eta"],
             "r90": r["r90"], "ziaren": r["ziaren"],
             "I_uA": I * 1e6, "U_mV": U * 1e3,

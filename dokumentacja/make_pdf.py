@@ -428,7 +428,7 @@ pdf.multi_cell(0, 4.8,
     "WER. 4 - GRUBOSC ROZPRASZACZA: 0,1-0,25 mm, NIE 1 mm.\n"
     "Zmierzone transmisje PTFE: 0,109 mm -> 42,5 %; 0,259 mm -> 28,2 %; "
     "0,522 mm -> 17,9 %; 1,057 mm -> 9,0 %. Arkusz 1 mm przepuszcza wiec tylko 9 % - "
-    "na Ch3 zostaje 1,7 uA z 81,9 uA i kanal przestaje byc uzyteczny. Folia "
+    "na Ch3 zostaje 1,7 uA z 87,5 uA i kanal przestaje byc uzyteczny. Folia "
     "0,1-0,25 mm daje 28-42 %, czyli 22-33 uA na Ch3.\n"
     "Jesli folia ma tylko rozpraszac wiazke laserowa, to i tak trzeba ja zostawic - "
     "ale wtedy trzeba PRZELICZYC Rf dla Ch3. Rachunek: dokument 03, rozdz. 8.4.",
@@ -600,15 +600,15 @@ box("UWAGA: ten krok zostal PRZELICZONY OD ZERA w turze 55. Poprzednia "
     "(dokument 01) ma diody na okregu - i to na okregu R = 33-34 mm, ktory "
     "traci 89 % swiatla na ramce okna.\n\n"
     "Po przebudowie (pierscien R = 10 mm, okno fi 40 mm) fotoprady sa "
-    "69,7 / 57,7 / 81,9 / 34,8 uA - po poprawce gestosci ziarna (tura 56) "
+    "82,1 / 63,8 / 87,5 / 13,7 uA - po poprawce gestosci ziarna (tura 56) "
     "z 1,5 rzedu wielkosci zapasu SNR. Szczegoly: dokument 03 rozdz. 9.3.",
     "bad")
 table([
     ["Kanal", "Dioda", "Kat", "Sprawnosc", "Moc", "Fotoprad", "U @ 4,7k"],
-    ["Ch1", "TSHF5410 890 nm", "+-27 st.", "0,238 %", "53,0 mW", "69,7 uA", "327 mV"],
-    ["Ch2", "TSAL6400 940 nm", "+-25 st.", "0,317 %", "40,0 mW", "57,7 uA", "271 mV"],
-    ["Ch3", "LCU982561A 978 nm", "13/35 st.", "1,106 %", "23,0 mW", "81,9 uA", "385 mV"],
-    ["Ch4", "LED 3W 1050 nm", "+-60 st.", "0,292 %", "55,0 mW", "34,8 uA", "164 mV"],
+    ["Ch1", "TSHF5410 890 nm", "+-27 st.", "0,277 %", "53,0 mW", "82,1 uA", "386 mV"],
+    ["Ch2", "TSAL6400 940 nm", "+-25 st.", "0,365 %", "40,0 mW", "63,8 uA", "300 mV"],
+    ["Ch3", "LCU982561A 975 nm", "13/35 st.", "1,181 %", "23,0 mW", "87,5 uA", "411 mV"],
+    ["Ch4", "LED 3W 1050 nm", "+-60 st.", "0,686 %", "55,0 mW", "13,7 uA", "65 mV"],
 ], [16, 46, 22, 26, 22, 24, 22], size=8.0)
 p("Dlaczego Ch3 ma najwieksza sprawnosc: wiazka lasera jest waska (13 x 35 st.), "
   "wiec swiatlo pada blisko detektora i nie ucieka na ramke okna. Diody LED "
@@ -627,16 +627,16 @@ p("JEDEN rezystor sprzezenia 4,7 kOhm na wszystkie cztery kanaly. Rozne "
   "zajmuja 25-51 % skali.", 8.4)
 table([
     ["Kanal", "Fotoprad", "Rf", "Napiecie", "% skali +-0,512 V", "SNR (1 %)"],
-    ["Ch1 890 nm", "69,7 uA", "4,7 kOhm", "327 mV", "64 %", "221"],
-    ["Ch2 940 nm", "57,7 uA", "4,7 kOhm", "271 mV", "53 %", "183"],
-    ["Ch3 978 nm", "81,9 uA", "4,7 kOhm", "385 mV", "75 %", "260"],
-    ["Ch4 1050 nm", "34,8 uA", "4,7 kOhm", "164 mV", "32 %", "110"],
+    ["Ch1 890 nm", "82,1 uA", "4,7 kOhm", "386 mV", "75 %", "260"],
+    ["Ch2 940 nm", "63,8 uA", "4,7 kOhm", "300 mV", "59 %", "202"],
+    ["Ch3 975 nm", "87,5 uA", "4,7 kOhm", "411 mV", "80 %", "278"],
+    ["Ch4 1050 nm", "13,7 uA", "4,7 kOhm", "65 mV", "13 %", "44"],
 ], [30, 26, 24, 26, 42, 24], size=8.0)
 p("Zapas 25-51 % skali zostawia miejsce na rozrzut mocy diod (+-20 % wedlug "
   "not) i na wzorzec PTFE, ktory jest ok. 1,4x jasniejszy od ziarna. Najgorszy "
   "kanal (Ch4) ma SNR 65, czyli 36 dB - 1,5 rzedu wielkosci wiecej niz "
   "potrzeba, bo blad probkowania ziarna to 1,2 pkt proc. wilgotnosci.", 8.4)
-p("Dlaczego NIE 10 ani 100 MOhm: najwiekszy fotoprad to 69,7 uA (Ch1). Na "
+p("Dlaczego NIE 10 ani 100 MOhm: najwiekszy fotoprad to 82,1 uA (Ch1). Na "
   "10 MOhm daloby to 556 V, na 100 MOhm 5,6 kV. Wzmacniacz bylby zatkany przy "
   "pierwszym pomiarze. Rezystory 10 MOhm i 100 MOhm nie sa potrzebne.", 8.4)
 p("Kondensator kompensacyjny: dla Rf 4,7 kOhm i C_in = 70 pF wymagane "

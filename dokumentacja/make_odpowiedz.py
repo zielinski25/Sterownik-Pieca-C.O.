@@ -219,7 +219,7 @@ p("Policzone metoda Monte Carlo (dokumentacja/optyka_mc.py, 2 mln fotonow, "
 p("Poprawka: pierscien R = 10 mm, 4 mm nad oknem, kat 35,5 st. (atan 10/14), "
   "okno fi 40 mm. Kat 35,5 st. nadal eliminuje odbicie lustrzane, a sygnal "
   "jest 5,8x wiekszy niz na pierscieniu R = 33,5. Fotoprady po przebudowie: "
-  "69,7 / 57,7 / 81,9 / 34,8 uA (po poprawce gestosci ziarna z sekcji E).", 8.8)
+  "82,1 / 63,8 / 87,5 / 13,7 uA (po poprawce gestosci ziarna z sekcji E).", 8.8)
 p("Dokument 01 rozdz. 3 zostal przepisany od zera, z tabela 'wer. 4 (bledna) "
   "vs wer. 6 (poprawna)' i lista zmian w mechanice. Plan budowy ostrzega, ze "
   "plytka optyki wymaga przeprojektowania przed drukiem.", 8.8)
@@ -611,8 +611,8 @@ table([
     ["Geometria diod", "pierscien R 33-34 mm, 45 st.", "pierscien R 10 mm, 35,5 st."],
     ["Okno", "fi 50 mm", "fi 40 mm"],
     ["Wzor na eta", "A*T/(pi*(H^2+R^2))", "rho*T*A/(3*pi*h^2)"],
-    ["Sprawnosc Ch1", "1,185 %", "0,238 %"],
-    ["Fotoprady", "339 / 222 / 69 / 40 uA", "69,7 / 57,7 / 81,9 / 34,8 uA"],
+    ["Sprawnosc Ch1", "1,185 %", "0,277 %"],
+    ["Fotoprady", "339 / 222 / 69 / 40 uA", "82,1 / 63,8 / 87,5 / 13,7 uA"],
     ["Zakres PGA", "trzy rozne na cztery kanaly", "jeden +-0,512 V"],
     ["SNR (Ch4, najgorszy)", "1476 (dla blednych fotopradow)", "81 (policzony poprawnie)"],
     ["Kat TSHF5410", "+-22 st.", "+-27 st. (PCN-OPT-1275-2023)"],

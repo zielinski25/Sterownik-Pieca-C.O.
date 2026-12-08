@@ -111,14 +111,17 @@ print("=" * 78)
 # Wartosci, ktore sa wpisane na sztywno w generatorach PDF-ow.
 # Jesli ktoras sie zmieni, ten test to wylapie.
 OCZEKIWANE = {
-    # wer. 8b: dwie poprawki naraz, obie z not producentow (8.12.2026):
-    #   (1) pole detektora 7,02 -> 7,50 mm2 (nota Vishay: 7,5 mm2)  -> +6,8 %
-    #   (2) BLAD E4: odbicie ziarna liczone DWA RAZY (R kanalu i RHO = 0,78
-    #       ukryte w sprawnosci) -> fotoprady byly zanizone o 22 %
-    # Razem +24 % wobec PDF-ow wer. 8. Sprawnosc zbioru = eta_geo * T
-    # (geometria * okno); odbicie siada w I = P*R*eta*S, dokladnie raz.
-    "Ch1": (69.7, 327.4), "Ch2": (57.7, 271.0),
-    "Ch3": (81.9, 385.0), "Ch4": (34.8, 163.7),
+    # wer. 8c: TRZY poprawki naraz, wszystkie z not producentow:
+    #   (1) pole detektora 7,02 -> 7,50 mm2 (nota Vishay: 7,5 mm2)     -> +6,8 %
+    #   (2) E4: odbicie ziarna liczone DWA RAZY                          -> +22  %
+    #   (3) E1: krzywa czulosci BPW34 z noty Fig. 7 (byla MOJA)          -> Ch4 -67 %
+    # UWAGA: E1 dziala NIEJEDNAKOWO na kanaly - Ch1 -1 %, Ch4 az -67 %,
+    # bo moja krzywa byla przy 1050 nm 3x za wysoka. To zmienia role Ch4:
+    # z kanalu o SNR 110 na SNR 44 i 13 % zakresu.
+    # Sprawnosc zbioru = eta_geo * T (geometria * okno); odbicie siada
+    # w I = P*R*eta*S, dokladnie raz.
+    "Ch1": (82.1, 385.9), "Ch2": (63.8, 299.9),
+    "Ch3": (87.5, 411.4), "Ch4": (13.7, 64.6),
 }
 for d in S.licz():
     i_oc, u_oc = OCZEKIWANE[d["nazwa"]]
@@ -159,15 +162,14 @@ fw = open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 m = re.search(r"I_TYP_uA\[4\]\s*=\s*\{\s*([\d.f, ]+)\}", fw)
 if m:
     vals = [float(x) for x in m.group(1).replace("f", "").split(",") if x.strip()]
-    # firmware NIE jest jeszcze przegenerowany - trzyma wer. 8 (7,02 mm2).
-    # Test pilnuje, zeby firmware i projekt rozjezdzaly sie SWIADOMIE i o znana
-    # wartosc. Po przegenerowaniu PDF-ow firmware tez trzeba zmienic.
-    ocen = [50.9, 42.1, 49.9, 25.4]
-    # PO ZMIANIE POLA (8.12.2026) firmware jest o 6,8 % za nisko - to stan
-    # przejsciowy. Ten test MUSI to pokazywac jako rozjazd, dopoki firmware
-    # nie zostanie przegenerowany. Nie "naprawiac" przez zmiane ocen.
-    prog = projekt = [k["I_uA"] for k in S.licz()]
-    check("firmware zgodny z projektem (po zmianie pola 7,5 mm2)",
+    # FIRMWARE WER. 7 (tura 69) - przegenerowany po poprawce bledu E4.
+    # Wczesniej ten test CELOWO pokazywal rozjazd (firmware trzymal stare
+    # fotoprady 50,9/42,1/49,9/25,4 i byl o 36,9 % za nisko). Teraz stale
+    # sa brane z modelu, wiec test ma prawo byc OK - i musi byc, inaczej
+    # znaczyloby, ze ktos znowu rozjechal firmware z projektem.
+    # Tolerancja 0,05 uA: stale w .ino sa zaokraglone do 2 miejsc.
+    prog = [k["I_uA"] for k in S.licz()]
+    check("firmware zgodny z projektem (po poprawce E4, wer. 7)",
           all(abs(a - b) < 0.05 for a, b in zip(vals, prog)),
           "firmware %s vs projekt %s -> ROZJAZD %.1f %%, przegenerowac firmware"
           % (vals, [round(p_, 1) for p_ in prog],
@@ -175,12 +177,29 @@ if m:
 else:
     check("firmware I_TYP_uA znalezione", False, "nie znaleziono w pliku .ino")
 
+# KOTWICA NIEZALEZNA: te same liczby musza byc w gotowym PDF dok. 00.
+# Bez tego test porownywalby firmware z modelem, czyli sam ze soba - i przestalby
+# cokolwiek dowodzic (dokladnie ten blad zepsul wczesniejszy test rho -> 0,78,
+# ktory przeszedl 19/19 mimo sabotazu).
+try:
+    import fitz as _fitz
+    _pdf = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "00_KARTA_KATALOGOWA_elementy_czujnika_NIR.pdf")
+    _t = "\n".join(_p.get_text() for _p in _fitz.open(_pdf))
+    _brak = [v for v in ["82,1 uA", "63,8 uA", "87,5 uA", "13,7 uA"] if v not in _t]
+    check("PDF dok. 00 podaje te same fotoprady co firmware",
+          not _brak, "brakuje w PDF: %s" % (_brak or "nic"))
+    check("dok. 00 nie podaje 978 nm dla Ch3 (ma byc 975)",
+          "978 nm" not in _t, "znaleziono 978 nm")
+except Exception as _e:
+    check("kontrola krzyzowa firmware <-> PDF dok. 00", False, "blad: %s" % _e)
+
 m2 = re.search(r"Rf_ohm\s*=\s*([\d.]+)f", fw)
 check("firmware Rf = 4,7 kOhm",
       m2 is not None and abs(float(m2.group(1)) - S.RF) < 1e-6,
       "firmware %s Ohm" % (m2.group(1) if m2 else "BRAK"))
-check("firmware podaje wer. 6 w naglowku (nie wer. 4 z nazwy pliku)",
-      "FIRMWARE  wer. 6" in fw, "naglowek sprawdzony")
+check("firmware podaje wer. 7 w naglowku (nie wer. 4 z nazwy pliku)",
+      "FIRMWARE  wer. 7" in fw, "naglowek sprawdzony")
 
 # =====================================================================
 print()

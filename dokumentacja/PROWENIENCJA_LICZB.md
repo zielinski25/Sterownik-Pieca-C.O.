@@ -63,8 +63,17 @@ Najgrozniejszy jest Ch4: spada z 119 mV na 47 mV, a jego SNR z 81 na 32.
 Ch4 mial byc kanalem referencyjnym przy dryfie mocy lasera - przy 47 mV
 i 9 % zakresu wymaga ostrzejszego PGA (GAIN_SIXTEEN zamiast auto).
 
-**NIE POPRAWILEM TEGO** - czekam na decyzje, bo zmiana rusza
-fotoprady we wszystkich szesciu PDF-ach.
+**POPRAWIONE 8.12.2026** (tura 69). Tabela SREL wzieta z noty Fig. 7,
+R_MAX = 0,775 A/W z zakotwiczenia I_ra = 50 uA @ 950 nm i pola 7,5 mm2.
+Przy okazji znaleziony blad drugi: `stale_projektu.KANALY` trzymal
+ZAMROZONE resp(lambda) (0,647/0,619/0,504/0,275), wiec sama poprawka
+tabeli nie zmienilaby fotopradow wcale. Teraz piaty element to dlugosc
+fali, a czulosc liczy resp() w jednym miejscu.
+
+Nowe fotoprady: **82,1 / 63,8 / 87,5 / 13,7 uA** (bylo 69,7/57,7/81,9/34,8).
+Ch4 spada o 67 % - przestaje byc mocnym kanalem referencyjnym.
+Ch3 rosnie na 80 % zakresu +-0,512 V (zapas 1,24x).
+Pelny raport: `POPRAWKA_E1_CZULOSC_BPW34.md`.
 
 
 ## 2b. BLAD ZNALEZIONY: KAT WIAZKI LASERA (E2) - ale bez skutku na liczby

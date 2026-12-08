@@ -1,5 +1,5 @@
 // =====================================================================
-// CZUJNIK WILGOTNOSCI ZIARNA NIR - FIRMWARE  wer. 6
+// CZUJNIK WILGOTNOSCI ZIARNA NIR - FIRMWARE  wer. 7
 // Zsynchronizowany z dokumentacja wer. 8 (8.12.2026).
 //
 // UWAGA NA NAZWE PLIKU: "firmware_nir_wer4.ino" to nazwa HISTORYCZNA.
@@ -9,10 +9,11 @@
 // z nazwy pliku.
 //
 // CO SIE ZMIENILO W WER. 6 (tura 55-56) - NAJWAZNIEJSZE:
-//   - I_TYP_uA = {50.9, 42.1, 49.9, 25.4} zamiast poprzednich wartosci.
-//     Przebudowa optyki (pierscien R = 10 mm zamiast R = 33,5 mm) plus
-//     korekta gestosci ziarna 0,78 -> 1,35 g/cm3 obnizyly fotoprady o 42 %.
-//     Stare liczby dawaly napiecie 3x za duze i auto-gain wybieral zly zakres.
+//   - I_TYP_uA = {82.11, 63.82, 87.54, 13.74} - PO POPRAWKACH E4 i E1.
+//     Zrodlo: stale_projektu.licz() (resp() z noty BPW34 Fig. 7).
+//     UWAGA: Ch4 ma teraz tylko 13,7 uA, czyli 13 % zakresu i SNR 44.
+//     To wystarcza, ale bez zapasu - przy slabszej diodzie Ch4 zejdzie
+//     pod 10 % i wtedy potrzebny bedzie GAIN_SIXTEEN.
 //   - Jedna wartosc Rf = 4,7 kOhm dla wszystkich czterech kanalow.
 //   - PGA +-0,512 V (nie +-1,024 V): najwyzszy kanal to 47 % zakresu.
 //
@@ -107,18 +108,28 @@ DallasTemperature tempSensor(&oneWire);
 // fi 40 mm, kat 35,5 st. - dokument 01 rozdz. 3) WSZYSTKIE kanaly mieszcza
 // sie na JEDNYM zakresie PGA +-0,512 V. Nie ma potrzeby przelaczac zakresu
 // miedzy kanalami - jeden pomiar na kanal wystarcza.
-//   Ch1 50,9 uA -> 239 mV -> 47 % skali
-//   Ch2 45,3 uA -> 213 mV -> 42 % skali
-//   Ch3 49,9 uA -> 235 mV -> 46 % skali
-//   Ch4 26,9 uA -> 127 mV -> 25 % skali
+//   Ch1 82,1 uA -> 386 mV -> 75 % skali
+//   Ch2 63,8 uA -> 300 mV -> 59 % skali
+//   Ch3 87,5 uA -> 411 mV -> 80 % skali  <- najblizej sufitu
+//   Ch4 13,7 uA ->  65 mV -> 13 % skali
 // Funkcja measureChannelAuto_mV zostaje jako ZABEZPIECZENIE: jesli po
 // montazu okaze sie, ze ktorys kanal jest mocniejszy niz zakladal MC
 // (rozrzut mocy diod +-20 %, wzorzec PTFE 1,4x jasniejszy od ziarna),
-// sama wybierze wyzszy zakres. Ale w typowym egzemplarzu nie przelaczy.
+// sama wybierze wyzszy zakres. PO POPRAWCE E1 (tura 69) PRZELACZA i to jest
+// normalne: ziarno Ch3 = 411 mV (80 % zakresu +-0,512 V), wzorzec PTFE =
+// 576 mV (113 %), wiec wzorzec idzie na +-1,024 V. Bezpieczne, bo R liczy
+// sie z napiec bezwzglednych [mV], a nie z surowych LSB.
 const float Rf_ohm = 4700.0f;
-// POPRAWKA (tura 56): fotoprady po korekcie gestosci ziarna (rho 0,78 -> 1,35).
-// Bylo: 52.9 / 45.3 / 55.6 / 26.9. Sygnaly SPADLY, bo R spadlo.
-const float I_TYP_uA[4] = { 50.9f, 42.1f, 49.9f, 25.4f };
+// WER. 7 (tura 69): fotoprady PO DWÓCH poprawkach naraz:
+//   E4 - odbicie ziarna liczone dwa razy (raz jako R, raz jako RHO=0,78),
+//        przez co stare 50.9/42.1/49.9/25.4 byly o 1,37x za niskie;
+//   E1 - krzywa czulosci BPW34 byla MOJA, nie z noty Fig. 7. Nota daje
+//        R(1050) = 0,14 zamiast 0,42, czyli 3x mniej niz zakladalem.
+// Skutek E1: Ch4 spada z 34,8 do 13,7 uA (kanal referencyjny!), Ch3 rosnie
+// do 87,5 uA bo jego czulosc wzgl. byla zanizona o 13 %.
+// Teraz wartosci biora sie wprost z dokumentacja/stale_projektu.py, funkcja licz().
+// Kontrola: test_spojnosci.py, KONTROLA 3b - porownuje te stale z modelem.
+const float I_TYP_uA[4] = { 82.11f, 63.82f, 87.54f, 13.74f };
 
 // Wzorzec PTFE - mierzony przy KAZDYM pomiarze (komenda 'r').
 // To normalizuje moc lasera i brud na oknie.

@@ -71,7 +71,7 @@ box("WNIOSEK PRAKTYCZNY: moc lasera w tym egzemplarzu moze byc 2x mniejsza od "
     "monitorem PD przy pierwszym uruchomieniu i zapisac wynik w kalibracji; "
     "(c) przy doborze Rf kierowac sie POMIAREM, nie tabela. Monitor PD jest w "
     "obudowie i kosztuje 0 zl - to jedyny sensowny sposob.\n\n"
-    "Dobra wiadomosc: fotoprad 81,9 uA (moc typowa, sprawnosc zbioru 1,106% dla "
+    "Dobra wiadomosc: fotoprad 87,5 uA (moc typowa, sprawnosc zbioru 1,106% dla "
     "plamki fi 16,8 mm i drogi 12,25 mm - wer. 4) spada do 31 uA w najgorszym "
     "przypadku. Na wspolnym Rf = 4,7 kOhm to 325 mV i 146 mV - oba poziomy "
     "mieszcza sie w zakresie PGA +-0,512 V bez przelaczania, a 146 mV to "
@@ -135,7 +135,7 @@ box("DLACZEGO SOCZEWKA NIE DZIALA - i dlaczego to nie jest blad modelu:\n\n"
 p("Poprzednia wartosc 5% byla 10x ZAWYZONA. Poprawna wartosc dla samego BPW34 to "
   "1,106% polkuli dla plamki Ch3 (0,553% to wartosc historyczna dla plamki fi 30 mm, "
   "ktorej zaden kanal nie ma - wer. 4). Wszystkie liczby w rozdziale 12 karty zostaly "
-  "przeliczone: fotoprad Ch3 to 81,9 uA na wspolnym Rf 4,7 kOhm, a zakres PGA "
+  "przeliczone: fotoprad Ch3 to 87,5 uA na wspolnym Rf 4,7 kOhm, a zakres PGA "
   "dobiera firmware. To nadal komfortowo miesci sie w zakresie ADS1115.", 8.6)
 
 H2("11.3a Co w zamian - i dlaczego NIC nie trzeba kupowac")
@@ -254,7 +254,7 @@ box("ROZWIAZANIE KONFLIKTU: oba modele sa wewnetrznie spojne, bo daja to samo R_
     "3 x glebokosc wnikania w kazdym ze stosowanych modeli'.", "good")
 
 p("Czego to NIE zmienia: fotopradu. R_inf jest ten sam w obu modelach, wiec wartosci "
-  "z rozdz. 9 dokumentu 03 (1,106%, 81,9 uA dla Ch3) zostaja. Zmienia sie tylko zdanie "
+  "z rozdz. 9 dokumentu 03 (1,106%, 87,5 uA dla Ch3) zostaja. Zmienia sie tylko zdanie "
   "o grubosci warstwy - i to na mocniejsze.", 8.6)
 
 # --------------------------------------------------------------------- 11.7
@@ -287,7 +287,7 @@ box("CO TO ZMIENIA: NIC w decyzjach o optyce. Sprawnosc zbioru pochodzi z Monte 
     "o kontroli: poprawna kontrola daje 0,601% (bez okna) dla plamki fi 30 mm i zgadza "
     "sie z MC w 0,8%, a nie w 2%.\n\n"
     "UWAGA WER. 4: fotoprad i Rf zmienily sie z INNEGO powodu - plamka nie ma fi 30 mm. "
-    "Aktualne wartosci to 81,9 uA dla Ch3 i wspolny Rf 4,7 kOhm (rozdz. 9-10 dok. 03). "
+    "Aktualne wartosci to 87,5 uA dla Ch3 i wspolny Rf 4,7 kOhm (rozdz. 9-10 dok. 03). "
     "Odrzucenie soczewki zostaje bez zmian.\n\n"
     "DLACZEGO TO WAZNE: to jest trzeci blad w tym rozdziale znaleziony przez "
     "przeliczenie wlasnej pracy. Wzory przepisywane z pamieci sa najczestszym "

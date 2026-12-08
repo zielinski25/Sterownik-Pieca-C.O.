@@ -48,11 +48,19 @@ def alpha_w(lam):
     return A_W[-1][1]
 
 
-# BPW34 - Vishay 81521 Rev 2.1
-SREL = [(430, 0.05), (600, 0.45), (700, 0.72), (800, 0.93), (850, 0.98),
-        (900, 1.00), (950, 0.94), (975, 0.80), (1000, 0.68), (1040, 0.48),
-        (1080, 0.25), (1100, 0.10)]
-R_MAX = 0.65      # A/W przy 900 nm (typ.)
+# BPW34 - Vishay 81521 Rev 2.1, Fig. 7 "Relative Spectral Sensitivity"
+# POPRAWKA BLEDU E1 (tura 69). Poprzednia tabela byla MOJA, nie z noty -
+# miala R(1050) = 0,42 zamiast 0,14, czyli 3x za duzo. Nota podaje wprost:
+#   400 0,13 | 450 0,25 | 500 0,37 | 550 0,49 | 600 0,61 | 650 0,73
+#   700 0,85 | 750 0,97 | 800 0,99 | 850 1,00 | 900 0,98 | 950 0,86
+#  1000 0,53 | 1050 0,14
+# Zakotwiczenie bezwzgledne: nota podaje I_ra = 50 uA przy 1 mW/cm2 i 950 nm,
+# pole czule 7,5 mm2 => R(950) = 50e-6/(1e-3*7,5e-2) = 0,667 A/W.
+# R_MAX = 0,667/0,86 = 0,775 A/W (wartosc przy maksimum krzywej, 850 nm).
+SREL = [(400, 0.13), (450, 0.25), (500, 0.37), (550, 0.49), (600, 0.61),
+        (650, 0.73), (700, 0.85), (750, 0.97), (800, 0.99), (850, 1.00),
+        (900, 0.98), (950, 0.86), (1000, 0.53), (1050, 0.14), (1100, 0.04)]
+R_MAX = 0.775     # A/W - z I_ra = 50 uA i pola 7,5 mm2 (nota, nie moje)
 
 
 def resp(lam):

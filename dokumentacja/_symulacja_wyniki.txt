@@ -206,14 +206,14 @@ P_laser (przy 41,7 mA, 30 Ohm)      = 23.0 mW
 R(975, 16%)                        = 0.639
 Sprawnosc zbioru (BPW34, 12 mm)     = 0.553% <- MC, 5% bylo 9x za duzo
 Transmisja okna (2 x szklo)         = wliczona w 0,553%
-Czulosc BPW34 @975 nm               = 0.520 A/W
+Czulosc BPW34 @975 nm               = 0.539 A/W
 
-I_foto = 23.0 mW * 0.639 * 0.00553 * 0.520 = 42.3 uA
+I_foto = 23.0 mW * 0.639 * 0.00553 * 0.539 = 43.8 uA
 
 [D2] KOREKTA BLEDU WERSJI 1
 ------------------------------------------------------------------------------
 Wersja 1: I_foto 100 nA, Rf 10...100 MOhm. Wersja 2: I_foto 0,39 mA (5% zbioru).
-Teraz: 42.3 uA -> na 10 MOhm byloby 422.6 V. WZMACNIACZ BY SIE ZATKAL.
+Teraz: 43.8 uA -> na 10 MOhm byloby 437.7 V. WZMACNIACZ BY SIE ZATKAL.
 => Rezystory 10 MOhm i 100 MOhm w BOM sa BLEDNE o 5-6 rzedow wielkosci.
    To jest dokladnie ten 'byk', ktory powoduje kupowanie dwa razy.
 
@@ -222,10 +222,10 @@ Teraz: 42.3 uA -> na 10 MOhm byloby 422.6 V. WZMACNIACZ BY SIE ZATKAL.
 kanal element       P_opt     I_foto Rf dla 1,0 V    U @4,7k
 P_opt: Ch3 z noty LCU982561A przy 41,7 mA; Ch1/Ch2 deklaracje not LED;
 Ch4 policzone dla 300 mA z 5 V (rozdz. 11.4: 55 mW optycznie).
-Ch1   TSHF5410        50 mW   152.5 uA       6557 Ohm   0.717 V
-Ch2   TSAL6400        40 mW   100.7 uA       9932 Ohm   0.473 V
-Ch3   LCU982561A      23 mW    42.3 uA      23664 Ohm   0.199 V
-Ch4   LED 3535 3W      55 mW    73.3 uA      13640 Ohm   0.345 V
+Ch1   TSHF5410        50 mW   179.7 uA       5566 Ohm   0.844 V
+Ch2   TSAL6400        40 mW   111.5 uA       8971 Ohm   0.524 V
+Ch3   LCU982561A      23 mW    43.8 uA      22846 Ohm   0.206 V
+Ch4   LED 3535 3W      55 mW    39.7 uA      25190 Ohm   0.187 V
 
 
 [D3b] KONTROLA ZAKRESU - czy po poprawce rho cokolwiek sie przesterowuje?
