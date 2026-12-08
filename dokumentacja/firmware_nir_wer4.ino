@@ -89,15 +89,20 @@ DallasTemperature tempSensor(&oneWire);
 // --- Rezystor sprzezenia TIA - JEDEN, WSPOLNY (wer. 4, poprawione) ---
 // Wartosc: 4,7 kOhm, 1 %, 0,1 W, SMD 0805. Z dokumentu 03 rozdz. 9.4.
 // Poprzednia wersja miala osobny Rf na kanal - to bylo NIE POTRZEBNE.
-// Rozne poziomy sygnalu zalatwia przelaczanie ZAKRESU PGA, ktore i tak
-// jest w kodzie (measureChannelAuto_mV). Sprawdzenie przy Rf 4,7 kOhm:
-//   Ch1 339 uA -> 1,60 V -> PGA +-2,048 V (78 % skali)
-//   Ch2 222 uA -> 1,04 V -> PGA +-2,048 V (51 % skali)
-//   Ch3  69 uA -> 0,33 V -> PGA +-0,512 V (63 % skali)
-//   Ch4  40 uA -> 0,19 V -> PGA +-0,256 V (74 % skali)
-// Kazdy kanal zajmuje ponad polowe swojego zakresu - rozdzielczosc OK.
+// WER. 6 (tura 55): po przebudowie optyki (pierscien R = 10 mm, okno
+// fi 40 mm, kat 35,5 st. - dokument 01 rozdz. 3) WSZYSTKIE kanaly mieszcza
+// sie na JEDNYM zakresie PGA +-0,512 V. Nie ma potrzeby przelaczac zakresu
+// miedzy kanalami - jeden pomiar na kanal wystarcza.
+//   Ch1 52,9 uA -> 248 mV -> 49 % skali
+//   Ch2 45,3 uA -> 213 mV -> 42 % skali
+//   Ch3 55,6 uA -> 261 mV -> 51 % skali
+//   Ch4 26,9 uA -> 127 mV -> 25 % skali
+// Funkcja measureChannelAuto_mV zostaje jako ZABEZPIECZENIE: jesli po
+// montazu okaze sie, ze ktorys kanal jest mocniejszy niz zakladal MC
+// (rozrzut mocy diod +-20 %, wzorzec PTFE 1,4x jasniejszy od ziarna),
+// sama wybierze wyzszy zakres. Ale w typowym egzemplarzu nie przelaczy.
 const float Rf_ohm = 4700.0f;
-const float I_TYP_uA[4] = { 339.0f, 222.0f, 69.0f, 40.0f };
+const float I_TYP_uA[4] = { 52.9f, 45.3f, 55.6f, 26.9f };
 
 // Wzorzec PTFE - mierzony przy KAZDYM pomiarze (komenda 'r').
 // To normalizuje moc lasera i brud na oknie.
@@ -168,10 +173,11 @@ const int   PGA_GAIN[5] = { GAIN_SIXTEEN, GAIN_EIGHT, GAIN_FOUR, GAIN_TWO, GAIN_
 // co typowy sygnal 745 mV byl mierzony na zakresie +-1,024 V, choc
 // moglby byc na +-0,8 V. Teraz startujemy od dolu.
 float measureChannelAuto_mV(int ch) {
-  // Start od +-1,024 V, NIE od +-0,256 V (wer. 4, punkt 0b).
-  // Wzorzec PTFE daje ~1,4x wiekszy sygnal niz ziarno, a najwiekszy
-  // kanal ma 844 mV przy ziarnie, czyli ~1,19 V przy PTFE. Start od
-  // +-0,256 V obcinalby ten pomiar na FS i wybieral za niski zakres.
+  // Start od +-1,024 V (wer. 4, punkt 0b). Wzorzec PTFE daje ~1,4x
+  // wiekszy sygnal niz ziarno, a najwiekszy kanal ma 248 mV przy ziarnie,
+  // czyli ~347 mV przy PTFE. Start od +-0,256 V moglby obciac ten pomiar
+  // na FS i wybrac za niski zakres. +-1,024 V jest bezpieczne i nadal
+  // daje LSB 31 uV, czyli 100x mniej niz sygnal na 1 % wilgotnosci.
   ads.setGain(GAIN_FOUR);              // ±1,024 V
   float v = measureChannel_mV(ch, 3, 25);
   if (isnan(v)) return NAN;
@@ -273,8 +279,10 @@ void loop() {
         allLedsOff();
         return;
       }
-      // Prog zalezny od kanalu: 97 % zakresu +-1,024 V (wer. 4).
-      // Stala 2950 mV z wer. 3 byla pozostaloscia z czasow PGA +-4,096 V.
+      // Prog przesterowania: 97 % zakresu +-1,024 V (wer. 6).
+      // Po przebudowie optyki sygnaly to 127-261 mV, wiec prog 993 mV
+      // zadziala tylko przy realnym uszkodzeniu (np. zgubiony ziarnik
+      // i odbicie od golego PTFE, ktore jest 1,4x jasniejsze).
       if (fabsf(sig[i]) > 993.0f) {
         Serial.printf("  %s: PRZESTEROWANIE (%.1f mV przy Rf %.0f Ohm) - sprawdz Rf!\n",
                       NAME_LED[i], sig[i], Rf_ohm);
