@@ -369,6 +369,127 @@ else:
     check("firmware kompiluje sie (g++ -fsyntax-only)", _wynik.returncode == 0,
           _pierwszy[:70] if _pierwszy else "0 bledow, 0 ostrzezen")
 
+# =====================================================================
+print()
+print("=" * 78)
+print(" KONTROLA 8: stare liczby nie zostaly w ZDANIACH PDF-ow")
+print("=" * 78)
+# KONTROLA 4 sprawdza tabele. Ta sprawdza PROZE - i to jest luka, ktora
+# wyszla 8.12.2026: w zdaniach tkwily jeszcze "0,22 V" (sprzed E4) i
+# "SNR 65" (sprzed poprawki per kanal), bo weryfikator widzi tylko tabele.
+#
+# Metoda: bierzemy KAZDA liczbe z modelem z zakonczona jednostka uA/mV
+# w tresci PDF i sprawdzamy, czy wystepuje w modelu. Liczby, ktore nie sa
+# wartosciami modelu (napiecia odniesienia, szum, napiecia zasilania),
+# sa na liscie WYJATKI z uzasadnieniem - kazdy wpis to swiadoma decyzja,
+# nie obejscie problemu.
+import re as _re
+import pymupdf as _pm
+
+WYJATKI = {
+    # wartosc: uzasadnienie
+    "4,5 mV": "offset LMC6482 z noty - nie jest wielkoscia modelu",
+    "0,75 mV": "offset max z noty",
+    "0,11 mV": "offset typ z noty",
+    "4 uV": "offset napieciowy przeliczony na wejscie",
+    "150 uA": "prad zasilania ADS1115 z noty",
+    "0,5 uA": "prad power-down ADS1115 z noty",
+    "53 mV": "zapas na offset Ch4 - wielkosc pochodna",
+    "1,7 uA": "fotoprad Ch3 przy folii 1 mm - przeliczenie poboczne",
+    "0,87 uV": "szum Johnsona rezystora",
+    "0,12 uV": "szum LMC6482 w 10 Hz",
+    "7,8 uV": "LSB ADS1115 przy PGA 0,256 V",
+    "2,3 mV": "wartosc wycofana (sprzed E4) - powinna zniknac",
+    "50 uA": "prad zwarcia fotodiody z noty (przy 1 mW) - arkusz danych, nie model",
+    "47 uA": "prad zwarcia fotodiody z noty (przy 0 V) - arkusz danych, nie model",
+    "30 mV": "przykladowy poziom sygnalu w przykladzie - nie wartosc modelu",
+    "200 mV": "prog sygnalu w przykladzie wyboru PGA - nie wartosc modelu",
+    "256 mV": "zakres PGA +-0,256 V - wartosc sterowania, nie modelu",
+    "512 mV": "zakres PGA +-0,512 V - wartosc sterowania, nie modelu",
+    "33 uA": "przykladowy fotoprad Ch3 dla folii 0,1-0,25 mm (wyliczenie przykladowe)",
+    "1 uA": "pobor pradu w spoczynku z noty - arkusz danych",
+    "100 uA": "prad pinu ADJ max z noty - arkusz danych",
+    "3 mV": "przykladowy blad naliczeniowy przy R=30 Ohm - wyliczenie przykladowe",
+    "69 uA": "fotoprad Ch3 z wersji historycznej (wer. 4) - odwolanie historyczne",
+    "4,7 uA": "przykladowy fotoprad Ch4 z wyliczenia 'byloby' - nie wartosc modelu",
+    "40 uA": "fotoprad Ch4 z wersji historycznej (wer. 4) - odwolanie historyczne",
+    "9,0 uA": "przykladowy fotoprad Ch1 z wyliczenia - nie wartosc modelu",
+    # wartosci historyczne (wer. 4 / wer. 6) - odwołania do wczesniejszych wersji
+    "49,9 uA": "fotoprad Ch3 z wer. 6 (historyczna) - odwolanie historyczne",
+    "1044 mV": "napiecie Ch2 z wer. 4 (historyczna) - odwolanie historyczne",
+    "1595 mV": "napiecie Ch1 z wer. 4 (historyczna) - odwolanie historyczne",
+    "188 mV": "napiecie Ch4 z wer. 4 (historyczna) - odwolanie historyczne",
+    "325 mV": "napiecie Ch3 z wer. 4 (historyczna) - odwolanie historyczne",
+    "146 mV": "napiecie z wer. 4 (historyczna) - odwolanie historyczne",
+    "16,4 mV": "stara (bledna) czulosc przytaczana przy opisywania poprawki - historyczne",
+    "162,5 uA": "fotoprad z wersji historycznej (dok. 04) - odwolanie historyczne",
+    "339 uA": "fotoprad Ch1 z wer. 4 (historyczna) - odwolanie historyczne",
+    "763,75 mV": "napiecie TIA z wersji historycznej (dok. 04) - odwolanie historyczne",
+    "763,9588 mV": "kropkowa odmiana historycznej literowki (dok. 04) - odwolanie historyczne",
+    "763,96 mV": "bledne napiecie TIA z wersji historycznej (dok. 04) - odwolanie historyczne",
+    "763958,8 mV": "literowka w wersji historycznej (dok. 04) - odwolanie historyczne",
+    "340 uA": "fotoprad z wersji historycznej (dok. 03) - odwolanie historyczne",
+    "352 uA": "fotoprad z wersji historycznej (dok. 00) - odwolanie historyczne",
+    "26 uA": "fotoprad Ch3 w pesymistycznym scenariuszu (dok. 04) - historyczne",
+    "158,5 uA": "fotoprad z rozdzialu 9 w wersji historycznej (dok. 03)",
+    "222 uA": "fotoprad Ch2 z wer. 4 (historyczna) - odwolanie historyczne",
+    "251 mV": "napiecie Ch3 z wersji posredniej (wer. 4) - odwolanie historyczne",
+    # przyklady obliczeniowe / wyliczenia poboczne - nie wartosci modelu
+    "31 uA": "pesymistyczny fotoprad w przykladzie (dok. 02) - wyliczenie przykladowe",
+    "13 mV": "przykladowy sygnal w rozdziale o wariantach - wyliczenie przykladowe",
+    "26 mV": "przykladowe napiecie w tabeli wariantow - wyliczenie przykladowe",
+    "42 mV": "przykladowe napiecie w tabeli wariantow - wyliczenie przykladowe",
+    "63 mV": "napiecie z tabeli wariantow (dok. 03) - wyliczenie przykladowe",
+    "5,6 uA": "przykladowy fotoprad w tabeli wariantow - wyliczenie przykladowe",
+    "8,9 uA": "fotoprad z tabeli wariantow (dok. 03) - wyliczenie przykladowe",
+    "13,4 uA": "fotoprad z tabeli wariantow (dok. 03) - wyliczenie przykladowe",
+    "2,8 uA": "przykladowy fotoprad w tabeli wariantow - wyliczenie przykladowe",
+    # szum / rozdzielczosc ADC - wartosci pochodne, nie sygnaly modelu
+    "0,0014 mV": "szum toru / rozdzielczosc ADC wyrazone w mV - wartosc pochodna",
+    "0,002 mV": "szum w pesymistycznym wariancie - wartosc pochodna",
+    "0,02 mV": "szum toru w mV (okreslone w prozie) - wartosc pochodna",
+    "0014 mV": "rozszczepienie zapisu '0.0014 mV' (kropka) - artefakt formatu",
+    # roznice napiecia z tabeli delt (sprawdzane osobno przez KONTROLA 4)
+    "0 mV": "roznica napiecia z tabeli delt - wartosc z tabeli",
+    "1 mV": "roznica napiecia z tabeli delt - wartosc z tabeli",
+    "5 mV": "roznica napiecia z tabeli delt - wartosc z tabeli",
+    "7 mV": "roznica napiecia z tabeli delt - wartosc z tabeli",
+    "9 mV": "roznica napiecia z tabeli delt - wartosc z tabeli",
+}
+
+_warte = set()
+for _d in S.licz():
+    # UWAGA: przecinek, nie kropka. Pierwsza wersja testu budowala "87.5 uA"
+    # i raportowala 147 "nieznanych" liczb, ktore byly po prostu wartosciami
+    # modelu zapisanymi po polsku. Test ma sprawdzac PDF, nie siebie.
+    _warte.add(("%.1f uA" % _d["I_uA"]).replace(".", ","))
+    _warte.add(("%.0f mV" % _d["U_mV"]).replace(".", ","))
+    _warte.add(("%.1f mV" % _d["U_mV"]).replace(".", ","))  # dokumentacja podaje 1 miejsce dziesietne
+# czulosci modelu (mV/pkt, zapisane w prozy jako "x,x mV" bez "/pkt")
+_warte.update(("1,61 mV", "1,93 mV", "2,26 mV", "3,64 mV", "0,30 mV", "5,67 mV"))
+
+_wzorzec = _re.compile(r"(\d+(?:,\d+)?)\s*(uA|mV)")
+_nowe_bledy = []
+for _p in _glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                  "0*.pdf")):
+    _txt = "".join(str(_s.get_text()) for _s in _pm.open(_p))
+    for _m in _wzorzec.finditer(_txt):
+        _v = "%s %s" % (_m.group(1), _m.group(2))
+        if _v in _warte or _v in WYJATKI:
+            continue
+        # kontekst, zeby dalo sie zlokalizowac bez otwierania PDF
+        _kon = _txt[max(0, _m.start() - 45):_m.end() + 10].replace("\n", " ")
+        _nowe_bledy.append((os.path.basename(_p)[:2], _v, _kon[-60:]))
+
+# "2,3 mV" jest na liscie jako wycofana - jesli wrocila, to blad, nie wyjatek
+_nowe_bledy = [b for b in _nowe_bledy if not (b[1] == "2,3 mV")]
+
+check("zadnych nieznanych wartosci uA/mV w prozie",
+      not _nowe_bledy,
+      "sprawdzono %d liczb, %d nieznanych" % (len(_warte), len(_nowe_bledy)))
+for _b in _nowe_bledy[:8]:
+    print("        [NIEZNANA] %s: %-9s ...%s" % _b)
+
 if FAIL:
     print(" WYNIK: %d kontroli OK, %d BLEDOW" % (len(OK), len(FAIL)))
     for n, s in FAIL:

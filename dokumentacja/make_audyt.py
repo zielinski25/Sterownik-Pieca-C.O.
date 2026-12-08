@@ -178,7 +178,7 @@ box("1. LASER: LCU982561A (25 mW, 975 nm) zamiast LCU98A071A (100 mW, 980 nm).\n
     "2. REZYSTOR LASERA: 2 x PR02-15R w szeregu = 30 Ohm (41,7 mA).\n"
     "   27 Ohm, ktory dawalby punkt pracy z noty, ma MOQ 1000 szt. - odpada.\n\n"
     "3. REZYSTOR SPRZEZENIA: 10 MOhm i 100 MOhm z BOM sa BLEDNE o 4 rzedy.\n"
-    "   Fotoprad to 47-158 uA, nie 100 nA. Rf = 4,7 kOhm + zworka 1k / 10k.\n\n"
+    "   Fotoprad to 13,7-87,5 uA, nie 100 nA. Rf = 4,7 kOhm + zworka 1k / 10k.\n\n"
     "4. WIEDZA O PROCEDURZE: gestosc nasypowa daje +-2,5 pkt m.c. bledu.\n"
     "   Zaden uklad elektroniczny tego nie naprawi. Liczy sie sposob nasypywania.",
     "bad")
@@ -451,7 +451,7 @@ tab(["Kanal", "Kat", "Fotoprad", "Rf", "Napiecie", "Zakres PGA", "SNR"],
 p("Dlaczego NIE osobny Rf na kanal (decyzja z wer. 4, utrzymana): przy jednym "
   "Rf jest jeden zestaw bledow (offset, dryf, szum), jedna kalibracja, cztery "
   "elementy mniej do pomylenia przy montazu i brak klucza analogowego w petli "
-  "sprzezenia. Roznica poziomow sygnalu miedzy kanalami (27-56 uA po poprawce) "
+  "sprzezenia. Roznica poziomow sygnalu miedzy kanalami (13,7-87,5 uA po poprawce) "
   "to zaledwie 2:1 - zakres PGA zalatwia to z zapasem 25-51 % skali.", 8.4)
 box("POPRAWKA WOBEC WER. 5: tabela podawala +-2,048 V dla Ch1/Ch2 i osobne "
     "zakresy dla Ch3/Ch4, przy fotopradach 339/222/69/40 uA. Po przeliczeniu "
@@ -463,9 +463,12 @@ H2("4.4 Szum i rozdzielczosc")
 p("Szum Johnsona rezystora 4,7 kOhm w pasmie 10 Hz to 0,87 uV. ADS1115 przy PGA "
   "+-0,256 V ma LSB = 7,8 uV - czyli szum rezystora jest 9x mniejszy od jednego "
   "ziarna przetwornika, a wzmacniacz LMC6482 (37 nV/sqrt(Hz) -> 0,12 uV w 10 Hz) "
-  "jeszcze mniejszy. Sygnal Ch3 przy 4,7 kOhm to 0,22 V; czulosc 1,05% na punkt "
-  "procentowy daje 2,3 mV na punkt, czyli LSB = 0,003 pkt. Rozdzielczosc nie jest "
+  "jeszcze mniejszy. Sygnal Ch3 przy 4,7 kOhm to 411 mV; czulosc 1,377% na punkt "
+  "procentowy daje 5,67 mV na punkt, czyli LSB = 0,0014 pkt. Rozdzielczosc nie jest "
   "wiec ograniczeniem - caly budzet bledu idzie na geometrie i procedure.", 8.6)
+# POPRAWIONE 8.12.2026: bylo "0,22 V" i "czulosc 1,05% ... 2,3 mV na punkt".
+# 0,22 V to wartosc sprzed poprawki E4 (fotoprady zanizone o dzielnik 0,78),
+# a 1,05 %/pkt to stara czulosc Ch3. Teraz: 411 mV i 1,377 %/pkt.
 
 # ======================================================================
 H1("5. Termika i dryf")
@@ -667,8 +670,14 @@ H2("9.3 BPW34: pojemnosc to 70 pF, nie 25 pF")
 p("Nota Vishay podaje 25 pF przy polaryzacji 3 V i 70 pF przy 0 V. Pracujemy w trybie "
   "fotowoltaicznym (0 V), wiec do obliczen stabilnosci trzeba brac 70 pF - prawie 3x wiecej.", 8.6)
 tab(["Rf", "Wymagane Cf (min.)", "Pasmo f-3dB", "Uwaga"],
+    # POPRAWIONE 8.12.2026: bylo "852 kHz" w wierszu 4,7 kOhm — to pomylka,
+    # ktora dokument 00 sam poprawil, a tutaj zostala. 852 kHz to gorna
+    # granica GBW (sqrt(GBW/(2pi Rf Cin))), a nie pasmo ukladu. Pasmo ukladu
+    # wyznacza Cf: f = 1/(2pi Rf Cf) = 154 kHz dla 220 pF.
+    # Cf,min policzone od nowa dla GBW = 1,2 MHz (nota TI, nie 1,5 MHz),
+    # wiazacym kryterium jest wzor TI, nie uproszczony sqrt(Ct/(2pi Rf GBW)).
     [["1 kOhm (zworka)", "ponizej 1 pF", "1,8 MHz", "pasmo ogranicza wzmacniacz"],
-     ["4,7 kOhm (NOMINAL)", "40 pF", "852 kHz", "zapas 6600x wobec 128 SPS"],
+     ["4,7 kOhm (NOMINAL)", "60,7 pF (wzor TI)", "154 kHz przy Cf 220 pF", "zapas 1200x wobec 128 SPS"],
      ["10 kOhm (zworka)", "27 pF", "584 kHz", "tylko Ch3 - Ch1 przekracza zakres"],
      ["22 kOhm (opcja)", "18 pF", "394 kHz", "dla bardzo slabej diody"]],
     [40, 38, 34, 52])

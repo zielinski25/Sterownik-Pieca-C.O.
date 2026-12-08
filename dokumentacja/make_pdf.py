@@ -227,7 +227,8 @@ bullet([
     "(0 V) nota podaje prad zwarcia 47 uA - czyli prawie tyle samo. Do szacunkow mozna uzywac 50 uA.",
     "Uwaga: nota podaje 25 pF, ale to przy polaryzacji 3 V. My pracujemy przy 0 V, wiec realnie jest 70 pF. "
     "Do obliczen stabilnosci trzeba brac 70 pF - kto wezmie 25 pF, ten zaprojektuje uklad, ktory dzwoni.",
-    "Dla Rf = 4,7 kOhm i Cin = 70 pF wychodzi Cf,min = 39,8 pF. Przyjmuje sie 220 pF, "
+    "Dla Rf = 4,7 kOhm i Cin = 70 pF wychodzi Cf,min = 60,7 pF (wzor TI; uproszczony "
+    "sqrt daje 44,4 pF, ale jest przyblizeniem dolnym). Przyjmuje sie 220 pF, "
     "co daje pasmo f-3dB = 1/(2pi x Rf x Cf) = 154 kHz. To 1200x wiecej niz potrzebne "
     "128 SPS (7,8 ms na probke), a jednoczesnie tnie szum 5,5x. POPRAWKA: poprzednia "
     "wersja podawala '852 kHz' - to byla pomylka, bo 852 kHz to sqrt(GBW/(2pi Rf Cin)), "
@@ -638,25 +639,28 @@ table([
 ], [30, 26, 24, 26, 42, 24], size=8.0)
 p("Zapas 25-51 % skali zostawia miejsce na rozrzut mocy diod (+-20 % wedlug "
   "not) i na wzorzec PTFE, ktory jest ok. 1,4x jasniejszy od ziarna. Najgorszy "
-  "kanal (Ch4) ma SNR 65, czyli 36 dB - 1,5 rzedu wielkosci wiecej niz "
-  "potrzeba, bo blad probkowania ziarna to 1,2 pkt proc. wilgotnosci.", 8.4)
+  "kanal (Ch4) ma SNR 24, czyli 27,6 dB - nadal zapas nad bledem "
+  "probkowania ziarna (1,2 pkt proc. wilgotnosci), ale Ch4 jest "
+  "najslabszym ogniwem toru i nie nadaje sie na wzorzec mocy lasera.", 8.4)
 p("Dlaczego NIE 10 ani 100 MOhm: najwiekszy fotoprad to 82,1 uA (Ch1). Na "
   "10 MOhm daloby to 556 V, na 100 MOhm 5,6 kV. Wzmacniacz bylby zatkany przy "
   "pierwszym pomiarze. Rezystory 10 MOhm i 100 MOhm nie sa potrzebne.", 8.4)
 p("Kondensator kompensacyjny: dla Rf 4,7 kOhm i C_in = 70 pF wymagane "
-  "Cf,min = 39,8 pF (wzor z rozdz. 2). Przyjmuje 220 pF - daje pasmo 154 kHz, "
+  "Cf,min = 60,7 pF (wzor z rozdz. 2). Przyjmuje 220 pF - daje pasmo 154 kHz, "
   "czyli i tak 1200x wiecej niz potrzeba (ADC probkuje 128 razy na sekunde), "
-  "a tnie szum 4x.", 8.4)
+  "a tnie szum 4,9x.", 8.4)
 
 h2("Krok 4 - stabilnosc wzmacniacza (krok, ktorego wczesniej nie bylo)")
 p("Wzmacniacz transimpedancyjny z BPW34 (C = 70 pF przy 0 V) wymaga kondensatora "
   "kompensacyjnego, inaczej dzwoni. Warunek: Cf >= sqrt(C_in / (2 pi Rf GBW)). Dla LMC6482 "
-  "(GBW 1,5 MHz) i Rf = 4,7 kOhm wychodzi Cf,min = 39,8 pF. Przyjmuje sie 220 pF na "
+  "(GBW 1,2 MHz wg noty TI) i Rf = 4,7 kOhm wychodzi Cf,min = 60,7 pF ze wzoru TI "
+  "(dokladniejszy) albo 44,4 pF z uproszczonego sqrt(Ct/(2pi Rf GBW)). Wiazacy jest "
+  "wzor TI, wiec przyjmuje sie 220 pF na "
   "wszystkich kanalach, co daje pasmo 154-301 kHz - nadal 1200-2300x wiecej niz potrzeba "
-  "(ADC probkuje 128 razy na sekunde), a tnie szum 4x.", 8.5)
+  "(ADC probkuje 128 razy na sekunde), a tnie szum 4,9x.", 8.5)
 table([
     ["Rf", "Cf,min", "Cf przyjete", "Pasmo f-3dB", "Uwaga"],
-    ["4,7 kOhm (jeden, wspolny)", "39,8 pF", "220 pF", "154 kHz", "wszystkie 4 kanaly"],
+    ["4,7 kOhm (jeden, wspolny)", "60,7 pF", "220 pF", "154 kHz", "3,6x zapasu, wszystkie 4 kanaly"],
 ], [40, 28, 28, 32, 44], size=8.0)
 p("Na plytce jest JEDEN rezystor Rf i JEDEN kondensator Cf. To prostsze "
   "niz wer. 3 (cztery pary) i odporniejsze na pomylke przy montazu.", 8.5)

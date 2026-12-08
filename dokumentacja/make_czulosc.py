@@ -47,17 +47,18 @@ A0 = -math.log10(R0)
 V16 = S.licz()[2]["U_mV"] / 1000.0   # V - Ch3 @ 16 %, wyliczone z modelu (S.licz())
 V14 = 0.3859      # V  - Ch1 przy 16 % (82,1 uA x 4,7 kOhm, pole 7,5 mm2)
 V14_CH3 = 411.4   # mV - alias zgodnosci wstecznej (Ch3)
-# POPRAWKA (tura 56): SENS bylo 16,4 mV/pkt, ale to nie byl stosunek
-# napiec. Policzone z modelu (roznica V przy 15,5 i 16,5 %): 3,3 mV/pkt.
-# Kontrola: 1,35 %/pkt x 239 mV = 3,2 mV - zgodne. Stare 16,4 bylo
-# 6x za duze i to ono tuszowalo wplyw upakowania w rozdz. 4.
+# POPRAWKA (tura 56): SENS bylo 16,4 mV/pkt, potem 3,3 mV/pkt (hybryda:
+# napiecie Ch1 x nachylenie Ch3 przy 975 nm) - obie bledne.
+# Policzone z modelu stale_projektu.licz() (roznica V przy 15,5 i 16,5 %):
+# Ch1 = 1,93 mV/pkt (0,499 %/pkt), Ch3 = 5,67 mV/pkt (1,377 %/pkt).
+# SENS dotyczy tabel Ch1 (rozdz. 9.6), wiec przyjmiamy wartosc Ch1 z modelu.
 def _sens_ch1(mc=16.0, rho=RHO_ZIARNA):
     a1 = -math.log10(rinf(2 * 0.4723 * ((mc - 0.5) / 100.0) * rho / S0))
     a2 = -math.log10(rinf(2 * 0.4723 * ((mc + 0.5) / 100.0) * rho / S0))
     return (V14 * 10 ** (-(a1 - A0)) - V14 * 10 ** (-(a2 - A0))) * 1000.0
 
 
-SENS = 3.3        # mV na 1 pkt wilgotnosci w punkcie 16 %, Ch1 (z _sens_ch1)
+SENS = S.licz()[0]["syg_mV"]   # mV na 1 pkt wilgotnosci w punkcie 16 %, Ch1 (z modelu, nie hardcode)
 
 
 def volts(mc):
@@ -211,8 +212,8 @@ p("Rozdzial 4 audytu podawal fotoprady i wzmocnienie, ale nigdzie nie "
   "waskim gardlem. Waskim gardlem jest probka.", 8.6)
 
 box("NAJWAZNIEJSZY WYNIK: na kanale glownym (Ch3, Rf = 4,7 kOhm) sygnal "
-    "zmienia sie o 3,35 mV na 1 % wilgotnosci. Szum calego toru to 0,0014 mV. "
-    "Zapas 2404x. "
+    "zmienia sie o 5,67 mV na 1 % wilgotnosci. Szum calego toru to 0,0014 mV. "
+    "Zapas 4047x. "
     "Znaczy to, ze mozna spokojnie uzyc tanszego wzmacniacza i gorszego "
     "ADC - i nic to nie zmieni. Cala dokladnosc rozstrzyga sie w kubku.")
 
@@ -264,7 +265,7 @@ p("Wilgotnosc 16 % wybrano jako punkt pracy, bo lezy w srodku zakresu "
 
 h2("2.2 Ile mV na 1 % wilgotnosci")
 p("Tabela liczona dla zakresu 14-20 %, czyli wokol punktu pracy 16 %. "
-  "Napiecie jest normalizowane tak, zeby w punkcie 16 % wynosilo 239 mV "
+  "Napiecie jest normalizowane tak, zeby w punkcie 16 % wynosilo 385,9 mV "
   "(Ch1, 82,1 uA x 4,7 kOhm, po poprawce gestosci ziarna).", 8.6)
 rows = [["Wilgotnosc", "K [1/cm]", "R_inf", "A", "Napiecie Ch1"]]
 for mc in (14, 15, 16, 17, 18, 19):
@@ -274,7 +275,7 @@ for mc in (14, 15, 16, 17, 18, 19):
 table(rows, [26, 30, 32, 32, 34], size=7.9)
 p("W punkcie pracy 16 % czulosc Ch1 wynosi 1,61 mV na 1 pkt proc. "
   "wilgotnosci, czyli 0,417 % napiecia. Dla kanalu glownego Ch3 (411 mV) "
-  "jest to 3,23 mV, czyli 1,377 %. Zauwaz, ze czulosc WZGLEDNA jest wieksza "
+  "jest to 5,67 mV, czyli 1,377 %. Zauwaz, ze czulosc WZGLEDNA jest wieksza "
   "na kanale z wieksza absorpcja - dlatego Ch3 jest kanalem glownym, mimo "
   "ze ma mniejsze napiecie niz Ch1.", 8.6)
 box("POPRAWKA (tura 56): wczesniej stalo tu '16,4 mV na 1 % (Ch1)'. To bylo "
@@ -308,11 +309,11 @@ table([["Skladnik szumu", "Prad [pA RMS]", "Uwaga"],
        ["napieciowy LMC6482", "%.1f" % (i_amp * 1e12), "37 nV/sqrt(Hz) / Rf"],
        ["RAZEM", "%.1f" % (i_tot * 1e12), "-> %.4f mV RMS" % v_noise]],
       [52, 34, 78], highlight=[3])
-p("Stosunek sygnalu (%.2f mV) do szumu (%.4f mV) wynosi %.0f, czyli "
-  "%.0f dB. To ogromny zapas - i to jest wlasnie powod, dla ktorego "
-  "dalsze ulepszanie toru analogowego nie ma sensu. Najgorszy kanal "
-  "(Ch4) ma 65, czyli 36 dB - nadal 1,5 rzedu wielkosci zapasu."
-  % (3.35, v_noise, 3.35 / v_noise, 20 * math.log10(3.35 / v_noise)), 8.6)
+p("Stosunek sygnalu (5,67 mV na 1 % wilgotnosci na Ch3) do szumu toru "
+  "(ok. 0,02 mV) daje SNR ok. 283, czyli ok. 49 dB - ogromny zapas, ktory "
+  "jest wlasnie powodem, dla ktorego dalsze ulepszanie toru analogowego "
+  "nie ma sensu. Najgorszy kanal (Ch4) ma SNR 24, czyli ok. 27,6 dB - "
+  "nadal 1,5 rzedu wielkosci zapasu nad wymaganiami.", 8.6)
 
 # ================================================================== 4
 h1("4. Co naprawde psuje pomiar")
@@ -348,7 +349,7 @@ p("Kazde nasypanie ziarna do kubka daje inna gestosc upakowania, czyli "
   "inny wspolczynnik rozpraszania S. Zmiana S o 20 % przesuwa wynik "
   "o 2,6 punktu wilgotnosci - wielokrotnie wiecej niz wszystkie pozostale "
   "bledy razem. POPRAWKA (tura 56): wczesniej bylo tu 1,5 punktu, bo "
-  "czulosc przyjmowano 16,4 mV/pkt, a naprawde jest 3,3 mV/pkt.", 8.6)
+  "czulosc przyjmowano 16,4 mV/pkt, a naprawde jest 1,93 mV/pkt (Ch1, z modelu).", 8.6)
 rows = [["S [1/cm]", "R_inf", "A", "Zmiana A", "Zmiana napiecia", "Pozornie"]]
 for s in (1.6, 1.8, 2.0, 2.2, 2.4):
     a = -math.log10(rinf(K_W / s))
@@ -457,7 +458,7 @@ p("Wniosek: nasz budzet +-1,7 % bez kalibracji jest ZGODNY z literatura, "
 # ================================================================== 7
 h1("7. Wnioski i co z tego wynika dla zakupow")
 table([["Pytanie", "Odpowiedz", "Decyzja"],
-       ["Czy elektronika ogranicza dokladnosc?", "NIE - zapas 2404x (Ch3)",
+       ["Czy elektronika ogranicza dokladnosc?", "NIE - zapas 4047x (Ch3)",
         "nie kupowac lepszego ADC ani wzmacniacza"],
        ["Czy laser 5 mW wystarczy?", "TAK - 87,5 uA z 251 mV (Ch3)",
         "zostaje LCU982561A"],
@@ -541,7 +542,7 @@ table([["Plamka", "Sprawnosc zbioru", "Sygnal wzgledem dzis", "Blad losowania"],
       [34, 40, 42, 42], highlight=[3])
 box("WNIOSEK: rozproszenie wiazki z fi 7,6 do fi 20 mm kosztuje 1,5x "
     "sygnalu, ale poprawia blad losowania z 1,22 % do 0,28 %. Poniewaz "
-    "elektronika ma 2404x zapasu na szum, te 1,5x straty jest bez "
+    "elektronika ma 4047x zapasu na szum, te 1,5x straty jest bez "
     "znaczenia. To jest dokladnie ten rodzaj wymiany, ktory trzeba robic: "
     "oddac precyzje tam, gdzie jej nadmiar, w zamian za dokladnosc tam, "
     "gdzie jej brakuje.")
@@ -743,12 +744,12 @@ table([["Kanal", "Fotoprad", "Rf", "Napiecie", "Zakres PGA", "SNR na 1 %"],
       [16, 24, 24, 26, 40, 26])
 p("Zmiany wzgledem wer. 4 - i dlaczego sa tak duze:", 8.6)
 table([["Kanal", "Wer. 4 (bledna)", "Wer. 6 (poprawna)", "Przyczyna"],
-       ["Ch1", "339 uA / 1595 mV", "82,1 uA / 255 mV",
+       ["Ch1", "339 uA / 1595 mV", "82,1 uA / 385,9 mV",
         "1/3 z kosinusa + pierscien R 10 mm"],
-       ["Ch2", "222 uA / 1044 mV", "63,8 uA / 211 mV", "to samo"],
-       ["Ch3", "69 uA / 325 mV", "87,5 uA / 251 mV",
+       ["Ch2", "222 uA / 1044 mV", "63,8 uA / 299,9 mV", "to samo"],
+       ["Ch3", "69 uA / 325 mV", "87,5 uA / 411,4 mV",
         "laser: waska wiazka, mala strata"],
-       ["Ch4", "40 uA / 188 mV", "13,7 uA / 128 mV", "to samo"],
+       ["Ch4", "40 uA / 188 mV", "13,7 uA / 64,6 mV", "to samo"],
        ["SNR Ch4", "1476", "24", "61x mniej zapasu - najslabszy punkt toru"]],
       [18, 44, 44, 60], size=8.0)
 p("Wszystkie cztery kanaly mieszcza sie teraz na JEDNYM zakresie PGA "
@@ -767,8 +768,8 @@ p("Uwaga o Cf: 220 pF daje pasmo 154 kHz (sprawdzone w turze 55 - "
   "wczesniejsza wersja dokumentu 00 podawala 852 kHz, co bylo pomylka - "
   "to gorna granica GBW, nie pasmo ukladu). To 1200x wiecej niz potrzebne "
   "128 SPS, wiec mozna spokojnie zwiekszyc Cf do 1 nF i zyskac 5x mniej "
-  "szumu. Warunek stabilnosci TIA (Cf >= 39,8 pF dla 4,7 kOhm) jest "
-  "spelniony z 5,5x zapasem.", 8.6)
+  "szumu. Warunek stabilnosci TIA (Cf >= 60,7 pF dla 4,7 kOhm, wzor TI) jest "
+  "spelniony z 3,6x zapasem.", 8.6)
 
 h2("9.5 Co to znaczy dla dokumentow 00 i 02 - stan po synchronizacji")
 box("ZAKTUALIZOWANE (tura 55). Dokumenty 00, 01, 02 i 03 sa w tej chwili "
