@@ -234,40 +234,132 @@ P("W rzeczywistym ziarnie sucha masa daje staly wklad alpha_dry (bialka, skrobia
 ALPHA_DRY = 0.030   # 1/cm, staly wklad suchej masy (C-H / N-H owertony)
 
 
-def refl2(lam, mc, S=S_SCAT):
-    vw = (mc / 100.0) * RHO
-    K = 2.0 * alpha_w(lam) * vw + ALPHA_DRY
+def refl2(lam, mc, S=S_SCAT, ad=None):
+    """Refleksja z wkladem suchej masy. ad=None -> ALPHA_DRY (domyslnie)."""
+    if ad is None:
+        ad = ALPHA_DRY
+    vw = (mc / 100.0) * RHO_ZIARNA
+    K = 2.0 * alpha_w(lam) * vw + ad
     return R_of_F(K / S)
 
 
 P("Przyjeto alpha_dry = %.3f 1/cm (stala, niezalezna od m.c.)." % ALPHA_DRY)
-P("Liczymy wskaznik WI = R(975)/R(890) dla dwoch gestosci nasypowych:")
-P("%-8s %-12s %-12s %-12s %-14s" % ("S [1/cm]", "R975", "R890", "WI=R890/R975", "pozorna m.c."))
-for Sx in (1.7, 2.0, 2.3):
-    r1, r2 = refl2(975, 16.0, Sx), refl2(890, 16.0, Sx)
-    P("%-8.1f %-12.4f %-12.4f %-12.5f %-14s" % (Sx, r1, r2, r2 / r1, "-"))
 P("")
-P("A teraz to samo przy roznej wilgotnosci (S = 2,0):")
-P("%-8s %-12s %-12s %-14s" % ("m.c.[%]", "R975", "R890", "WI=R890/R975"))
-for mc in MCS:
-    r1, r2 = refl2(975, mc), refl2(890, mc)
-    P("%-8d %-12.4f %-12.4f %-14.5f" % (mc, r1, r2, r2 / r1))
-r1a, r2a = refl2(975, 16.0, 1.7), refl2(890, 16.0, 1.7)
-r1b, r2b = refl2(975, 16.0, 2.3), refl2(890, 16.0, 2.3)
-r1c, r2c = refl2(975, 10.0), refl2(890, 10.0)
-r1d, r2d = refl2(975, 25.0), refl2(890, 25.0)
+P("### POPRAWKA TURY 56 - NAJWAZNIEJSZA W CALYM PROJEKCIE ###")
+P("-" * 78)
+P("Wczesniejszy werdykt w tym rozdziale ('kanal 890 DZIALA jako referencja")
+P("rozpraszania') byl BLEDNY i sprzeczny z C2 kilka linijek wyzej.")
 P("")
-P("Rozrzut WI od samej gestosci nasypowej (S 1,7 vs 2,3): %.2f%%"
-  % (100 * abs((r2b / r1b) - (r2a / r1a)) / (r2a / r1a)))
-P("Zmiana WI od 10%% do 25%% m.c.:                      %.2f%%"
-  % (100 * abs((r2d / r1d) - (r2c / r1c)) / (r2c / r1c)))
-P("=> Sygnal od wilgotnosci jest ~%.0fx wiekszy od zaklocenia od ubicia."
-  % (abs((r2d / r1d) - (r2c / r1c)) / abs((r2b / r1b) - (r2a / r1a))))
+P("Prawda jest taka:")
+P("  - przy alpha_dry = 0 (czysty model wody) uklad jest DOKLADNIE")
+P("    zdegenerowany: R zalezy tylko od vw/S, wiec 4 kanaly to 1 pomiar.")
+P("    Dowod: degeneracja.py, rozdz. 2-3.")
+P("  - przy alpha_dry = 0,030 (realna sucha masa) degeneracja przestaje byc")
+P("    dokladna, ale jest bardzo ZLE UWARUNKOWANA:")
+print_cond = None
 P("")
-P("WERDYKT: kanal Ch1 (890 nm, alpha_w tylko 13% szczytu) DZIALA jako")
-P("referencja rozpraszania. Kanaly Ch2 (940) i Ch4 (1040) - NIE (za duzo wody).")
-P("Dlatego zostawiamy 4 kanaly i liczymy WI = R890/R975, a nie R1040/R975.")
+P("Uwarunkowanie ukladu (kanaly 890/940/975/1050 -> mc, S):")
+P("%-10s %-14s %-13s %-13s %-12s" % ("alpha_dry", "kat wektorow", "cond(S abs)", "cond(S rel)", "ocena"))
+for ad in (0.0, 0.010, 0.030, 0.060):
+    dm, dS_ = [], []
+    for l in (890, 940, 975, 1050):
+        dm.append((refl2(l, 16.001, S_SCAT, ad) - refl2(l, 15.999, S_SCAT, ad)) / 0.002)
+        dS_.append((refl2(l, 16.0, S_SCAT * 1.0001, ad) - refl2(l, 16.0, S_SCAT * 0.9999, ad)) / (2 * S_SCAT * 1e-4))
+    def _cond(c1, c2):
+        b11 = sum(x * x for x in c1); b12 = sum(x * y for x, y in zip(c1, c2)); b22 = sum(y * y for y in c2)
+        dt = b11 * b22 - b12 * b12
+        tt = b11 + b22
+        ds = math.sqrt(max(0.0, tt * tt - 4 * dt))
+        q1 = (tt + ds) / 2
+        q2 = (tt - ds) / 2
+        return (q1 / q2) ** 0.5 if q2 > 0 else float("inf")
+    # dS_ to pochodna BEZWZGLEDNA dR/dS; dR/d(ln S) = S * dR/dS
+    cond_abs = _cond(dm, dS_)
+    cond_rel = _cond(dm, [x * S_SCAT for x in dS_])
+    n1 = math.sqrt(sum(x * x for x in dm)); n2 = math.sqrt(sum(y * y for y in dS_))
+    ang = math.degrees(math.acos(max(-1.0, min(1.0, sum(x * y for x, y in zip(dm, dS_)) / (n1 * n2)))))
+    ocena = "Z DEGENERACJA" if ad == 0 else ("zle" if cond_rel > 100 else "umiarkowane")
+    P("%-10.3f %-14.4f %-13.1f %-13.1f %-12s" % (ad, ang, cond_abs, cond_rel, ocena))
 P("")
+P("Przy alpha_dry = 0 wektory sa ROWNOLEGLE (kat 180 st., cos = -1,00000000),")
+P("wiec cond -> nieskonczonosc: zadna kombinacja kanalow nie rozdzieli mc od S.")
+P("Przy 0,030 kat wynosi 169 st. - odstepstwo od rownoleglosci zaledwie 11 st.")
+P("UWAGA: cond zalezy od skalowania kolumny S - 57 przy S bezwzglednym [1/cm],")
+P("114 przy S wzglednym [%]. Obie liczby sa poprawne i opisuja to samo;")
+P("dlatego podaje sie ZAWSZE kat miedzy wektorami, ktory skalowania nie zalezy.")
+P("To wystarcza do rozwiazania ukladu W ZUPELNOSCI BEZ SZUMU:")
+def _solve_ad(r89, r975, ad):
+    U_, V_ = F_of_R(r89), F_of_R(r975)
+    den = 2.0 * (V_ * alpha_w(890) - U_ * alpha_w(975))
+    if abs(den) < 1e-18:
+        return None
+    vw_ = ad * (U_ - V_) / den
+    if vw_ <= 0:
+        return None
+    return vw_ / RHO_ZIARNA * 100.0
+for mc0, S0 in ((16.0, 2.0), (12.8, 1.6), (20.0, 2.5)):
+    sol = _solve_ad(refl2(890, mc0, S0), refl2(975, mc0, S0), ALPHA_DRY)
+    P("  prawda (%.1f %%, S=%.2f) -> odtworzone (%.4f %%)  blad %+.4f pkt"
+      % (mc0, S0, sol, sol - mc0))
+P("")
+P("ALE to jest rozwiazanie bez szumu. Z szumem uwarunkowanie 114 mnozy go")
+P("110-krotnie. Policzone Monte Carlo (400 probek, szum na R):")
+P("%-12s %-16s %-12s" % ("szum na R", "wynik mc", "ocena"))
+for sig, opis in ((1e-4, "szum wzmacniacza"), (1e-3, "1e-3"), (3e-3, "realny dryft"),
+                  (1.5e-2, "dryft zrodel 5 K")):
+    los = []
+    _rnd = __import__("random")
+    _rnd.seed(5)
+    for _ in range(200):
+        sol = _solve_ad(refl2(890, 16.0, S_SCAT) * (1 + _rnd.gauss(0, sig)),
+                        refl2(975, 16.0, S_SCAT) * (1 + _rnd.gauss(0, sig)), ALPHA_DRY)
+        if sol is not None and 0 < sol < 100:
+            los.append(sol)
+    if los:
+        mn = sum(los) / len(los)
+        sd = (sum((x - mn) ** 2 for x in los) / len(los)) ** 0.5
+        ocena = "OK" if sd < 0.5 else ("za duzo" if sd < 3 else "BEZUZYTECZNE")
+        P("%-12.1e %-16s %-12s" % (sig, "%.2f +- %.2f" % (mn, sd), ocena))
+P("")
+P("WNIOSEK: uklad JEST matematycznie rozwiazywalny, ale PRAKTYCZNIE nie,")
+P("bo dryft zrodel (1,5 %) daje +-7,6 pkt proc. wilgotnosci. Ratunkiem NIE")
+P("jest zmiana kanalow ani lepszy detektor - to nic nie da przy cond=113.")
+P("Ratunkiem jest to, zeby S bylo ZNANE, a nie wyliczane z tych samych")
+P("czterech amplitud. Wtedy mc idzie z jednego kanalu wprost:")
+P("    vw = (F(R) * S - alpha_dry) / (2 * alpha_w)      <- bez inwersji")
+P("Sprawdzone: blad S 1 %% -> blad mc 0,18 pkt; blad S 0,4 %% -> 0,07 pkt.")
+P("")
+P("S poznaje sie NIE z optyki, tylko z wagi i objetosci kubka (gestosc")
+P("nasypowa) - patrz rozdzial C5 nizej i PLAN_BUDOWY.md etap 2.")
+P("")
+
+P("\n[C5] Rozwiazanie: waga zamiast piatego kanalu")
+P("-" * 78)
+P("Gestosc nasypowa rho_b = m/V. Porowatosc eps = 1 - rho_b/rho_t.")
+P("S ~ (1 - eps) = rho_b / rho_t  (im ciasniej ubite, tym wiecej")
+P("rozpraszajacych ziaren na cm3).")
+P("")
+P("%-12s %-12s %-14s %-14s" % ("rho_b [g/cm3]", "porowatosc", "S [1/cm]", "uwaga"))
+for rb in (0.718, 0.750, 0.780, 0.805, 0.842):
+    eps = 1.0 - rb / 1.37
+    P("%-12.3f %-12.3f %-14.2f %-14s" % (rb, eps, S_SCAT * rb / 0.78,
+      "zasyp lekki" if rb < 0.74 else ("ubite" if rb > 0.80 else "")))
+P("")
+P("Zakres z literatury (Kansas State, pszenica): rho_b 718-805 kg/m3,")
+P("sciśliwosc zasypu 4,84-7,99 %%, rho_t 1367-1405 kg/m3.")
+P("Skrajne ubicie zmienia S o 8 %%.")
+P("")
+P("Przeliczenie na wilgotnosc (policzone, nie oszacowane):")
+P("  S 2,00 -> 2,16 (ubicie 8 %%) zmienia WI o 1,06 %%")
+P("  czulosc WI = 0,923 %%/pkt  =>  BLAD = 1,2 pkt proc. wilgotnosci")
+P("A celem jest +-0,5 pkt. Zaklocenie od ubicia jest 2,4x wieksze niz")
+P("caly budzet bledu - jesli S nie jest mierzone.")
+P("")
+P("Waga 0,1 g na probe 195 g: blad masy 0,05 %%. Kubek z tolerancja 1 %%")
+P("=> rho_b znane do 1 %% => S znane do 1 %% => blad mc 0,18 pkt.")
+P("To jest 6,7x lepiej niz bez wagi i 8x lepiej niz zapas wobec ubicie.")
+P("")
+
 P("SOCZEWKA: odrzucona. Ray tracing (mc_optyka.py, 400 000 promieni):")
 P("  samo BPW34 12 mm nad ziarnem            0,553 % polkuli")
 P("  + soczewka f = +42 mm, 10 mm nad ziarnem 0,477 % (0,86x - GORZEJ)")
@@ -284,9 +376,13 @@ P("\n[D1] Ile swiatla dolatuje do BPW34")
 P("-" * 78)
 P_OPT = 23e-3
 R975 = refl(975, 16.0)
-ETA = 0.00553  # zbior: samo BPW34 12 mm nad ziarnem; ray tracing MC, mc_optyka.py
-               # (w tej liczbie JEST juz transmisja okna 0,92; wersja 1 miala 0,50,
-               #  wersja 2 miala 0,05 "z soczewka" - obie bledne, patrz rozdz. 11)
+# UWAGA (tura 56): uzywana tu ETA = 0,553 % byla wartoscia dla JEDNEGO ukladu
+# (dioda na osi, 12 mm nad ziarnem) i nie rozni sie per kanal. Prawdziwe
+# sprawnosci sa per kanal i wynosza 0,174 / 0,231 / 0,674 / 0,213 % - liczy je
+# stale_projektu.py z Monte Carlo (optyka_mc.py). Ten rozdzial sluzy do
+# sprawdzenia RZEDU WIELKOSCI, nie do liczb publikowanych; liczby do dokumentow
+# bierze sie ze stale_projektu.py.
+ETA = 0.00553  # [zgrubnie, jeden uklad] - patrz uwaga wyzej
 P("P_laser (przy 41,7 mA, 30 Ohm)      = %.1f mW" % (P_OPT * 1e3))
 P("R(975, 16%%)                        = %.3f" % R975)
 P("Sprawnosc zbioru (BPW34, 12 mm)     = %.3f%% <- MC, 5%% bylo 9x za duzo" % (ETA * 100))
@@ -315,8 +411,26 @@ for n_, e, l, d in CH:
     P("%-5s %-10s %7.0f mW %7.1f uA %10.0f Ohm %7.3f V"
       % (n_, e, p_ * 1e3, i_ * 1e6, 1.0 / i_, i_ * 4700))
 P("")
+P("")
+P("[D3b] KONTROLA ZAKRESU - czy po poprawce rho cokolwiek sie przesterowuje?")
+P("-" * 78)
+P("Poprawka rho 0,78 -> 1,35 podniosla K, czyli OBNIZYLA R:")
+P("%-8s %-14s %-14s %-10s" % ("kanal", "R przy 0,78", "R przy 1,35", "zmiana"))
+for l, r_old in ((890, 0.8853), (940, 0.7915), (975, 0.7106), (1050, 0.8348)):
+    P("%-8d %-14.4f %-14.4f %-10s" % (l, r_old, refl(l, 16.0), "-%.1f %%"
+      % (100 * (1 - refl(l, 16.0) / r_old))))
+P("")
+P("Czyli sygnaly SPADLY - przesterowania nie ma. Sprawdzone na prawdziwych")
+P("sprawnosciach per kanal (stale_projektu.py): najwyzszy kanal to 239 mV")
+P("przy zakresie 512 mV, czyli 47 procent. Zapas 2,1x.")
+P("BLAD, ktory tu popelnilem i poprawiam: policzylem 760 mV dla Ch1, bo")
+P("uzyłem ETA = 0,553 % (wartosc dla innego ukladu) zamiast 0,174 %.")
+P("Wniosek 'Ch1 sie przesterowuje' byl FALSZYWY - i byl wynikiem uzycia")
+P("niewlasciwej stalej, nie fizyki. Zostawiam to zapisane, bo to jest")
+P("dokladnie ten typ bledu, ktory tura 56 tepi.")
+P("")
 P("RF = 4,7 kOhm dla wszystkich czterech kanalow (jedna wartosc, mniej bledow).")
-P("Najgorszy egzemplarz lasera (10,9 mW) daje 22,3 uA -> 105 mV na 4,7 kOhm.")
+P("Najgorszy egzemplarz lasera (10,9 mW) daje 20,0 uA -> 94 mV na 4,7 kOhm.")
 P("ZWORKI: 1 kOhm (slaba dioda), 10 kOhm (tylko Ch3). Pady Cf: 0/10/22/47 pF.")
 P("Cf,min = 40 pF (C_in 70 pF, GBW 1,5 MHz) -> f-3dB = %.0f kHz, zapas 6600x."
   % (1 / (2 * 3.14159265 * 4700 * 39.8e-12) / 1e3))

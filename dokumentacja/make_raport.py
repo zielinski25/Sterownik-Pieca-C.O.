@@ -174,6 +174,11 @@ box("Wiersze sa IDENTYCZNE do piatego miejsca po przecinku. Czujnik "
     "z czterema kanalami nie odrozni proby 12,8 % od proby 20 %. To nie "
     "jest blad numeryczny - to jest algebra. Skrypt: degeneracja.py, "
     "rozdz. 2.", "bad")
+box("WARUNEK: ten wynik dotyczy modelu, w ktorym pochlania TYLKO woda "
+    "(alpha_dry = 0). Realne ziarno ma sucha mase, ktora tez pochlania - "
+    "i to ona ratuje uklad przed DOKLADNA degeneracja. Ale tylko przed "
+    "dokladna - praktycznie problem zostaje, i to gorszy, niz wygladal. "
+    "Rozdzial 5.", "warn")
 
 h2("1.1 Skad to wynika - jedna linijka algebry")
 p("Model Kubelki-Munka dla nieskonczonej warstwy:", 8.8)
@@ -358,6 +363,117 @@ table([
     ["Sciśliwosc 4,8-8,0 %", "POTWIERDZONA", "Carr index, Kansas State"],
     ["Czulosc wzrasta 1,03 -> 1,35 %", "OBLICZONA", "po rozdzieleniu gestosci"],
 ], [62, 34, 80], size=8.0)
+
+# ================================================================ 5. SPROSTOWANIE
+pdf.add_page()
+h1("5. Sprostowanie wlasnego wniosku: degeneracja jest dokladna tylko przy alpha_dry = 0")
+
+p("Po napisaniu rozdzialow 1-4 sprawdzilem wlasny wniosek tak samo, jak "
+  "sprawdzalem cudze liczby. Wyszedl blad - i to blad, ktory zmienia "
+  "WNIOSEK PRAKTYCZNY, choc nie zmienia faktu, ze architektura jest zla.", 8.8)
+
+h2("5.1 Co bylo nieprecyzyjne")
+p("Rownanie R = f(K/S) jest prawdziwe. Ale K nie jest rowne wylacznie "
+  "2*alpha_w*vw - realne ziarno ma sucha mase, ktora pochlania na kazdej "
+  "dlugosci fali w podobnym stopniu (owertony C-H, N-H, O-H). W modelu jest "
+  "to ALPHA_DRY = 0,030 1/cm.", 8.8)
+mono("K_i = 2 * alpha_w(lambda_i) * vw + ALPHA_DRY")
+p("Ten skladnik NIE skaluje sie z vw. Dzieki temu K_890/K_975 zalezy od "
+  "wilgotnosci, a nie tylko od stalej materialowej - i uklad przestaje byc "
+  "dokladnie zdegenerowany.", 8.8)
+
+h2("5.2 Ile dokladnie brakuje do rozdzielenia")
+p("Miarą jest kat miedzy wektorem 'jak zmienia sie R, gdy rosnie "
+  "wilgotnosc' a wektorem 'jak zmienia sie R, gdy rosnie upakowanie'. "
+  "Przy 180 st. sa antyrownolegle - nic nie rozdzielisz.", 8.8)
+table([
+    ["alpha_dry", "kat [st.]", "cond (S abs.)", "cond (S rel.)", "ocena"],
+    ["0,000", "180,0000", "inf", "inf", "DEGENERACJA"],
+    ["0,010", "175,2188", "108,7", "215,3", "zle"],
+    ["0,030", "169,1248", "57,2", "113,6", "zle"],
+    ["0,060", "163,7505", "47,3", "94,2", "umiarkowane"],
+], [24, 26, 30, 30, 46], size=7.8)
+box("UWAGA METODOLOGICZNA: cond zalezy od tego, czy S traktuje sie jako "
+    "bezwzgledne [1/cm], czy wzgledne [%] - te same dane daja 57,2 albo "
+    "113,6. Dlatego podaje sie ZAWSZE kat miedzy wektorami, ktory od "
+    "skalowania nie zalezy. Dwie rozne liczby cond dla tego samego ukladu "
+    "to nie sprzecznosc, ale latwo na tym zbudowac falszywy wniosek.", "info")
+
+h2("5.3 Bez szumu uklad DZIALA - i to jest pulapka")
+p("Rozwiazanie analityczne (bez zadnego solvera, zeby nie bylo watpliwosci, "
+  "ze to artefakt numeryczny) odtwarza parametry dokladnie:", 8.8)
+table([
+    ["Prawda", "Odtworzone", "Blad"],
+    ["16,0 %, S = 2,00", "16,0000 %, S = 2,0000", "+0,0000 pkt"],
+    ["12,8 %, S = 1,60", "12,8000 %, S = 1,6000", "-0,0000 pkt"],
+    ["20,0 %, S = 2,50", "20,0000 %, S = 2,5000", "+0,0000 pkt"],
+], [50, 58, 40])
+p("Gdyby to byl koniec analizy, mozna by powiedziec: 'jest OK, uklad "
+  "rozwiazywalny'. To jest dokladnie ta pulapka, w ktora wpadlem pisząc "
+  "pierwsza wersje tego raportu - i w ktora latwo wpaść, bo test bez szumu "
+  "zawsze wyglada dobrze.", 8.8)
+
+h2("5.4 Z szumem uklad jest bezuzyteczny")
+p("Uwarunkowanie 114 mnozy szum ok. 110-krotnie. Monte Carlo, 200 probek "
+  "przy wilgotnosci 16 %:", 8.8)
+table([
+    ["Szum na R", "Wynik", "Ocena"],
+    ["1e-4 (szum wzmacniacza)", "16,00 +- 0,04 pkt", "OK"],
+    ["1e-3", "15,99 +- 0,37 pkt", "na granicy"],
+    ["3e-3", "16,18 +- 1,17 pkt", "za duzo"],
+    ["1,5e-2 (dryft zrodel, 5 K)", "17,35 +- 7,62 pkt", "BEZUZYTECZNE"],
+], [52, 52, 44])
+box("Dryft mocy LED/lasera to -0,3 %/K (Vishay, nota TSHF5410). Przy "
+    "roznicy 5 K miedzy kalibracja a pomiarem daje 1,5 % - i to sam ten "
+    "dryft, bez zadnych innych bledow, rozsypuje wynik na +-7,6 pkt proc. "
+    "wilgotnosci. Czyli: uklad jest matematycznie rozwiazywalny, a "
+    "praktycznie nie jest.", "bad")
+
+# ================================================================ 6
+h1("6. Wniosek, ktory sie NIE zmienil - i ktory sie wzmocnil")
+
+p("Nie zmienilo sie: cztery kanaly nie daja czterech niezaleznych "
+  "informacji. Zmienilo sie uzasadnienie i stalo sie mocniejsze:", 8.8)
+p("Pierwotnie: 'uklad jest dokladnie zdegenerowany, wiec nic nie zmierzysz'. "
+  "To bylo za mocne - i przez to latwe do obalenia przez kogokolwiek, kto "
+  "doda alpha_dry.", 8.8)
+p("Poprawnie: 'uklad jest tak zle uwarunkowany, ze odzyskanie dwoch "
+  "niewiadomych z czterech amplitud wymaga szumu ponizej 1e-3, czyli "
+  "stabilnosci zrodel lepszej niz 0,1 % - a to jest drozsze i trudniejsze "
+  "niz zwazenie proby'.", 8.8)
+box("TO JEST WNIOSEK O CHARAKTERZE INZYNIERSKIM, NIE MATEMATYCZNYM. "
+    "Matematyka mowi 'da sie'. Inzynieria mowi 'nie za te pieniadze'. "
+    "Dlatego rozwiazaniem jest waga za 60 zl, a nie stabilizowany laser "
+    "za kilka tysiecy zlotych.", "good")
+
+h2("6.1 Poprawiona droga obliczen")
+p("Skoro S jest znane z wagi, mc wychodzi z JEDNEGO kanalu wprost, bez "
+  "inwersji i bez wzmocnienia szumu:", 8.8)
+mono("K/S = F(R)   =>   vw = (F(R)*S - ALPHA_DRY) / (2*alpha_w)\n"
+     "mc = vw / RHO_ZIARNA * 100")
+table([
+    ["Blad S", "Blad mc"],
+    ["1,0 %", "0,18 pkt"],
+    ["0,4 %", "0,07 pkt"],
+    ["0,1 %", "0,02 pkt"],
+], [40, 40])
+p("Waga 0,1 g na probe 195 g daje blad masy 0,05 %; kubek z tolerancja "
+  "1 % daje gestosc nasypowa z bledem 1 %, czyli mc +-0,18 pkt. "
+  "To miesci sie w celu +-0,5 pkt z zapasem 2,8x.", 8.8)
+
+h2("6.2 Poprawiony budzet bledu")
+table([
+    ["Skladnik", "Bez wagi", "Z waga"],
+    ["Szum wzmacniacza", "0,04 pkt", "0,04 pkt"],
+    ["Dryft zrodel (po kompensacji Vf(T))", "0,25 pkt", "0,25 pkt"],
+    ["Powtarzalnosc nasypania", "0,72-1,2 pkt", "0,18 pkt"],
+    ["Kwantyzacja ADC 12 bit", "0,02 pkt", "0,02 pkt"],
+    ["SUMA (pierw. kw.)", "~0,8-1,2 pkt", "~0,31 pkt"],
+], [62, 44, 42], size=8.0)
+box("Po dodaniu wagi suma bledu spada ponizej celu +-0,5 pkt. Bez wagi "
+    "nie ma szans - i zadna zmiana optyki ani elektroniki tego nie naprawi, "
+    "bo problem jest w tym, ze dwie niewiadome probujemy wyliczyc z tych "
+    "samych danych.", "good")
 
 pdf.output(OUT)
 print("OK ->", OUT)

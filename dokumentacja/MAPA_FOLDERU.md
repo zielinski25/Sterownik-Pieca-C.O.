@@ -12,7 +12,7 @@ plik ma tu swoje miejsce.
 01_PROJEKT_OBUDOWY_i_KUBKA_POMIAROWEGO.pdf         14 s.   obudowa, geometria R 10 mm
 02_AUDYT_i_SYMULACJA_czujnika_NIR.pdf              17 s.   audyt + symulacja
 03_BILANS_DOKLADNOSCI.pdf                          12 s.   budzet bledu
-04_ODPOWIEDZ_NA_AUDYT.pdf                          10 s.   22 punkty + autokorekta
+04_ODPOWIEDZ_NA_AUDYT.pdf                          11 s.   22 punkty + autokorekta
 05_RAPORT_BADANIA_MODELU.pdf                        5 s.   degeneracja: 4 kanaly = 1 informacja
 ```
 

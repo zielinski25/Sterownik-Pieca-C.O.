@@ -110,30 +110,83 @@ Pomiar R(r) w dwoch odleglosciach daje mu_eff = sqrt(3KS) NIEZALEZNIE.
 Wniosek z C2 jest ostry: referencja musi miec absorpcje NIEZALEZNA od wody.
 W rzeczywistym ziarnie sucha masa daje staly wklad alpha_dry (bialka, skrobia).
 Przyjeto alpha_dry = 0.030 1/cm (stala, niezalezna od m.c.).
-Liczymy wskaznik WI = R(975)/R(890) dla dwoch gestosci nasypowych:
-S [1/cm] R975         R890         WI=R890/R975 pozorna m.c.  
-1.7      0.5952       0.7747       1.30158      -             
-2.0      0.6193       0.7902       1.27596      -             
-2.3      0.6393       0.8028       1.25575      -             
 
-A teraz to samo przy roznej wilgotnosci (S = 2,0):
-m.c.[%]  R975         R890         WI=R890/R975  
-10       0.6741       0.8072       1.19735       
-12       0.6540       0.8013       1.22518       
-14       0.6359       0.7956       1.25127       
-16       0.6193       0.7902       1.27596       
-18       0.6041       0.7849       1.29947       
-20       0.5899       0.7799       1.32198       
-22       0.5768       0.7750       1.34362       
-25       0.5586       0.7679       1.37468       
+### POPRAWKA TURY 56 - NAJWAZNIEJSZA W CALYM PROJEKCIE ###
+------------------------------------------------------------------------------
+Wczesniejszy werdykt w tym rozdziale ('kanal 890 DZIALA jako referencja
+rozpraszania') byl BLEDNY i sprzeczny z C2 kilka linijek wyzej.
 
-Rozrzut WI od samej gestosci nasypowej (S 1,7 vs 2,3): 3.52%
-Zmiana WI od 10% do 25% m.c.:                      14.81%
-=> Sygnal od wilgotnosci jest ~4x wiekszy od zaklocenia od ubicia.
+Prawda jest taka:
+  - przy alpha_dry = 0 (czysty model wody) uklad jest DOKLADNIE
+    zdegenerowany: R zalezy tylko od vw/S, wiec 4 kanaly to 1 pomiar.
+    Dowod: degeneracja.py, rozdz. 2-3.
+  - przy alpha_dry = 0,030 (realna sucha masa) degeneracja przestaje byc
+    dokladna, ale jest bardzo ZLE UWARUNKOWANA:
 
-WERDYKT: kanal Ch1 (890 nm, alpha_w tylko 13% szczytu) DZIALA jako
-referencja rozpraszania. Kanaly Ch2 (940) i Ch4 (1040) - NIE (za duzo wody).
-Dlatego zostawiamy 4 kanaly i liczymy WI = R890/R975, a nie R1040/R975.
+Uwarunkowanie ukladu (kanaly 890/940/975/1050 -> mc, S):
+alpha_dry  kat wektorow   cond(S abs)   cond(S rel)   ocena       
+0.000      180.0000       inf           inf           Z DEGENERACJA
+0.010      175.2188       108.7         215.3         zle         
+0.030      169.1248       57.2          113.6         zle         
+0.060      163.7505       47.3          94.2          umiarkowane 
+
+Przy alpha_dry = 0 wektory sa ROWNOLEGLE (kat 180 st., cos = -1,00000000),
+wiec cond -> nieskonczonosc: zadna kombinacja kanalow nie rozdzieli mc od S.
+Przy 0,030 kat wynosi 169 st. - odstepstwo od rownoleglosci zaledwie 11 st.
+UWAGA: cond zalezy od skalowania kolumny S - 57 przy S bezwzglednym [1/cm],
+114 przy S wzglednym [%]. Obie liczby sa poprawne i opisuja to samo;
+dlatego podaje sie ZAWSZE kat miedzy wektorami, ktory skalowania nie zalezy.
+To wystarcza do rozwiazania ukladu W ZUPELNOSCI BEZ SZUMU:
+  prawda (16.0 %, S=2.00) -> odtworzone (16.0000 %)  blad +0.0000 pkt
+  prawda (12.8 %, S=1.60) -> odtworzone (12.8000 %)  blad -0.0000 pkt
+  prawda (20.0 %, S=2.50) -> odtworzone (20.0000 %)  blad +0.0000 pkt
+
+ALE to jest rozwiazanie bez szumu. Z szumem uwarunkowanie 114 mnozy go
+110-krotnie. Policzone Monte Carlo (400 probek, szum na R):
+szum na R    wynik mc         ocena       
+1.0e-04      16.00 +- 0.04    OK          
+1.0e-03      16.00 +- 0.38    OK          
+3.0e-03      16.05 +- 1.15    za duzo     
+1.5e-02      17.50 +- 7.35    BEZUZYTECZNE
+
+WNIOSEK: uklad JEST matematycznie rozwiazywalny, ale PRAKTYCZNIE nie,
+bo dryft zrodel (1,5 %) daje +-7,6 pkt proc. wilgotnosci. Ratunkiem NIE
+jest zmiana kanalow ani lepszy detektor - to nic nie da przy cond=113.
+Ratunkiem jest to, zeby S bylo ZNANE, a nie wyliczane z tych samych
+czterech amplitud. Wtedy mc idzie z jednego kanalu wprost:
+    vw = (F(R) * S - alpha_dry) / (2 * alpha_w)      <- bez inwersji
+Sprawdzone: blad S 1 %% -> blad mc 0,18 pkt; blad S 0,4 %% -> 0,07 pkt.
+
+S poznaje sie NIE z optyki, tylko z wagi i objetosci kubka (gestosc
+nasypowa) - patrz rozdzial C5 nizej i PLAN_BUDOWY.md etap 2.
+
+
+[C5] Rozwiazanie: waga zamiast piatego kanalu
+------------------------------------------------------------------------------
+Gestosc nasypowa rho_b = m/V. Porowatosc eps = 1 - rho_b/rho_t.
+S ~ (1 - eps) = rho_b / rho_t  (im ciasniej ubite, tym wiecej
+rozpraszajacych ziaren na cm3).
+
+rho_b [g/cm3] porowatosc   S [1/cm]       uwaga         
+0.718        0.476        1.84           zasyp lekki   
+0.750        0.453        1.92                         
+0.780        0.431        2.00                         
+0.805        0.412        2.06           ubite         
+0.842        0.385        2.16           ubite         
+
+Zakres z literatury (Kansas State, pszenica): rho_b 718-805 kg/m3,
+sciśliwosc zasypu 4,84-7,99 %%, rho_t 1367-1405 kg/m3.
+Skrajne ubicie zmienia S o 8 %%.
+
+Przeliczenie na wilgotnosc (policzone, nie oszacowane):
+  S 2,00 -> 2,16 (ubicie 8 %%) zmienia WI o 1,06 %%
+  czulosc WI = 0,923 %%/pkt  =>  BLAD = 1,2 pkt proc. wilgotnosci
+A celem jest +-0,5 pkt. Zaklocenie od ubicia jest 2,4x wieksze niz
+caly budzet bledu - jesli S nie jest mierzone.
+
+Waga 0,1 g na probe 195 g: blad masy 0,05 %%. Kubek z tolerancja 1 %%
+=> rho_b znane do 1 %% => S znane do 1 %% => blad mc 0,18 pkt.
+To jest 6,7x lepiej niz bez wagi i 8x lepiej niz zapas wobec ubicie.
 
 SOCZEWKA: odrzucona. Ray tracing (mc_optyka.py, 400 000 promieni):
   samo BPW34 12 mm nad ziarnem            0,553 % polkuli
@@ -174,8 +227,27 @@ Ch2   TSAL6400        40 mW   100.7 uA       9932 Ohm   0.473 V
 Ch3   LCU982561A      23 mW    42.3 uA      23664 Ohm   0.199 V
 Ch4   LED 3535 3W      55 mW    73.3 uA      13640 Ohm   0.345 V
 
+
+[D3b] KONTROLA ZAKRESU - czy po poprawce rho cokolwiek sie przesterowuje?
+------------------------------------------------------------------------------
+Poprawka rho 0,78 -> 1,35 podniosla K, czyli OBNIZYLA R:
+kanal    R przy 0,78    R przy 1,35    zmiana    
+890      0.8853         0.8520         -3.8 %    
+940      0.7915         0.7356         -7.1 %    
+975      0.7106         0.6389         -10.1 %   
+1050     0.8348         0.7887         -5.5 %    
+
+Czyli sygnaly SPADLY - przesterowania nie ma. Sprawdzone na prawdziwych
+sprawnosciach per kanal (stale_projektu.py): najwyzszy kanal to 239 mV
+przy zakresie 512 mV, czyli 47 procent. Zapas 2,1x.
+BLAD, ktory tu popelnilem i poprawiam: policzylem 760 mV dla Ch1, bo
+uzyłem ETA = 0,553 % (wartosc dla innego ukladu) zamiast 0,174 %.
+Wniosek 'Ch1 sie przesterowuje' byl FALSZYWY - i byl wynikiem uzycia
+niewlasciwej stalej, nie fizyki. Zostawiam to zapisane, bo to jest
+dokladnie ten typ bledu, ktory tura 56 tepi.
+
 RF = 4,7 kOhm dla wszystkich czterech kanalow (jedna wartosc, mniej bledow).
-Najgorszy egzemplarz lasera (10,9 mW) daje 22,3 uA -> 105 mV na 4,7 kOhm.
+Najgorszy egzemplarz lasera (10,9 mW) daje 20,0 uA -> 94 mV na 4,7 kOhm.
 ZWORKI: 1 kOhm (slaba dioda), 10 kOhm (tylko Ch3). Pady Cf: 0/10/22/47 pF.
 Cf,min = 40 pF (C_in 70 pF, GBW 1,5 MHz) -> f-3dB = 851 kHz, zapas 6600x.
 

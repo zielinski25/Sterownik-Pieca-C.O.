@@ -219,7 +219,7 @@ p("Policzone metoda Monte Carlo (dokumentacja/optyka_mc.py, 2 mln fotonow, "
 p("Poprawka: pierscien R = 10 mm, 4 mm nad oknem, kat 35,5 st. (atan 10/14), "
   "okno fi 40 mm. Kat 35,5 st. nadal eliminuje odbicie lustrzane, a sygnal "
   "jest 5,8x wiekszy niz na pierscieniu R = 33,5. Fotoprady po przebudowie: "
-  "52,9 / 45,3 / 55,6 / 26,9 uA.", 8.8)
+  "50,9 / 42,1 / 49,9 / 25,4 uA (po poprawce gestosci ziarna z sekcji E).", 8.8)
 p("Dokument 01 rozdz. 3 zostal przepisany od zera, z tabela 'wer. 4 (bledna) "
   "vs wer. 6 (poprawna)' i lista zmian w mechanice. Plan budowy ostrzega, ze "
   "plytka optyki wymaga przeprojektowania przed drukiem.", 8.8)
@@ -612,9 +612,9 @@ table([
     ["Okno", "fi 50 mm", "fi 40 mm"],
     ["Wzor na eta", "A*T/(pi*(H^2+R^2))", "rho*T*A/(3*pi*h^2)"],
     ["Sprawnosc Ch1", "1,185 %", "0,174 %"],
-    ["Fotoprady", "339 / 222 / 69 / 40 uA", "52,9 / 45,3 / 55,6 / 26,9 uA"],
+    ["Fotoprady", "339 / 222 / 69 / 40 uA", "50,9 / 42,1 / 49,9 / 25,4 uA"],
     ["Zakres PGA", "trzy rozne na cztery kanaly", "jeden +-0,512 V"],
-    ["SNR (Ch4, najgorszy)", "1476 (dla blednych fotopradow)", "65 (policzony poprawnie)"],
+    ["SNR (Ch4, najgorszy)", "1476 (dla blednych fotopradow)", "81 (policzony poprawnie)"],
     ["Kat TSHF5410", "+-22 st.", "+-27 st. (PCN-OPT-1275-2023)"],
     ["Pasmo TIA", "'852 kHz' (pomylka)", "154 kHz (1/(2pi Rf Cf))"],
     ["Widma zrodel", "linie widmowe", "calka po widmie, FWHM 40/30/3/60 nm"],

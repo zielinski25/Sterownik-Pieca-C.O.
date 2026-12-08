@@ -1,6 +1,19 @@
 # PLAN BUDOWY CZUJNIKA NIR — ETAPY, KOSZTY, KOLEJNOŚĆ
 
-Stan na 7.12.2026, po turze 55 (wer. 6 - przebudowa optyki). Dokument żywy — aktualizować po każdym etapie.
+Stan na 7.12.2026, po turze 56 (wer. 7 — waga próbki, koniec z 4 niezależnymi kanałami). Dokument żywy — aktualizować po każdym etapie.
+
+> **ZMIANA WER. 7 — przeczytaj przed etapem 2.** Badanie modelu (dokument
+> `05_RAPORT_BADANIA_MODELU.pdf`) wykazało, że **cztery kanały NIR nie dają
+> czterech niezależnych informacji o próbce.** Przy założeniu, że pochłania
+> tylko woda, układ jest *dokładnie* zdegenerowany (kąt między wektorem
+> „wilgotność" a „upakowanie" = 180°). Realna sucha masa ratuje go przed
+> dokładną degeneracją, ale zostawia uwarunkowanie 114 — czyli szum jest
+> mnożony 110×. Policzone: sam dryft źródeł 1,5 % daje błąd ±7,6 pp
+> wilgotności. **Rozwiązaniem nie jest lepszy detektor ani piąty kanał, tylko
+> zważenie próbki** — wtedy gęstość nasypowa jest drugą zmienną niezależną,
+> a wilgotność wychodzi z jednego kanału wprost, bez wzmocnienia szumu.
+> Cztery kanały zostają, ale jako redundancja i kompensacja dryftu, nie jako
+> cztery równania.
 
 ## ⚠ ZMIANA NAJWAŻNIEJSZA — PRZECZYTAJ PRZED ZAMÓWIENIEM PŁYTKI
 
@@ -153,18 +166,46 @@ Cel: sprawdzić, czy płytka w ogóle żyje i czy firmware wer. 4 liczy sensowni
 Kryterium przejścia dalej: A stabilne co do ±0,002 przy 5 kolejnych pomiarach
 tej samej próbki.
 
-### Etap 2 — opanowanie próbki (3–5 dni, koszt ~50 zł)
+### Etap 2 — opanowanie próbki: WAGA + objętość (3–5 dni, koszt ~110 zł)
 
-To jest etap, który decyduje o dokładności. Bez niego reszta nie ma sensu.
+To jest etap, który decyduje o dokładności. Bez niego reszta nie ma sensu —
+i to nie jest ostrożność, to wynik obliczenia z dokumentu 05.
 
-1. Zrobić **miarkę objętościową** — ta sama ilość ziarna za każdym razem
-   (np. kubek 100 ml napełniany po krawędź, bez strząsania).
-2. Zrobić **docisk** — płytka 200 g na wierzchu próbki, zawsze ta sama.
-3. Wykonać **20 nasypywań** tej samej próbki i policzyć rozrzut A.
-   Oczekiwane: ±0,01 → ±1,5 pp. Jeśli więcej — zmienić procedurę.
-4. Zbadać wpływ **kierunku nasypywania** (od środka / od brzegu).
+**2.1 Waga (nowe w wer. 7, BOM +1 poz.)**
+Kupić wagę 0,1 g (kuchenna, ~60 zł). Ważyć **każdą** próbkę przed nasypaniem.
+Masa próbki w kubku ~195 g → błąd 0,1 g to 0,05 %. To 8× lepszy zapas niż
+potrzeba.
 
-Kryterium: rozrzut A przy 20 nasypach < 0,005 (czyli < 0,8 pp).
+**2.2 Objętość**
+Zmierzyć realną objętość kubka do kreski (woda z biurety albo strzykawki,
+albo obliczyć z wymiarów i sprawdzić wodą). Zapisać jako `V_KUBKA`.
+Gęstość nasypowa: `rho_b = m / V_KUBKA`.
+
+**2.3 Wyliczenie S**
+```
+porowatosc  eps = 1 - rho_b / 1.37        (1,37 g/cm3 = gestosc wlasciwa)
+S           = S_0 * (rho_b / 0.78)        (S_0 = 2,0 1/cm dla rho_b = 0,78)
+```
+Literatura (Kansas State): rho_b pszenicy 718–805 kg/m³, ściśliwość zasypu
+4,84–7,99 %. Skrajne ubicie zmienia S o 8 % → bez wagi to **1,2 pp**
+wilgotności, czyli 2,4× więcej niż cały budżet błędu.
+
+**2.4 Procedura nasypywania (nadal obowiązuje)**
+Ta sama ilość ziarna, kubek napełniany po krawędź, bez strząsania, docisk
+200 g na wierzchu. Waga **nie zastępuje** powtarzalności — ona ją *mierzy*
+i pozwala ją skorygować w obliczeniach.
+
+**2.5 Test powtarzalności**
+20 nasypywań tej samej próbki, dla każdego: masa, objętość, A na wszystkich
+kanałach. Policz rozrzut A **przy skorygowanej gęstości** (nie surowego A).
+
+Kryterium: po korekcie o gęstość rozrzut MC < 0,3 pp. Surowy rozrzut A może
+być większy — to jest oczekiwane i właśnie dlatego jest waga.
+
+**2.6 Czego NIE robić**
+Nie próbować „naprawiać" rozrzutu przez zmianę kanałów, uśrednianie
+czterech kanałów ani stosunki typu R890/R975. Sprawdzone: przy α_dry = 0
+stosunki są **identyczne** dla próbek 12,8 % i 20 % (dokument 05, rozdz. 1).
 
 ### Etap 3 — wzorce wilgotności (3–4 dni, koszt ~100 zł)
 
@@ -184,8 +225,12 @@ dwiema metodami.
 ### Etap 4 — kalibracja (1 dzień + obliczenia, koszt 0 zł)
 
 1. Zmierzyć każdą próbkę 5×, uśrednić.
-2. Dopasować wielomian `MC = c0 + c1·A0 + c2·A1 + c3·dA + c4·(T−20)`
-   regresją najmniejszych kwadratów (albo PLS na 4 kanałach).
+2. Dopasować model **z gęstością jako jawną zmienną** (wer. 7):
+   `MC = c0 + c1·A0 + c2·A1 + c3·dA + c4·(T−20) + c5·rho_b`
+   regresją najmniejszych kwadratów. Człon `c5·rho_b` jest tym, który
+   rozdziela wilgotność od upakowania — bez niego regresja wpasuje
+   upakowanie w wilgotność i błąd walidacji wyjdzie fałszywie mały.
+   Alternatywa: model fizyczny `MC = f(F(R), S)` z S z wagi (dok. 05, §6.1).
 3. Sprawdzić **walidacją krzyżową** (leave-one-out) — nie na tych samych
    danych, na których dopasowano.
 4. Wpisać współczynniki do firmware (tablica `calPszenica[6]`).
@@ -212,6 +257,8 @@ do druku — to najdroższy element całej budowy po laserze.
 | Soczewka / kolimator | MC pokazał 0,86× — pogarsza |
 | Chłodzenie lasera | 386 mW na LM317, laser 23 mW — zimny |
 | Kanał 996 nm (izozbestyczny) | **odłożony, nie odrzucony** — patrz niżej |
+| Piąty kanał optyczny zamiast wagi (wer. 7) | nie rozdzieli wilgotności od upakowania — oba zależą od tej samej kombinacji K/S |
+| Ratowanie upakowania stosunkami kanałów | przy α_dry = 0 stosunki są **identyczne** dla 12,8 % i 20 % (dok. 05, rozdz. 1) |
 
 ## Jedna rzecz do rozważenia później
 
@@ -226,7 +273,9 @@ wstrzymywać zamówienie.
 
 | Ryzyko | Prawdopodobieństwo | Plan B |
 |---|---|---|
-| Ubicie próbki gorsze niż ±20 % | średnie | kalibracja PLS na 4 kanałach zamiast 2 |
+| Ubicie próbki gorsze niż ±20 % | **niskie po wer. 7** | waga mierzy gęstość wprost — ubicie przestaje być zakłóceniem, staje się zmienną |
+| Waga niedokładna / kubek o złej objętości | niskie | błąd S 1 % → 0,18 pp; kubek sprawdzić wodą z biurety |
+| Dryft źródeł > 0,3 %/K | średnie | monitor fotodioda + tablica Vf(T) w firmware; bez tego ±7,6 pp (dok. 05, §5.4) |
 | Pasmo lasera przesunięte (965–990 nm) | niskie | zmierzyć spektrometrem, dobrać filtr |
 | Ziarno inne niż pszenica | pewne | osobna kalibracja dla każdego gatunku |
 | Wilgotność > 20 % | średnie | rozcieńczyć próbkę suchym ziarnem o znanej masie |
@@ -236,12 +285,19 @@ wstrzymywać zamówienie.
 | Etap | Koszt | Uwaga |
 |---|---|---|
 | 1. Uruchomienie | 0 zł | części już zamówione (proforma 179,42 zł) |
-| 2. Opanowanie próbki | ~50 zł | miarka, docisk, słoiki |
+| 2. Opanowanie próbki | ~110 zł | **waga 0,1 g (~60 zł, nowe w wer. 7)**, miarka, docisk, słoiki |
 | 3. Wzorce | ~100 zł | piekarnik jest, potrzebna waga 0,01 g |
 | 4. Kalibracja | 0 zł | obliczenia |
 | 5. Obudowa | wg BOM | wydruk / sklejka |
-| **RAZEM dodatkowo** | **~150 zł** | plus to, co już zamówione |
+| **RAZEM dodatkowo** | **~210 zł** | plus to, co już zamówione |
 
 Najdroższym elementem projektu nie jest elektronika (179 zł), a **waga
 laboratoryjna 0,01 g** (~120 zł), jeśli jej nie masz. Bez niej etap 3
 nie ma sensu.
+
+**Waga 0,1 g do etapu 2 to nie dodatek — to warunek poprawności.** Bez niej
+cztery kanały próbują wyliczyć dwie niewiadome z tych samych danych
+(uwarunkowanie 114, dryft 1,5 % → ±7,6 pp). Z nią wilgotność wychodzi
+z jednego kanału wprost, a błąd spada do ±0,3 pp. Koszt 60 zł wobec
+ryzyka, że cała kalibracja pójdzie do kosza — najlepszy stosunek
+w całym projekcie.

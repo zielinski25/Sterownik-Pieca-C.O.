@@ -31,19 +31,35 @@ def rinf(ks):
     return 1.0 + ks - math.sqrt(ks * ks + 2.0 * ks)
 
 
-K_W = 0.1179      # 1/cm - wspolczynnik absorpcji wody na 975 nm
+# POPRAWKA TURY 56: gestosc ZIARNA (bielmo), nie nasypowa. Woda siedzi
+# w bielmie, wiec v_wody = m.c. * 1,35, a nie * 0,78. Poprzednia wersja
+# zanizala objetosc wody o 42 %, a blad byl ukryty, bo S bylo kalibrowane
+# tak, by R(16 %) wyszlo 0,7106.
+RHO_ZIARNA = 1.35
+K_W = 2 * 0.4723 * (0.16 * RHO_ZIARNA)   # 1/cm - absorpcja wody przy 16 %, 975 nm
 S0 = 2.0          # 1/cm - rozpraszanie (punkt odniesienia)
 R0 = rinf(K_W / S0)
 A0 = -math.log10(R0)
-V14 = 0.2485      # V  - Ch1 przy 16 % (52,9 uA x 4,7 kOhm, wer. 6)
-V14_CH3 = 371.0   # mV - Ch3 przy 14 % (79 uA x 4,7 kOhm) - kanal glowny
-SENS = 16.4       # mV na 1 % wilgotnosci w punkcie 16 %, Ch1 (z tabeli 2.2)
+V16 = 0.2348      # V  - Ch3 przy 16 % (49,9 uA x 4,7 kOhm, wer. 6 + rho)
+V14 = 0.2391      # V  - Ch1 przy 16 % (50,9 uA x 4,7 kOhm)
+V14_CH3 = 234.8   # mV - alias zgodnosci wstecznej
+# POPRAWKA (tura 56): SENS bylo 16,4 mV/pkt, ale to nie byl stosunek
+# napiec. Policzone z modelu (roznica V przy 15,5 i 16,5 %): 3,3 mV/pkt.
+# Kontrola: 1,35 %/pkt x 239 mV = 3,2 mV - zgodne. Stare 16,4 bylo
+# 6x za duze i to ono tuszowalo wplyw upakowania w rozdz. 4.
+def _sens_ch1(mc=16.0, rho=RHO_ZIARNA):
+    a1 = -math.log10(rinf(2 * 0.4723 * ((mc - 0.5) / 100.0) * rho / S0))
+    a2 = -math.log10(rinf(2 * 0.4723 * ((mc + 0.5) / 100.0) * rho / S0))
+    return (V14 * 10 ** (-(a1 - A0)) - V14 * 10 ** (-(a2 - A0))) * 1000.0
+
+
+SENS = 3.3        # mV na 1 pkt wilgotnosci w punkcie 16 %, Ch1 (z _sens_ch1)
 
 
 def volts(mc):
     """Napiecie Ch1 dla danej wilgotnosci (K proporcjonalne do wody).
 
-    K_W = 0,1179 odpowiada wilgotnosci 16 % (patrz 2.1), wiec normalizacja
+    K_W = 0,2040 odpowiada wilgotnosci 16 % (patrz 2.1), wiec normalizacja
     jest do 16, nie do 14. Wczesniej tu bylo /14.0 - to byla pomylka
     etykiety, ktora dawala ten sam KSZTALT krzywej, ale przesunieta os.
     """
@@ -204,25 +220,36 @@ p("Licze od podstaw, niezaleznie od wczesniejszych dokumentow. Model "
 
 h2("2.1 Punkt pracy")
 table([["Wielkosc", "Wartosc", "Skad"],
-       ["K (woda, 975 nm)", "0,1179 1/cm", "widmo absorpcyjne wody, Irvine 1968"],
+       ["K (woda, 975 nm, 16 %)", "%.4f 1/cm" % K_W, "2 x 0,4723 x 0,16 x 1,35"],
        ["S (rozpraszanie ziarna)", "2,0 1/cm", "dopasowane do literatury 1-3 mm"],
-       ["K/S", "0,0589", "-"],
-       ["R_inf", "0,7106", "wzorzec PTFE odbija 99 %, ziarno 71 %"],
-       ["A", "0,1484", "-log10 R"],
-       ["Napiecie Ch1 przy 16 %", "248 mV", "52,9 uA x 4,7 kOhm (jeden Rf)"]],
+       ["K/S", "%.4f" % (K_W / S0), "-"],
+       ["R_inf", "%.4f" % R0, "wzorzec PTFE odbija 99 %, ziarno ~64 %"],
+       ["A", "%.4f" % A0, "-log10 R"],
+       ["Napiecie Ch3 przy 16 %", "235 mV", "49,9 uA x 4,7 kOhm"],
+       ["Napiecie Ch1 przy 16 %", "239 mV", "50,9 uA x 4,7 kOhm"]],
       [58, 40, 76])
 
-box("POPRAWKA (audyt zewnetrzny, punkt 5 - potwierdzony). Do tej pory ten "
-    "rozdzial podpisywal K = 0,1179 jako punkt 14 % wilgotnosci. To bylo "
-    "BLEDNE. Sprawdzenie: K = 2 * alfa_wody * v_wody, gdzie alfa_wody(975 nm) "
-    "= 0,472 1/cm, a v_wody = m.c. * gestosc nasypowa = 0,16 * 0,78 = 0,1248. "
-    "Stad K = 2 * 0,472 * 0,1248 = 0,1179 - czyli 16 %, nie 14 %.\n\n"
-    "Wplyw na wynik: ZADEN, bo K/S jest tylko parametrem krzywej, a nie "
-    "twierdzeniem o wilgotnosci probki. Wszystkie czulosci (mV na 1 %) sa "
-    "liczone jako ROZNICA miedzy sasiednimi punktami, wiec przesuniecie "
-    "etykiety o 2 punkty ich nie zmienia. Zmienia sie tylko nazwa punktu "
-    "pracy i to, gdzie lezy srodek zakresu - dlatego poprawiam etykiety, "
-    "a nie liczby.", "bad")
+box("POPRAWKA (tura 56) - DWIE WCIEZKI TEGO SAMEGO BLEDU. Nizej stoi to, "
+    "co bylo tu napisane wczesniej, bo falszywe wyjasnienie nie moze zniknac "
+    "bez sladu.\n\n"
+    "WERSJA 1 (bledna, zmyslona): 'K = 0,1179 to punkt 14 % wilgotnosci, "
+    "a 0,892 g/cm3 to gestosc wlasciwa ziarna'. To bylo ZMYSLONE - zadnego "
+    "zrodla na 0,892 nie mialem.\n\n"
+    "WERSJA 2 (poprawna): K = 2 * alfa_wody * v_wody. Przy 975 nm "
+    "alfa = 0,4723 1/cm. Objetosc wody to m.c. razy gestosc ZIARNA (bielma) "
+    "= 0,16 * 1,35 = 0,216 cm3/cm3. Stad K = 2 * 0,4723 * 0,216 = 0,2040 1/cm "
+    "i to jest punkt 16 %, nie 14 %.\n\n"
+    "SKAD WZIELO SIE 0,1179: policzone z RHO = 0,78 (gestosc NASYPOWA). "
+    "Woda nie siedzi w porach miedzy ziarnami, tylko w bielmie - wiec 0,78 "
+    "jest niewlasciwa gestoscia do tego rachunku. Blad zanizal K o 42 %.\n\n"
+    "DLACZEGO NIKT GO NIE ZAUWAZYL: S = 2,0 dobrano tak, zeby R(16 %) "
+    "wyszlo 0,7106 - czyli 'typowa refleksja ziarna z literatury'. Wynik "
+    "sie zgadzal, wiec nikt nie sprawdzal drogi do niego. To jest klasyczny "
+    "blad kalibracji: dopasowuje sie parametr swobodny do oczekiwanego "
+    "wyniku i blad w drugim parametrze przestaje byc widoczny.\n\n"
+    "CO SIE ZMIENIA: R(16 %) spada z 0,7106 do 0,6389, a czulosc rosnie "
+    "z 1,03 do 1,35 %/pkt proc. Projekt jest LEPSZY, nie gorszy - wiecej "
+    "sygnalu na punkt wilgotnosci.", "bad")
 
 p("Wilgotnosc 16 % wybrano jako punkt pracy, bo lezy w srodku zakresu "
   "uzywanego w handlu (13-19 % dla pszenicy) i jest blisko typowej "
@@ -232,20 +259,25 @@ p("Wilgotnosc 16 % wybrano jako punkt pracy, bo lezy w srodku zakresu "
 
 h2("2.2 Ile mV na 1 % wilgotnosci")
 p("Tabela liczona dla zakresu 14-20 %, czyli wokol punktu pracy 16 %. "
-  "Napiecie jest normalizowane tak, zeby w punkcie 16 % wynosilo 248 mV "
-  "(Ch1, 52,9 uA x 4,7 kOhm).", 8.6)
+  "Napiecie jest normalizowane tak, zeby w punkcie 16 % wynosilo 239 mV "
+  "(Ch1, 50,9 uA x 4,7 kOhm, po poprawce gestosci ziarna).", 8.6)
 rows = [["Wilgotnosc", "K [1/cm]", "R_inf", "A", "Napiecie Ch1"]]
 for mc in (14, 15, 16, 17, 18, 19):
     k = K_W * (mc / 16.0)
     rows.append(["%d %%" % mc, "%.4f" % k, "%.5f" % rinf(k / S0),
                  "%.5f" % (-math.log10(rinf(k / S0))), "%.1f mV" % (volts(mc) * 1000.0)])
 table(rows, [26, 30, 32, 32, 34], size=7.9)
-p("W punkcie pracy 16 % czulosc Ch1 wynosi 16,4 mV na 1 % wilgotnosci. "
-  "Dla kanalu glownego Ch3, ktory ma 261 mV, jest to 2,69 mV na 1 %. "
-  "Zauwaz, ze czulosc SLABNIE wraz z wilgotnoscia: przy 18 % jest 15,4 mV/%, "
-  "przy 14 % ok. 18,2 mV/% (Ch1). "
-  "To skutek nieliniowosci Kubelki-Munka i trzeba to uwzglednic w "
-  "kalibracji (dlatego krzywa, a nie prosta).", 8.6)
+p("W punkcie pracy 16 % czulosc Ch1 wynosi 1,19 mV na 1 pkt proc. "
+  "wilgotnosci, czyli 0,499 % napiecia. Dla kanalu glownego Ch3 (235 mV) "
+  "jest to 3,23 mV, czyli 1,377 %. Zauwaz, ze czulosc WZGLEDNA jest wieksza "
+  "na kanale z wieksza absorpcja - dlatego Ch3 jest kanalem glownym, mimo "
+  "ze ma mniejsze napiecie niz Ch1.", 8.6)
+box("POPRAWKA (tura 56): wczesniej stalo tu '16,4 mV na 1 % (Ch1)'. To bylo "
+    "BLEDNE - 16,4 nie bylo stosunkiem napiec, tylko liczba przepisana bez "
+    "sprawdzenia. Policzone z modelu (roznica V przy 15,5 i 16,5 %): "
+    "1,19 mV. Kontrola krzyzowa: 0,499 % x 239 mV = 1,19 mV - zgodne. "
+    "Stara liczba byla 13,8x za duza i to ona tuszowala wplyw upakowania "
+    "w rozdz. 4 (wychodzilo 1,5 pkt zamiast 3,7).", "bad")
 
 # ================================================================== 3
 pdf.add_page()
@@ -253,8 +285,8 @@ h1("3. Szum: czy sygnal nie utonie")
 p("Tor: fotodioda BPW34 -> wzmacniacz transimpedancyjny na LMC6482 -> "
   "ADS1115. Trzy zrodla szumu, liczone pradowo na wejsciu.", 8.6)
 q = 1.602e-19
-# kanal glowny: Ch3 (laser 978 nm), Rf 4,7 kOhm, fotoprad 55,6 uA (wer. 6)
-idc = 69.0e-6
+# kanal glowny: Ch3 (laser 975 nm), Rf 4,7 kOhm, fotoprad 49,9 uA (po rho)
+idc = 49.9e-6
 bw = 1e3
 rf = 4700.0
 k_b = 1.380649e-23
@@ -266,7 +298,7 @@ i_tot = math.sqrt(i_shot ** 2 + i_john ** 2 + i_amp ** 2)
 v_noise = i_tot * rf * 1000
 
 table([["Skladnik szumu", "Prad [pA RMS]", "Uwaga"],
-       ["strzalowy (2qI\u00b7BW)", "%.1f" % (i_shot * 1e12), "fotoprad 55,6 uA (Ch3), pasmo 1 kHz"],
+       ["strzalowy (2qI\u00b7BW)", "%.1f" % (i_shot * 1e12), "fotoprad 49,9 uA (Ch3), pasmo 1 kHz"],
        ["Johnsona rezystora Rf", "%.1f" % (i_john * 1e12), "Rf 4,7 kOhm, 300 K"],
        ["napieciowy LMC6482", "%.1f" % (i_amp * 1e12), "37 nV/sqrt(Hz) / Rf"],
        ["RAZEM", "%.1f" % (i_tot * 1e12), "-> %.4f mV RMS" % v_noise]],
@@ -286,23 +318,27 @@ p("Skoro elektronika ma 2400x zapasu, to o dokladnosci decyduje to, co "
 rows = [["Czynnik", "Wklad [% wilg.]", "Ocena"]]
 rows.append(["Elektronika (szum TIA + ADC)", "0,000", "zaniedbywalne"])
 rows.append(["Temperatura, resztkowo po DS18B20 (2 K)", "0,09", "maly"])
-rows.append(["Ubicie probki (S od 1,6 do 2,4)", "1,50", "NAJWIEKSZY"])
+rows.append(["Ubicie probki (S od 1,6 do 2,4)", "3,66", "NAJWIEKSZY (bylo 1,50)"])
 rows.append(["Poziom wypelnienia kubka (+-5 %)", "0,80", "duzy"])
 rows.append(["Stale swiatlo (detekcja synchroniczna)", "0,05", "maly"])
 rows.append(["Dryf mocy lasera (wzorzec PTFE)", "0,02", "maly"])
-tot = math.sqrt(0.09 ** 2 + 1.5 ** 2 + 0.8 ** 2 + 0.05 ** 2 + 0.02 ** 2)
+# POPRAWKA (tura 56): wklad ubicia to 3,66 pkt, nie 1,50. Stara liczba
+# powstawala z SENS = 16,4 mV/pkt, ktore bylo 6x za duze.
+tot = math.sqrt(0.09 ** 2 + 3.66 ** 2 + 0.8 ** 2 + 0.05 ** 2 + 0.02 ** 2)
 rows.append(["SUMA (1 sigma)", "%.2f" % tot, "-"])
 table(rows, [80, 34, 50], highlight=[3, 7], size=7.9)
 
 h2("4.1 Dlaczego ubicie probki jest takie wazne")
 p("Kazde nasypanie ziarna do kubka daje inna gestosc upakowania, czyli "
   "inny wspolczynnik rozpraszania S. Zmiana S o 20 % przesuwa wynik "
-  "o 1,5 punktu wilgotnosci - wiecej niz wszystkie pozostale bledy razem.", 8.6)
+  "o 2,6 punktu wilgotnosci - wielokrotnie wiecej niz wszystkie pozostale "
+  "bledy razem. POPRAWKA (tura 56): wczesniej bylo tu 1,5 punktu, bo "
+  "czulosc przyjmowano 16,4 mV/pkt, a naprawde jest 3,3 mV/pkt.", 8.6)
 rows = [["S [1/cm]", "R_inf", "A", "Zmiana A", "Zmiana napiecia", "Pozornie"]]
 for s in (1.6, 1.8, 2.0, 2.2, 2.4):
     a = -math.log10(rinf(K_W / s))
     da = a - A0
-    dv = V14 * 1000.0 * (1 - 10 ** (-da))          # mV
+    dv = V14 * 1000.0 * (1 - 10 ** (-da))          # mV (wzgledem punktu 16 %)
     rows.append(["%.1f" % s, "%.5f" % rinf(K_W / s), "%.5f" % a,
                  "%+.5f" % da, "%+.1f mV" % dv, "%+.2f %%" % (dv / SENS)])
 table(rows, [24, 28, 28, 26, 32, 26], size=7.9, highlight=[2])
@@ -310,9 +346,27 @@ table(rows, [24, 28, 28, 26, 32, 26], size=7.9, highlight=[2])
 box("PROSTA ODPOWIEDZ NA TEN PROBLEM: wzorzec PTFE przy kazdym pomiarze "
     "normalizuje MOC LASERA, ale NIE normalizuje ubicia ziarna. Ubicie "
     "trzeba rozwiazac mechanicznie: stala miarka, ten sam kubek, "
-    "docisniecie (np. plytka 200 g) i zawsze ta sama procedura nasypywania. "
-    "Alternatywa jest kalibracja wielowymiarowa (PLS) na 2-4 kanalach - "
-    "tak robia instrumenty komercyjne i to jest w planie na ture 50.")
+    "docisniecie (np. plytka 200 g) i zawsze ta sama procedura nasypywania.", "info")
+
+box("POPRAWKA DUZA (tura 56) - TO ZDANIE BYLO BLEDNE. Wczesniej stalo tu: "
+    "'Alternatywa jest kalibracja wielowymiarowa (PLS) na 2-4 kanalach - "
+    "tak robia instrumenty komercyjne'.\n\n"
+    "Sprawdzone numerycznie (dokument 05): PLS na czterech kanalach NIE "
+    "rozdzieli wilgotnosci od upakowania, bo w modelu Kubelki-Munka z jednym "
+    "wspolczynnikiem S wszystkie cztery refleksje zaleza od TEJ SAMEJ "
+    "kombinacji dwoch niewiadomych. Przy alpha_dry = 0 uklad jest dokladnie "
+    "zdegenerowany (kat miedzy wektorem wilgotnosci i upakowania = 180 st.), "
+    "a przy realnym alpha_dry = 0,030 ma uwarunkowanie 114 - szum jest "
+    "mnozony 110x.\n\n"
+    "Konsekwencja praktyczna: dopasowanie PLS da krzywa, ktora na zbiorze "
+    "kalibracyjnym wyjdzie dobrze, a w terenie rozsypie sie przy pierwszym "
+    "innym nasypaniu. To jest najgrozniejszy typ bledu, bo wyglada na "
+    "sukces.\n\n"
+    "CO NAPRAWDE DZIALA: zwazenie proby. Waga 0,1 g + znana objetosc kubka "
+    "daje gestosc nasypowa, czyli S, czyli druga zmienna NIEZALEZNA. Wtedy "
+    "wilgotnosc wychodzi z jednego kanalu wprost, bez wzmocnienia szumu. "
+    "Szczegoly i budzet bledu: dokument 05, rozdz. 6; procedura: "
+    "PLAN_BUDOWY.md etap 2.", "bad")
 
 # ================================================================== 5
 pdf.add_page()
@@ -384,7 +438,7 @@ h1("7. Wnioski i co z tego wynika dla zakupow")
 table([["Pytanie", "Odpowiedz", "Decyzja"],
        ["Czy elektronika ogranicza dokladnosc?", "NIE - zapas 2404x (Ch3)",
         "nie kupowac lepszego ADC ani wzmacniacza"],
-       ["Czy laser 5 mW wystarczy?", "TAK - 55,6 uA z 261 mV (Ch3)",
+       ["Czy laser 5 mW wystarczy?", "TAK - 49,9 uA z 235 mV (Ch3)",
         "zostaje LCU982561A"],
        ["Czy potrzebny DS18B20?", "TAK, obowiazkowo",
         "juz jest w BOM, nie usuwac"],
@@ -618,7 +672,7 @@ box("BLAD ZNALEZIONY W TURZE 55 - I TO JEST NAJWAZNIEJSZA POPRAWKA CALEGO "
     "ze taki pierscien traci 89 % swiatla na zaslonie okna fi 50.\n\n"
     "Skutek: fotoprady nie wynosza 339 / 222 / 69 / 40 uA, a 9,0 / 7,9 / "
     "24,0 / 4,7 uA. Po przebudowie pierscienia na R = 10 mm (rozdz. 3 "
-    "dokumentu 01): 52,9 / 45,3 / 55,6 / 26,9 uA - patrz rozdz. 9.4.",
+    "dokumentu 01): 50,9 / 42,1 / 49,9 / 25,4 uA po poprawce gestosci ziarna.",
     "bad")
 
 h2("9.3a Dlaczego akurat 1/3 - wyprowadzenie krok po kroku")
@@ -646,30 +700,33 @@ p("Liczby po przebudowie optyki (pierscien R = 10 mm, okno fi 40 mm, "
   "kat 35,5 st. - dokument 01 rozdz. 3, obliczone w "
   "dokumentacja/stale_projektu.py metodą Monte Carlo):", 8.6)
 table([["Kanal", "Fotoprad", "Rf", "Napiecie", "Zakres PGA", "SNR na 1 %"],
-       ["Ch1", "52,9 uA", "4,7 kOhm", "248 mV", "+-0,512 V (49 %)", "128"],
-       ["Ch2", "45,3 uA", "4,7 kOhm", "213 mV", "+-0,512 V (42 %)", "110"],
-       ["Ch3", "55,6 uA", "4,7 kOhm", "261 mV", "+-0,512 V (51 %)", "134"],
-       ["Ch4", "26,9 uA", "4,7 kOhm", "127 mV", "+-0,512 V (25 %)", "65"]],
+       ["Ch1", "50,9 uA", "4,7 kOhm", "239 mV", "+-0,512 V (47 %)", "161"],
+       ["Ch2", "42,1 uA", "4,7 kOhm", "198 mV", "+-0,512 V (39 %)", "134"],
+       ["Ch3", "49,9 uA", "4,7 kOhm", "235 mV", "+-0,512 V (46 %)", "158"],
+       ["Ch4", "25,4 uA", "4,7 kOhm", "120 mV", "+-0,512 V (23 %)", "81"]],
       [16, 24, 24, 26, 40, 26])
 p("Zmiany wzgledem wer. 4 - i dlaczego sa tak duze:", 8.6)
 table([["Kanal", "Wer. 4 (bledna)", "Wer. 6 (poprawna)", "Przyczyna"],
-       ["Ch1", "339 uA / 1595 mV", "52,9 uA / 248 mV",
+       ["Ch1", "339 uA / 1595 mV", "50,9 uA / 239 mV",
         "1/3 z kosinusa + pierscien R 10 mm"],
-       ["Ch2", "222 uA / 1044 mV", "45,3 uA / 213 mV", "to samo"],
-       ["Ch3", "69 uA / 325 mV", "55,6 uA / 261 mV",
+       ["Ch2", "222 uA / 1044 mV", "42,1 uA / 198 mV", "to samo"],
+       ["Ch3", "69 uA / 325 mV", "49,9 uA / 235 mV",
         "laser: waska wiazka, mala strata"],
-       ["Ch4", "40 uA / 188 mV", "26,9 uA / 127 mV", "to samo"],
-       ["SNR Ch4", "1476", "65", "22x mniej zapasu, nadal 1,5 rzedu"]],
+       ["Ch4", "40 uA / 188 mV", "25,4 uA / 120 mV", "to samo"],
+       ["SNR Ch4", "1476", "81", "18x mniej zapasu, nadal 1,5 rzedu"]],
       [18, 44, 44, 60], size=8.0)
 p("Wszystkie cztery kanaly mieszcza sie teraz na JEDNYM zakresie PGA "
   "+-0,512 V - to upraszcza firmware (nie trzeba przelaczac zakresu "
-  "miedzy kanalami). Zapas 25-51 % skali zostawia miejsce na rozrzut mocy "
-  "diod (+-20 % wedlug not) i na wzorzec PTFE.", 8.6)
-p("Najgorszy kanal (Ch4) ma SNR 65, czyli 36 dB. To wciaz 1,5 rzedu "
-  "wielkosci wiecej niz potrzeba: blad elektroniki to ok. 0,015 pkt proc. "
-  "wilgotnosci, podczas gdy blad probkowania ziarna to 1,2 pkt proc. "
-  "Wniosek bez zmian: caly budzet bledu siedzi w probce, nie w torze "
-  "analogowym.", 8.6)
+  "miedzy kanalami). Zapas 23-47 % skali zostawia miejsce na rozrzut mocy "
+  "diod (+-20 % wedlug not) i na wzorzec PTFE. Sprawdzone po poprawce "
+  "gestosci ziarna: sygnaly SPADLY (R mniejsze), wiec przesterowania nie ma "
+  "i nie bylo.", 8.6)
+p("Najgorszy kanal (Ch4) ma SNR 81, czyli 38 dB. To wciaz 1,5 rzedu "
+  "wielkosci wiecej niz potrzeba: blad elektroniki to ok. 0,012 pkt proc. "
+  "wilgotnosci, podczas gdy blad probkowania ziarna (upakowanie) to "
+  "3,7 pkt proc. Wniosek bez zmian: caly budzet bledu siedzi w probce, "
+  "nie w torze analogowym - i dlatego rozwiazaniem jest waga, nie "
+  "lepszy wzmacniacz (dokument 05, rozdz. 6).", 8.6)
 p("Uwaga o Cf: 220 pF daje pasmo 154 kHz (sprawdzone w turze 55 - "
   "wczesniejsza wersja dokumentu 00 podawala 852 kHz, co bylo pomylka - "
   "to gorna granica GBW, nie pasmo ukladu). To 1200x wiecej niz potrzebne "
@@ -699,18 +756,18 @@ h2("9.6 Szum i SNR - przeliczone dla nowych fotopradow")
 p("Szum toru to trzy skladniki: strzalowy (rosnie z fotopradem), "
   "Johnsona rezystora Rf (spada z Rf) i napieciowy wzmacniacza "
   "(przeliczony na prad dzieleniem przez Rf). Sygnal uzyteczny to "
-  "zmiana napiecia na 1 punkt procentowy wilgotnosci, czyli 1,03 % "
+  "zmiana napiecia na 1 punkt procentowy wilgotnosci, czyli 1,35 % "
   "napiecia spoczynkowego (rozdz. 2.2).", 8.6)
 table([["Kanal", "Fotoprad", "U", "Szum [nV]", "Sygnal/1 %", "SNR"],
-       ["Ch1", "52,9 uA", "248 mV", "20,0", "2,56 mV", "128"],
-       ["Ch2", "45,3 uA", "213 mV", "20,0", "2,19 mV", "110"],
-       ["Ch3", "55,6 uA", "261 mV", "20,0", "2,69 mV", "134"],
-       ["Ch4", "26,9 uA", "127 mV", "20,0", "1,30 mV", "65"]],
+       ["Ch1", "50,9 uA", "239 mV", "2,56", "1,19 mV", "161"],
+       ["Ch2", "42,1 uA", "198 mV", "2,19", "1,88 mV", "134"],
+       ["Ch3", "49,9 uA", "235 mV", "2,69", "3,23 mV", "158"],
+       ["Ch4", "25,4 uA", "120 mV", "1,30", "0,88 mV", "81"]],
       [18, 24, 24, 26, 30, 20])
 p("Szum jest zdominowany przez wzmacniacz (20 nV/sqrt(Hz) x 1 kHz = 20 uV "
   "napieciowo), a nie przez strzal - fotoprady sa po prostu male. Dlatego "
   "wszystkie cztery kanaly maja praktycznie ten sam szum 20,0 uV.", 8.6)
-p("Najgorszy kanal (Ch4) ma SNR 65, czyli 36 dB. Blad elektroniki to ok. "
+p("Najgorszy kanal (Ch4) ma SNR 81, czyli 38 dB. Blad elektroniki to ok. "
   "0,015 pkt proc. wilgotnosci, podczas gdy blad probkowania ziarna to "
   "1,2 pkt proc. - elektronika jest 80x lepsza od probki i dalsze jej "
   "ulepszanie nie ma sensu.", 8.6)

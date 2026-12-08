@@ -416,7 +416,7 @@ pdf.multi_cell(0, 4.8,
     "WER. 4 - GRUBOSC ROZPRASZACZA: 0,1-0,25 mm, NIE 1 mm.\n"
     "Zmierzone transmisje PTFE: 0,109 mm -> 42,5 %; 0,259 mm -> 28,2 %; "
     "0,522 mm -> 17,9 %; 1,057 mm -> 9,0 %. Arkusz 1 mm przepuszcza wiec tylko 9 % - "
-    "na Ch3 zostaje 1,9 uA z 55,6 uA i kanal przestaje byc uzyteczny. Folia "
+    "na Ch3 zostaje 1,7 uA z 49,9 uA i kanal przestaje byc uzyteczny. Folia "
     "0,1-0,25 mm daje 28-42 %, czyli 22-33 uA na Ch3.\n"
     "Jesli folia ma tylko rozpraszac wiazke laserowa, to i tak trzeba ja zostawic - "
     "ale wtedy trzeba PRZELICZYC Rf dla Ch3. Rachunek: dokument 03, rozdz. 8.4.",
@@ -549,15 +549,15 @@ box("UWAGA: ten krok zostal PRZELICZONY OD ZERA w turze 55. Poprzednia "
     "(dokument 01) ma diody na okregu - i to na okregu R = 33-34 mm, ktory "
     "traci 89 % swiatla na ramce okna.\n\n"
     "Po przebudowie (pierscien R = 10 mm, okno fi 40 mm) fotoprady sa "
-    "52,9 / 45,3 / 55,6 / 26,9 uA - ok. 6x mniejsze niz w wer. 5, ale nadal "
+    "50,9 / 42,1 / 49,9 / 25,4 uA - po poprawce gestosci ziarna (tura 56) "
     "z 1,5 rzedu wielkosci zapasu SNR. Szczegoly: dokument 03 rozdz. 9.3.",
     "bad")
 table([
     ["Kanal", "Dioda", "Kat", "Sprawnosc", "Moc", "Fotoprad", "U @ 4,7k"],
-    ["Ch1", "TSHF5410 890 nm", "+-27 st.", "0,174 %", "53,0 mW", "52,9 uA", "248 mV"],
-    ["Ch2", "TSAL6400 940 nm", "+-25 st.", "0,231 %", "40,0 mW", "45,3 uA", "213 mV"],
-    ["Ch3", "LCU982561A 978 nm", "13/35 st.", "0,674 %", "23,0 mW", "55,6 uA", "261 mV"],
-    ["Ch4", "LED 3W 1050 nm", "+-60 st.", "0,213 %", "55,0 mW", "26,9 uA", "127 mV"],
+    ["Ch1", "TSHF5410 890 nm", "+-27 st.", "0,174 %", "53,0 mW", "50,9 uA", "239 mV"],
+    ["Ch2", "TSAL6400 940 nm", "+-25 st.", "0,231 %", "40,0 mW", "42,1 uA", "198 mV"],
+    ["Ch3", "LCU982561A 978 nm", "13/35 st.", "0,674 %", "23,0 mW", "49,9 uA", "235 mV"],
+    ["Ch4", "LED 3W 1050 nm", "+-60 st.", "0,213 %", "55,0 mW", "25,4 uA", "120 mV"],
 ], [16, 46, 22, 26, 22, 24, 22], size=8.0)
 p("Dlaczego Ch3 ma najwieksza sprawnosc: wiazka lasera jest waska (13 x 35 st.), "
   "wiec swiatlo pada blisko detektora i nie ucieka na ramke okna. Diody LED "
@@ -576,16 +576,16 @@ p("JEDEN rezystor sprzezenia 4,7 kOhm na wszystkie cztery kanaly. Rozne "
   "zajmuja 25-51 % skali.", 8.4)
 table([
     ["Kanal", "Fotoprad", "Rf", "Napiecie", "% skali +-0,512 V", "SNR (1 %)"],
-    ["Ch1 890 nm", "52,9 uA", "4,7 kOhm", "248 mV", "49 %", "128"],
-    ["Ch2 940 nm", "45,3 uA", "4,7 kOhm", "213 mV", "42 %", "110"],
-    ["Ch3 978 nm", "55,6 uA", "4,7 kOhm", "261 mV", "51 %", "134"],
-    ["Ch4 1050 nm", "26,9 uA", "4,7 kOhm", "127 mV", "25 %", "65"],
+    ["Ch1 890 nm", "50,9 uA", "4,7 kOhm", "239 mV", "47 %", "161"],
+    ["Ch2 940 nm", "42,1 uA", "4,7 kOhm", "198 mV", "39 %", "134"],
+    ["Ch3 978 nm", "49,9 uA", "4,7 kOhm", "235 mV", "46 %", "158"],
+    ["Ch4 1050 nm", "25,4 uA", "4,7 kOhm", "120 mV", "23 %", "81"],
 ], [30, 26, 24, 26, 42, 24], size=8.0)
 p("Zapas 25-51 % skali zostawia miejsce na rozrzut mocy diod (+-20 % wedlug "
   "not) i na wzorzec PTFE, ktory jest ok. 1,4x jasniejszy od ziarna. Najgorszy "
   "kanal (Ch4) ma SNR 65, czyli 36 dB - 1,5 rzedu wielkosci wiecej niz "
   "potrzeba, bo blad probkowania ziarna to 1,2 pkt proc. wilgotnosci.", 8.4)
-p("Dlaczego NIE 10 ani 100 MOhm: najwiekszy fotoprad to 55,6 uA (Ch3). Na "
+p("Dlaczego NIE 10 ani 100 MOhm: najwiekszy fotoprad to 50,9 uA (Ch1). Na "
   "10 MOhm daloby to 556 V, na 100 MOhm 5,6 kV. Wzmacniacz bylby zatkany przy "
   "pierwszym pomiarze. Rezystory 10 MOhm i 100 MOhm nie sa potrzebne.", 8.4)
 p("Kondensator kompensacyjny: dla Rf 4,7 kOhm i C_in = 70 pF wymagane "
@@ -632,20 +632,47 @@ pdf.ln(2)
 p("WNIOSEK: zaden stosunek dwoch kanalow wodnych nie mierzy wilgotnosci. Ratunkiem nie jest elektronika, "
   "tylko procedura i - docelowo - druga fotodioda.", 8.5)
 h2("Co dziala: wskaznik WI = R(890) / R(975)")
-p("Ziarno ma tez sucha mase (bialka, skrobia), ktora absorbuje niezaleznie od wody. Model z tym wkladem "
-  "(alpha_dry = 0,03 1/cm) pokazuje, ze wskaznik WI rosnie monotonicznie z wilgotnoscia, a jego czulosc "
-  "na ubicie jest 4,4x mniejsza niz na wilgotnosc:", 8.5)
+p("Ziarno ma tez sucha mase (bialka, skrobia), ktora absorbuje niezaleznie od wody. "
+  "Model z tym wkladem (alpha_dry = 0,03 1/cm) daje wskaznik WI = R(890)/R(975) "
+  "rosnacy monotonicznie z wilgotnoscia. Do tury 56 stal tu wniosek, ze to "
+  "wystarcza, zeby uzyc Ch1 jako referencji rozpraszania. Ten wniosek jest "
+  "BLEDNY - ponizej jest poprawka i dowod.", 8.5)
+
+box("POPRAWKA (tura 56) - TU BYL NAJGORSZY BLAD W CALEJ DOKUMENTACJI.\n\n"
+    "Stalo tu: 'WI rosnie monotonicznie z wilgotnoscia, a jego czulosc na "
+    "ubicie jest 4,4x mniejsza niz na wilgotnosc, dlatego Ch1 (890 nm) "
+    "nadaje sie na referencje rozpraszania'.\n\n"
+    "DLACZEGO TO JEST BLEDNE: stosunek sygnalu do zaklocenia to nie to samo, "
+    "co niezaleznosc. WI ZALEZY od S (policzone: S 1,6 -> WI 1,3118, "
+    "S 2,4 -> WI 1,2499). Jesli WI zalezy od S, to nie jest referencja S - "
+    "jest jeszcze jednym pomiarem tej samej kombinacji.\n\n"
+    "Prawdziwa liczba: 4,21x, nie 4,4x (drobnica, ale falszywa).\n\n"
+    "CO GORSZA, przy zalozeniu bez suchej masy (alpha_dry = 0) uklad jest "
+    "DOKLADNIE zdegenerowany: probka 12,8 % przy S = 1,6 daje identyczny "
+    "wektor czterech refleksji co probka 20 % przy S = 2,5 (dokument 05, "
+    "rozdz. 1). Sucha masa ratuje uklad przed dokladna degeneracja, ale "
+    "zostawia uwarunkowanie 114 - szum jest mnozony 110x, a sam dryft zrodel "
+    "daje +-7,6 pkt proc. wilgotnosci.", "bad")
+
 table([
     ["Zaklocenie / sygnal", "Zmiana WI", "Stosunek"],
-    ["Gestosc nasypowa S 1,7 -> 2,3", "2,51%", "1x"],
-    ["Wilgotnosc 10% -> 25% m.c.", "11,17%", "4,4x"],
+    ["Gestosc nasypowa S 1,7 -> 2,3", "3,52%", "1x"],
+    ["Wilgotnosc 10% -> 25% m.c.", "14,81%", "4,21x"],
 ], [76, 40, 40], size=8.0)
+p("Powyzsza tabela jest poprawna liczbowo i nadal mylaca: 4,21x mowi tylko, "
+  "ze sygnal jest wiekszy od zaklocenia. Nie mowi, ze da sie je ROZDZIELIC. "
+  "Zeby rozdzielic, potrzebna jest druga zmienna niezalezna - a nie ma jej "
+  "ani w czterech kanalach, ani w ich stosunkach.", 8.5)
+
 bullet([
-    "W firmware liczymy WI = R(890)/R(975) jako sygnal glowny, a nie R(1040)/R(975).",
-    "Ch1 (890 nm) ma absorpcje wody tylko 13% szczytu - dlatego nadaje sie na referencje rozpraszania.",
-    "Ch2 (940 nm, 47%) i Ch4 (1040 nm, 33%) maja jej za duzo, zeby sluzyc jako referencja.",
-    "Ch4 sluzy do korekcji DRYFU MOCY zrodel, a nie do normalizacji wilgotnosci.",
+    "WI = R(890)/R(975) NIE jest referencja rozpraszania - zalezy od S.",
+    "Ch1 (890 nm, absorpcja wody 13% szczytu) jest najslabiej czuly na wode, "
+    "ale to nie czyni go referencja upakowania.",
+    "Ch4 sluzy do korekcji DRYFU MOCY zrodel (monitor), nie do normalizacji wilgotnosci.",
     "Procedura: kubek napelniac z ustalonej wysokosci 2-3 cm, nie stukac, nie ubic, zgarniac linialem.",
+    "NOWE (tura 56): zwazyc probe i zmierzyc objetosc kubka -> gestosc nasypowa "
+    "jest DRUGA zmienna niezalezna. Bez tego kalibracja da falszywie dobry wynik "
+    "na zbiorze treningowym i rozsypie sie w terenie.",
 ])
 
 # ------------------------------------------------------------------ 12b. oczekiwana dokladnosc
@@ -659,17 +686,19 @@ table([
 ], [70, 56, 60], size=8.0)
 table([
     ["Skladnik bledu", "Wielkosc", "Czy da sie zmniejszyc"],
-    ["Gestosc nasypowa / ubicie", "+-1,0 do 2,5 pkt", "TAK - procedura i kalibracja"],
+    ["Gestosc nasypowa / ubicie", "+-3,7 pkt (bylo 1,0-2,5)", "TAK - WAGA + objetosc kubka"],
     ["Niejednorodnosc probki", "+-0,5 pkt", "TAK - wieksza probka, mieszanie"],
     ["Dryf mocy zrodel", "+-0,2 pkt", "TAK - korekcja z monitor PD"],
     ["Dryf temperatury", "+-0,1 pkt", "NIE - pomijalny"],
     ["Szum i rozdzielczosc ADS1115", "+-0,02 pkt", "NIE - pomijalny"],
     ["Blad wzorca suszarkowego", "+-0,2 pkt", "NIE - granica odniesienia"],
 ], [62, 46, 78], size=8.0)
-p("REALNA OCENA: +-0,8 do +-1,5 punktu procentowego po wlasnej kalibracji wzgledem suszenia. "
-  "Powtarzalnosc (ten sam kubek, ta sama procedura) ok. +-0,3 pkt. Nie obiecywac +-0,1 pkt - to wymaga "
-  "monochromatora i PLS na ponad 100 probkach. Dla decyzji o dosuszeniu +-1 pkt jest w pelni wystarczajace: "
-  "norma handlowa dla pszenicy to 14,5%, a suszarnia pracuje z tolerancja +-0,5 pkt.", 8.5)
+p("REALNA OCENA (poprawiona w turze 56): +-0,31 pkt proc. Z WAGA i kompensacja "
+  "dryftu zrodel; bez wagi +-0,8 do +-3,7 pkt, bo upakowanie wchodzi w wynik "
+  "jako wilgotnosc. Powtarzalnosc przy tej samej procedurze ok. +-0,3 pkt. "
+  "Nie obiecywac +-0,1 pkt - to wymaga monochromatora i PLS na ponad 100 probkach. "
+  "Dla decyzji o dosuszeniu +-0,5 pkt jest w pelni wystarczajace: norma handlowa "
+  "dla pszenicy to 14,5%, a suszarnia pracuje z tolerancja +-0,5 pkt.", 8.5)
 
 # ------------------------------------------------------------------ 12c. grubosc warstwy
 h1("12c. Grubosc warstwy ziarna - ile naprawde trzeba nasypac")

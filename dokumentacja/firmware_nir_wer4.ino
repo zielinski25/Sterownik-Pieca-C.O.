@@ -93,16 +93,18 @@ DallasTemperature tempSensor(&oneWire);
 // fi 40 mm, kat 35,5 st. - dokument 01 rozdz. 3) WSZYSTKIE kanaly mieszcza
 // sie na JEDNYM zakresie PGA +-0,512 V. Nie ma potrzeby przelaczac zakresu
 // miedzy kanalami - jeden pomiar na kanal wystarcza.
-//   Ch1 52,9 uA -> 248 mV -> 49 % skali
+//   Ch1 50,9 uA -> 239 mV -> 47 % skali
 //   Ch2 45,3 uA -> 213 mV -> 42 % skali
-//   Ch3 55,6 uA -> 261 mV -> 51 % skali
+//   Ch3 49,9 uA -> 235 mV -> 46 % skali
 //   Ch4 26,9 uA -> 127 mV -> 25 % skali
 // Funkcja measureChannelAuto_mV zostaje jako ZABEZPIECZENIE: jesli po
 // montazu okaze sie, ze ktorys kanal jest mocniejszy niz zakladal MC
 // (rozrzut mocy diod +-20 %, wzorzec PTFE 1,4x jasniejszy od ziarna),
 // sama wybierze wyzszy zakres. Ale w typowym egzemplarzu nie przelaczy.
 const float Rf_ohm = 4700.0f;
-const float I_TYP_uA[4] = { 52.9f, 45.3f, 55.6f, 26.9f };
+// POPRAWKA (tura 56): fotoprady po korekcie gestosci ziarna (rho 0,78 -> 1,35).
+// Bylo: 52.9 / 45.3 / 55.6 / 26.9. Sygnaly SPADLY, bo R spadlo.
+const float I_TYP_uA[4] = { 50.9f, 42.1f, 49.9f, 25.4f };
 
 // Wzorzec PTFE - mierzony przy KAZDYM pomiarze (komenda 'r').
 // To normalizuje moc lasera i brud na oknie.

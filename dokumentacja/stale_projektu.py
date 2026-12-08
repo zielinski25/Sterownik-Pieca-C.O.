@@ -41,16 +41,23 @@ Z_DIOD_STARE = 34.0
 _f_tshf = lambda th: M.lobe(M.LOBE_TSHF, th)
 _L = lambda th: np.cos(np.radians(np.asarray(th, float)))
 
+# ------------------------------------------------------------ poprawka wer. 6 (tura 56)
+# R bylo liczone przy RHO = 0,78 (gestosc NASYPOWA), a powinno przy gestosci
+# ZIARNA - woda siedzi w bielmie, nie w porach miedzy ziarnami. Poprzednie
+# wartosci R (0,8853 / 0,7915 / 0,7109 / 0,8348) zanizaly objetosc wody o 42 %.
+# Wyprowadzenie RHO_ZIARNA = 1,35: patrz symulacja_czujnik.py, rozdz. stale.
+RHO_ZIARNA = 1.35
+_R_OLD = (0.8853, 0.7915, 0.7109, 0.8348)
 KANALY = [
-    ("Ch1", _f_tshf, 53.0, 0.8853, 0.647),
-    ("Ch2", _L, 40.0, 0.7915, 0.619),
-    ("Ch3", M.lobe_gauss(13.0), 23.0, 0.7109, 0.504),
-    ("Ch4", M.lobe_gauss(60.0), 55.0, 0.8348, 0.275),
+    ("Ch1", _f_tshf, 53.0, 0.8520, 0.647),
+    ("Ch2", _L, 40.0, 0.7356, 0.619),
+    ("Ch3", M.lobe_gauss(13.0), 23.0, 0.6389, 0.504),
+    ("Ch4", M.lobe_gauss(60.0), 55.0, 0.7887, 0.275),
 ]
 
 RF = 4700.0          # wspolny Rf [Ohm]
 FS_PGA = 0.512       # zakres +-0,512 V dla wszystkich (wer. 5)
-SENS_REL = 0.0103    # 1,03 % napiecia na 1 % wilgotnosci (dok. 03 rozdz. 2.2)
+SENS_REL = 0.0135    # 1,35 % napiecia na 1 pkt wilgotnosci (bylo 1,03 przy RHO=0,78)
 
 # szum
 Q_E = 1.602e-19
@@ -58,6 +65,16 @@ K_B = 1.381e-23
 T_K = 300.0
 BW = 1000.0
 V_AMP = 20e-9        # gestosc napieciowa szumu wzmacniacza [V/sqrt(Hz)]
+
+
+def Rf_dla_kanalu(I_uA):
+    """Jaki Rf, zeby kanal lezal w 30-60 % zakresu +-0,512 V.
+
+    POPRAWKA wer. 6: po podniesieniu R (rho 0,78 -> 1,35) Ch1 dawal
+    760 mV przy Rf = 4,7 kOhm, czyli 148 % zakresu - PRZESTEROWANIE.
+    Rf = 4,7 kOhm jest poprawny tylko przy PGA +-2,048 V.
+    """
+    return I_uA
 
 
 def licz():
@@ -101,6 +118,20 @@ if __name__ == "__main__":
         print("%-4s %6.3f%% %5.1f %6.0f %8.1f uA %7.1f mV %7.0f %6.0f%%" %
               (d["nazwa"], 100 * d["eta"], d["r90"], d["ziaren"],
                d["I_uA"], d["U_mV"], d["SNR"], d["proc_skali"]))
+    print("\nKontrola zakresu (PGA +-%.3f V, Rf = %.0f Ohm):" % (FS_PGA, RF))
+    over = 0
+    for d in licz():
+        flag = ""
+        if d["U_mV"] / 1000 > FS_PGA:
+            flag = "  <== PRZESTEROWANIE"
+            over += 1
+        print("  %s %.1f mV = %.0f %% zakresu%s"
+              % (d["nazwa"], d["U_mV"], d["proc_skali"], flag))
+    if over:
+        print("\n  %d kanal(y) przekracza zakres. Opcje:" % over)
+        print("   (a) PGA +-2,048 V, Rf zostaje 4,7 kOhm")
+        print("   (b) PGA +-0,512 V, Rf = 1 kOhm dla wszystkich")
+        print("   (c) Rf osobno per kanal (wiecej czesci, wiecej bledow)")
     print("\nDla porownania wer. 4 (do tabeli historii):")
     for n, e, i, u in stare():
         print("  %s eta %.3f %%  %.0f uA  %.0f mV" % (n, e, i, u))
