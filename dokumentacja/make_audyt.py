@@ -277,9 +277,9 @@ img("dokumentacja/_wyk_absorpcja.png", 160,
 H2("2.2 Kalibracja wspolczynnika rozpraszania")
 p("Przyjeto S = 2,0 /cm. Wybor uzasadniony trzema niezaleznymi warunkami:", 8.6)
 tab(["Warunek", "Wynik modelu", "Wartosc z literatury"],
-    [["R(975 nm, 12% m.c.)", "0,744", "0,70-0,78 typowo dla pszenicy"],
+    [["R(975 nm, 12% m.c.)", "0,678", "0,70-0,78 typowo dla pszenicy"],
      ["Glebokosc wnikania 1/mu_eff", "13,7 mm", "10-20 mm (ziarno cale)"],
-     ["R(890 nm, 12% m.c.)", "0,900", "0,85-0,92"]],
+     ["R(890 nm, 12% m.c.)", "0,871", "0,85-0,92"]],
     [58, 40, 76])
 
 p("Literatura potwierdza wybor pasma: promieniowanie 970 nm wnika gleboko w "
@@ -288,21 +288,29 @@ p("Literatura potwierdza wybor pasma: promieniowanie 970 nm wnika gleboko w "
 
 H2("2.3 Refleksja i czulosc")
 tab(["m.c. [%]", "Ch1 890 nm", "Ch2 940 nm", "Ch3 975 nm", "Ch4 1040 nm"],
-    [["10", "0,908", "0,831", "0,763", "0,856"],
-     ["12", "0,900", "0,817", "0,744", "0,844"],
-     ["14", "0,892", "0,804", "0,726", "0,832"],
-     ["16", "0,885", "0,792", "0,711", "0,822"],
-     ["18", "0,879", "0,780", "0,696", "0,812"],
-     ["20", "0,873", "0,770", "0,683", "0,803"],
-     ["25", "0,859", "0,747", "0,653", "0,783"]],
+    [["10", "0,881", "0,784", "0,701", "0,815"],
+     ["12", "0,871", "0,766", "0,678", "0,800"],
+     ["14", "0,861", "0,750", "0,657", "0,786"],
+     ["16", "0,852", "0,736", "0,639", "0,773"],
+     ["18", "0,844", "0,722", "0,622", "0,761"],
+     ["20", "0,836", "0,710", "0,607", "0,750"],
+     ["25", "0,819", "0,682", "0,573", "0,725"]],
     [22, 38, 38, 38, 38])
+
+box("POPRAWKA wer. 8: ta tabela byla policzona przy gestosci NASYPOWEJ 0,78 "
+    "g/cm3 i przez dwie wersje dokumentu podawala R(975, 16%) = 0,711. "
+    "Po przejsciu na gestosc ZIARNA 1,35 g/cm3 (woda siedzi w bielmie, nie "
+    "w porach miedzy ziarnami) wspolczynnik absorpcji K rosnie, wiec "
+    "refleksja SPADA: R(975, 16%) = 0,639. Roznica siega 10 % przy 975 nm "
+    "i 2 % przy 890 nm - czyli kanal pomiarowy zmienil sie bardziej niz "
+    "referencyjny. Liczby przepisane z symulacja_czujnik.py rozdz. B2.", "warn")
 
 p("Czulosc na 1 punkt procentowy wilgotnosci, przy 16% m.c.:", 8.6)
 tab(["Kanal", "Zmiana wzgledna", "Interpretacja"],
-    [["Ch1 890 nm", "-0,38% / pkt", "najslabsza - i dobrze, to referencja"],
-     ["Ch2 940 nm", "-0,72% / pkt", "posrednia"],
-     ["Ch3 975 nm", "-1,05% / pkt", "najsilniejsza - kanal pomiarowy"],
-     ["Ch4 1040 nm", "-0,61% / pkt", "posrednia"]],
+    [["Ch1 890 nm", "-0,50% / pkt", "najslabsza - i dobrze, to referencja"],
+     ["Ch2 940 nm", "-0,95% / pkt", "posrednia"],
+     ["Ch3 975 nm", "-1,37% / pkt", "najsilniejsza - kanal pomiarowy"],
+     ["Ch4 1040 nm", "-0,80% / pkt", "posrednia"]],
     [34, 40, 100], highlight=[2])
 
 box("Wazne: czulosc NIE zalezy od mocy lasera. 25 mW czy 100 mW daja te sama "
@@ -322,9 +330,9 @@ H2("3.1 Skala problemu")
 p("Rozproszenie S zalezy od tego, jak gesto ziarno lezy w kubku. Roznica miedzy "
   "'nasypane z gory' a 'lekko przyklepane' to realnie +-15%. Przy takim rozrzucie:", 8.6)
 tab(["S [1/cm]", "R(975 nm, 16% m.c.)", "Pozorna wilgotnosc", "Blad"],
-    [["1,7 (luźno)", "0,690", "18,8%", "+2,8 pkt"],
-     ["2,0 (wzorzec)", "0,711", "16,0%", "0,0 pkt"],
-     ["2,3 (ubite)", "0,727", "13,9%", "-2,1 pkt"]],
+    [["1,7 (luźno)", "0,616", "18,8%", "+2,8 pkt"],
+     ["2,0 (wzorzec)", "0,639", "16,0%", "0,0 pkt"],
+     ["2,3 (ubite)", "0,658", "13,9%", "-2,1 pkt"]],
     [32, 46, 40, 36], highlight=[1])
 
 p("Czyli samo ubicie zmienia wynik o prawie 5 punktow procentowych. To wiecej niz "
@@ -636,12 +644,12 @@ p("Model Kubelka-Munk dla pszenicy daje glebokosc wnikania ok. 12 mm, ale pelna 
   "sygnalu od grubosci dopiero przy ok. 40 mm. Kubelka-Munk to model dwustrumieniowy, wiec "
   "warstwa w kubku jest 'nieskonczona' dopiero wowczas, gdy oba strumienie wygasna:", 8.6)
 tab(["Grubosc warstwy", "R przy 975 nm", "Blad wzgledem 45 mm", "W punkcie procentowym"],
-    [["20 mm", "0,688", "-3,15%", "-2,97 pkt"],
-     ["25 mm", "0,700", "-1,54%", "-1,46 pkt"],
-     ["30 mm", "0,705", "-0,76%", "-0,72 pkt"],
-     ["35 mm", "0,708", "-0,38%", "-0,36 pkt"],
-     ["40 mm", "0,709", "-0,19%", "-0,18 pkt"],
-     ["45 mm", "0,710", "0", "0"]],
+    [["20 mm", "0,6295", "-1,46%", "-1,06 pkt"],
+     ["25 mm", "0,6352", "-0,56%", "-0,41 pkt"],
+     ["30 mm", "0,6375", "-0,20%", "-0,15 pkt"],
+     ["35 mm", "0,6384", "-0,06%", "-0,05 pkt"],
+     ["40 mm", "0,6387", "-0,02%", "-0,01 pkt"],
+     ["45 mm", "0,6388", "0", "0"]],
     [42, 40, 44, 44], highlight=[3, 4])
 box("SPROSTOWANIE WLASNEGO BLEDU: w pierwszej wersji tego rozdzialu podalem blad grubosci "
     "2,6x za duzy (-8 pkt przy 20 mm zamiast -2,97). Powod: uzylem blednego przelicznika zamiast "

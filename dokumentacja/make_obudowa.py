@@ -227,7 +227,8 @@ table([
     ["Badania nad prezentacja probki (Foss, 1998)", "grubosc >= 10 mm wystarcza dla wiekszosci materialow",
      "OK"],
     ["NIST Handbook 44, 5.56(a)", "minimalna probka do pomiaru wilgotnosci: 100 g lub 400 ziaren",
-     "kubek fi 80 x 50 = ok. 190-205 g pszenicy (V = 250 cm3 x 0,78 g/cm3)"],
+     "kubek fi 80 x 50 = 181-205 g pszenicy (V = pi x 4^2 x 5 = 251 cm3, "
+     "gestosc nasypowa 0,718-0,805 g/cm3 z literatury)"],
     ["Czujnik NIR pszenicy (2022)", "okno pomiarowe fi 20 mm, LED pod 45 st., oslona kwarcowa",
      "nasze fi 40 jest wieksze i bezpieczniejsze"],
     ["Czujnik NIR gleby", "6 LED pod 45 st. na okregu, dystans 15 mm, plamka fi 8 mm",
@@ -237,11 +238,11 @@ table([
 h2("2b. Wybrane wymiary kubka")
 table([
     ["Parametr", "Wartosc", "Dlaczego"],
-    ["Srednica wewnetrzna", "80 mm", "2x wieksza od okna fi 50 - ziarno 'otacza' okno z zapasem"],
+    ["Srednica wewnetrzna", "80 mm", "2x wieksza od okna fi 40 - ziarno 'otacza' okno z zapasem"],
     ["Wysokosc", "50 mm", "warstwa 45-50 mm po wypelnieniu - minimum 30 mm, 3 x delta"],
     ["Grubosc scianki", "2 mm", "sztywne, nie ugina sie przy dociskaniu"],
     ["Dno", "plaskie, matowe czarne", "brak odbicia lustrzanego od dolu"],
-    ["Pojemnosc", "ok. 250 ml (190-205 g pszenicy)", "spelnia NIST 100 g z 2x zapasem"],
+    ["Pojemnosc", "251 ml (181-205 g pszenicy)", "spelnia NIST 100 g z 2x zapasem"],
     ["Material", "PETG czarny lub ABS czarny (druk) / kubek PP", "PP nie chlonie wody, PETG latwiej drukowac"],
     ["Wysokosc kolnierza", "5 mm", "kubek 'siada' na kolnierzu i zawsze jest tak samo wysoko"],
 ], [46, 62, 82], size=8.0)

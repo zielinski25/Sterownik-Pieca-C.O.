@@ -622,9 +622,9 @@ p("To najwazniejszy rozdzial w calej karcie. Rozproszenie swiatla w ziarnie zale
   "ziarno lezy w kubku. Roznica miedzy 'nasypane z gory' a 'lekko przyklepane' to realnie +-15%.", 8.5)
 table([
     ["Gestosc nasypowa (S)", "R przy 975 nm, 16% m.c.", "Wynik, jaki pokaze czujnik", "Blad"],
-    ["1,7 /cm (luzno)", "0,690", "18,8% m.c.", "+2,8 pkt"],
-    ["2,0 /cm (wzorzec)", "0,711", "16,0% m.c.", "0,0 pkt"],
-    ["2,3 /cm (ubite)", "0,727", "13,9% m.c.", "-2,1 pkt"],
+    ["1,7 /cm (luzno)", "0,616", "18,8% m.c.", "+2,8 pkt"],
+    ["2,0 /cm (wzorzec)", "0,639", "16,0% m.c.", "0,0 pkt"],
+    ["2,3 /cm (ubite)", "0,658", "13,9% m.c.", "-2,1 pkt"],
 ], [40, 46, 52, 30], size=8.0)
 h2("Dlaczego kanal referencyjny tego nie naprawia")
 pdf.set_font("DejaVu", "", 8.5)

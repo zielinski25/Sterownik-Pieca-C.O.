@@ -208,7 +208,8 @@ H2("11.5 Czego jeszcze NIE wiem - jawnie, zeby nie wyszlo po fakcie")
 
 tab(["Niepewna liczba", "Wartosc przyjeta", "Jak sprawdzic, kiedy"],
     [["Wspolczynnik rozpraszania S pszenicy", "2,0 /cm", "kalibracja na 20-30 probkach"],
-     ["Sprawnosc zbioru swiatla", "0,553% (MC)", "pomiar fotopradu przy pierwszym uruchomieniu"],
+     ["Sprawnosc zbioru swiatla", "0,174-0,674% (MC, per kanal)",
+      "pomiar fotopradu przy pierwszym uruchomieniu"],
      ["Moc rzeczywista lasera", "10,9-24,3 mW (nota)", "monitor PD + 10 kOhm, multimetr"],
      ["Wplyw ksztaltu ziarna (nie kuli)", "pominiety", "porownanie kubka pelnego i polowicznego"],
      ["Stabilnosc zrodel w czasie 1 h", "nieznana", "10 pomiarow wzorca PTFE pod rzad"],
@@ -241,7 +242,7 @@ tab(["Zrodlo", "Glebokosc wnikania", "Grubosc dla 0,3 pkt bledu", "Uwaga"],
     [56, 34, 40, 44], size=7.6)
 
 box("ROZWIAZANIE KONFLIKTU: oba modele sa wewnetrznie spojne, bo daja to samo R_inf "
-    "(0,711 przy 16% m.c.) - roznia sie tylko skala. Fizycznie: maka (ziarno zmielone, "
+    "(0,639 przy 16% m.c.) - roznia sie tylko skala. Fizycznie: maka (ziarno zmielone, "
     "5-20 um) rozprasza bardzo mocno i wnika 1,8 mm; luźne ziarno (3-4 mm, 40% pustki "
     "powietrza miedzy ziarnami) rozprasza slabiej i wnika glebiej. Model z S = 2,0/cm "
     "opisuje LUZNE ZIARNO, literatura - MAKE.\n\n"
