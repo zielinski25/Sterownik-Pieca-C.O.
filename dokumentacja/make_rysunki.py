@@ -174,8 +174,8 @@ def rys2():
     ax.add_patch(Circle((0, 0), 20, fc="#eef4fa", ec=ACC, lw=1.6))
     ax.add_patch(Circle((0, 0), 10, fc="none", ec=ACC, lw=0.7, ls=":"))
     ax.add_patch(Circle((0, 0), 22.6, fc="none", ec="#b03030", lw=0.8, ls=(0, (1, 3))))
-    # detektor 2,65 x 2,65 mm (A_DET = 1,325 polowka boku)
-    ax.add_patch(Rectangle((-1.325, -1.325), 2.65, 2.65, fc="#3b4a5f", ec=DARK, lw=0.8))
+    # detektor 2,74 x 2,74 mm (A_DET = 1,36931 polowka boku, pole 7,5 mm2 z noty)
+    ax.add_patch(Rectangle((-1.36931, -1.36931), 2.73862, 2.73862, fc="#3b4a5f", ec=DARK, lw=0.8))
 
     # etykiety kanalow NA ZEWNATRZ okregu, z linia odniesienia do diody
     LB = ((45, "Ch1  890 nm"), (135, "Ch2  940 nm"),
@@ -209,7 +209,7 @@ def rys2():
     ax.text(0, -40.0,
             "R 10 mm - pierscien diod (4 szt.)\n"
             "R 20 mm - okno fi 40 mm\n"
-            "2,65 x 2,65 mm - detektor BPW34 na osi\n"
+            "2,74 x 2,74 mm - detektor BPW34 (pole 7,5 mm2 z noty)\n"
             "diody 4 mm nad oknem -> kat 35,5 st.\n"
             "przegrody (baffle) na zewnatrz R 10",
             ha="center", va="top", fontsize=6.4, color=DARK, linespacing=1.55,
@@ -301,8 +301,8 @@ def rys4():
     ax.plot([-R_WIN, R_WIN], [Z_WIN, Z_WIN], color=ACC, lw=0.5, ls=(0, (2, 2)))
 
     # ---- detektor na osi, z = 12.25
-    ax.add_patch(Rectangle((-1.325, H_DET), 2.65, 2.65, fc="#3b4a5f", ec=DARK, lw=0.9))
-    ax.annotate("BPW34\n(na osi)", xy=(1.325, H_DET + 1.3), xytext=(6.0, H_DET + 5.2),
+    ax.add_patch(Rectangle((-1.36931, H_DET), 2.73862, 2.73862, fc="#3b4a5f", ec=DARK, lw=0.9))
+    ax.annotate("BPW34\n(na osi)", xy=(1.36931, H_DET + 1.3), xytext=(6.0, H_DET + 5.2),
                 fontsize=6.4, color="#3b4a5f", weight="bold", ha="left", va="center",
                 arrowprops=dict(arrowstyle="-", color="#3b4a5f", lw=0.6))
 
