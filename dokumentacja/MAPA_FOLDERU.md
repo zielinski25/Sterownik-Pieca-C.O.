@@ -1,20 +1,25 @@
 # Czujnik NIR - mapa folderu `dokumentacja/`
 
-Ten folder NIE jest w gicie (`.gitignore`). Zyje lokalnie i jako lustro na
-Google Drive + Dropbox. Zeby nie zrobic sobie smietnika drugi raz - kazdy
-plik ma tu swoje miejsce.
+Ten folder JEST w gicie (51 plikow, ~2,1 MB - decyzja z 7.12.2026: git jako
+TRZECIA kopia, bo chmury ograniczaja liczbe wgranych plikow). Poza gitem sa
+tylko `__pycache__/` i `*.pyc`. Zyje tez jako lustro na Google Drive +
+Dropbox. Zeby nie zrobic sobie smietnika drugi raz - kazdy plik ma tu swoje
+miejsce.
 
 ## Poziom glowny - TYLKO rzeczy potrzebne do pracy
 
-**Wynik (4 PDF-y, nie edytuje sie ich recznie):**
+**Wynik (6 PDF-ow, 80 stron, nie edytuje sie ich recznie):**
 ```
-00_KARTA_KATALOGOWA_elementy_czujnika_NIR.pdf      16 s.   karta + BOM
-01_PROJEKT_OBUDOWY_i_KUBKA_POMIAROWEGO.pdf         14 s.   obudowa, geometria R 10 mm
-02_AUDYT_i_SYMULACJA_czujnika_NIR.pdf              17 s.   audyt + symulacja
-03_BILANS_DOKLADNOSCI.pdf                          12 s.   budzet bledu
-04_ODPOWIEDZ_NA_AUDYT.pdf                          11 s.   22 punkty + autokorekta
-05_RAPORT_BADANIA_MODELU.pdf                        5 s.   degeneracja: 4 kanaly = 1 informacja
+00_KARTA_KATALOGOWA_elementy_czujnika_NIR.pdf      17 s.   85 901 B   karta + BOM
+01_PROJEKT_OBUDOWY_i_KUBKA_POMIAROWEGO.pdf         14 s.  503 528 B   obudowa, rys. 1-4
+02_AUDYT_i_SYMULACJA_czujnika_NIR.pdf              17 s.  307 532 B   audyt + symulacja
+03_BILANS_DOKLADNOSCI.pdf                          14 s.   81 783 B   budzet bledu
+04_ODPOWIEDZ_NA_AUDYT.pdf                          11 s.   71 879 B   22 punkty + autokorekta
+05_RAPORT_BADANIA_MODELU.pdf                        7 s.   55 452 B   degeneracja kanalow
 ```
+
+Wersje w stopkach: 00 wer. 8, 01 wer. 8, 02 wer. 8, 03 wer. 8, 04 wer. 2,
+05 wer. 1. Kazdy dokument ma DOKLADNIE JEDEN numer wersji, w stopce.
 
 **Zrodla do PDF-ow - 7 generatorow (ASCII, fpdf2):**
 ```
@@ -25,21 +30,37 @@ rozdz11.py           -> rozdzial 11 audytu (11.1 ... 11.8)
 make_czulosc.py      -> 03
 make_odpowiedz.py    -> 04     (odpowiedz na audyt zewnetrzny v3)
 make_raport.py       -> 05     (raport z badania modelu - degeneracja)
-degeneracja.py       -> dowod degeneracji: 4 kanaly mierza to samo
-make_rysunki.py      -> 4 rysunki PNG
-symulacja_czujnik.py -> budzet optyczny, fotoprady, 2 wykresy
-mc_optyka.py         -> Monte Carlo osiowy, 400 000 promieni (kontrola)
+```
+
+**Silnik liczbowy (importowany przez generatory):**
+```
+stale_projektu.py    -> JEDNO ZRODLO PRAWDY: liczby optyczne wer. 8
+                        (R_DIOD, Z_DIOD, R_WIN, RHO_ZIARNA, D_PTFE, D_SZKLA,
+                        Rf, SENS_REL) + kontrola zgodnosci z optyka_mc
 optyka_mc.py         -> PRAWDZIWA geometria obudowy: MC fotonowy +
                         calka po siatce + analityka, przeglad wariantow
-stale_projektu.py    -> JEDNO ZRODLO PRAWDY: liczby optyczne wer. 6
+mc_optyka.py         -> Monte Carlo osiowy, 400 000 promieni (kontrola)
+mc_plamka.py         -> Monte Carlo plamki na ziarnie
+symulacja_czujnik.py -> budzet optyczny, fotoprady, 2 wykresy
+degeneracja.py       -> badanie nierozrozinalnosci kanalow (dok. 05)
 widma_zrodel.py      -> calka po widmie zrodel (FWHM z not producentow)
 ```
 
-**Wazne (tura 55):** liczby optyczne NIE sa wpisywane recznie do generatorow.
+**Wazne:** liczby optyczne NIE sa wpisywane recznie do generatorow.
 Biora sie ze `stale_projektu.py`, ktory wola `optyka_mc.py`. Jesli zmieniasz
-geometrie - zmien `R_DIOD`, `Z_DIOD`, `R_WIN` w `stale_projektu.py`
-i przegeneruj WSZYSTKIE cztery dokumenty, inaczej liczby sie rozjada
+geometrie - zmien `R_DIOD`, `Z_DIOD`, `R_WIN`, `D_PTFE` w `stale_projektu.py`
+i przegeneruj WSZYSTKIE szesc dokumentow, inaczej liczby sie rozjada
 (dokladnie tak stalo sie cztery razy przed tura 55).
+
+Od wer. 8 `stale_projektu.py` przy uruchomieniu SAM sprawdza, czy suma
+warstw (PTFE + szklo + powietrze) daje `optyka_mc.H_DET`, i konczy sie
+kodem 1 przy rozjezdzie. Grubosc PTFE nie moze juz dryfowac niezauwazenie.
+
+**Firmware:**
+```
+firmware_nir_wer4.ino   wer. 6 - jeden Rf 4,7 kOhm, PGA na kanal,
+                        I_TYP_uA = {50.9, 42.1, 49.9, 25.4}
+```
 
 **Wyniki symulacji (generowane, ale warto miec pod reka):**
 ```
@@ -52,27 +73,15 @@ _rys3_przod.png            _rys4_optyka.png
 **Dokumenty tekstowe:**
 ```
 LINKI_do_not_PDF.txt       149 linii, 47 pozycji zrodlowych
-CZYTAJ_MNIE_dropbox.txt    kopia pliku CZYTAJ_MNIE.txt z Dropboxa
-PLAN_BUDOWY.md             etapy 1-5, koszty, ryzyka (tura 55)
-```
-
-**Nowe w turze 49:**
-```
-03_BILANS_DOKLADNOSCI.pdf  4 s., 46 KB - ile mV na 1 % wilgotnosci,
-                           szum, temperatura, punk izozbestyczny 996 nm
-make_czulosc.py            generator powyzszego
-mc_plamka.py               JEDNO ZRODLO PRAWDY dla sprawnosci zbioru:
-                           wzor zamkniety + kwadratura + Monte Carlo,
-                           wypisuje fotoprady i dobor Rf
-firmware_nir_wer4.ino      firmware wer. 4 - jeden Rf 4,7 kOhm, PGA na kanal
-                           (byl pod Rf 10 MOhm - teraz 4,7 kOhm)
+CZYTAJ_MNIE_dropbox.txt    kopia pliku CZYTAJ_MNIE.txt z Dropboxa (wer. 8)
+PLAN_BUDOWY.md             etapy 1-5, koszty, ryzyka (wer. 7)
 ```
 
 ## Podfoldery - archiwum, nie do codziennej pracy
 
 **`_archiwum_patchy/`** (68 K) - 10 jednorazowych skryptow `patch*.py`,
 ktorymi latilem generatory w turach 44-48. Generatory ich NIE wywoluja.
-Trzymane jako zapis historii zmian. Można usunac bez szkody dla wyniku.
+Trzymane jako zapis historii zmian. Mozna usunac bez szkody dla wyniku.
 
 **`_materialy_zrodlowe/`** (400 K) - najstarsza warstwa projektu: 2 strony
 HTML + 2 ZIP-y z firmware `.ino`. Zawieraja NIEAKTUALNE zalozenia (5 %
@@ -82,17 +91,24 @@ jedyne miejsce, gdzie jest firmware. Szczegoly w `CZYTAJ_TO.txt` w srodku.
 ## Zasady, zeby to nie wrocilo
 
 1. Nic z NIR nie lezy w korzeniu repo - wszystko tutaj.
-2. Pliki wynikowe (PDF, PNG, TXT) maja prefiks `_` albo numer `00-02`;
+2. Pliki wynikowe (PDF, PNG, TXT) maja prefiks `_` albo numer `00-05`;
    zrodla maja nazwy `make_*` / `*.py`. Od razu widac, co jest czym.
 3. Nowy plik tymczasowy -> do `_archiwum_patchy/`, nie na wierzch.
 4. Po kazdej zmianie: uruchom generator z korzenia repo, sprawdz rozmiar
    PDF, wgraj na Drive I na Dropboxa (lustro 1:1), usun stara kopie.
-5. Nie dodawac `dokumentacja/` do gita - decyzja z tury 47.
+5. `dokumentacja/` JEST w gicie (decyzja z 7.12.2026 - git jako trzecia kopia
+   obok Drive i Dropboxa). Wczesniejsza zasada "nie dodawac do gita"
+   (tura 47) zostala odwrocona. Nie usuwac tego z indeksu.
+6. Jesli zmieniasz liczbe, ktora wystepuje w wiecej niz jednym pliku -
+   najpierw sprawdz, czy nie ma jej w `stale_projektu.py`. Jesli nie ma,
+   to znaczy, ze trzeba ja tam dodac.
 
-## Stan na 7.12.2026 (wer. 8), godz. 17:16
+## Stan na 8.12.2026 (wer. 8)
 
-- korzen repo: `git status` czysty (0 plikow niesledzonych)
-- `dokumentacja/`: 27 plikow w poziomie glownym + 2 podfoldery
-- 3 PDF-y regenerowane po sprzataniu, rozmiary identyczne co do bajta
-  (79979 / 384260 / 305743) - czyli przenoszenie niczego nie zepsulo
-- Drive i Dropbox: po jednej kopii kazdego pliku, wer. 3
+- 6 PDF-ow, 80 stron razem, wszystkie przegenerowane w wer. 8
+- 4 rysunki PNG przepisane i sprawdzone wizualnie (rys1, rys2, rys4)
+- Drive: 6 PDF-ow + PLAN_BUDOWY + MAPA_FOLDERU + symulacja + 14 skryptow
+  + 3 wykresy + 3 rysunki w podfolderze - wszystko w wer. 8
+- Dropbox: to samo lustro, folder przemianowany na "(wer. 8)"
+- `dokumentacja/`: 38 pozycji w poziomie glownym + 2 podfoldery
+- korzen repo: `git status` czysty

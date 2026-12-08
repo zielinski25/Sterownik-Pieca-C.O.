@@ -49,7 +49,12 @@ A_DET = 1.325           # POLOWKA boku BPW34 (2,65 x 2,65 mm)
 POLE_DET = (2 * A_DET) ** 2   # = 7,0225 mm2
 H_DET = 12.25           # ziarno -> detektor (mc_plamka.py)
 Z_WIN = 10.0            # plaszczyzna okna nad ziarnem
-R_WIN = 25.0            # okno fi 50
+# POPRAWKA wer. 8: bylo "okno fi 50" -sprzeczne z rys. 2/3/4 i z PLAN_BUDOWY
+# (okno fi 40, R = 20 mm). Sprawdzone numerycznie: dla pierscienia R = 10 mm
+# zaslona okna nie odcina juz zadnego promienia (decyduje apertura detektora),
+# wiec eta jest identyczna dla 20 i 25 mm (roznica 0,00e+00 we wszystkich
+# czterech kanalach). Poprawka jest wiec kosmetyczna, ale zgodna z geometria.
+R_WIN = 20.0            # okno fi 40
 R_KUBEK = 40.0          # kubek fi 80 (wewnatrz)
 RHO = 0.78              # odbicie ziarna (symulacja_czujnik.py)
 T_WIN = 0.92            # transmisja okna

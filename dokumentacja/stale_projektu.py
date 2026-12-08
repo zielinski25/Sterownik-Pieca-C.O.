@@ -55,6 +55,19 @@ KANALY = [
     ("Ch4", M.lobe_gauss(60.0), 55.0, 0.7887, 0.275),
 ]
 
+# ------------------------------------------------------------ warstwy nad ziarnem
+# POPRAWKA wer. 8: dokument 01 przez trzy wersje podawal "PTFE 1 mm", a budzet
+# transmisji T = 42,5 % byl policzony dla 0,109 mm. Model Kubelki-Munka plyty
+# rozpraszajacej (S = 10 1/mm, R_inf = 0,639) daje:
+#     0,109 mm -> 47,7 %      0,25 mm -> 28,3 %      1,0 mm -> 8,4 %
+# Przy 1 mm zostaje 8 % swiatla - czujnik nie ma szans. Wybrano folie 0,25 mm.
+# Te dwie stale sa JEDYNYM miejscem, gdzie grubosc PTFE ma prawo wystapic.
+D_PTFE = 0.25        # folia PTFE [mm] - bylo blednie 1,0
+D_SZKLA = 2.0        # 2 x szklo 1 mm [mm]
+H_NAD_OKNEM = D_SZKLA + 10.0    # od gory folii: 2 mm szkla + 10 mm powietrza
+D_POWIETRZA = 10.0
+H_DET_CHECK = D_PTFE + H_NAD_OKNEM   # = 12,25 mm, musi zgadzac sie z M.H_DET
+
 RF = 4700.0          # wspolny Rf [Ohm]
 FS_PGA = 0.512       # zakres +-0,512 V dla wszystkich (wer. 5)
 SENS_REL = 0.0135    # 1,35 % napiecia na 1 pkt wilgotnosci (bylo 1,03 przy RHO=0,78)
@@ -112,6 +125,13 @@ if __name__ == "__main__":
     print("Geometria: pierscien R = %.1f mm, %.1f mm nad ziarnem, kat %.1f st."
           % (R_DIOD, Z_DIOD, KAT_PADANIA))
     print("Okno fi %.0f mm, detektor na osi h = %.2f mm\n" % (2 * R_WIN, M.H_DET))
+    print("Warstwy: PTFE %.2f mm + szklo %.1f mm + powietrze 10,0 mm = %.2f mm"
+          % (D_PTFE, D_SZKLA, H_DET_CHECK))
+    if abs(H_DET_CHECK - M.H_DET) > 1e-6:
+        print("  !! ROZJAZD: stale_projektu daje %.2f mm, optyka_mc ma %.2f mm"
+              % (H_DET_CHECK, M.H_DET))
+        sys.exit(1)
+    print("  kontrola OK: zgadza sie z optyka_mc.H_DET\n")
     print("%-4s %7s %6s %6s %9s %9s %7s %7s" %
           ("kan", "eta", "r90", "ziaren", "I_foto", "U@4k7", "SNR", "%skali"))
     for d in licz():

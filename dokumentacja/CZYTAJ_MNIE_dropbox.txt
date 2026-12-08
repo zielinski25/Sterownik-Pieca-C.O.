@@ -1,87 +1,154 @@
-CZUJNIK WILGOTNOSCI ZIARNA NIR - DOKUMENTACJA, WERSJA 3
+CZUJNIK WILGOTNOSCI ZIARNA NIR - DOKUMENTACJA, WERSJA 8
 =======================================================
 
-To jest LUSTRZANE (1:1) odbicie folderu z Google Drive:
+To jest LUSTRZANE odbicie folderu z Google Drive:
   https://drive.google.com/drive/folders/11X4qOgFSswfAxH2a5Q-F0RmHgYxPty8l
 
-Oba miejsca sa utrzymywane recznie i zawsze zawieraja te sama wersje plikow.
-Jesli daty/rozmiary sie roznia - nowsza jest ta, ktora ma pozniejsza godzine
-w kolumnie "zmodyfikowano". Rozmiary wszystkich plikow sa identyczne co do bajta.
+Oba miejsca sa utrzymywane recznie i powinny zawierac te sama wersje plikow.
+Jesli daty sie roznia - nowsza jest ta, ktora ma pozniejsza godzine
+w kolumnie "zmodyfikowano".
+
+Folder w Dropboxie nazywa sie "Czujnik NIR - dokumentacja (wer. 8)".
+Folder na Drive nie ma numeru wersji w nazwie, ale zawiera ten sam zestaw
+plikow w tej samej wersji. Jesli musisz wybrac - Drive jest zrodlem prawdy.
 
 
-CO JEST W SRODKU
-----------------
-00_KARTA_KATALOGOWA_elementy_czujnika_NIR.pdf        (16 stron, 79 979 B)
-    Parametry z not producentow + obliczenia budzetu optycznego.
-    Rozdzialy 1-8: element po elemencie. 9-10: PTFE, szyba, soczewka
-    (ODRZUCONA). 11: elementy napedu i zabezpieczen + zrodlo pradowe LM317.
-    12: budzet optyczny. 13: zrodla.
+CO JEST W SRODKU (wersja 8, 80 stron razem)
+-------------------------------------------
+00_KARTA_KATALOGOWA_elementy_czujnika_NIR.pdf         (17 stron,  85 901 B)
+    Parametry z not producentow + budzet optyczny. Rozdzialy 1-8: element
+    po elemencie. 9-10: folia PTFE, szyba, soczewka (ODRZUCONA).
+    11: elementy napedu i zabezpieczen + zrodlo pradowe LM317.
+    12: budzet optyczny (12a: nierozroznialnosc wilgotnosc/gęstośc upakowania).
+    13: zrodla.
 
-01_PROJEKT_OBUDOWY_i_KUBKA_POMIAROWEGO.pdf           (12 stron, 384 260 B)
-    Geometria obudowy, kubek pomiarowy 50 mm, okno, uszczelnienia.
-    Rozdzial 1: glebokosc wnikania NIR (3 x delta = 36 mm -> kubek 50 mm).
+01_PROJEKT_OBUDOWY_i_KUBKA_POMIAROWEGO.pdf            (14 stron, 503 528 B)
+    Geometria obudowy, kubek pomiarowy, okno, uszczelnienia, rysunki 1-4.
+    Rozdz. 1: glebokosc wnikania NIR. Rozdz. 4: stos warstw nad ziarnem
+    (PTFE 0,25 mm + 2 x szklo 1 mm + 10 mm powietrza = 12,25 mm).
 
-02_AUDYT_i_SYMULACJA_czujnika_NIR.pdf                (17 stron, 305 743 B)
-    Trzecia tura audytu. Rozdzial 11 zawiera m.in.:
-      11.6  rozstrzygniecie sporu o grubosc warstwy (1-3 mm vs model 14,4 mm)
+02_AUDYT_i_SYMULACJA_czujnika_NIR.pdf                 (17 stron, 307 532 B)
+    Kolejna tura audytu. Rozdzial 11 zawiera m.in.:
+      11.6  rozstrzygniecie sporu o grubosc warstwy
       11.7  blad w mojej wlasnej kontroli analitycznej - znaleziony i poprawiony
       11.8  blad elektryczny w opisie zrodla pradowego (laser by sie nie zapalil)
 
-LINKI_do_zrodel.txt                                  (149 linii, 47 pozycji)
-symulacja_wyniki_pelny_wydruk.txt                    (pelny wydruk symulacji)
+03_BILANS_DOKLADNOSCI.pdf                             (14 stron,  81 783 B)
+    Budzet bledu metrologicznego (1 sigma): elektronika, temperatura,
+    upakowanie, wypelnienie, swiatlo obce, stabilnosc lasera.
+    Razem 3,75 pkt wilgotnosci = 0,31 z wagą.
+
+04_ODPOWIEDZ_NA_AUDYT.pdf                             (11 stron,  71 879 B)
+    Odpowiedz punkt po punkcie na 22 zarzuty audytu zewnetrznego.
+    Wynik: 15 POTWIERDZONY, 4 CZESCIOWO, 1 ODRZUCONY, 2 OTWARTE.
+
+05_RAPORT_BADANIA_MODELU.pdf                          ( 7 stron,  55 452 B)
+    NOWY. Badanie, czy cztery kanaly naprawde daja cztery niezalezne
+    informacje. Wynik: uklad jest zdegenerowany w granicy suchego ziarna,
+    a miara jakosci jest kat miedzy wierszami macierzy czulosci.
+
+PLAN_BUDOWY.md                                        (plan wykonawczy, wer. 7)
+MAPA_FOLDERU.md                                       (mapa tego folderu, wer. 8)
+LINKI_do_zrodel.txt                                   (149 linii, 47 pozycji)
+symulacja_wyniki_pelny_wydruk.txt                     (pelny wydruk symulacji)
 
 wykres_absorpcja_wody_NIR.png
 wykres_czulosc_kanalow.png
 wykres_monte_carlo_optyka.png
 
 02 - RYSUNKI obudowy (PNG)/
-    rys1_przekroj_z_boku.png      rys1 178 054 B
-    rys2_widok_z_gory.png         rys2 116 998 B
-    rys3_panel_przedni.png        rys3  55 168 B
-    rys4_geometria_optyczna.png   rys4 112 558 B
+    rys1_przekroj_z_boku.png       210 532 B   obudowa + kubek, stos optyczny
+    rys2_widok_z_gory.png          205 186 B   plan komory 1:1 + DETAIL A
+    rys3_panel_przedni.png          55 168 B   panel przedni
+    rys4_geometria_optyczna.png    141 477 B   przekroj optyki w skali 1:1
 
 03 - SKRYPTY generatorow (PY)/
-    make_pdf.py         generuje 00 (uruchamiac z katalogu glownego repo!)
-    make_obudowa.py     generuje 01
-    make_audyt.py       generuje 02 (na koncu wykonuje rozdz11.py)
-    rozdz11.py          rozdzial 11 audytu
-    make_rysunki.py     generuje 4 rysunki PNG
+    stale_projektu.py     JEDNO ZRODLO PRAWDY liczb optycznych (importuje reszta)
+    optyka_mc.py          geometria + Monte Carlo ray tracing (400 000 promieni)
+    make_pdf.py           generuje 00 (uruchamiac z katalogu glownego repo!)
+    make_obudowa.py       generuje 01
+    make_audyt.py         generuje 02 (na koncu wykonuje rozdz11.py)
+    rozdz11.py            rozdzial 11 audytu
+    make_czulosc.py       generuje 03
+    make_odpowiedz.py     generuje 04
+    make_raport.py        generuje 05
+    make_rysunki.py       generuje 4 rysunki PNG
     symulacja_czujnik.py  budzet optyczny, fotoprady, wykresy
-    mc_optyka.py        Monte Carlo ray tracing (400 000 promieni)
+    mc_optyka.py          Monte Carlo optyki
+    mc_plamka.py          Monte Carlo plamki na ziarnie
+    degeneracja.py        badanie nierozroznialnosci kanalow (dok. 05)
+    widma_zrodel.py       widma diod i calka widmowa
+
+    Uruchamianie: z katalogu glownego repo, np.
+        python3 dokumentacja/make_pdf.py
 
 01 - NOTY PDF producentow (datasheets)/
-    Pusta. Noty producentow sa linkowane w LINKI_do_zrodel.txt i w rozdz. 13
-    karty - nie kopiujemy ich, zeby nie rozprowadzac cudzych PDF-ow.
+    Pusta celowo. Noty producentow sa linkowane w LINKI_do_zrodel.txt
+    i w rozdz. 13 karty - nie kopiujemy ich, zeby nie rozprowadzac
+    cudzych PDF-ow.
 
 04 - ARCHIWUM materialy zrodlowe (nieaktualne zalozenia)/
-    Najstarsza warstwa projektu: 2 ZIP-y (wersja EN i PL) ze strona HTML,
-    BOM-em i firmware nit_grain_moisture_esp32.ino.
+    Najstarsza warstwa projektu: 2 ZIP-y (EN i PL) ze strona HTML, BOM-em
+    i firmware nit_grain_moisture_esp32.ino.
     UWAGA: pliki w srodku maja NIEAKTUALNE zalozenia (5 % sprawnosci
     zbierania przez soczewke, rezystory 10 MOhm). Sa tu jako kopia
-    bezpieczenstwa, bo firmware .ino nie istnieje w zadnym innym miejscu.
-    Nie kopiowac z nich liczb - aktualne sa w PDF-ach.
+    bezpieczenstwa. Nie kopiowac z nich liczb - aktualne sa w PDF-ach.
 
 
-KLUCZOWE LICZBY (zgodne we wszystkich trzech dokumentach)
----------------------------------------------------------
-Sprawnosc zbioru (Monte Carlo, wariant A, bez soczewki)   0,553 %
+KLUCZOWE LICZBY (aktualne, wer. 8)
+----------------------------------
+Gestosc ziarna (nie nasypowa!)                            1,35 g/cm3
+  Poprzednio uzywano 0,78 g/cm3 - to gestosc NASYPOWA, zanizala
+  objetosc wody o 42 %. Wszystkie fotoprady ponizej sa po korekcie.
+
+Sprawnosc zbioru geometryczna (eta_geo, Monte Carlo):
+    Ch1 890 nm  0,174 %     Ch2 940 nm  0,231 %
+    Ch3 975 nm  0,674 %     Ch4 1050 nm 0,213 %
+
+Fotoprady i napiecia (Rf = 4,7 kOhm, PGA +-0,512 V):
+    Ch1 890 nm   50,9 uA   239,1 mV   47 % zakresu   SNR 161
+    Ch2 940 nm   42,1 uA   197,9 mV   39 % zakresu   SNR 134
+    Ch3 975 nm   49,9 uA   234,8 mV   46 % zakresu   SNR 158
+    Ch4 1050 nm  25,4 uA   119,5 mV   23 % zakresu   SNR  81
+  Najgorszy kanal przy najslabszym laserze (10,9 mW): 20,0 uA / 94 mV.
+
 Rezystancja sprzezenia zwrotnego TIA Rf                  4,7 kOhm
-Kondensator kompensacyjny Cf                             39,8 pF (C0G)
-Fotoprady:  Ch1 158,5 uA / 0,745 V   Ch2 108,3 uA / 0,509 V
-            Ch3  47,0 uA / 0,221 V   Ch4  78,0 uA / 0,366 V
-Laser 975 nm: prad 41,7 mA, moc 23,4 mW @25 C, 20,6 mW @60 C
-Rezystor nastawczy: 30 Ohm (2 x PR02-22R rownolegle = 11 Ohm tylko dla Ch4)
-Kubek pomiarowy: srednica 50 mm, glebokosc >= 30 mm (3 x delta)
+Kondensator kompensacyjny Cf                             220 pF (C0G), 154 kHz
+Rezystor nastawczy lasera                                30 Ohm
 Zamowienie: proforma 36140757, 179,42 zl - NIE skladac drugi raz
+
+GEOMETRIA (wszystkie 4 rysunki zgodne z optyka_mc.py):
+  ziarno styka sie z folia PTFE        z = 0
+  plaszczyzna okna                     z = 10 mm, okno fi 40 mm
+  detektor BPW34 na osi                z = 12,25 mm (2,65 x 2,65 mm)
+  4 diody na okregu R = 10 mm          z = 14 mm, kat 35,5 st.
+  kubek pomiarowy                      fi 80 x 50 mm, ~200 g
+  obudowa                              130 x 98 mm
+
+Folia PTFE - ROZSTRZYGNIETE:
+  0,25 mm. Wczesniej dokument 01 podawal 1 mm, a budzet transmisji
+  (T = 42,5 %) byl policzony dla 0,109 mm. Model Kubelki-Munka plyty
+  rozpraszajacej (S = 10 1/mm) daje transmitancje:
+      0,109 mm -> 47,7 %     0,25 mm -> 28,3 %     1,0 mm -> 8,4 %
+  Przy 1 mm zostaje 8 % swiatla - czujnik nie ma szans. Wybrano 0,25 mm.
 
 
 HISTORIA WERSJI
 ---------------
 wer. 1  pierwsze opracowanie
 wer. 2  poprawki po drugiej turze (soczewka odrzucona, 0,553 % zamiast 5 %)
-wer. 3  trzecia tura: fotoprady dokladne z modelu, PR02-22R x2 dla Ch4,
-        BAT42 zamiast BAT85S na wyjsciu TIA, AO3401A zamiast BAT85S
-        w zabezpieczeniu zasilania, rozdz. 11.6-11.8, stopka "wer. 3"
-        we wszystkich trzech PDF-ach
+wer. 3  trzecia tura: fotoprady z modelu, PR02-22R x2 dla Ch4,
+        BAT42 zamiast BAT85S na wyjsciu TIA, AO3401A w zabezpieczeniu
+        zasilania, rozdz. 11.6-11.8
+wer. 4  czwarta tura: audyt zewnetrzny, dokument 04, poprawki Rf per kanal
+wer. 5  geometria pierscienia R = 10 mm zamiast R = 33,5 mm;
+        okno fi 40 zamiast fi 50; kat 35,5 st.; wzor eta = rho*T*A/(3*pi*h^2)
+wer. 6  gestosc ziarna 1,35 zamiast 0,78 g/cm3 - fotoprady spadly o 42 %
+wer. 7  dokument 05 (badanie degeneracji); H_DET 12,25 mm; PTFE 0,25 mm
+wer. 8  rysunki 1, 2 i 4 przepisane od zera i sprawdzone wizualnie;
+        PTFE 1 mm -> 0,25 mm we wszystkich miejscach; stale_projektu.py
+        dostaje D_PTFE i kontrole zgodnosci z optyka_mc; R_WIN w optyka_mc
+        poprawione z fi 50 na fi 40; stopki wersji ujednolicone
+        (00: wer. 8, 01: wer. 8, 02: wer. 8, 03: wer. 8, 04: wer. 2, 05: wer. 1)
 
-Data: 7 grudnia 2026
+Data: 8 grudnia 2026
