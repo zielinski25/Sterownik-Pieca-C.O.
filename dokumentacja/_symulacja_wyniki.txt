@@ -1,6 +1,6 @@
 ==============================================================================
  SYMULACJA v2 - CZUJNIK WILGOTNOSCI ZBOZA NIR
- model Kubelka-Munk, pszenica, warstwa 45 mm, rho = 0.78 g/cm3
+ model Kubelka-Munk, pszenica, warstwa 45 mm, rho_ziarna = 1.35 g/cm3
 ==============================================================================
 
 ==============================================================================
@@ -31,9 +31,9 @@ Sprawdzenie: alpha(975) = 0.4723, alpha(980) = 0.4712 -> roznica 0.23%
 [B1] Kalibracja wspolczynnika rozpraszania S
 ------------------------------------------------------------------------------
 S = 2.0 /cm przyjete tak, aby:
-  (a) R(975 nm, 12% m.c.) = 0.744  [typowa refleksja ziarna w pasmie wody]
+  (a) R(975 nm, 12% m.c.) = 0.678  [typowa refleksja ziarna w pasmie wody]
   (b) glebokosc wnikania delta = 1/mu_eff = 13.7 mm  [literatura: 10-20 mm]
-  (c) R(890 nm, 12%) = 0.900
+  (c) R(890 nm, 12%) = 0.870
 
 Literatura potwierdza: '970 nm radiation penetrates deeply into unmilled grain,
 unlike 1450 nm' - dlatego 970-980 nm jest wlasciwym pasmem dla CALEGO ziarna
@@ -41,24 +41,24 @@ unlike 1450 nm' - dlatego 970-980 nm jest wlasciwym pasmem dla CALEGO ziarna
 [B2] Refleksja R(m.c.) - wszystkie kanaly
 ------------------------------------------------------------------------------
 m.c.[%]        Ch1 890       Ch2 940       Ch3 975      Ch4 1040
-10              0.9082        0.8311        0.7629        0.8561
-12              0.8999        0.8166        0.7436        0.8436
-14              0.8923        0.8035        0.7263        0.8322
-16              0.8853        0.7915        0.7106        0.8217
-18              0.8788        0.7804        0.6962        0.8120
-20              0.8727        0.7701        0.6828        0.8029
-22              0.8669        0.7604        0.6704        0.7944
-25              0.8588        0.7469        0.6531        0.7825
+10              0.8810        0.7842        0.7010        0.8153
+12              0.8705        0.7663        0.6779        0.7996
+14              0.8609        0.7502        0.6574        0.7855
+16              0.8520        0.7356        0.6389        0.7726
+18              0.8438        0.7221        0.6221        0.7606
+20              0.8361        0.7096        0.6067        0.7495
+22              0.8288        0.6980        0.5923        0.7391
+25              0.8187        0.6818        0.5727        0.7247
 
 [B3] Czulosc: zmiana sygnalu na 1 punkt procentowy m.c. (przy 16%)
 ------------------------------------------------------------------------------
 kanal  wzgledna     bezwzgledna 
-Ch1    -0.379 %/pkt -0.00337 /pkt
-Ch2    -0.722 %/pkt -0.00576 /pkt
-Ch3    -1.047 %/pkt -0.00752 /pkt
-Ch4    -0.608 %/pkt -0.00503 /pkt
+Ch1    -0.497 %/pkt -0.00426 /pkt
+Ch2    -0.944 %/pkt -0.00701 /pkt
+Ch3    -1.359 %/pkt -0.00880 /pkt
+Ch4    -0.796 %/pkt -0.00620 /pkt
 
-Czulosc Ch3 = 1.058 %/pkt% m.c.
+Czulosc Ch3 = 1.378 %/pkt% m.c.
 To NIE zalezy od mocy lasera - to stosunek. 25 mW czy 100 mW daje ta sama
 czulosc; rozni sie tylko margines SNR (a ten i tak jest ogromny).
 
@@ -71,9 +71,9 @@ czulosc; rozni sie tylko margines SNR (a ten i tak jest ogromny).
 Packing density zmienia S. Roznica +/-15% to realny rozrzut miedzy
 'nasypane z gory' a 'lekko przyklepane'.
 S [1/cm] R(975,16%)   pozorna m.c.   blad            
-1.7      0.6905       18.82          +2.82 pkt       
-2.0      0.7106       16.00          +0.00 pkt       
-2.3      0.7270       13.91          -2.09 pkt       
+1.7      0.6156       18.82          +2.82 pkt       
+2.0      0.6389       16.00          -0.00 pkt       
+2.3      0.6583       13.91          -2.09 pkt       
 
 [C2] Dlaczego kanal referencyjny TEGO NIE naprawia (wazne!)
 ------------------------------------------------------------------------------
@@ -82,9 +82,9 @@ absorbentem (woda):  F(l1)/F(l2) = alpha(l1)/alpha(l2)  - niezalezne od S
 I niezalezne od wilgotnosci! Bo obie K skaluja sie z v_w.
 
 Sprawdzenie numeryczne:
-  S=1.7  F975=0.069345  F1040=0.022758  stosunek=3.04710  (m.c.=16% i 20%:)
-  S=2.0  F975=0.058943  F1040=0.019344  stosunek=3.04710  (m.c.=16% i 20%:)
-  S=2.3  F975=0.051255  F1040=0.016821  stosunek=3.04710  (m.c.=16% i 20%:)
+  S=1.7  F975=0.120020  F1040=0.039388  stosunek=3.04710  (m.c.=16% i 20%:)
+  S=2.0  F975=0.102017  F1040=0.033480  stosunek=3.04710  (m.c.=16% i 20%:)
+  S=2.3  F975=0.088710  F1040=0.029113  stosunek=3.04710  (m.c.=16% i 20%:)
   S=1.7  przy m.c.=20%: stosunek=3.04710
   S=2.0  przy m.c.=20%: stosunek=3.04710
   S=2.3  przy m.c.=20%: stosunek=3.04710
@@ -112,23 +112,23 @@ W rzeczywistym ziarnie sucha masa daje staly wklad alpha_dry (bialka, skrobia).
 Przyjeto alpha_dry = 0.030 1/cm (stala, niezalezna od m.c.).
 Liczymy wskaznik WI = R(975)/R(890) dla dwoch gestosci nasypowych:
 S [1/cm] R975         R890         WI=R890/R975 pozorna m.c.  
-1.7      0.6609       0.7952       1.20315      -             
-2.0      0.6823       0.8095       1.18630      -             
-2.3      0.7000       0.8211       1.17297      -             
+1.7      0.5952       0.7747       1.30158      -             
+2.0      0.6193       0.7902       1.27596      -             
+2.3      0.6393       0.8028       1.25575      -             
 
 A teraz to samo przy roznej wilgotnosci (S = 2,0):
 m.c.[%]  R975         R890         WI=R890/R975  
-10       0.7257       0.8205       1.13059       
-12       0.7100       0.8167       1.15023       
-14       0.6957       0.8130       1.16873       
-16       0.6823       0.8095       1.18630       
-18       0.6699       0.8060       1.20307       
-20       0.6583       0.8026       1.21915       
-22       0.6474       0.7993       1.23463       
-25       0.6321       0.7944       1.25687       
+10       0.6741       0.8072       1.19735       
+12       0.6540       0.8013       1.22518       
+14       0.6359       0.7956       1.25127       
+16       0.6193       0.7902       1.27596       
+18       0.6041       0.7849       1.29947       
+20       0.5899       0.7799       1.32198       
+22       0.5768       0.7750       1.34362       
+25       0.5586       0.7679       1.37468       
 
-Rozrzut WI od samej gestosci nasypowej (S 1,7 vs 2,3): 2.51%
-Zmiana WI od 10% do 25% m.c.:                      11.17%
+Rozrzut WI od samej gestosci nasypowej (S 1,7 vs 2,3): 3.52%
+Zmiana WI od 10% do 25% m.c.:                      14.81%
 => Sygnal od wilgotnosci jest ~4x wiekszy od zaklocenia od ubicia.
 
 WERDYKT: kanal Ch1 (890 nm, alpha_w tylko 13% szczytu) DZIALA jako
@@ -150,17 +150,17 @@ trafia. Zysk ma dopiero stozek skupiajacy fi 20 -> fi 3,2: 1,24x.
 [D1] Ile swiatla dolatuje do BPW34
 ------------------------------------------------------------------------------
 P_laser (przy 41,7 mA, 30 Ohm)      = 23.0 mW
-R(975, 16%)                        = 0.711
+R(975, 16%)                        = 0.639
 Sprawnosc zbioru (BPW34, 12 mm)     = 0.553% <- MC, 5% bylo 9x za duzo
 Transmisja okna (2 x szklo)         = wliczona w 0,553%
 Czulosc BPW34 @975 nm               = 0.520 A/W
 
-I_foto = 23.0 mW * 0.711 * 0.00553 * 0.520 = 47.0 uA
+I_foto = 23.0 mW * 0.639 * 0.00553 * 0.520 = 42.3 uA
 
 [D2] KOREKTA BLEDU WERSJI 1
 ------------------------------------------------------------------------------
 Wersja 1: I_foto 100 nA, Rf 10...100 MOhm. Wersja 2: I_foto 0,39 mA (5% zbioru).
-Teraz: 47.0 uA -> na 10 MOhm byloby 470.0 V. WZMACNIACZ BY SIE ZATKAL.
+Teraz: 42.3 uA -> na 10 MOhm byloby 422.6 V. WZMACNIACZ BY SIE ZATKAL.
 => Rezystory 10 MOhm i 100 MOhm w BOM sa BLEDNE o 5-6 rzedow wielkosci.
    To jest dokladnie ten 'byk', ktory powoduje kupowanie dwa razy.
 
@@ -169,10 +169,10 @@ Teraz: 47.0 uA -> na 10 MOhm byloby 470.0 V. WZMACNIACZ BY SIE ZATKAL.
 kanal element       P_opt     I_foto Rf dla 1,0 V    U @4,7k
 P_opt: Ch3 z noty LCU982561A przy 41,7 mA; Ch1/Ch2 deklaracje not LED;
 Ch4 policzone dla 300 mA z 5 V (rozdz. 11.4: 55 mW optycznie).
-Ch1   TSHF5410        50 mW   158.5 uA       6310 Ohm   0.745 V
-Ch2   TSAL6400        40 mW   108.3 uA       9230 Ohm   0.509 V
-Ch3   LCU982561A      23 mW    47.0 uA      21278 Ohm   0.221 V
-Ch4   LED 3535 3W      55 mW    78.0 uA      12825 Ohm   0.366 V
+Ch1   TSHF5410        50 mW   152.5 uA       6557 Ohm   0.717 V
+Ch2   TSAL6400        40 mW   100.7 uA       9932 Ohm   0.473 V
+Ch3   LCU982561A      23 mW    42.3 uA      23664 Ohm   0.199 V
+Ch4   LED 3535 3W      55 mW    73.3 uA      13640 Ohm   0.345 V
 
 RF = 4,7 kOhm dla wszystkich czterech kanalow (jedna wartosc, mniej bledow).
 Najgorszy egzemplarz lasera (10,9 mW) daje 22,3 uA -> 105 mV na 4,7 kOhm.
@@ -215,7 +215,7 @@ LCU982561A ma monitor PD: Im = 0,10 mA @ Po = 25 mW (0,04 mA @ 10 mW).
 [E1] Dryf dlugosci fali lasera
 ------------------------------------------------------------------------------
 Z noty: 974,5 nm @25C -> 994,5 nm @85C  =>  +0.333 nm/K
-Wplyw na R(975): +0.0026% na 1 K
+Wplyw na R(975): +0.0034% na 1 K
 Wplyw na wynik: +0.002 pkt m.c. na 1 K
 => POMIJALNE. Dryf lambda lasera nie jest problemem.
 
@@ -309,17 +309,17 @@ NIE obiecywac +-0,1 pkt. To wymaga monochromatora i PLS na 100+ probkach.
 ==============================================================================
  ROZDZIAL I - GRUBOSC WARSTWY PROBKI (ile trzeba nasypac)
 ==============================================================================
-Czulosc w punkcie 16%: 1.0582 %/pkt m.c.
+Czulosc w punkcie 16%: 1.3779 %/pkt m.c.
 grubosc    R          dR/R [%]     blad [pkt m.c.]
-10 mm      0.6107     -14.05       -13.28        
-15 mm      0.6642     -6.53        -6.17         
-20 mm      0.6882     -3.15        -2.97         
-25 mm      0.6996     -1.54        -1.46         
-30 mm      0.7052     -0.76        -0.72         
-35 mm      0.7079     -0.38        -0.36         
-40 mm      0.7092     -0.19        -0.18         
-45 mm      0.7099     -0.09        -0.09         
-50 mm      0.7102     -0.05        -0.04         
+10 mm      0.5756     -9.92        -7.20         
+15 mm      0.6148     -3.77        -2.74         
+20 mm      0.6295     -1.47        -1.07         
+25 mm      0.6352     -0.58        -0.42         
+30 mm      0.6375     -0.23        -0.17         
+35 mm      0.6384     -0.09        -0.07         
+40 mm      0.6387     -0.04        -0.03         
+45 mm      0.6388     -0.01        -0.01         
+50 mm      0.6389     -0.01        -0.00         
 
 UWAGA - korekta: w pierwszej wersji uzylem blednego przelicznika i podalem
 blad 2,6x za duzy (np. -8 pkt przy 20 mm zamiast -2,9). Powyzsze liczby sa

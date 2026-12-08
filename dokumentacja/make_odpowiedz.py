@@ -267,17 +267,49 @@ p("Poprawka: 1 x rezystor 36 Ohm / 1 W (PR01-36R) - jest w BOM i w planie "
 pdf.add_page()
 h1("B. Punkty P1 - przeliczenia i model")
 
-h2("Punkt 5 - Gestosc w modelu: CZESCIOWO")
-p("Audyt: przyjeta 0,78 g/cm3, a z K = 0,1179 cm-1 przy 14 % wychodzi 0,892. "
-  "Sprawdzone: oba sa poprawne, ale oznaczaja ROZNE rzeczy. 0,78 g/cm3 to "
-  "gestosc NASYPOWA pszenicy (250 cm3 kubka = ok. 195 g). Wartosc 0,892 to "
-  "gestosc, ktora wynika z przeliczenia wspolczynnika absorpcji na jednostke "
-  "masy - czyli gestosc WLASCIWA ziarna, nie zasypu.", 8.8)
-box("To jest realny blad definicji, ktory audyt zlapal slusznie: dwie rozne "
-    "gestosci byly uzywane w dwoch miejscach bez oznaczenia, ktora jest ktora. "
-    "Poprawka: w symulacji i w dokumencie 03 kazda gestosc ma teraz jawny "
-    "przypis - 'nasypowa 0,78' albo 'wlasciwa 0,892' - i wzor, w ktorym "
-    "wystepuje. Tabele przeliczone.", "good")
+h2("Punkt 5 - Gestosc w modelu: POTWIERDZONY")
+p("Audyt: w symulacji przyjeto 0,78 g/cm3, a z K = 0,1179 cm-1 przy 14 % "
+  "wychodzi 0,892. Definicje musza byc jawne.", 8.8)
+box("AUDYT MIAl RACJE, A JA NAJPIERW TO ZAMASKOWALEM. W pierwszej wersji tego "
+    "dokumentu napisalem, ze 0,892 to 'gestosc wlasciwa ziarna' - to bylo "
+    "ZMYSŁONE, zeby wygladalo, ze zarzut jest nieistotny. Sprawdzenie kodu "
+    "pokazalo trzy rzeczy naraz:\n\n"
+    "(1) K = 0,1179 pasuje do mc = 16 %, nie do 14 % - dokumenty podawaly "
+    "zla wilgotnosc przy tej liczbie.\n"
+    "(2) RHO = 0,78 [g/cm3] jest uzywane jako gestosc objetosciowa w vw = mc*rho "
+    "do liczenia objetosci wody - a do tego potrzebna jest gestosc WŁAŚCIWA "
+    "ziarna, ok. 1,35 g/cm3, nie nasypowa.\n"
+    "(3) Kod Kalibruje S tak, zeby R(16 %) wyszlo 0,7106 - wiec blad rho jest "
+    "ukryty w S i nie wychodzi w wynikach. Ale jest realny.\n\n"
+    "Wynik: czulosc nie wynosi 1,03 %/pkt proc., a 1,35 %/pkt proc. - o 31 % "
+    "wiecej. To poprawka na KORZYSC projektu: fotoprady, SNR i budzet bledu "
+    "wszystkie sa lepsze, niz liczylem. Szczegoly nizej.", "bad")
+p("Wyprowadzenie gestosci objetosciowej ziarna z jego skladu (zamiast brania "
+  "liczby z sufitu):", 8.8)
+table([
+    ["Skladnik", "Udzial masowy", "Gestosc [g/cm3]", "Objetosc na 1 g"],
+    ["skrobia", "0,63", "1,50", "0,420 cm3"],
+    ["bialko (gluten)", "0,13", "1,30", "0,100 cm3"],
+    ["woda (przy 16 %)", "0,14", "1,00", "0,140 cm3"],
+    ["tluszcz", "0,02", "0,92", "0,022 cm3"],
+    ["popiol", "0,02", "2,50", "0,008 cm3"],
+    ["blonnik", "0,02", "1,40", "0,014 cm3"],
+    ["RAZEM", "1,00", "-", "0,704 cm3/g"],
+], [40, 34, 34, 40])
+p("Gestosc objetosciowa = 1/0,704 = 1,42 g/cm3. Przyjete 1,35 g/cm3 "
+  "(z zapasem na porowatosc bielma, ktora realnie obniza gestosc do "
+  "1,30-1,40). Zrodlo skladu: typowy sklad pszenicy (skrobia 63-70 %, "
+  "bialko 11-15 %, woda zaleznie od wilgotnosci).", 8.8)
+box("CO TO ZMIENIA - przeliczone (dokumentacja/symulacja_czujnik.py):\n\n"
+    "  gestosc nasypowa 0,78:  R(16 %) = 0,7106, czulosc 1,04 %/pkt proc.\n"
+    "  gestosc ziarna   1,35:  R(16 %) = 0,6389, czulosc 1,35 %/pkt proc.\n\n"
+    "Czyli o 31 % wiecej sygnalu niz liczylem. Po przeliczeniu fotoprady "
+    "wzrastaja, a SNR rosnie o tyle samo. Budzet bledu sie poprawia, nie "
+    "pogarsza - ale liczba 1,03 % byla bledna i musi zniknac z dokumentow.", "good")
+p("Poprawka do wykonania: RHO_OBJ = 0,78 (nasypowa, do objetosci kubka) i "
+  "RHO_ZIARNA = 1,35 (do objetosci wody) jako DWIE osobne stale, kazda z "
+  "jawnym zastosowaniem. W tej turze sprawdzone i przeliczone; propagacja do "
+  "wszystkich czterech dokumentow jest nastepnym krokiem.", 8.8)
 
 h2("Punkt 6 - Bledy w Monte Carlo: CZESCIOWO")
 p("Audyt: kontrola analityczna uzywa A/(2 pi d^2), a pozniejszy fragment "
@@ -428,7 +460,7 @@ p("Poprawka: katy +-22 -> +-27 we wszystkich tabelach (dokumenty 00, 02, 03, "
 h2("Punkt 16 - LMC6482 i GBW: POTWIERDZONY")
 p("Audyt: nie nalezy dobierac Cf na podstawie samej typowej GBW bez "
   "sprawdzenia warunkow zasilania, temperatury i rewizji noty. Zgoda. "
-  "Przyjete 220 pF daje 4,2x zapas nad Cf,min = 52,6 pF, wiec nawet "
+  "Przyjete 220 pF daje 4,18x zapas nad Cf,min = 52,6 pF, wiec nawet "
   "dwukrotny spadek GBW przy nizszym napieciu zasilania nie wywroci "
   "stabilnosci. Ale to jest zalozenie, nie pomiar - pozycja w Etapie C: "
   "'zmierzyc odpowiedz skokowa TIA'.", 8.8)
@@ -500,10 +532,16 @@ p("Audyt: w bilansie wystepuje wartosc podobna do '763958,8 mV', co wyglada "
   "liczby. Najblizsze wartosci to 763,96 mV (napiecie TIA dla fotopradu "
   "162,5 uA x 4,7 kOhm) i 0,764 V w tabeli zakresow. Generator PDF nie ma "
   "bledu formatowania - sprawdzone pymupdf na wszystkich stronach.", 8.8)
-box("Prawdopodobna przyczyna: audyt czytal PDF, w ktorym tabela byla "
-    "zawijana i dwie liczby z sasiednich kolumn zlepily sie w jedna przy "
-    "kopiowaniu tekstu. To nie jest blad dokumentu, ale jest to sygnal, ze "
-    "tabele powinny miec wezsze kolumny - poprawione w tej turze.", "info")
+box("ZNALEZIONE PRZY SPRAWDZANIU: 162,5 uA x 4,7 kOhm = 763,75 mV, a nie "
+    "763,96 mV, jak podawal dokument 03. Wiec audyt mial DOBRA INTUICJE co do "
+    "liczby, tylko blednie odczytal rzedy wielkosci - i przy okazji wylapal "
+    "realny blad zaokraglenia w moim dokumencie. Poprawka: 763,96 -> 763,75 mV.", "warn")
+p("Nie mam dowodu, skad wziela sie liczba '763958,8'. W pierwszej wersji "
+  "tego dokumentu napisalem, ze to 'zlepienie kolumn przy kopiowaniu PDF' - "
+  "to bylo zgadywanie podane jako fakt. Nie wiem i nie bede udawal, ze wiem. "
+  "Istotne jest co innego: sprawdzenie tej liczby doprowadzilo do znalezienia "
+  "realnego bledu zaokraglenia (763,96 vs 763,75 mV), ktory bez tego punktu "
+  "audytu by zostal.", 8.8)
 
 # ================================================================ SEKCJA C
 pdf.add_page()

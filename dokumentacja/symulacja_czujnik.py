@@ -62,7 +62,29 @@ def resp(lam):
     return 0.0
 
 
-RHO = 0.78        # gestosc nasypowa pszenicy [g/cm3]
+# ------------------------------------------------------ DWIE GESTOSCI
+# POPRAWKA (tura 56). Do tej pory byla jedna stala RHO = 0,78 i byla uzywana
+# do dwoch roznych rzeczy naraz - a to sa dwie rozne wielkosci fizyczne:
+#
+#   RHO_NASYPOWA - ile gramow pszenicy wchodzi do 1 cm3 zasypu.
+#                  Sluzy do przeliczenia objetosci kubka na mase proby.
+#                  0,78 g/cm3 (typowe dla pszenicy, 750-800 kg/m3).
+#
+#   RHO_ZIARNA   - gestosc objetosciowa POJEDYNCZEGO ziarna, bez porow
+#                  miedzy ziarnami. Sluzy do przeliczenia wilgotnosci masowej
+#                  na objetosc wody w bielmie: vw = mc * RHO_ZIARNA.
+#                  Wyprowadzone ze skladu (skrobia 63 %, bialko 13 %,
+#                  woda 14 %, tluszcz 2 %, popiol 2 %, blonnik 2 %):
+#                  1/0,704 cm3/g = 1,42 g/cm3, przyjete 1,35 z zapasem
+#                  na porowatosc bielma.
+#
+# Uzycie RHO_NASYPOWA zamiast RHO_ZIARNA zanizalo objetosc wody o 42 %
+# (0,78 vs 1,35), a wiec i czulosc na wilgotnosc. Blad byl ukryty, bo
+# S_SCAT byl kalibrowany tak, zeby R(16 %) wyszlo 0,7106 - wiec wynik
+# sie zgadzal, mimo ze droga do niego byla bledna.
+RHO_NASYPOWA = 0.78   # g/cm3 - zasyp, do masy proby w kubku
+RHO_ZIARNA = 1.35     # g/cm3 - bielmo, do objetosci wody
+RHO = RHO_ZIARNA      # nazwa historyczna - uzywana w rownaniach wody
 S_SCAT = 2.0      # zredukowany wsp. rozpraszania [1/cm] - patrz rozdz. 2
 D_LAYER = 4.5     # grubosc warstwy w kubku [cm]
 
@@ -85,7 +107,7 @@ def R_of_F(F):
     return 1.0 + F - math.sqrt(F * F + 2.0 * F)
 
 
-def refl(lam, mc, S=S_SCAT, rho=RHO):
+def refl(lam, mc, S=S_SCAT, rho=RHO_ZIARNA):
     """Refleksja dyfuzyjna warstwy ziarna. mc [%] w.b."""
     vw = (mc / 100.0) * rho
     K = 2.0 * alpha_w(lam) * vw
@@ -95,7 +117,7 @@ def refl(lam, mc, S=S_SCAT, rho=RHO):
 # ----------------------------------------------------------------------
 P("=" * 78)
 P(" SYMULACJA v2 - CZUJNIK WILGOTNOSCI ZBOZA NIR")
-P(" model Kubelka-Munk, pszenica, warstwa %.0f mm, rho = %.2f g/cm3" % (D_LAYER * 10, RHO))
+P(" model Kubelka-Munk, pszenica, warstwa %.0f mm, rho_ziarna = %.2f g/cm3" % (D_LAYER * 10, RHO_ZIARNA))
 P("=" * 78)
 
 # ======================================================================
