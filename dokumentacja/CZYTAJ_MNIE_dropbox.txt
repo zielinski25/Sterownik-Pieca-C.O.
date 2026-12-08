@@ -149,6 +149,15 @@ wer. 8  rysunki 1, 2 i 4 przepisane od zera i sprawdzone wizualnie;
         PTFE 1 mm -> 0,25 mm we wszystkich miejscach; stale_projektu.py
         dostaje D_PTFE i kontrole zgodnosci z optyka_mc; R_WIN w optyka_mc
         poprawione z fi 50 na fi 40; stopki wersji ujednolicone
-        (00: wer. 8, 01: wer. 8, 02: wer. 8, 03: wer. 8, 04: wer. 2, 05: wer. 1)
+        (00: wer. 8, 01: wer. 8, 02: wer. 8, 03: wer. 8, 04: wer. 2, 05: wer. 1);
+        korekta gestosci ziarna DOPROWADZONA do tabel odbicia: rozdz. 2.2-2.3
+        dokumentu 02 mial R(975, 16%) = 0,711 zamiast 0,639 (cala tabela
+        R(m.c.), tabela czulosci i S-sweep w dokumentach 00 i 02);
+        tabela grubosci warstwy byla 3x zawyzona (20 mm: -2,97 pkt -> -1,06 pkt);
+        objetosc kubka 250 cm3 -> 251 cm3 z jawnego wzoru walca (pi x 4^2 x 5),
+        masa proby 181-205 g; tabela "czego nie wiem" w 11.5 podawala
+        sprawnosc 0,553 % dla geometrii, ktorej nie ma - teraz per kanal;
+        mc_plamka.py oznaczony jako HISTORYCZNY (promowal wycofany Rf per
+        kanal i PGA +-1,024 V); zaden generator go nie wywoluje
 
 Data: 8 grudnia 2026
