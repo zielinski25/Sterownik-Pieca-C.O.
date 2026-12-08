@@ -312,6 +312,32 @@ for _stara, _opis in WYCOFANE:
     check("wycofane: %-10s" % _stara, not _gdzie,
           _opis if not _gdzie else "WROCLO w: " + ", ".join(_gdzie))
 
+# =====================================================================
+print()
+print("=" * 78)
+print(" KONTROLA 6: lista zakupowa TME zgodna ze zrodlem")
+print("=" * 78)
+# Lista do wklejenia jest GENEROWANA z make_lista_tme.py. Ten test pilnuje,
+# zeby plik nie rozjechal sie z generatorem (np. ktos dopisal pozycje
+# recznie) i zeby nie wrocil rezystor 10 Ohm - blad, ktory przezyl
+# w dokumencie 01 i wyszedl dopiero przy refaktorze w turze 71.
+import make_lista_tme as LT
+
+_sciezka = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "LISTA_TME_do_wklejenia.txt")
+if not os.path.exists(_sciezka):
+    check("lista TME istnieje", False, "uruchom make_lista_tme.py")
+else:
+    _txt = open(_sciezka, encoding="utf-8").read()
+    _brak = [s for s, *_ in LT.POZYCJE if s not in _txt]
+    check("lista TME kompletna", not _brak,
+          "%d pozycji, brakujace: %s" % (len(LT.POZYCJE), _brak or "brak"))
+    check("lista TME nie zawiera PR01-10R", "PR01-10R" not in _txt,
+          "10 Ohm spalilby rezystor - ma byc PR01-36R")
+    check("lista TME jest czystym ASCII",
+          all(ord(_c) < 128 for _c in _txt),
+          "wklejanie do TME nie moze zalezec od kodowania")
+
 if FAIL:
     print(" WYNIK: %d kontroli OK, %d BLEDOW" % (len(OK), len(FAIL)))
     for n, s in FAIL:

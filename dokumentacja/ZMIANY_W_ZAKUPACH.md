@@ -117,12 +117,16 @@ nie 10 MΩ. Pomyłka o trzy rzędy wielkości była już w tym projekcie raz.
 
 ---
 
-## 6. Czego ta lista NIE rozstrzyga
+## 6. Co jest rozstrzygnięte, a co nie
 
-1. **Ch3 jest na 80 % zakresu** (411 mV z 512 mV) po poprawce E1.
-   Zworka **Rf 3,9 kΩ** dla Ch3 dałaby 341 mV (67 %) za 0,10 zł.
-   **Do decyzji — nie zamawiać bez potwierdzenia.**
-2. **Ch4 ma teraz 13,7 µA i SNR 44** (było 34,8 µA / SNR 110). Wciąż
-   działa, ale bez zapasu. Przy słabszej diodzie trzeba będzie
-   `GAIN_SIXTEEN`.
+1. **Ch3 na 80 % zakresu (411 mV z 512 mV) — ROZSTRZYGNIĘTE: nie kombinować.**
+   Zworka Rf 3,9 kΩ dałaby 341 mV (67 %) za 0,10 zł, ale **nie zamawiamy jej**.
+   Decyzja: jeden wspólny Rf 4,7 kΩ + automatyczne przełączanie zakresu PGA
+   w firmware. Uzasadnienie w `DECYZJE_Rf_i_SENS.md`. Przy 10 % wilgotności
+   411 mV rośnie do 451 mV, a z laserem ×1,20 do 542 mV = **106 % zakresu** —
+   i właśnie dlatego auto-gain jest potrzebny, a nie mniejszy Rf.
+2. **Ch4: 13,7 µA, SNR 24** (nie 44 — poprawione 8.12.2026; 44 było liczone
+   z zawyżoną czułością widmową). To **najsłabszy kanał w torze** i nie
+   nadaje się na wzorzec mocy lasera. Wciąż działa jako kanał pomiarowy,
+   ale bez zapasu — przy słabszej diodzie trzeba będzie `GAIN_SIXTEEN`.
 3. Wszystkie liczby powyżej pochodzą z **modelu**, nie z pomiaru.

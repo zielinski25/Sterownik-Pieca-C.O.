@@ -25,3 +25,4 @@ dokumentacja/**/*.pyc
 # Stuby do kompilacji firmware bez Arduino IDE (artefakty budowania).
 # Odtworzenie: patrz komentarz na poczatku firmware_nir_wer4.ino.
 _fwstub/
+.venv/
