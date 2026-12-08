@@ -2,6 +2,10 @@
 """Generator: karta katalogowa kluczowych elementow czujnika NIR (PDF)."""
 from fpdf import FPDF
 from fpdf.enums import XPos, YPos
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stale_projektu as S      # JEDNO ZRODLO LICZB - nie pisz ich literalami
 
 F = "/usr/share/fonts/truetype/dejavu/"
 OUT = "dokumentacja/00_KARTA_KATALOGOWA_elementy_czujnika_NIR.pdf"
@@ -605,10 +609,10 @@ box("UWAGA: ten krok zostal PRZELICZONY OD ZERA w turze 55. Poprzednia "
     "bad")
 table([
     ["Kanal", "Dioda", "Kat", "Sprawnosc", "Moc", "Fotoprad", "U @ 4,7k"],
-    ["Ch1", "TSHF5410 890 nm", "+-27 st.", "0,277 %", "53,0 mW", "82,1 uA", "386 mV"],
-    ["Ch2", "TSAL6400 940 nm", "+-25 st.", "0,365 %", "40,0 mW", "63,8 uA", "300 mV"],
-    ["Ch3", "LCU982561A 975 nm", "13/35 st.", "1,181 %", "23,0 mW", "87,5 uA", "411 mV"],
-    ["Ch4", "LED 3W 1050 nm", "+-60 st.", "0,686 %", "55,0 mW", "13,7 uA", "65 mV"],
+    ["Ch1", "TSHF5410 890 nm", "+-27 st.", S.sprawnosc("Ch1"), "53,0 mW", S.I("Ch1"), S.U("Ch1")],
+    ["Ch2", "TSAL6400 940 nm", "+-25 st.", S.sprawnosc("Ch2"), "40,0 mW", S.I("Ch2"), S.U("Ch2")],
+    ["Ch3", "LCU982561A 975 nm", "13/35 st.", S.sprawnosc("Ch3"), "23,0 mW", S.I("Ch3"), S.U("Ch3")],
+    ["Ch4", "LED 3W 1050 nm", "+-60 st.", S.sprawnosc("Ch4"), "55,0 mW", S.I("Ch4"), S.U("Ch4")],
 ], [16, 46, 22, 26, 22, 24, 22], size=8.0)
 p("Dlaczego Ch3 ma najwieksza sprawnosc: wiazka lasera jest waska (13 x 35 st.), "
   "wiec swiatlo pada blisko detektora i nie ucieka na ramke okna. Diody LED "
@@ -627,10 +631,10 @@ p("JEDEN rezystor sprzezenia 4,7 kOhm na wszystkie cztery kanaly. Rozne "
   "zajmuja 25-51 % skali.", 8.4)
 table([
     ["Kanal", "Fotoprad", "Rf", "Napiecie", "% skali +-0,512 V", "SNR (1 %)"],
-    ["Ch1 890 nm", "82,1 uA", "4,7 kOhm", "386 mV", "75 %", "96"],
-    ["Ch2 940 nm", "63,8 uA", "4,7 kOhm", "300 mV", "59 %", "143"],
-    ["Ch3 975 nm", "87,5 uA", "4,7 kOhm", "411 mV", "80 %", "283"],
-    ["Ch4 1050 nm", "13,7 uA", "4,7 kOhm", "65 mV", "13 %", "24"],
+    ["Ch1 890 nm", S.I("Ch1"), "4,7 kOhm", S.U("Ch1"), S.proc_FS("Ch1"), S.snr("Ch1")],
+    ["Ch2 940 nm", S.I("Ch2"), "4,7 kOhm", S.U("Ch2"), S.proc_FS("Ch2"), S.snr("Ch2")],
+    ["Ch3 975 nm", S.I("Ch3"), "4,7 kOhm", S.U("Ch3"), S.proc_FS("Ch3"), S.snr("Ch3")],
+    ["Ch4 1050 nm", S.I("Ch4"), "4,7 kOhm", S.U("Ch4"), S.proc_FS("Ch4"), S.snr("Ch4")],
 ], [30, 26, 24, 26, 42, 24], size=8.0)
 p("Zapas 25-51 % skali zostawia miejsce na rozrzut mocy diod (+-20 % wedlug "
   "not) i na wzorzec PTFE, ktory jest ok. 1,4x jasniejszy od ziarna. Najgorszy "

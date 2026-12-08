@@ -242,7 +242,7 @@ check("wniosek rozdz. 8-9 niezmieniony: laser 3 ziarna vs LED 118",
 # =====================================================================
 print()
 print("=" * 78)
-print(" KONTROLA 4: Rf i zakres PGA")
+print(" KONTROLA 3d: Rf i zakres PGA")
 print("=" * 78)
 check("jeden Rf = 4,7 kOhm dla wszystkich", abs(S.RF - 4700.0) < 1e-9,
       "RF = %.0f Ohm" % S.RF)
@@ -256,6 +256,62 @@ check("zaden kanal nie przekracza zakresu", max_skali < 100,
 # =====================================================================
 print()
 print("=" * 78)
+print(" KONTROLA 4: liczby w gotowych PDF-ach vs model")
+print("=" * 78)
+# Ta kontrola czyta PDF-y (to, co widzi czytelnik), a nie kod generatorow.
+# Dzieki temu nie da sie jej "zalatwic" zmiana w jednym pliku: jesli liczba
+# w generatorze rozjedzie sie z modelem, PDF sie zmieni i test padnie.
+# Wlasciwosc testu sprawdzona mutacyjnie: wstrzykniete bledy w fotoprad,
+# napiecie, % FS, SNR i sprawnosc byly ZLAPANE (5/5).
+import _weryfikator as W
+import glob as _glob
+
+_pliki = sorted(_glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                        "0*.pdf")))
+if not _pliki:
+    check("PDF-y istnieja", False, "brak plikow 0*.pdf - uruchom generatory")
+else:
+    _bledy = []
+    for _p in _pliki:
+        _bledy += W.sprawdz_pdf(_p, os.path.basename(_p)[:2])
+    check("kazda liczba w tabelach PDF zgodna z modelem",
+          not _bledy,
+          "%d komorek w %d PDF-ach, %d rozjazdow"
+          % (W.LICZNIK[0], len(_pliki), len(_bledy)))
+    for _b in _bledy[:10]:
+        print("        [ROZJAZD] %s %s %-16s PDF: %-8s model: %s" % _b)
+
+# =====================================================================
+print()
+print("=" * 78)
+print(" KONTROLA 5: wycofane wartosci nie wrocily do generatorow")
+print("=" * 78)
+# Kazda z tych liczb byla kiedys bledna i zostala poprawiona. Test pilnuje,
+# zeby nie wrocila przez kopiowanie starego akapitu. Lista jest celowo krotka
+# i konkretna - kazdy wpis to udokumentowany blad, nie "podejrzenie".
+WYCOFANE = [
+    ("PR01-10R", "rezystor 10 Ohm palil sie - ma byc PR01-36R"),
+    ("0,277 %", "sprawnosc Ch1 - poprawna wartosc to 0,238 %"),
+    ("0,365 %", "sprawnosc Ch2 - poprawna wartosc to 0,317 %"),
+    ("1,181 %", "sprawnosc Ch3 - poprawna wartosc to 1,106 %"),
+    ("0,686 %", "sprawnosc Ch4 - poprawna wartosc to 0,292 %"),
+    ("978 nm", "pasmo lasera - nota podaje 975 nm"),
+]
+_katalog = os.path.dirname(os.path.abspath(__file__))
+for _stara, _opis in WYCOFANE:
+    _gdzie = []
+    for _f in sorted(_glob.glob(os.path.join(_katalog, "make_*.py"))) + \
+            [os.path.join(_katalog, "rozdz11.py")]:
+        if os.path.exists(_f):
+            _t = open(_f, encoding="utf-8").read()
+            # pomijamy komentarze z opisem bledu - one maja prawo cytowac stara wartosc
+            _linie = [l for l in _t.split("\n")
+                      if _stara in l and not l.lstrip().startswith("#")]
+            if _linie:
+                _gdzie.append("%s x%d" % (os.path.basename(_f), len(_linie)))
+    check("wycofane: %-10s" % _stara, not _gdzie,
+          _opis if not _gdzie else "WROCLO w: " + ", ".join(_gdzie))
+
 if FAIL:
     print(" WYNIK: %d kontroli OK, %d BLEDOW" % (len(OK), len(FAIL)))
     for n, s in FAIL:

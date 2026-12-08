@@ -2,6 +2,10 @@
 """Generator glownego dokumentu: PROJEKT OBUDOWY I KUBKA POMIAROWEGO (PDF)."""
 from fpdf import FPDF
 from fpdf.enums import XPos, YPos
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stale_projektu as S      # JEDNO ZRODLO LICZB - nie pisz ich literalami
 
 F = "/usr/share/fonts/truetype/dejavu/"
 OUT = "dokumentacja/01_PROJEKT_OBUDOWY_i_KUBKA_POMIAROWEGO.pdf"
@@ -293,7 +297,7 @@ table([
      "4 mm nad oknem + 10 mm szyby"],
     ["Kat padania w srodku", "45 st.", "35,5 st.", "atan(10/14)"],
     ["Srednica okna", "50 mm", "40 mm", "wieksze i tak bylo omijane"],
-    ["Sprawnosc zbioru Ch1", "0,032 %", "0,277 %", "5,8x wiecej sygnalu"],
+    ["Sprawnosc zbioru Ch1", "0,032 %", S.sprawnosc("Ch1"), "5,8x wiecej sygnalu"],
     ["Fotoprad Ch1", "9,0 uA", "82,1 uA", "MC, optyka_mc.py, pole 7,5 mm2"],
     ["SNR Ch4 (najgorszy)", "11", "65", "nadal 1,5 rzedu zapasu"],
 ], [46, 40, 40, 60], size=8.0)
@@ -515,7 +519,12 @@ table([
     ["LIYCY 2 x 0,25 mm (1 m)", "1", "przewody do diod i przelacznika"],
     ["ALU-G0123 radiator", "1", "pod dioda 3 W (Ch4)"],
     ["BC337-40 / BC547B", "6 + 6", "klucze LED"],
-    ["PR01-10R (10 Ohm)", "1", "naped LED Ch1/Ch2"],
+    # BYLO: PR01-10R (10 Ohm). To wartosc z wer. 5, sprzed przeliczenia pradu.
+    # Przy 10 Ohm prad LED to 340 mA i 1,16 W w rezystorze - ponad 3x moc
+    # znamionowa PR01 (1 W). Rezystor sie spali, a dioda dostanie 3x prad.
+    # Poprawnie: 36 Ohm -> 94 mA, 0,32 W, zapas 3x. Zgodne z make_audyt.py,
+    # make_pdf.py i rozdz11.py.
+    ["PR01-36R (36 Ohm)", "1", "naped LED Ch1/Ch2 (94 mA, 0,32 W)"],
     ["PR02-15R (15 Ohm)", "2", "SZEREGOWO = 30 Ohm, naped lasera Ch3"],
 ], [58, 18, 106], size=8.0)
 

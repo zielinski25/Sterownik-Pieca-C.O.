@@ -116,7 +116,7 @@ def Rf_dla_kanalu(I_uA):
 def licz():
     """Zwraca liste dictow - wszystkie liczby optyczne projektu."""
     out = []
-    from symulacja_czujnik import resp
+    resp = _sym().resp
     for nazwa, profil, P, R, lam in KANALY:
         r = M.calka(profil, R_DIOD, Z_DIOD, 0, n=241, r_win=R_WIN)
         # BLAD E4, znaleziony i poprawiony 8.12.2026.
@@ -144,7 +144,7 @@ def licz():
         # Ch3 (975 nm) - stosowanie go do Ch1 (0,499 %) zawyzalo SNR 2,8x,
         # a do Ch4 (0,738 %) 1,9x. Blad byl ukryty, bo dla Ch3 pokrywalo sie
         # dokladnie. Nachylenie liczone numerycznie z refl(), nie z tabeli.
-        from symulacja_czujnik import refl as _refl
+        _refl = _sym().refl
         _d = (_refl(lam, 16.5, 2.0) - _refl(lam, 15.5, 2.0)) / _refl(lam, 16.0, 2.0)
         syg = abs(_d) * U
         out.append({
@@ -199,3 +199,129 @@ if __name__ == "__main__":
     print("\nDla porownania wer. 4 (do tabeli historii):")
     for n, e, i, u in stare():
         print("  %s eta %.3f %%  %.0f uA  %.0f mV" % (n, e, i, u))
+
+
+# ======================================================================
+# FORMATOWANIE - JEDNO MIEJSCE, W KTORYM LICZBA STAJE SIE TEKSTEM
+# ======================================================================
+# Geneza (tura 71): fotoprad Ch3 byl recznie wpisany 22 razy w 5 plikach,
+# napiecie Ch4 - 56 razy. Kazda kopia to okazja do rozjazdu i to wlasnie
+# dlatego bledy wychodzily przy kazdej turze. Od teraz generatory NIE pisza
+# liczb literalami - biora je stad.
+#
+# Zasada: przecinek dziesietny (dokumenty sa po polsku), jednostka osobno.
+# Nic tu nie liczy fizyki - to tylko warstwa tekstowa nad licz().
+
+_CACHE = None
+
+_SYM = None
+
+
+def _sym():
+    """Import symulacja_czujnik BEZ zalewania stdout.
+
+    Ten modul przy imporcie wypisuje caly raport (kilkanascie tysiecy linii).
+    Przy imporcie z generatora to smiec w konsoli, a przy tescie potrafi
+    uciac tabele wynikow. Import jest raz, wiec tlumimy go raz.
+    """
+    global _SYM
+    if _SYM is None:
+        import io
+        import contextlib
+        with contextlib.redirect_stdout(io.StringIO()):
+            import symulacja_czujnik as _m
+        _SYM = _m
+    return _SYM
+
+
+
+def dane():
+    """Wyniki licz() raz na proces - kazdy generator pyta wielokrotnie."""
+    global _CACHE
+    if _CACHE is None:
+        _CACHE = {r["nazwa"]: r for r in licz()}
+    return _CACHE
+
+
+def _pl(x, nd):
+    """Liczba na tekst po polsku: 82.11 -> '82,1'."""
+    return ("%.*f" % (nd, x)).replace(".", ",")
+
+
+# --- fotoprady i napiecia -------------------------------------------------
+def I(n, nd=1):
+    return _pl(dane()[n]["I_uA"], nd) + " uA"
+
+
+def U(n, nd=0):
+    return _pl(dane()[n]["U_mV"], nd) + " mV"
+
+
+def Ix(n, nd=1):
+    """Sam fotoprad, bez jednostki - do srodka zdania."""
+    return _pl(dane()[n]["I_uA"], nd)
+
+
+def lista_I(nd=1):
+    """'82,1 / 63,8 / 87,5 / 13,7 uA' - forma uzywana w wielu akapitach."""
+    return " / ".join(_pl(dane()[k]["I_uA"], nd) for k in ("Ch1", "Ch2", "Ch3", "Ch4")) + " uA"
+
+
+def proc_FS(n, nd=0):
+    return _pl(dane()[n]["proc_skali"], nd) + " %"
+
+
+def snr(n, nd=0):
+    return _pl(dane()[n]["SNR"], nd)
+
+
+def syg(n, nd=2):
+    return _pl(dane()[n]["syg_mV"], nd) + " mV"
+
+
+def sprawnosc_geo(n):
+    """Sprawnosc GEOMETRYCZNA w % (tylko pierscien diod, bez okna).
+
+    UWAGA - to NIE to samo co sprawnosc_okna(). Dokumenty uzywaja obu
+    i mieszanie ich to gotowy blad: 0,238 % (geo) vs 0,277 % (z oknem)
+    dla Ch1. Roznica jest 16 %, czyli wiecej niz caly budzet bledu
+    na poprawki optyczne.
+    """
+    return _pl(100.0 * dane()[n]["eta_geo"], 3) + " %"
+
+
+def sprawnosc(n):
+    """Sprawnosc zbioru RAZEM Z OKNEM (eta_geo * T_WIN) - TA JEST W DOKUMENTACH.
+
+    Nazwa "sprawnosc zbioru" w tabelach oznacza wlasnie te wartosc:
+    Ch1 0,238 % / Ch2 0,317 % / Ch3 1,106 % / Ch4 0,292 %.
+    Poprawka E1 (czulosc widmowa) tej liczby NIE zmienia - resp()
+    nie wchodzi do sprawnosci. Zmiana 0,238 -> 0,277 byla moim bledem
+    z tury 69 i zostala cofnieta w turze 71.
+    """
+    return _pl(100.0 * dane()[n]["eta"], 3) + " %"
+
+
+# --- wielkosci niezalezne od kanalu --------------------------------------
+def Rf_kohm():
+    return _pl(RF / 1000.0, 1)
+
+
+def fs_pga():
+    return _pl(FS_PGA, 3)
+
+
+def sens_pct(nd=3):
+    """Nachylenie kanalu glownego (Ch3) w %/pkt - wartosc budzetu bledu."""
+    lam = dane()["Ch3"]["lam"]
+    r = _sym().refl
+    d = (r(lam, 16.5, 2.0) - r(lam, 15.5, 2.0)) / r(lam, 16.0, 2.0)
+    return _pl(100.0 * abs(d), nd)
+
+
+def sens_mV(nd=2):
+    """To samo w mV na punkt, dla kanalu glownego."""
+    lam = dane()["Ch3"]["lam"]
+    r = _sym().refl
+    d = abs((r(lam, 16.5, 2.0) - r(lam, 15.5, 2.0)) / r(lam, 16.0, 2.0))
+    return _pl(d * dane()["Ch3"]["U_mV"], nd) + " mV"

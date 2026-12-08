@@ -151,11 +151,11 @@ kanalow naraz. To odbicie wchodzilo wiec **dwa razy**: raz jako `R`,
 raz jako `RHO` schowane w sprawnosci.
 
 **Skutek:** fotoprady byly zanizone o dzielnik 0,78, czyli o **22 %**.
-A „sprawnosc zbioru" w dokumentach (0,186 / 0,247 / 0,720 / 0,228 %)
+A "sprawnosc zbioru" w dokumentach (0,238 / 0,317 / 1,106 / 0,292 %)
 byla iloczynem dwoch roznych odbic - liczba bez sensu fizycznego.
 
 **Jak sprawdzilem, ze `calka()` jest czysta geometrycznie.** Docstring:
-„Zwraca dict: eta (**bez rho i T**)". Wzór: `dE.sum()*dA / pemit` -
+"Zwraca dict: eta (**bez rho i T**)". Wzór: `dE.sum()*dA / pemit` -
 zadnego rho, zadnej transmisji. Czyli `M.T_WIN` jest jedyna rzecza,
 jaka wolno dopisac.
 
@@ -306,3 +306,97 @@ do modelu zamiast 0,639.
       git + Drive + Dropbox). Oryginalne PDF-y niedostepne z sandboxa.
 - [x] sprobowac ponownie pobrac note lasera LCU982561A? - ZROBIONE,
       nota przeczytana, wszystkie liczby zgodne (sekcja 3.3)
+
+## 7. JEDNO ZRODLO LICZB (refaktor, 2026-12-07)
+
+### 7.1 Co bylo zle
+
+Przez kilkanascie tur poprawialem liczby w dokumentach i za kazdym razem
+jakas zostawala. Przyczyna nie byla w liczbach, tylko w ich kopiowaniu:
+
+- fotoprad Ch3 byl wpisany **22 razy w 5 plikach**,
+- napiecie Ch4 **56 razy w 6 plikach**,
+- razem okolo **230 kopii 8 liczb bazowych** w 8 generatorach,
+- **zaden** generator nie wolywal funkcji `licz()` - kazdy mial wlasna,
+  recznie przepisana tabliczke.
+
+Kazda poprawka wymagala znalezienia wszystkich kopii. Jedna pominięta
+kopia = blad, ktory wychodzi tura pozniej. To dlatego bledy "wychodzily
+co ture" - nie dlatego, ze bylo ich duzo, ale dlatego, ze kazda liczba
+miala wiele niezaleznych wersji.
+
+### 7.2 Co jest teraz
+
+`stale_projektu.py` ma na koncu warstwe formatowania. Generator wola
+funkcje, a nie przepisuje liczbe:
+
+| funkcja | wynik dla Ch3 |
+|---|---|
+| `S.I("Ch3")` | `87,5 uA` |
+| `S.U("Ch3")` | `411 mV` |
+| `S.proc_FS("Ch3")` | `80 %` |
+| `S.snr("Ch3")` | `283` |
+| `S.sprawnosc("Ch3")` | `1,106 %` |
+| `S.lista_I()` | `82,1 / 63,8 / 87,5 / 13,7 uA` |
+| `S.syg("Ch3")` | `5,67 mV` |
+
+Przecinek dziesietny jest wbudowany - nie da sie przez pomylke wygenerowac
+"87.5" w polskim dokumencie.
+
+**Wszystkie tabele w 6 PDF-ach sa juz liczone z modelu.**
+
+### 7.3 Kontrola, ktora to pilnuje
+
+Nowy plik `_weryfikator.py` czyta **gotowe PDF-y** (nie kod generatorow)
+i porownuje kazda liczbe w kazdej tabeli z modelem: fotoprad, napiecie,
+sprawnosc, % pelnej skali, SNR. Obecnie **88 komorek w 6 PDF-ach**.
+
+Dlaczego czyta PDF, a nie kod: test porownujacy model z modelem zawsze
+przechodzi i nic nie znaczy. PDF jest tym, co widzi czlowiek - jesli
+generator rozjedzie sie z modelem, PDF sie zmieni i test padnie.
+
+Test zostal sprawdzony **mutacyjnie**: wstrzykniete bledy w fotoprad,
+napiecie, sprawnosc, % FS i SNR zostaly zlapane (**5/5**). Przy okazji
+wyszedl blad w samym weryfikatorze (nawias przyklejony do liczby w PDF
+powodowal ciche pomijanie komorek) - tez poprawiony.
+
+### 7.4 Co zostalo recznie
+
+Liczby **w zdaniach** (nie w tabelach) nadal sa czesciowo wpisane.
+Weryfikator ich nie lapie. To swiadoma decyzja: kazda taka liczba jest
+osadzona w zdaniu opisujacym konkretna sytuacje (np. "1,7 uA z 87,5 uA
+przy folii 1 mm") i automat nie odrozni, czy to wartosc modelu, czy
+wynik przeliczenia pobocznego. Zamiast tego:
+- tabele - automat,
+- zdania - utrzymywane przy kazdej edycji, od tej pory latwiejsze,
+  bo punktem odniesienia jest `S.I("Ch3")`, a nie szukanie po plikach.
+
+## 8. BLAD ZNALEZIONY PRZY REFAKTORZE: REZYSTOR NAPEDU LED
+
+`make_obudowa.py` (dok. 01, sekcja 7a) kazal kupic **PR01-10R (10 Ohm)**
+do napedu LED Ch1/Ch2. Wszystkie pozostale dokumenty mowia **36 Ohm**
+(PR01-36R). To nie kosmetyka:
+
+| R | prad LED | moc w R | ocena |
+|---|---|---|---|
+| 10 Ohm | 340 mA | 1,16 W | **pali sie** (PR01 = 1 W), dioda 3x prad |
+| 36 Ohm | 94 mA | 0,32 W | OK, zapas 3x |
+
+Poprawione w dok. 01. Blad przezyl, bo lista zakupowa w dok. 01 byla
+jedynym miejscem, ktore nie bylo przeliczane po zmianie pradu.
+
+## 9. BLAD WLASNY COFNIETY: SPRAWNOSCI 0,238 %
+
+W turze 69 "poprawilem" sprawnosci zbioru z 0,238 / 0,317 / 1,106 /
+0,292 % na 0,277 / 0,365 / 1,181 / 0,686 %. **To bylo bledne.**
+Sprawnosc zbioru to `eta_geo * T_WIN` i poprawka E1 (czulosc widmowa)
+jej nie dotyczy - `resp()` nie wchodzi do sprawnosci, tylko do fotopradu.
+
+Wartosci 0,238 / 0,317 / 1,106 / 0,292 % sa poprawne i zostaly
+przywrocone. Wersja "z oknem" (0,238 %) i "bez okna" (0,259 %) to dwie
+rozne liczby i funkcje w `stale_projektu.py` nazywaja sie teraz
+jednoznacznie: `sprawnosc()` i `sprawnosc_geo()`.
+
+Wniosek na przyszlosc: roznica 0,238 vs 0,277 % to 16 %, czyli wiecej
+niz caly budzet bledu na optyke. Mieszanie tych dwoch liczb to gotowy
+blad - dlatego sa rozdzielone na dwie funkcje o roznych nazwach.

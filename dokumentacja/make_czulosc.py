@@ -16,6 +16,10 @@ import math
 
 from fpdf import FPDF
 from fpdf.enums import XPos, YPos
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stale_projektu as S      # JEDNO ZRODLO LICZB - nie pisz ich literalami
 
 OUT = "dokumentacja/03_BILANS_DOKLADNOSCI.pdf"
 FONT = "DejaVu"
@@ -40,7 +44,7 @@ K_W = 2 * 0.4723 * (0.16 * RHO_ZIARNA)   # 1/cm - absorpcja wody przy 16 %, 975 
 S0 = 2.0          # 1/cm - rozpraszanie (punkt odniesienia)
 R0 = rinf(K_W / S0)
 A0 = -math.log10(R0)
-V16 = 0.4114      # V  - Ch3 przy 16 % (87,5 uA x 4,7 kOhm, pole 7,5 mm2)
+V16 = S.licz()[2]["U_mV"] / 1000.0   # V - Ch3 @ 16 %, wyliczone z modelu (S.licz())
 V14 = 0.3859      # V  - Ch1 przy 16 % (82,1 uA x 4,7 kOhm, pole 7,5 mm2)
 V14_CH3 = 411.4   # mV - alias zgodnosci wstecznej (Ch3)
 # POPRAWKA (tura 56): SENS bylo 16,4 mV/pkt, ale to nie byl stosunek
@@ -286,8 +290,8 @@ h1("3. Szum: czy sygnal nie utonie")
 p("Tor: fotodioda BPW34 -> wzmacniacz transimpedancyjny na LMC6482 -> "
   "ADS1115. Trzy zrodla szumu, liczone pradowo na wejsciu.", 8.6)
 q = 1.602e-19
-# kanal glowny: Ch3 (laser 975 nm), Rf 4,7 kOhm, fotoprad 87,5 uA (pole 7,5 mm2)
-idc = 49.9e-6
+# kanal glowny: Ch3 (laser 975 nm), Rf 4,7 kOhm - fotoprad z modelu, nie z pamieci
+idc = S.licz()[2]["I_uA"] * 1e-6
 bw = 1e3
 rf = 4700.0
 k_b = 1.380649e-23
@@ -299,7 +303,7 @@ i_tot = math.sqrt(i_shot ** 2 + i_john ** 2 + i_amp ** 2)
 v_noise = i_tot * rf * 1000
 
 table([["Skladnik szumu", "Prad [pA RMS]", "Uwaga"],
-       ["strzalowy (2qI\u00b7BW)", "%.1f" % (i_shot * 1e12), "fotoprad 87,5 uA (Ch3), pasmo 1 kHz"],
+       ["strzalowy (2qI\u00b7BW)", "%.1f" % (i_shot * 1e12), S.I("Ch3") + " (Ch3), pasmo 1 kHz"],
        ["Johnsona rezystora Rf", "%.1f" % (i_john * 1e12), "Rf 4,7 kOhm, 300 K"],
        ["napieciowy LMC6482", "%.1f" % (i_amp * 1e12), "37 nV/sqrt(Hz) / Rf"],
        ["RAZEM", "%.1f" % (i_tot * 1e12), "-> %.4f mV RMS" % v_noise]],
@@ -625,8 +629,9 @@ box("TRZY POPRAWKI TEJ SAMEJ LICZBY - cala historia, zeby nikt nie "
     "zaden kanal nie ma.\n"
     "  wersja 3:  1,228 / 1,173 / 0,958 / 0,357 %  <- poprawny wzor, ale H = "
     "12,00 mm zamiast 12,25.\n"
-    "  AKTUALNA (wer. 8a): 0,277 / 0,365 / 1,181 / 0,686 %  <- MC, pierscien R 10 mm. "
-    "trzy metody zgodne.\n\n"
+    + "  AKTUALNA (wer. 8a): "
+    + " / ".join(S.sprawnosc(k)[:-2] for k in ("Ch1", "Ch2", "Ch3", "Ch4"))
+    + " %  <- MC, pierscien R 10 mm. trzy metody zgodne.\n\n"
     "Trzy rozne bledy, kazdy w innym miejscu: zle skalowanie, nieistniejaca "
     "geometria i zaokraglona droga swiatla. Wszystkie trzy mialy ten sam "
     "skutek - liczba wygladala wiarygodnie. Roznica miedzy wersja 1 i "
@@ -703,7 +708,7 @@ box("BLAD ZNALEZIONY W TURZE 55 - I TO JEST NAJWAZNIEJSZA POPRAWKA CALEGO "
     "ze taki pierscien traci 89 % swiatla na zaslonie okna fi 50.\n\n"
     "Skutek: fotoprady nie wynosza 339 / 222 / 69 / 40 uA, a 9,0 / 7,9 / "
     "24,0 / 4,7 uA. Po przebudowie pierscienia na R = 10 mm (rozdz. 3 "
-    "dokumentu 01): 82,1 / 63,8 / 87,5 / 13,7 uA po poprawce gestosci ziarna.",
+    "dokumentu 01): " + S.lista_I() + " po poprawce gestosci ziarna.",
     "bad")
 
 h2("9.3a Dlaczego akurat 1/3 - wyprowadzenie krok po kroku")
@@ -731,10 +736,10 @@ p("Liczby po przebudowie optyki (pierscien R = 10 mm, okno fi 40 mm, "
   "kat 35,5 st. - dokument 01 rozdz. 3, obliczone w "
   "dokumentacja/stale_projektu.py metodą Monte Carlo):", 8.6)
 table([["Kanal", "Fotoprad", "Rf", "Napiecie", "Zakres PGA", "SNR na 1 %"],
-       ["Ch1", "82,1 uA", "4,7 kOhm", "386 mV", "+-0,512 V (75 %)", "96"],
-       ["Ch2", "63,8 uA", "4,7 kOhm", "300 mV", "+-0,512 V (59 %)", "143"],
-       ["Ch3", "87,5 uA", "4,7 kOhm", "411 mV", "+-0,512 V (80 %)", "283"],
-       ["Ch4", "13,7 uA", "4,7 kOhm", "65 mV", "+-0,512 V (13 %)", "24"]],
+       ["Ch1", S.I("Ch1"), "4,7 kOhm", S.U("Ch1"), "+-0,512 V (75 %)", S.snr("Ch1")],
+       ["Ch2", S.I("Ch2"), "4,7 kOhm", S.U("Ch2"), "+-0,512 V (59 %)", S.snr("Ch2")],
+       ["Ch3", S.I("Ch3"), "4,7 kOhm", S.U("Ch3"), "+-0,512 V (80 %)", S.snr("Ch3")],
+       ["Ch4", S.I("Ch4"), "4,7 kOhm", S.U("Ch4"), "+-0,512 V (13 %)", S.snr("Ch4")]],
       [16, 24, 24, 26, 40, 26])
 p("Zmiany wzgledem wer. 4 - i dlaczego sa tak duze:", 8.6)
 table([["Kanal", "Wer. 4 (bledna)", "Wer. 6 (poprawna)", "Przyczyna"],
@@ -790,10 +795,10 @@ p("Szum toru to trzy skladniki: strzalowy (rosnie z fotopradem), "
   "zmiana napiecia na 1 punkt procentowy wilgotnosci, czyli 1,35 % "
   "napiecia spoczynkowego (rozdz. 2.2).", 8.6)
 table([["Kanal", "Fotoprad", "U", "Szum [nV]", "Sygnal/1 %", "SNR"],
-       ["Ch1", "82,1 uA", "386 mV", "2,56", "1,61 mV", "96"],
-       ["Ch2", "63,8 uA", "300 mV", "2,19", "2,26 mV", "143"],
-       ["Ch3", "87,5 uA", "411 mV", "2,69", "3,64 mV", "283"],
-       ["Ch4", "13,7 uA", "65 mV", "1,30", "0,30 mV", "24"]],
+       ["Ch1", S.I("Ch1"), S.U("Ch1"), "2,56", "1,61 mV", S.snr("Ch1")],
+       ["Ch2", S.I("Ch2"), S.U("Ch2"), "2,19", "2,26 mV", S.snr("Ch2")],
+       ["Ch3", S.I("Ch3"), S.U("Ch3"), "2,69", "3,64 mV", S.snr("Ch3")],
+       ["Ch4", S.I("Ch4"), S.U("Ch4"), "1,30", "0,30 mV", S.snr("Ch4")]],
       [18, 24, 24, 26, 30, 20])
 p("Szum jest zdominowany przez wzmacniacz (20 nV/sqrt(Hz) x 1 kHz = 20 uV "
   "napieciowo), a nie przez strzal - fotoprady sa po prostu male. Dlatego "

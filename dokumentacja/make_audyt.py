@@ -6,6 +6,10 @@ Uruchomienie: python3 dokumentacja/make_audyt.py
 """
 from fpdf import FPDF
 from fpdf.enums import XPos, YPos
+import os
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import stale_projektu as S      # JEDNO ZRODLO LICZB - nie pisz ich literalami
 
 FD = "/usr/share/fonts/truetype/dejavu/"
 OUT = "dokumentacja/02_AUDYT_i_SYMULACJA_czujnika_NIR.pdf"
@@ -385,10 +389,10 @@ box("PRZELICZONE OD ZERA W TURZE 55 - dwie niezalezne poprawki.\n\n"
     "sa 6-9x mniejsze niz w wer. 5. To nie jest kosmetyka - stary czujnik "
     "zmierzylby praktycznie tylko kanal laserowy.", "bad")
 tab(["Kanal", "Sprawnosc zbioru", "Moc", "Fotoprad", "U @ 4,7k", "SNR"],
-    [["Ch1 890 nm", "0,277 %", "53,0 mW", "82,1 uA", "386 mV", "96"],
-     ["Ch2 940 nm", "0,365 %", "40,0 mW", "63,8 uA", "300 mV", "143"],
-     ["Ch3 975 nm", "1,181 %", "23,0 mW", "87,5 uA", "411 mV", "283"],
-     ["Ch4 1050 nm", "0,686 %", "55,0 mW", "13,7 uA", "65 mV", "24"]],
+    [["Ch1 890 nm", S.sprawnosc("Ch1"), "53,0 mW", S.I("Ch1"), S.U("Ch1"), S.snr("Ch1")],
+     ["Ch2 940 nm", S.sprawnosc("Ch2"), "40,0 mW", S.I("Ch2"), S.U("Ch2"), S.snr("Ch2")],
+     ["Ch3 975 nm", S.sprawnosc("Ch3"), "23,0 mW", S.I("Ch3"), S.U("Ch3"), S.snr("Ch3")],
+     ["Ch4 1050 nm", S.sprawnosc("Ch4"), "55,0 mW", S.I("Ch4"), S.U("Ch4"), S.snr("Ch4")]],
     [26, 34, 26, 28, 28, 22], highlight=[1, 2, 3, 4])
 p("Sprawnosc zbioru to iloczyn rho = 0,78 (odbicie ziarna z Kubelki-Munka), "
   "T = 0,92 (okno) i udzialu geometrii, ktory liczy Monte Carlo "
@@ -411,8 +415,8 @@ box("TA SEKCJA JEST HISTORYCZNA - NIE UZYWAC TYCH LICZB. Wartosc 0,553 % "
     "poprawna dla tej geometrii. Ale ta geometria NIE ISTNIEJE w projekcie: "
     "zaden kanal nie ma plamki fi 30 mm, a od wer. 6 diody nie sa na osi, "
     "tylko na pierscieniu R = 10 mm. AKTUALNE liczby (sprawnosci per kanal "
-    "0,277 / 0,365 / 1,181 / 0,686 % i fotoprady 82,1 / 63,8 / 87,5 / "
-    "13,7 uA) sa w rozdz. 4.1."
+    + " / ".join(S.sprawnosc(k)[:-2] for k in ("Ch1", "Ch2", "Ch3", "Ch4"))
+    + " % i fotoprady " + S.lista_I() + ") sa w rozdz. 4.1."
     "Sekcja zostaje, bo dokumentuje DWIE wlasne pomylki i sposob ich "
     "znalezienia - to jest czesc wartosci tego dokumentu.", "bad")
 p("Historia kontroli analitycznej. Wczesniejsza wersja tego zdania miala wzor "
