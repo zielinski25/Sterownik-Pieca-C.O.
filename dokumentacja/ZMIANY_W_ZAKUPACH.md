@@ -1,118 +1,128 @@
-# CO SIĘ ZMIENIŁO W ZAKUPACH
+# LISTA ZAKUPOWA — DO ZŁOŻENIA OD ZERA
 
-**Względem proformy TME 36140757 (179,42 zł, płatność 14.12.2026)**
-Stan na 8.12.2026. Dokument dotyczy wyłącznie zakupów — nie zmienia projektu.
+**Stan: 8.12.2026. Koszyk w TME usunięty, oferta NIE złożona.**
+Wcześniejsza proforma 36140757 (179,42 zł) jest **nieaktualna** — nie ma
+czego porównywać, trzeba zamówić od początku według tej listy.
 
----
-
-## 0. Czego NIE mogę sprawdzić
-
-Lista pozycji z proformy **36140757 nie jest zapisana w repozytorium**. Jest tylko
-kwota (179,42 zł) i ostrzeżenie „nie składać drugi raz". Znam dwie rzeczy:
-
-- **dok. 01 §7a** — tabela „już masz (TME, proforma 1265319552 F)" z częściami do
-  obudowy. To **starsza proforma** (1265319552), nie 36140757.
-- **dok. 02 §8** — tabela decyzji zakupowych „do podyktowania przy telefonie",
-  czyli wariant docelowy.
-
-Dlatego poniższe pozycje dzielę na **pewne** (wynikają z różnicy dokumentów) i
-**do sprawdzenia na proformie** (nie wiem, czy poprawka weszła).
+Ceny: TME brutto, za sztukę, stan z grudnia 2026. Kwoty orientacyjne.
 
 ---
 
-## 1. Zmiany w pozycjach, które były w zamówieniu
+## 1. Co trzeba kupić w TME (zamówienie główne)
 
-| Element | W starej wersji | W obecnym projekcie | Różnica | Co zrobić |
+### 1a. Półprzewodniki
+
+| Symbol TME | Element | Szt. | Cena | Uwaga |
 |---|---|---|---|---|
-| Laser Ch3 | LCU98A071A, 100 mW, 980 nm — **0 szt. w TME** | LCU982561A, 25 mW, 975 nm — 8 szt. od ręki | **−8,46 zł** netto | podmienić, jeśli nie weszło |
-| Rezystor Rf | 2 × 10 MΩ + 10 × 20 MΩ (VR37) | **1 × 4,7 kΩ** | **−14,76 zł** brutto | usunąć, jeśli nie usunięte |
-| Rezystor napędu Ch1/Ch2 | „4 × 10 Ω = 36 Ω" (błędne) | **1 × PR01-36R, 36 Ω / 1 W** | +0,30 zł | **kupić 36 Ω, NIE montować 10 Ω — patrz rozdz. 4** |
-| PR02-15R (nastawa lasera) | 1 szt. | **2 szt. szeregowo = 30 Ω** | +0,97 zł | dokupić 1 szt. |
-| Rezystory 1 k / 100 R / 10 k | 1 szt. każdy | po 2 szt. | +0,60 zł | dokupić po 1 szt. |
-| BAT42 | brak | 2 szt. (zabezpieczenie lasera) | +0,80 zł | dokupić |
-| Soczewka + oprawka | 7,99 zł + 12,48 zł | **wyrzucona** — ray tracing 0,86× | **−20,47 zł** | nie kupować / zwrócić |
-| LMC6482AIN | 2 szt. | **1 szt.** (jeden TIA, nie cztery) | −12 zł | 1 szt. wystarczy |
+| **BPW34** | fotodioda PIN, 430–1100 nm | **1** | 4,43 | jeden detektor wspólny — NIE dwa |
+| **LMC6482IN/NOPB** | wzmacniacz 2× CMOS DIP-8 | **1** | 23,42 | jeden TIA, nie cztery |
+| **TSHF5410** | LED IR 890 nm | 1 | ~2,20 | Ch1 |
+| **TSAL6400** | LED IR 940 nm | 2 | 2,12 | Ch2 + zapas |
+| **LCU982561A** | laser 975 nm, 25 mW, TO-18 | **1** | 33,46 netto | **KLASA 3B** |
+| **LM317BT** | stabilizator prądowy, TO-220 | 1 | ~1,50 | źródło prądowe lasera |
+| **ADS1115** (moduł) | ADC 16 bit, I²C | 1 | ~20 | albo msalamon 19,99 |
+| **DS18B20 hermetyczny** | termometr 1-Wire | **1** | 8–12 | **nowe w wer. 8b** |
 
-Bilans tych zmian (dok. 02 §8): **−6,09 zł netto** względem pierwszej proformy.
-Czyli po korektach płacisz *mniej*, nie więcej.
+### 1b. Rezystory
+
+| Symbol TME | Wartość | Szt. | Do czego |
+|---|---|---|---|
+| **PR01-36R** | 36 Ω / 1 W | **1** | napęd Ch1/Ch2 → 94 mA. **NIE 10 Ω — spali diodę** |
+| **PR02-15R** | 15 Ω / 2 W | **2** | szeregowo = 30 Ω, nastawa lasera |
+| **PR02-22R** | 22 Ω / 2 W | 2 | równolegle = 11 Ω, napęd Ch4 |
+| R 4,7 kΩ 1 % | 0,25 W | **2** | Rf TIA + podciągający 1-Wire |
+| R 1 kΩ, 100 Ω, 10 kΩ | 0,25 W | po 2 | dzielniki, zworki Rf |
+| R 270 Ω, 36 Ω | 0,25 W | po 2 | bazy kluczy |
+
+### 1c. Kondensatory i pozostałe
+
+| Element | Wartość | Szt. | Uwaga |
+|---|---|---|---|
+| **Cf 220 pF C0G** | kompensacja TIA | 2 | **C0G/NP0 obowiązkowo**, nie X7R |
+| 100 nF | odsprzęganie | 8 | |
+| 10 µF, 100 µF/25 V | filtrowanie | 4 + 2 | |
+| **BC337-40** | NPN klucz LED | 4 | Ch1/Ch2 |
+| **IRLZ44N** | MOSFET klucz Ch4 | 1 | |
+| **BC547B** | NPN pomocniczy | 2 | |
+| **BAT85S** | Schottky 30 V | 2 | klamra na wyjściu TIA |
+| **BAT42** | Schottky 30 V | 2 | zabezpieczenie lasera |
+| **AO3401A** | P-MOSFET, ochrona polaryzacji | 1 | |
+| **1N4007** | 1000 V / 1 A | 2 | |
+| **L7805ACV** | 5 V / 1 A | 1 | |
+| **SS-5GL** | mikroprzełącznik dźwigniowy | 1 | interlock klapki |
+| **RLB0912** | koralik ferrytowy | 2 | tłumienie dzwonienia |
+| **ICM-308-1-GT** | podstawka DIP-8 | 2 | |
 
 ---
 
-## 2. Nowe pozycje, których w zamówieniu **nie ma**
-
-Te trzeba dokupić osobno. Żadna nie jest w TME.
-
-| Co | Ile | Koszt | Gdzie | Od kiedy w projekcie |
-|---|---|---|---|---|
-| **DS18B20 hermetyczny** + R 4,7 kΩ | 1 + 1 | **8–12 zł** | TME / Botland / Allegro | **wer. 8b — dziś** |
-| **Waga 0,1 g** (jubilerska, ≥200 g) | 1 | **~60 zł** | Allegro | wer. 7 |
-| **Folia PTFE 0,1–0,25 mm** (dyfuzor) | arkusz | 5–10 zł | sklep techniczny | wer. 6 |
-| Miarka / suwmiarka, docisk, słoiki | — | ~40 zł | masz / market | wer. 7 |
-| LED 1000–1010 nm **(opcjonalnie)** | 2 | ~4 zł | TME | odłożone |
-| **Waga 0,01 g** — dopiero etap 3 | 1 | ~120 zł | Allegro | etap 3 |
-
-Uwaga o wersji DS18B20: **hermetyczna (sonda w osłonie)**, nie TO-92. TO-92 nie
-włożysz do ziarna bez zalania klejem. R 4,7 kΩ jest obowiązkowy — bez niego
-magistrala 1-Wire nie działa w ogóle.
-
----
-
-## 3. Czego świadomie NIE kupujemy
+## 2. Czego NIE kupować (i dlaczego)
 
 | Kuszące | Dlaczego nie |
 |---|---|
-| Drugi laser 980 nm „na zapas" | 25 mW żyje >10 000 h, pomiar trwa sekundy |
-| Miernik mocy optycznej (200–2000 zł) | fotodioda monitorująca w laserze daje 1,0 V przy 25 mW |
-| Chłodzenie Peltiera, wentylator | przyrost w obudowie 3,6 K, starty 1,65 W |
-| Mocniejsze LED 950 nm (SFH 4544) | kanał referencyjny ma nadmiar światła |
-| Drugi BPW34 na 25 mm | **przewidzieć pad i miejsce teraz (darmo), kupić gdy kalibracja nie wyjdzie** |
-| Lepszy wzmacniacz / ADC 24-bit | zapas 2404× — nie jest wąskim gardłem |
-| Monochromator, filtr przestrajalny | 4 kanały wystarczają |
+| **Rezystory 10 MΩ / 20 MΩ** | Rf to **4,7 kΩ**. 10 MΩ = zatkanie TIA. Usunięte z BOM |
+| **Soczewka + oprawka** | ray tracing 400 000 promieni: 0,86×, czyli **pogarsza** |
+| **Drugi laser 980 nm** | 25 mW żyje >10 000 h, pomiar trwa sekundy |
+| **Miernik mocy optycznej** | fotodioda monitorująca w laserze daje 1,0 V przy 25 mW |
+| **Chłodzenie Peltiera / wentylator** | przyrost w obudowie 3,6 K, straty 1,65 W |
+| **Lepszy wzmacniacz / ADC 24-bit** | zapas 2404×, nie jest wąskim gardłem |
+| **PR02-27R** | MOQ 1000 szt. w TME. Zamiennik: 2 × 15 Ω |
+| **Drugi BPW34** | przewidzieć **pad i miejsce** (darmo), kupić gdy kalibracja nie wyjdzie |
 
 ---
 
-## 4. Jedna rzecz, która spali diodę, jeśli jej nie zauważysz
+## 3. Poza TME
 
-W dokumencie 01 §7a figuruje **PR01-10R (10 Ω) jako rezystor napędu Ch1/Ch2**.
-Przy 10 Ω i 5 V zasilania:
+| Co | Ile | Koszt | Gdzie | Kiedy |
+|---|---|---|---|---|
+| **Waga 0,1 g** (jubilerska, ≥200 g) | 1 | ~60 zł | Allegro | **etap 2 — warunek poprawności** |
+| **Folia PTFE 0,1–0,25 mm** | arkusz | 5–10 zł | sklep techniczny | etap 2 |
+| Miarka / suwmiarka, docisk, słoiki | — | ~40 zł | masz / market | etap 2 |
+| **Waga 0,01 g** | 1 | ~120 zł | Allegro | etap 3, nie teraz |
+| Zawiasy, uszczelka EPDM, magnesy, śruby, farba | kpl | 50–85 zł | Allegro / Castorama | etap 5 |
+| LED 1000–1010 nm (opcjonalnie) | 2 | ~4 zł | TME | gdy kompensacja DS18B20 nie wystarczy |
 
-| R | Prąd | Moc na rezystorze | Wniosek |
+**Uwaga o folii PTFE:** w BOM jest PTFE 1 mm i 4 mm — to **za grube** na
+dyfuzor transmisyjny (przepuszcza 9 %). Potrzebna osobna cienka folia.
+Tego nie ma w TME.
+
+---
+
+## 4. Dwie rzeczy, w których łatwo się pomylić
+
+### 4a. Rezystor napędu Ch1/Ch2
+
+W starych dokumentach figuruje **PR01-10R (10 Ω)**. Przy 5 V:
+
+| R | Prąd | Moc | Wniosek |
 |---|---|---|---|
-| **10 Ω** | **340 mA** | **1,16 W** | dioda 3,4× ponad limit 100 mA, rezystor 1 W **spali się** |
-| 36 Ω | 94 mA | 0,32 W | **tak ma być** |
+| **10 Ω** | **340 mA** | **1,16 W** | dioda 3,4× ponad limit, rezystor 1 W **spali się** |
+| **36 Ω** | 94 mA | 0,32 W | **tak ma być** |
 | 40 Ω (4 × 10 Ω szeregowo) | 85 mA | 0,29 W | akceptowalne |
 
-To jest ten sam błąd, o którym mówi PLAN_BUDOWY: „4 × 10 Ω równolegle = 36 Ω"
-było nieprawdą (równolegle daje 2,5 Ω, szeregowo 40 Ω). Rozwiązanie: **kupić
-PR01-36R za 0,30 zł i nie montować 10 Ω**.
+### 4b. Rezystor Rf
+
+**Jeden, wspólny, 4,7 kΩ** — dla wszystkich czterech kanałów. Nie cztery,
+nie 10 MΩ. Pomyłka o trzy rzędy wielkości była już w tym projekcie raz.
 
 ---
 
-## 5. Ile to razem
+## 5. Koszt
 
 | Grupa | Kwota |
 |---|---|
-| Już zamówione (proforma 36140757) | 179,42 zł |
-| Korekty w zamówieniu (rozdz. 1) | ok. −6 zł netto |
-| **Do dokupienia teraz** (rozdz. 2, bez wagi 0,01 g) | **~122 zł** |
-| Waga 0,01 g — dopiero etap 3 | ~120 zł |
-| **Razem dodatkowo** (zgodne z PLAN_BUDOWY) | **~222 zł** |
-
-Na te 122 zł składa się: waga 0,1 g ~60 zł + DS18B20 z rezystorem ~12 zł +
-folia PTFE ~10 zł + miarka, docisk i słoiki ~40 zł. Zgadza się co do złotówki
-z etapem 2 w PLAN_BUDOWY (122 zł).
-
-Najdroższą pozycją projektu nie jest elektronika (179 zł), a **waga laboratoryjna
-0,01 g** (~120 zł) — potrzebna dopiero w etapie 3, nie teraz.
+| TME, zamówienie główne | **~180 zł** brutto |
+| Poza TME — etap 2 (waga 0,1 g, PTFE, drobne) | **~122 zł** |
+| Etap 3 — waga 0,01 g | ~120 zł |
+| Etap 5 — obudowa, montaż | 50–85 zł |
 
 ---
 
-## 6. Dwie rzeczy do sprawdzenia na proformie 36140757
+## 6. Czego ta lista NIE rozstrzyga
 
-1. **Rezystor napędu Ch1/Ch2** — czy jest PR01-**36R**, czy PR01-**10R**?
-   Jeśli 10 Ω, to trzeba dokupić 36 Ω (0,30 zł) i nie montować 10 Ω.
-2. **Laser Ch3** — czy jest LCU98**2561**A, czy LCU98**A071**A?
-   Ten drugi ma 0 szt. w TME, więc jeśli jest na proformie, zamówienie może
-   się nie zrealizować.
-
-Reszta pozycji z rozdziału 1 to kosmetyka (kilka złotych w tę i we wstecz).
+1. **Ch3 jest na 80 % zakresu** (411 mV z 512 mV) po poprawce E1.
+   Zworka **Rf 3,9 kΩ** dla Ch3 dałaby 341 mV (67 %) za 0,10 zł.
+   **Do decyzji — nie zamawiać bez potwierdzenia.**
+2. **Ch4 ma teraz 13,7 µA i SNR 44** (było 34,8 µA / SNR 110). Wciąż
+   działa, ale bez zapasu. Przy słabszej diodzie trzeba będzie
+   `GAIN_SIXTEEN`.
+3. Wszystkie liczby powyżej pochodzą z **modelu**, nie z pomiaru.
