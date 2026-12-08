@@ -1,7 +1,30 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-mc_plamka.py - JEDNO ZRODLO PRAWDY dla sprawnosci zbioru i fotopradow (wer. 4).
+mc_plamka.py - PLIK HISTORYCZNY. NIE UZYWAC JEGO LICZB (oznaczony w wer. 8).
+
+!!! OSTRZEZENIE !!!
+Ten plik NIE jest juz zrodlem prawdy i zaden generator go nie wywoluje
+(sprawdzone: grep po dokumentacja/*.py). Zostaje w repo jako zapis historii,
+bo pokazuje, jak powstawal wzor na sprawnosc zbioru.
+
+CZYM JEST ZLE:
+  (1) wzor <eta> = A*T/(pi*(H^2+R^2)) jest POPRAWNY geometrycznie, ale
+      ten plik liczy z niego fotoprady bez rho i bez transmisji okna,
+      a potem dobiera Rf PER KANAL i PGA +-1,024 V - obie te decyzje sa
+      WYCOFANE od wer. 5 (jeden Rf = 4,7 kOhm, PGA +-0,512 V).
+  (2) katy +-22 / +-25 st. sa nieaktualne (teraz +-27 / +-25 / 13-35 / +-60)
+  (3) Rf per kanal 2400-4700 Ohm - nieaktualne.
+
+GDZIE SA AKTUALNE LICZBY:
+  stale_projektu.py    - fotoprady, napiecia, SNR (liczy z optyka_mc.py)
+  optyka_mc.py         - geometria obudowy, MC fotonowy + calka po siatce
+  symulacja_czujnik.py - model Kubelki-Munka, refleksja, czulosc
+
+Ten naglowek zostal dopisany w wer. 8, zeby nikt nie wzial tych liczb
+za aktualne. Cialo pliku zostawiam bez zmian - to zapis historii.
+
+--- ponizej oryginalny opis (wer. 4) ---
 
 PO CO: dokumenty 00, 02 i 03 podawaly rozne fotoprady (352/227/75/46 vs
 340/224/80/45 uA), bo sprawnosc zbioru byla liczona na dwa sposoby.

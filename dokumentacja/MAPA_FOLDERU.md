@@ -40,7 +40,8 @@ stale_projektu.py    -> JEDNO ZRODLO PRAWDY: liczby optyczne wer. 8
 optyka_mc.py         -> PRAWDZIWA geometria obudowy: MC fotonowy +
                         calka po siatce + analityka, przeglad wariantow
 mc_optyka.py         -> Monte Carlo osiowy, 400 000 promieni (kontrola)
-mc_plamka.py         -> Monte Carlo plamki na ziarnie
+mc_plamka.py         -> HISTORYCZNY (wer. 8): wzor + MC, ale Rf per kanal
+                        i PGA +-1,024 V sa wycofane; nieuzywany przez generatory
 symulacja_czujnik.py -> budzet optyczny, fotoprady, 2 wykresy
 degeneracja.py       -> badanie nierozrozinalnosci kanalow (dok. 05)
 widma_zrodel.py      -> calka po widmie zrodel (FWHM z not producentow)
