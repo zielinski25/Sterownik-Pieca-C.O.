@@ -112,9 +112,11 @@ dokumentów ręcznie.**
 ### BOM — błąd arytmetyczny do poprawienia w koszyku
 
 Pozycja „4 × 10 Ω równolegle = 36 Ω" była **błędna**: 4 × 10 Ω równolegle
-to 2,5 Ω (prąd 1,44 A zamiast 100 mA — spalona dioda), a szeregowo 40 Ω.
-Właściwa część: **1 × rezystor 36 Ω / 1 W** (PR01-36R). Sprawdzić koszyk.
-
+to **2,5 Ω** (prąd **2 A** przy 5 V — spalona dioda i rezystory po 2,5 W
+na każdy z czterech 0,25 W), a szeregowo **40 Ω** (85 mA). Właściwa część:
+**1 × rezystor 36 Ω / 1 W (PR01-36R)** — prąd 94 mA, moc 0,32 W, bezpieczne.
+PR01-36R jest już na liście TME (poz. 8 w LISTA_TME_do_wklejenia.txt).
+Sprawdzić koszyk przed zamówieniem.
 **Płytki nie zamawiać według wer. 3 ANI wer. 5.** Płytka optyki musi być
 przeprojektowana: otwory na okręgu R = 10 mm zamiast 33-34 mm, okno fi 40 mm.
 Reszta elektroniki bez zmian.
