@@ -1,0 +1,106 @@
+# -*- coding: utf-8 -*-
+"""
+stale_projektu.py - JEDNO ZRODLO PRAWDY dla liczb optycznych (wer. 5).
+
+Geneza: dokumenty 00/02/03 cztery razy podawaly rozne fotoprady, bo kazdy
+rozdzial liczyl je osobno. Od wer. 5 wszystkie generatory biora liczby
+STAD, a ten plik sam liczy je z optyka_mc.py (Monte Carlo + analityka).
+
+UWAGA - to jest poprawka bledu, ktory przezyl cztery wersje dokumentacji:
+  (1) wzor eta = A*T/(pi*(H^2+R^2)) zaklada ROWNOMMIERNE oswietlenie
+      plamki. Dioda swieci kosinusowo, wiec poprawny wzor dla zrodla
+      na osi to eta = rho*T*A/(3*pi*h^2) - czyli 3x mniej.
+  (2) dokument 01 opisuje diody na okregu R = 33-34 mm, a wszystkie
+      rachunki zakladaly diode NA OSI detektora. To dwie rozne geometrie;
+      pierscien R = 33,5 mm traci 89 % swiatla na zaslonie okna fi 50.
+Rozwiazanie: pierscien R = 10 mm, 4 mm nad oknem, kat 35,5 st.
+
+Uruchomienie:  python3 dokumentacja/stale_projektu.py   (podglad liczb)
+"""
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import numpy as np
+import optyka_mc as M
+
+# ------------------------------------------------------- geometria wer. 5
+R_DIOD = 10.0        # promien okregu diod [mm] - bylo 33-34
+Z_DIOD_NAD_OKNEM = 4.0
+Z_DIOD = M.Z_WIN + Z_DIOD_NAD_OKNEM      # 14 mm nad ziarnem
+KAT_PADANIA = math.degrees(math.atan2(R_DIOD, Z_DIOD))
+R_WIN = 20.0         # okno fi 40 mm (bylo 50)
+R_WIN_STARE = 25.0
+R_DIOD_STARE = 33.5
+Z_DIOD_STARE = 34.0
+
+# ------------------------------------------------------------ kanaly
+# nazwa, profil katowy, moc [mW], odbicie R, czulosc S [A/W], polowa kata [st.]
+_f_tshf = lambda th: M.lobe(M.LOBE_TSHF, th)
+_L = lambda th: np.cos(np.radians(np.asarray(th, float)))
+
+KANALY = [
+    ("Ch1", _f_tshf, 53.0, 0.8853, 0.647),
+    ("Ch2", _L, 40.0, 0.7915, 0.619),
+    ("Ch3", M.lobe_gauss(13.0), 23.0, 0.7109, 0.504),
+    ("Ch4", M.lobe_gauss(60.0), 55.0, 0.8348, 0.275),
+]
+
+RF = 4700.0          # wspolny Rf [Ohm]
+FS_PGA = 0.512       # zakres +-0,512 V dla wszystkich (wer. 5)
+SENS_REL = 0.0103    # 1,03 % napiecia na 1 % wilgotnosci (dok. 03 rozdz. 2.2)
+
+# szum
+Q_E = 1.602e-19
+K_B = 1.381e-23
+T_K = 300.0
+BW = 1000.0
+V_AMP = 20e-9        # gestosc napieciowa szumu wzmacniacza [V/sqrt(Hz)]
+
+
+def licz():
+    """Zwraca liste dictow - wszystkie liczby optyczne projektu."""
+    out = []
+    for nazwa, profil, P, R, S in KANALY:
+        r = M.calka(profil, R_DIOD, Z_DIOD, 0, n=241, r_win=R_WIN)
+        eta = r["eta"] * M.RHO * M.T_WIN
+        I = P * 1e-3 * R * eta * S
+        U = I * RF
+        i_shot = math.sqrt(2 * Q_E * I * BW)
+        v_j = math.sqrt(4 * K_B * T_K * RF * BW)
+        v_a = V_AMP * BW
+        v_n = math.sqrt((i_shot * RF) ** 2 + v_j ** 2 + v_a ** 2)
+        syg = SENS_REL * U
+        out.append({
+            "nazwa": nazwa, "P_mW": P, "R": R, "S": S,
+            "eta": eta, "eta_geo": r["eta"],
+            "r90": r["r90"], "ziaren": r["ziaren"],
+            "I_uA": I * 1e6, "U_mV": U * 1e3,
+            "proc_skali": 100 * U / FS_PGA,
+            "szum_nV": v_n * 1e9, "syg_mV": syg * 1e3,
+            "SNR": syg / v_n,
+        })
+    return out
+
+
+def stare():
+    """Stare liczby (wer. 4) - do tabeli historii i poprawek."""
+    return [("Ch1", 1.185, 339.0, 1595.0), ("Ch2", 1.134, 222.0, 1044.0),
+            ("Ch3", 0.932, 69.0, 325.0), ("Ch4", 0.353, 40.0, 188.0)]
+
+
+if __name__ == "__main__":
+    print("Geometria: pierscien R = %.1f mm, %.1f mm nad ziarnem, kat %.1f st."
+          % (R_DIOD, Z_DIOD, KAT_PADANIA))
+    print("Okno fi %.0f mm, detektor na osi h = %.2f mm\n" % (2 * R_WIN, M.H_DET))
+    print("%-4s %7s %6s %6s %9s %9s %7s %7s" %
+          ("kan", "eta", "r90", "ziaren", "I_foto", "U@4k7", "SNR", "%skali"))
+    for d in licz():
+        print("%-4s %6.3f%% %5.1f %6.0f %8.1f uA %7.1f mV %7.0f %6.0f%%" %
+              (d["nazwa"], 100 * d["eta"], d["r90"], d["ziaren"],
+               d["I_uA"], d["U_mV"], d["SNR"], d["proc_skali"]))
+    print("\nDla porownania wer. 4 (do tabeli historii):")
+    for n, e, i, u in stare():
+        print("  %s eta %.3f %%  %.0f uA  %.0f mV" % (n, e, i, u))
