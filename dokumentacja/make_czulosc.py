@@ -319,15 +319,25 @@ p("Skoro elektronika ma 2400x zapasu, to o dokladnosci decyduje to, co "
 rows = [["Czynnik", "Wklad [% wilg.]", "Ocena"]]
 rows.append(["Elektronika (szum TIA + ADC)", "0,000", "zaniedbywalne"])
 rows.append(["Temperatura, resztkowo po DS18B20 (2 K)", "0,09", "maly"])
-rows.append(["Ubicie probki (S od 1,6 do 2,4)", "3,66", "NAJWIEKSZY (bylo 1,50)"])
+# POPRAWKA wer. 8b: dwie liczby dla tego samego zjawiska, rozny zalozony rozrzut.
+rows.append(["Ubicie, siegniety nabierakiem (S 1,6-2,4, +-20 %)", "4,00", "katastrofa"]) 
+rows.append(["Ubicie, zasyp z 2-3 cm bez stukania (S 1,92-2,16, +-8 %)", "1,19",
+             "NAJWIEKSZY - tak wyglada normalna praca"])
 rows.append(["Poziom wypelnienia kubka (+-5 %)", "0,80", "duzy"])
 rows.append(["Stale swiatlo (detekcja synchroniczna)", "0,05", "maly"])
 rows.append(["Dryf mocy lasera (wzorzec PTFE)", "0,02", "maly"])
 # POPRAWKA (tura 56): wklad ubicia to 3,66 pkt, nie 1,50. Stara liczba
 # powstawala z SENS = 16,4 mV/pkt, ktore bylo 6x za duze.
-tot = math.sqrt(0.09 ** 2 + 3.66 ** 2 + 0.8 ** 2 + 0.05 ** 2 + 0.02 ** 2)
+# suma liczona dla REALNEJ procedury (procedura nasypu z etapu 2.4), nie dla nabieraka
+tot = math.sqrt(0.09 ** 2 + 1.19 ** 2 + 0.8 ** 2 + 0.05 ** 2 + 0.02 ** 2)
 rows.append(["SUMA (1 sigma)", "%.2f" % tot, "-"])
-table(rows, [80, 34, 50], highlight=[3, 7], size=7.9)
+table(rows, [86, 32, 46], highlight=[3, 4, 8], size=7.7)
+p("UWAGA - DWIE LICZBY, JEDNO ZJAWISKO: wiersz 4,00 to przypadek, gdy ktos "
+  "nabiera ziarno nabierakiem i raz sypie luzno, raz ubija (+-20 %). Wiersz 1,19 "
+  "to nasza procedura z etapu 2.4: zasyp z ustalonej wysokosci 2-3 cm, bez "
+  "stukania (+-8 %). Rzeczywista wartosc bedzie MIEZYONA w tescie 2.5 - dopoki "
+  "nie zmierzona, obie liczby sa tylko granicami. Do budzetu przyjmuje 1,19, "
+  "bo taka jest procedura.", 8.4)
 
 h2("4.1 Dlaczego ubicie probki jest takie wazne")
 p("Kazde nasypanie ziarna do kubka daje inna gestosc upakowania, czyli "
@@ -401,10 +411,16 @@ p("      poprawka = A(975) - k x A(996)", 7.8)
 box("OGRANICZENIE NASZEGO SPRZETU: laser LCU982561A ma zakres 965-990 nm "
     "(nota producenta), wiec 996 nm wypada POZA nim. Sa dwa wyjscia: "
     "(a) dodac LED 1000-1010 nm jako piaty kanal - koszt ok. 2 zl, albo "
-    "(b) zostac przy 975 nm i kompensowac z DS18B20, ktory juz jest w BOM. "
-    "Wariant (b) jest darmowy, wiec wybieram go teraz; wariant (a) warto "
-    "rozwazyc, jesli pomiary pokaza, ze kompensacja z DS18B20 nie wystarcza.",
-    "bad")
+    "(b) zostac przy 975 nm i kompensowac z DS18B20. "
+    "Wariant (b) wybieram teraz. UWAGA: do wersji 8a tego zdania DS18B20 "
+    "NIE BYLO w BOM - dokument powolywal sie na element, ktorego nie ma na "
+    "liscie zakupowej. Dopisany 8.12.2026 jako pozycja BOM (dokument 00, "
+    "rozdz. 11b) razem z rezystorem 4,7 kOhm.", "bad")
+box("CZEGO DS18B20 NIE ZALATWIA: nie koryguje temperatury automatycznie. "
+    "Wspolczynnik korekcji dla NASZEGO ukladu (refleksja 45 mm) nie jest znany "
+    "i nie ma go w zadnej nocie - trzeba go wyznaczyc doswiadczalnie, mierzac "
+    "te same probki w 15 C i 25 C. Termometr jest po to, zeby te dane w ogole "
+    "dalo sie zebrac. Ta sama logika co waga: mierzyc, potem korygowac.", "info")
 
 # ================================================================== 6
 h1("6. Porownanie z literatura - czy to w ogole moze dzialac")

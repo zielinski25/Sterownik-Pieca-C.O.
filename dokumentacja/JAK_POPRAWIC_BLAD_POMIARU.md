@@ -17,7 +17,7 @@ Czułość Ch3: **−1,359 % sygnału na 1 punkt wilgotności**.
 |---|---|---|---|---|
 | **1** | **Ubicie / gęstość nasypowa** | S = 2,00 → 2,16 | **±1,19** | **~90 %** |
 | 2 | Brak kalibracji doświadczalnej | nieznany | **nie da się policzyć** | — |
-| 3 | Temperatura ziarna | niepoliczone | **LUKA** | — |
+| 3 | Temperatura ziarna | 0,63 / 10 K (literatura) | do potwierdzenia | ~2 % |
 | 4 | Grubość nasypu < 30 mm | 20 mm | −1,07 | kilka % |
 | 5 | Czułość detektora (E1) | 0,109 vs 0,275 | 0 po kalibracji | 0 |
 | 6 | Szum, ADC, dryf lasera | — | **< 0,01** | ~0 % |
@@ -77,10 +77,22 @@ PLAN_BUDOWY musi zaczynać się od 100–150 próbek, nie od lutowania.
 
 ---
 
-## POZYCJA 3: TEMPERATURA — LUKA, KTÓREJ NIE ZAMYKAM
+## POZYCJA 3: TEMPERATURA — POLICZONA, ALE NIE POTWIERDZONA
 
-**Czego nie wiem.** Nie policzyłem, jak temperatura ziarna wpływa na nasz
-pomiar. To jest **udokumentowana luka**, nie „prawdopodobnie mało".
+**KOREKTA MOJEJ POPRZEDNIEJ WYPOWIEDZI.** Napisałem wcześniej, że temperatura
+„nie jest policzona" i że to luka. To było **nieścisłe** — dokument 03
+rozdz. 5 liczy ją od początku. Sprawdziłem:
+
+- przesunięcie piku wody: **0,3 nm/K** (Kelly 1995, Libnau 1994, McCabe 1970,
+  Merritt 2005 — cytowane w dok. 03)
+- efekt: **0,86 % sygnału na 10 K**
+- przy czułości 1,359 %/pkt → **0,63 pkt wilgotności na 10 K bez korekcji**
+- po korekcji z DS18B20 (resztka 2 K) → **0,13 pkt**
+
+Czyli temperatura jest **oszacowana z literatury**, a nie zignorowana.
+Czego naprawdę brakuje: **potwierdzenia doświadczalnego dla naszej geometrii**
+(refleksja 45 mm, nie transmisja). Literaturowy 0,3 nm/K dotyczy wody, nie
+naszego nasypu.
 
 **Co mówi literatura** (nie o NIR, ale o miernikach wilgotności ziarna):
 
@@ -94,9 +106,14 @@ pomiar. To jest **udokumentowana luka**, nie „prawdopodobnie mało".
   temperatur; **minimum 10–30 °C**, i zabrania pokazywania wyniku poza tym
   zakresem. https://www.nist.gov/system/files/documents/2023/01/30/5-57-23-HB44.pdf
 
-**Wniosek dla nas:** musimy dodać **pomiar temperatury ziarna** (DS18B20,
-~8 zł) i **albo** korekcję, **albo** blokadę wyniku poza 10–30 °C.
-To jest tanie i zgodne z normą. **Proponuję dodać do BOM.**
+**Wniosek dla nas:** DS18B20 **dodany do BOM** (dok. 00 rozdz. 11b,
+PLAN_BUDOWY etap 2.7) plus blokada wyniku poza 10–30 °C w firmware.
+Zrobione 8.12.2026.
+
+**Uwaga o błędzie, który przy tym wyszedł:** dokument 03 od wersji 8a
+powoływał się na „DS18B20, który już jest w BOM" — a **nie było go na liście
+zakupowej**. To ten sam typ błędu co wcześniej: dokument obiecuje element,
+którego nie ma. Teraz pozycja istnieje, więc zdanie jest prawdziwe.
 
 ---
 

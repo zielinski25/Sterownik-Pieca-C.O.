@@ -495,7 +495,46 @@ table([
     ["1N4007", "1000 V / 1 A", "zabezpieczenie zasilania"],
     ["L7805ACV", "5 V / 1 A", "stabilizator logiki i wzmacniaczy"],
     ["SS-5GL", "mikroprzelacznik dzwigniowy", "kontrola zamkniecia pokrywy (interlock lasera)"],
+    ["DS18B20 (wersja hermetyczna)", "1-Wire, -55..+125 C, +-0,5 C, 12 bit", "temperatura ziarna - patrz 11b"],
+    ["R 4,7 kOhm (podciagajacy 1-Wire)", "0,25 W", "wymagany przez DS18B20, bez niego brak odczytu"],
 ], [40, 62, 84], size=8.0)
+
+h2("11b. Temperatura ziarna - DS18B20 (NOWE w wer. 8b)")
+p("DLACZEGO TO DOSZLO: audyt 8.12.2026 wykazal, ze temperatura ziarna nie byla "
+  "w projekcie mierzona w ogole. To nie jest przeoczenie kosmetyczne - literatura "
+  "mowi, ze ziarno o temperaturze innej niz kalibracyjna daje wynik obarczony "
+  "bledem wiekszym niz cala reszta budzetu.", 8.5)
+table([
+    ["Zrodlo", "Co mowi", "Konsekwencja u nas"],
+    ["USDA Handbook 44, 5.57", "zakres min. 10-30 C; poza nim NIE WOLNO pokazywac wyniku",
+     "blokada wyniku poza zakresem w firmware"],
+    ["Purdue Extension GQ-14", "ziarno >32 C - mierniki nie maja zadnej dokladnosci",
+     "powyzej 30 C: ostrzezenie, nie liczba"],
+    ["Purdue Extension GQ-14", "gorace ziarno zanizane o 1-2 pkt, az ostygnie",
+     "kazdy pomiar wymaga temperatury w zbieranych danych"],
+], [50, 68, 68], size=8.0)
+p("Czego NIE wiemy: wspolczynnika korekcji temperaturowej dla NASZEGO ukladu "
+  "(refleksja 45 mm, 4 kanaly). Nie ma go w zadnej nocie - trzeba wyznaczyc "
+  "doswiadczalnie: te same probki w 15 C i 25 C, w etapie kalibracji. "
+  "DS18B20 jest po to, zeby te dane w ogole dalo sie zebrac - tak samo jak waga "
+  "nie koryguje nasypu, tylko go mierzy.", 8.5)
+table([
+    ["Parametr DS18B20", "Wartosc", "Zrodlo"],
+    ["zakres", "-55 ... +125 C", "nota Maxim 19-7487 Rev. 4"],
+    ["dokladnosc", "+-0,5 C w -10..+85 C", "nota"],
+    ["rozdzielczosc", "12 bit = 0,0625 C", "nota"],
+    ["interfejs", "1-Wire, 1 pin + masa, R 4,7 kOhm", "nota"],
+    ["pobor pradu", "~1 uA w spoczynku", "nota"],
+    ["obudowa", "MUSI byc hermetyczna (sonda stalowa)", "bo siedzi w ziarnie"],
+], [52, 70, 64], size=8.0)
+p("MIEJSCE MONTAZU: w ziarnie, ~20 mm gleboko, przy sciance kubka po stronie "
+  "przeciwnej do Ch3 - z dala od okna i od diod, zeby nie mierzyl nagrzanej szyby. "
+  "Sonda fi 6 mm w kubku fi 80 mm to <1 % przekroju, ale jej objetosc trzeba "
+  "odjac przy liczeniu gestosci nasypowej.", 8.5)
+box("KOSZT: 8-12 zl (sonda hermetyczna) + 0,05 zl (rezystor). To najmniejszy "
+    "koszt w projekcie po diodach BAT42. Za te kwote zamykamy luke, ktora "
+    "w literaturze jest opisana jako 'duzy wplyw' i ktora normy USDA wprost "
+    "zakazuja ignorowac.", "good")
 
 h2("11a. Zrodlo pradowe lasera - warunki, ktore trzeba spelnic")
 p("Schemat POPRAWIONY (wersja 3): 12 V -> LM317 IN; LM317 OUT -> R_nastawczy -> "

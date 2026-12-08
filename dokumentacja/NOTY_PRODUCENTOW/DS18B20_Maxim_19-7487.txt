@@ -1,0 +1,133 @@
+# NOTA: DS18B20 — cyfrowy czujnik temperatury 1-Wire
+
+Data dodania: 8.12.2026 (tura 65). Powód: audyt wykazał, że **temperatura ziarna
+nie była w projekcie w ogóle mierzona**, a literatura mówi, że to istotny błąd.
+
+Źródło danych: Maxim Integrated / Analog Devices, dokument **19-7487; Rev. 4; 6/08**
+„DS18B20 Programmable Resolution 1-Wire Digital Thermometer".
+URL: https://www.analog.com/media/en/technical-documentation/data-sheets/DS18B20.pdf
+
+---
+
+## KLUCZOWE PARAMETRY Z NOTY
+
+| parametr | wartość | uwaga |
+|---|---|---|
+| zakres pomiarowy | **−55 … +125 °C** | nam wystarczy 10–30 °C (USDA HB44) |
+| dokładność | **±0,5 °C** w −10…+85 °C | ±0,5 °C w całym naszym zakresie |
+| rozdzielczość | **9…12 bitów** (programowalna) | 12 bit = 0,0625 °C |
+| napięcie | 3,0 – 5,5 V | działa z naszej szyny 5 V i z 3,3 V |
+| interfejs | **1-Wire** — jeden pin danych + masa | 1 kabel, 1 rezystor |
+| rezystor podciągający | **4,7 kΩ** do VDD | wymagany, bez niego brak komunikacji |
+| pobór prądu w spoczynku | ~1 µA | poniżej szumu, nie grzeje ziarna |
+| czas konwersji 12 bit | **750 ms** (max) | jedno odczytanie na pomiar, bez pośpiechu |
+| obudowa | TO-92 (3 nóżki) lub wodoodporny „sonde" | **potrzebna wersja wodoodporna/kwasoodporna** |
+
+**Ważne:** musi być wersja hermetyczna (stalowa sonde, kabel w PVC/PTFE),
+bo wsadzamy go **w ziarno**, nie w powietrze.
+
+---
+
+## PO CO GO DODAJEMY — UZASADNIENIE LICZBOWE
+
+### Co mówi literatura
+
+1. **USDA Handbook 44, 5.57 „Near-Infrared Grain Analyzers"** wymaga podania
+   zakresu temperatur dla każdego ziarna, **minimum 10–30 °C**, i stanowi:
+   „No constituent value may be displayed when the temperature range is exceeded."
+   Czyli: **poza zakresem nie wolno pokazywać wyniku.**
+   https://www.nist.gov/system/files/documents/2023/01/30/5-57-23-HB44.pdf
+
+2. **Purdue Extension, Grain Quality Fact Sheet #14**:
+   „Temperatura ziarna ma **duży wpływ** na odczyty wilgotności. (...) Mierniki
+   **nie są w stanie** mierzyć ziarna powyżej 32 °C z jakąkolwiek dokładnością."
+   Oraz: gorące ziarno jest **zaniżane o 1–2 punkty**, zanim nie ostygnie
+   w zamkniętym pojemniku.
+   https://www.extension.purdue.edu/extmedia/GQ/GQ-14.html
+
+3. **ISO 12099:2017** (NIR dla zbóż i pasz) — standardowo wymaga kontroli
+   warunków otoczenia przy pomiarze.
+
+### Czego NIE wiemy — uczciwie
+
+**Nie policzyłem współczynnika temperaturowego dla naszego układu.**
+Nie mam liczby „X pkt wilgotności na 1 °C". Wiemy z literatury, że:
+- efekt jest **duży** (rząd 1–2 pkt w skrajnych warunkach),
+- dla mierników dielektrycznych (nie NIR) współczynniki są wyznaczane
+  doświadczalnie i są zależne od wilgotności.
+
+**Dlatego DS18B20 nie jest po to, żeby „skorygować" temperaturę od razu.**
+Jest po to, żeby:
+- **(a)** mierzyć temperaturę przy **każdej** próbce w etapie kalibracji —
+  bez tego nie da się w ogóle wyznaczyć korekcji,
+- **(b)** **zablokować wynik** poza 10–30 °C (wymóg HB44),
+- **(c)** później, po 100+ próbkach, dopasować korektę z danych.
+
+To jest ta sama logika co z wagą: najpierw **zmierzyć**, potem korygować.
+
+---
+
+## JAK PODŁĄCZYĆ
+
+```
+                    +5 V
+                      |
+                    [4,7 kΩ]   <- wymagany rezystor podciągający
+                      |
+    DS18B20 DQ --------+-------- pin GPIO mikrokontrolera
+    DS18B20 GND ---------------- masa
+    DS18B20 VDD ---------------- +3,3 V lub +5 V (tryb zasilany)
+```
+
+Tryb pasożytniczy (bez VDD) jest możliwy, ale **nie zalecany** przy kablach
+> 1 m — a nasz czujnik siedzi w kubku, więc kabel ma sensowną długość.
+**Używamy trybu zasilanego (3 przewody).**
+
+### Miejsce montażu
+
+Czujnik **w ziarnie**, na głębokości ~20 mm, z dala od okna i od diod
+(żeby nie mierzył nagrzanej szyby ani obudowy LED-a). Najlepiej przy ściance
+kubka po stronie przeciwnej do Ch3.
+
+**Uwaga:** czujnik w ziarnie zaburza nasyp. Sonda fi 6 mm w kubku fi 80 mm
+to <1 % przekroju — pomijalne, ale trzeba ją **uwzględnić w objętości**
+przy liczeniu gęstości nasypowej. Albo umieścić ją w kieszeni poza światłem.
+
+---
+
+## KOSZT I POZYCJA W BOM
+
+| pozycja | szt. | cena jedn. | razem |
+|---|---|---|---|
+| DS18B20 w obudowie hermetycznej (kabel 1 m) | 1 | ~8–12 zł | 8–12 zł |
+| rezystor 4,7 kΩ 0,25 W | 1 | ~0,05 zł | 0,05 zł |
+
+**Razem: ~8–12 zł.** To najmniejszy koszt w całym projekcie po BAT42.
+
+---
+
+## CZEGO TA NOTA NIE ROZWIĄZUJE
+
+1. **Nie znamy współczynnika korekcji temperaturowej** dla naszego układu
+   (refleksja 45 mm, 4 kanały). Trzeba go wyznaczyć doświadczalnie w etapie
+   kalibracji: te same próbki zmierzone w 15 °C i 25 °C.
+
+2. **Temperatura ziarna ≠ temperatura otoczenia.** Ziarno z silosu w zimie
+   ma 5 °C, w lecie 30 °C. Mierzenie powietrza w obudowie nic nie daje.
+
+3. **Laser i LED-y same grzeją.** 1,65 W strat w obudowie → +3,6 K.
+   Przy długiej serii pomiarów ziarno się podgrzewa. Czujnik to pokaże.
+
+---
+
+## CO Z TEGO WZIĘTO DO PROJEKTU
+
+| parametr | wartość | źródło |
+|---|---|---|
+| zakres pomiarowy | −55…+125 °C | nota (TAK) |
+| dokładność | ±0,5 °C | nota (TAK) |
+| rozdzielczość | 12 bit = 0,0625 °C | nota (TAK) |
+| rezystor podciągający | 4,7 kΩ | nota (TAK) |
+| interfejs | 1-Wire, 1 pin | nota (TAK) |
+| zakres dopuszczalny wyniku | 10–30 °C | **HB44, nie nota** |
+| współczynnik korekcji | **NIEZNANY — do wyznaczenia** | **luka** |

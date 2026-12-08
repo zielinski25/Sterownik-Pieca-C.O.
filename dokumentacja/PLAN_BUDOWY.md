@@ -166,7 +166,7 @@ Cel: sprawdzić, czy płytka w ogóle żyje i czy firmware wer. 4 liczy sensowni
 Kryterium przejścia dalej: A stabilne co do ±0,002 przy 5 kolejnych pomiarach
 tej samej próbki.
 
-### Etap 2 — opanowanie próbki: WAGA + objętość (3–5 dni, koszt ~110 zł)
+### Etap 2 — opanowanie próbki: WAGA + objętość + TEMPERATURA (3–5 dni, koszt ~120 zł)
 
 To jest etap, który decyduje o dokładności. Bez niego reszta nie ma sensu —
 i to nie jest ostrożność, to wynik obliczenia z dokumentu 05.
@@ -206,6 +206,36 @@ być większy — to jest oczekiwane i właśnie dlatego jest waga.
 Nie próbować „naprawiać" rozrzutu przez zmianę kanałów, uśrednianie
 czterech kanałów ani stosunki typu R890/R975. Sprawdzone: przy α_dry = 0
 stosunki są **identyczne** dla próbek 12,8 % i 20 % (dokument 05, rozdz. 1).
+
+**2.7 Temperatura ziarna — DS18B20 (nowe w wer. 8b, BOM +2 poz.)**
+
+**Dlaczego.** Audyt 8.12.2026 wykazał, że temperatura ziarna nie była w projekcie
+mierzona w ogóle. To luka, nie drobiazg:
+
+- USDA Handbook 44 (5.57) wymaga zakresu min. **10–30 °C** i zakazuje
+  pokazywania wyniku poza nim.
+- Purdue Extension: powyżej 32 °C mierniki nie mają żadnej dokładności;
+  gorące ziarno jest zaniżane o **1–2 punkty**, zanim ostygnie.
+
+**Co kupić.** DS18B20 w obudowie **hermetycznej** (sonda stalowa z kablem) —
+8–12 zł. Plus rezystor 4,7 kΩ podciągający linię 1-Wire.
+
+**Gdzie zamontować.** W ziarnie, ~20 mm głęboko, przy ściance kubka po stronie
+przeciwnej do Ch3 — z dala od okna i od diod. Sonda fi 6 mm w kubku fi 80 mm
+to <1 % przekroju, ale jej objętość **odjąć** przy liczeniu gęstości nasypowej.
+
+**Czego to NIE robi.** Nie koryguje temperatury automatycznie. Nie znamy
+współczynnika dla naszego układu (refleksja 45 mm) — nie ma go w żadnej nocie.
+DS18B20 jest po to, żeby **zmierzyć** temperaturę przy każdej próbce w etapie 3,
+a korektę dopasować z danych. Dokładnie ta sama logika co waga: najpierw
+mierzyć, potem korygować.
+
+**Dodatkowo w firmware.** Blokada wyniku poza 10–30 °C (wymóg HB44) —
+zamiast liczby pokazać „T poza zakresem". To 5 linijek kodu i zero kosztu.
+
+**Test (etap 2.7).** Zmierzyć tę samą próbkę w ~15 °C i ~25 °C (np. ziarno
+przechłodzone w zamrażarce vs w pokoju, wyrównane w zamkniętym słoiku po 2 h).
+Różnica w odczycie da **pierwsze oszacowanie** współczynnika temperaturowego.
 
 ### Etap 3 — wzorce wilgotności (3–4 dni, koszt ~100 zł)
 
@@ -285,11 +315,11 @@ wstrzymywać zamówienie.
 | Etap | Koszt | Uwaga |
 |---|---|---|
 | 1. Uruchomienie | 0 zł | części już zamówione (proforma 179,42 zł) |
-| 2. Opanowanie próbki | ~110 zł | **waga 0,1 g (~60 zł, nowe w wer. 7)**, miarka, docisk, słoiki |
+| 2. Opanowanie próbki | ~122 zł | **waga 0,1 g (~60 zł, wer. 7)**, **DS18B20 + R (~12 zł, wer. 8b)**, miarka, docisk, słoiki |
 | 3. Wzorce | ~100 zł | piekarnik jest, potrzebna waga 0,01 g |
 | 4. Kalibracja | 0 zł | obliczenia |
 | 5. Obudowa | wg BOM | wydruk / sklejka |
-| **RAZEM dodatkowo** | **~210 zł** | plus to, co już zamówione |
+| **RAZEM dodatkowo** | **~222 zł** | plus to, co już zamówione |
 
 Najdroższym elementem projektu nie jest elektronika (179 zł), a **waga
 laboratoryjna 0,01 g** (~120 zł), jeśli jej nie masz. Bez niej etap 3
