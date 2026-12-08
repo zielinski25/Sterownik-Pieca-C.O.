@@ -640,5 +640,62 @@ box("NAJWAZNIEJSZE ZDANIE TEGO DOKUMENTU: audyt mial racje w 19 z 22 punktow "
     "ktore sam opisywal. To jest dokladnie to, po co robi sie audyt - i dlatego "
     "kazdy punkt jest tutaj rozliczony osobno, a nie zbiorczo.", "good")
 
+# ================================================================ SEKCJA E
+pdf.add_page()
+h1("E. Autokorekta: cztery rzeczy, ktore w tym dokumencie sam sbłędnie napisałem")
+
+box("Ten rozdzial jest wynikiem sprawdzania WLASNEGO tekstu przed oddaniem. "
+    "W pierwszej wersji dokumentu 04 cztery twierdzenia byly FALSZYWE, a "
+    "jedno z nich bylo po prostu zmyslone, zeby zarzut audytu wygladal na "
+    "nieistotny. Zapisuje je tutaj, bo dokument, ktory wytyka innym brak "
+    "dowodow, nie moze sam ich nie miec.", "bad")
+
+h2("Autokorekta 1: punkt 5 - zmyslone wyjasnienie gestosci")
+p("Napisałem, ze 0,892 g/cm3 to 'gestosc wlasciwa ziarna'. To bylo "
+  "ZMYSŁONE - nie mialem zadnego zrodla. Sprawdzenie kodu pokazalo trzy "
+  "osobne bledy:", 8.8)
+table([
+    ["Co napisalem", "Jak jest", "Skutek"],
+    ["0,892 to gestosc wlasciwa", "K = 0,1179 pasuje do mc = 16 %, nie 14 %",
+     "zla wilgotnosc przy tej liczbie"],
+    ["0,78 g/cm3 jest OK", "RHO = 0,78 (nasypowa) uzyte do objetosci wody",
+     "woda zanizona o 42 %"],
+    ["czulosc 1,03 %/pkt", "poprawnie 1,35 %/pkt (przy rho = 1,35)",
+     "o 31 % za malo sygnalu"],
+], [46, 74, 64])
+p("Poprawka wykonana: kod ma teraz DWIE stale - RHO_NASYPOWA = 0,78 "
+  "(zasyp, do masy proby) i RHO_ZIARNA = 1,35 (bielmo, do objetosci wody). "
+  "1,35 wyprowadzone ze skladu pszenicy (skrobia 63 %, bialko 13 %, woda "
+  "14 %...) jako 1/0,704 cm3/g = 1,42, przyjete 1,35 z zapasem na "
+  "porowatosc bielma. Literatura: gestosc wlasciwa pszenicy 1,37-1,41 "
+  "g/cm3 - zgodne.", 8.8)
+
+h2("Autokorekta 2: punkt 8 - 'dwa rzedy wielkosci'")
+p("Napisałem, ze absorpcja wody przy 890 nm jest 'o dwa rzedy wielkosci "
+  "mniejsza' niz przy 975 nm. Sprawdzone: alpha_w(890) = 0,0595 1/cm, "
+  "alpha_w(975) = 0,4723 1/cm - stosunek 7,9x, czyli JEDEN rzad "
+  "wielkosci, nie dwa. Wniosek jakosciowy zostaje (kanal 890 jest "
+  "najmniej czuly na wode), ale liczba byla zawyzona.", 8.8)
+
+h2("Autokorekta 3: punkt 22 - zmyslona przyczyna")
+p("Napisałem, ze liczba '763958,8 mV' powstala z 'zlepienia kolumn przy "
+  "kopiowaniu PDF'. Nie mam na to zadnego dowodu - to bylo zgadywanie "
+  "podane jako fakt. Nie wiem, skad ta liczba. Ale sprawdzenie jej "
+  "doprowadzilo do realnego bledu: 162,5 uA x 4,7 kOhm = 763,75 mV, a "
+  "nie 763,96 mV, jak podawal dokument 03. Poprawione.", 8.8)
+
+h2("Autokorekta 4: punkt 16 - 4,2x zamiast 4,18x")
+p("Drobiazg, ale tak samo falszywy: napisałem '4,2x zapas', a 220/52,6 = "
+  "4,18x. Poprawione.", 8.8)
+
+h2("Wniosek z autokorekty")
+box("TRZY z czterech bledow mialy ten sam mechanizm: PIERWSZA wersja "
+    "wyjasnienia brzmiala wiarygodnie, wiec nie sprawdzilem jej tak "
+    "starannie jak liczb w tabelach. Dokladnie taki sam mechanizm mial "
+    "wzor na sprawnosc zbioru, ktory przezyl cztery wersje dokumentacji. "
+    "Regula: kazde zdanie zawierajace liczbe - takze licznik porzadkowy "
+    "typu 'dwa rzedy wielkosci' - musi byc policzone albo oznaczone jako "
+    "szacunek. Nie ma trzeciej mozliwosci.", "warn")
+
 pdf.output(OUT)
 print("OK ->", OUT)

@@ -12,7 +12,8 @@ plik ma tu swoje miejsce.
 01_PROJEKT_OBUDOWY_i_KUBKA_POMIAROWEGO.pdf         14 s.   obudowa, geometria R 10 mm
 02_AUDYT_i_SYMULACJA_czujnika_NIR.pdf              17 s.   audyt + symulacja
 03_BILANS_DOKLADNOSCI.pdf                          12 s.   budzet bledu
-04_ODPOWIEDZ_NA_AUDYT.pdf                           9 s.   22 punkty, werdykt po werdykcie
+04_ODPOWIEDZ_NA_AUDYT.pdf                          10 s.   22 punkty + autokorekta
+05_RAPORT_BADANIA_MODELU.pdf                        5 s.   degeneracja: 4 kanaly = 1 informacja
 ```
 
 **Zrodla do PDF-ow - 7 generatorow (ASCII, fpdf2):**
@@ -23,6 +24,8 @@ make_audyt.py        -> 02     (na koncu exec'uje rozdz11.py)
 rozdz11.py           -> rozdzial 11 audytu (11.1 ... 11.8)
 make_czulosc.py      -> 03
 make_odpowiedz.py    -> 04     (odpowiedz na audyt zewnetrzny v3)
+make_raport.py       -> 05     (raport z badania modelu - degeneracja)
+degeneracja.py       -> dowod degeneracji: 4 kanaly mierza to samo
 make_rysunki.py      -> 4 rysunki PNG
 symulacja_czujnik.py -> budzet optyczny, fotoprady, 2 wykresy
 mc_optyka.py         -> Monte Carlo osiowy, 400 000 promieni (kontrola)
