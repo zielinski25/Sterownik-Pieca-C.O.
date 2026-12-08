@@ -670,10 +670,12 @@ p("Najgorszy kanal (Ch4) ma SNR 65, czyli 36 dB. To wciaz 1,5 rzedu "
   "wilgotnosci, podczas gdy blad probkowania ziarna to 1,2 pkt proc. "
   "Wniosek bez zmian: caly budzet bledu siedzi w probce, nie w torze "
   "analogowym.", 8.6)
-p("Uwaga o Cf: 220 pF daje pasmo 154-301 kHz, czyli znacznie wiecej niz "
-  "potrzeba (pomiar jest wolny). To nie szkodzi, ale mozna spokojnie "
-  "zwiekszyc Cf do 1 nF i zyskac 4x mniej szumu. Warunek stabilnosci "
-  "TIA (Cf >= 39,8 pF dla 4,7 kOhm) jest spelniony z duzym zapasem.", 8.6)
+p("Uwaga o Cf: 220 pF daje pasmo 154 kHz (sprawdzone w turze 55 - "
+  "wczesniejsza wersja dokumentu 00 podawala 852 kHz, co bylo pomylka - "
+  "to gorna granica GBW, nie pasmo ukladu). To 1200x wiecej niz potrzebne "
+  "128 SPS, wiec mozna spokojnie zwiekszyc Cf do 1 nF i zyskac 5x mniej "
+  "szumu. Warunek stabilnosci TIA (Cf >= 39,8 pF dla 4,7 kOhm) jest "
+  "spelniony z 5,5x zapasem.", 8.6)
 
 h2("9.5 Co to znaczy dla dokumentow 00 i 02 - stan po synchronizacji")
 box("ZAKTUALIZOWANE (tura 55). Dokumenty 00, 01, 02 i 03 sa w tej chwili "

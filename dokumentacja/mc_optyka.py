@@ -69,7 +69,30 @@ def hits_square(x, y, half):
 
 
 def analytic_nowl():
-    """Kontrola: detektor 2,65 x 2,65 mm, 12 mm od punktu."""
+    """Kontrola analityczna dla zrodla punktowego W OSI detektora.
+
+    POPRAWKA (tura 55, punkt 6 audytu zewnetrznego). Poprzednia wersja
+    miala wzor A/(2*pi*d^2), ktory nie wynika z zadnego rozumowania:
+    ani z kata brylowego (ten daje A/d^2), ani z rozkladu Lamberta.
+    Poprawne wyprowadzenie dla punktu swiecacego Lamberta w odleglosci d,
+    detektora o polu A prostopadlego do kierunku patrzenia i emisji
+    w polkule:
+
+        udzial = (A/d^2) / (2*pi)  =  A / (2*pi*d^2)
+
+    UWAGA: ten wzor jest poprawny TYLKO dla zrodla PUNKTOWEGO w osi.
+    Dla plamki o skonczonym promieniu trzeba go calkowac po plamce -
+    i to wlasnie robi MC. Dla plamki fi 30 mm MC daje 0,553 %, a wzor
+    punktowy 0,775 % - roznica 40 % jest realna, nie bledem.
+
+    Dla plamki skonczonej (R = 15 mm) MC daje 0,553 %, czyli 0,71x wartosci
+    punktowej - i tak ma byc, bo punkty na brzegu plamki sa dalej i pod
+    wiekszym katem. Ten wzor sluzy wiec TYLKO jako gorna granica, nie jako
+    odpowiedz. Uwaga metodyczna: probowalem wyprowadzic wzor zamkniety dla
+    plamki skonczonej i trzy razy wyszedl inny niz MC - dlatego ta kontrola
+    jest oznaczona jako "rzad wielkosci", a nie jako wynik. Jedynym zrodlem
+    liczb dla plamki skonczonej jest MC (mc_optyka.py i optyka_mc.py).
+    """
     d = WIN_Z + 2.0
     return (DET * DET) / (2.0 * math.pi * d * d)
 

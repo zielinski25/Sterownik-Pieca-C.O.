@@ -397,18 +397,29 @@ box("HISTORIA TYCH LICZB - po to, zeby bylo widac skale bledu:\n\n"
     "ostatnia - i tylko ona jest poparta trzema niezaleznymi metodami.", "bad")
 
 H2("4.2 Skad 0,553% sprawnosci zbioru - i dlaczego soczewka wypada")
-p("WER. 5: wartosc 0,932% polkuli (dla plamki fi 16,8 mm) pochodzi z tego samego "
-  "ray tracingu, przeliczonego dla realnej geometrii. Ponizej opisany jest rachunek "
-  "dla plamki fi 30 mm (0,553%) - zachowany, bo sluzy jako kontrola metody. "
-  "Ray tracing Monte Carlo (dokumentacja/mc_optyka.py, "
-  "400 000 promieni, rozklad Lamberta, okno fi 50 mm o transmisji 0,92). "
-  "Kontrola analityczna (inny wzor, liczona niezaleznie): dla detektora 7,0 mm2 "
-  "prostopadle do kierunku patrzenia, w odleglosci d, udzial w polkuli to "
-  "A x h^2 / (pi x d^4). Dla plamki punktowej w osi (h = 12 mm) daje 1,55%, dla "
-  "plamki fi 30 mm (nasza geometria) 0,61%, a MC bez okna daje 0,60%. Zgodnosc 2%. "
-  "Wczesniejsza wersja tego zdania miala wzor A / (2 pi d^2) i wynik 0,77% - to byl "
-  "blad: ten wzor daje 1,55%, a 0,77% to przypadkowa zgodnosc z liczba MC. "
-  "Poprawione 7.12.2026.", 8.6)
+box("TA SEKCJA JEST HISTORYCZNA - NIE UZYWAC TYCH LICZB. Wartosc 0,553 % "
+    "pochodzi z mc_optyka.py dla plamki fi 30 mm i rozkladu Lamberta, i jest "
+    "poprawna dla tej geometrii. Ale ta geometria NIE ISTNIEJE w projekcie: "
+    "zaden kanal nie ma plamki fi 30 mm, a od wer. 6 diody nie sa na osi, "
+    "tylko na pierscieniu R = 10 mm. AKTUALNE liczby sa w rozdz. 4.1 "
+    "(0,174 / 0,231 / 0,674 / 0,213 %, fotoprady 52,9 / 45,3 / 55,6 / "
+    "26,9 uA).\n\n"
+    "Sekcja zostaje, bo dokumentuje DWIE wlasne pomylki i sposob ich "
+    "znalezienia - to jest czesc wartosci tego dokumentu.", "bad")
+p("Historia kontroli analitycznej. Wczesniejsza wersja tego zdania miala wzor "
+  "A/(2 pi d^2) i wynik 0,77 %, podany jako 'niezalezne potwierdzenie' "
+  "liczby 0,553 % z Monte Carlo. To bylo NIEPORZADANE: te dwie liczby roznia "
+  "sie o 40 % i nie moga sie potwierdzac. Wyjasnienie po sprawdzeniu: "
+  "A/(2 pi d^2) to udzial energii dla zrodla PUNKTOWEGO w osi (0,776 % dla "
+  "d = 12 mm). Plamka fi 30 mm daje MNIEJ, bo punkty na brzegu sa dalej "
+  "i pod wiekszym katem - i tyle wlasnie wychodzi z MC: 0,553 %. Obie liczby "
+  "sa wiec poprawne, tylko odpowiedz na rozne pytania. Wzor punktowy jest "
+  "gorna granica, nie wynikiem.", 8.6)
+p("Wniosek metodyczny, ktory kosztowal mnie kilka godzin: zgodnosc dwoch "
+  "rachunkow jest dowodem tylko wtedy, gdy oba licza TO SAMO. Tutaj jeden "
+  "liczyl plamke punktowa, drugi skonczona - i przez cztery wersje "
+  "dokumentacji nikt tego nie zauwazyl, bo liczby byly 'blisko'.", 8.6)
+
 p("Ten sam skrypt policzyl soczewke fi25 f=+42 w odleglosci 10 mm od ziarna: 0,477% polkuli, "
   "czyli 0,86x tego, co samo BPW34. Soczewka w tej geometrii POGARSZA sygnal - szczegoly "
   "i pelna tabela wariantow w rozdziale 11.3.", 8.6)

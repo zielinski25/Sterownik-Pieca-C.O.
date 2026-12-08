@@ -211,10 +211,16 @@ bullet([
     "(0 V) nota podaje prad zwarcia 47 uA - czyli prawie tyle samo. Do szacunkow mozna uzywac 50 uA.",
     "Uwaga: nota podaje 25 pF, ale to przy polaryzacji 3 V. My pracujemy przy 0 V, wiec realnie jest 70 pF. "
     "Do obliczen stabilnosci trzeba brac 70 pF - kto wezmie 25 pF, ten zaprojektuje uklad, ktory dzwoni.",
-    "Przy Rf = 2,4-4,7 kOhm (wer. 4: osobny Rf na kanal) Cf,min wynosi 40-55 pF, a pasmo f-3dB = "
-    "sqrt(GBW/(2pi x Rf x Cin)) = 852 kHz. To 852 kHz przy potrzebnych 128 SPS - zapas 6600x.",
-    "Przy Rf = 1 kOhm wystarczy Cf = 0 pF (pasmo ogranicza wzmacniacz), przy 10 kOhm trzeba 27 pF, "
-    "przy 22 kOhm 18 pF. Dlatego na plytce sa CZTERY pady Cf: 0 / 10 / 22 / 47 pF (C0G), wybor zworka.",
+    "Dla Rf = 4,7 kOhm i Cin = 70 pF wychodzi Cf,min = 39,8 pF. Przyjmuje sie 220 pF, "
+    "co daje pasmo f-3dB = 1/(2pi x Rf x Cf) = 154 kHz. To 1200x wiecej niz potrzebne "
+    "128 SPS (7,8 ms na probke), a jednoczesnie tnie szum 5,5x. POPRAWKA: poprzednia "
+    "wersja podawala '852 kHz' - to byla pomylka, bo 852 kHz to sqrt(GBW/(2pi Rf Cin)), "
+    "czyli gorna granica, powyzej ktorej wzmacniacz NIE jest w stanie pracowac, a nie "
+    "pasmo ukladu. Pasmo ukladu zCf = 220 pF to 154 kHz.",
+    "Na plytce sa CZTERY pady Cf: 0 / 10 / 22 / 47 pF (C0G) rownolegle do 220 pF "
+    "zworka. Uzasadnienie: 220 pF jest dobrane pod Rf 4,7 kOhm, ale jesli po pomiarze "
+    "na stole okaze sie, ze Rf trzeba zmienic (np. na 1 kOhm przy mocniejszym zrodle), "
+    "pady pozwalaja dobrac kompensacje bez zamawiania plytki drugi raz.",
 ])
 
 # ------------------------------------------------------------------ 3-4. diody 5mm
@@ -599,7 +605,7 @@ table([
 ], [40, 28, 28, 32, 44], size=8.0)
 p("Na plytce jest JEDEN rezystor Rf i JEDEN kondensator Cf. To prostsze "
   "niz wer. 3 (cztery pary) i odporniejsze na pomylke przy montazu.", 8.5)
-p("Na plytce: cztery pady C0G 0 / 10 / 22 / 47 pF, wybor zworka razem z Rf. To 0,60 zl "
+p("Na plytce: cztery pady C0G 0 / 10 / 22 / 47 pF plus 220 pF na stale. To 0,60 zl "
   "i ochrona przed zamawianiem plytki drugi raz. Wczesniej w karcie bylo 'Cf = 2,2 pF', "
   "co jest 18x za malo dla Rf = 4,7 kOhm - kondensator 2,2 pF dawalby dzwonienie na "
   "kazdym zboczu sygnalu.", 8.5)
