@@ -398,7 +398,7 @@ p("Audyt: dwa szkiełka 76 x 26 mm i PTFE 1 mm, ale kolejnosc warstw nie jest "
 
 h2("Punkt 12 - Kompensacja TIA / Cf: CZESCIOWO")
 p("Audyt podaje wzor TI: Cf = (1 + sqrt(1 + 8 pi Rf Ct GBW))/(4 pi Rf GBW). "
-  "Dla Rf 4,7 kOhm, Ct 70 pF, GBW 1,2 MHz (nota TI) wychodzi 60,7 pF. Sprawdzone - "
+  "Dla Rf 4,7 kOhm, Ct 70 pF, GBW ~1,2 MHz (szacunek dla 5 V; noty TI: 1,0 MHz @ 3 V, 1,5 MHz @ 15 V) wychodzi 60,7 pF. Sprawdzone - "
   "rachunek sie zgadza. Moja poprzednia wartosc 39,8 pF pochodzila z "
   "uproszczonego warunku Cf >= sqrt(Ct/(2 pi Rf GBW)), ktory jest przyblizeniem "
   "dolnym (daje 44,4 pF, czyli o 27 % mniej niz wzor pelny).", 8.8)
@@ -406,9 +406,10 @@ table([
     ["Parametr", "Wartosc", "Zrodlo"],
     ["Rf", "4,7 kOhm", "decyzja projektowa (jeden wspolny)"],
     ["Ct (BPW34 + wejscie + PCB)", "70 pF", "nota BPW34 przy 0 V + 5 pF PCB"],
-    # POPRAWIONE 8.12.2026: GBW LMC6482 to 1,2 MHz wg noty TI, nie 1,5 MHz.
-    # Wartosc 1,5 MHz byla przepisana z pamieci. Po poprawce Cf,min = 60,7 pF.
-    ["GBW LMC6482", "1,2 MHz", "nota TI (bylo blednie 1,5 MHz)"],
+    # POPRAWIONE 8.12.2026: GBW LMC6482 to ok. 1,2 MHz (szacunek dla 5 V;
+    # noty TI podaja 1,0 MHz @ 3 V i 1,5 MHz @ 15 V). Wartosc 1,5 MHz (przy 15 V)
+    # byla blednie uznana za stala dla 5 V. Po poprawce Cf,min = 60,7 pF.
+    ["GBW LMC6482", "ok. 1,2 MHz", "szacunek dla 5 V; noty TI: 1,0 MHz @ 3 V, 1,5 MHz @ 15 V"],
     ["Cf,min (wzor TI)", "60,7 pF", "przeliczone od nowa 8.12.2026"],
     ["Cf,min (uproszczony sqrt)", "44,4 pF", "przyblizenie dolne - NIE wiazace"],
     ["Cf przyjete", "220 pF", "3,6x zapas, pasmo 154 kHz"],
@@ -466,7 +467,7 @@ p("Poprawka: katy +-22 -> +-27 we wszystkich tabelach (dokumenty 00, 02, 03, "
 h2("Punkt 16 - LMC6482 i GBW: POTWIERDZONY")
 p("Audyt: nie nalezy dobierac Cf na podstawie samej typowej GBW bez "
   "sprawdzenia warunkow zasilania, temperatury i rewizji noty. Zgoda. "
-  "Przyjete 220 pF daje 4,18x zapas nad Cf,min = 52,6 pF, wiec nawet "
+  "Przyjete 220 pF daje 3,6x zapas nad Cf,min = 60,7 pF, wiec nawet "
   "dwukrotny spadek GBW przy nizszym napieciu zasilania nie wywroci "
   "stabilnosci. Ale to jest zalozenie, nie pomiar - pozycja w Etapie C: "
   "'zmierzyc odpowiedz skokowa TIA'.", 8.8)

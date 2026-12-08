@@ -365,7 +365,7 @@ table([
     ["Prad wejsciowy (Ib)", "20 fA typ. (4 pA max)", "przy Rf = 1 MOhm daje offset 4 uV - pomijalny"],
     ["Napiecie niezrownowazenia", "0,11 mV typ. / 0,75 mV max", "to jest nasz glowne zrodlo bledu zera"],
     ["Dryf offsetu", "1 uV/K", "przy +/-10 K to 10 uV - bez znaczenia przy sygnale 30 mV"],
-    ["Pasmo (GBW)", "1,5 MHz", "przy Rf = 1 kOhm i Cd = 25 pF wzmacniacz jest stabilny bez kompensacji"],
+    ["Pasmo (GBW)", "1,5 MHz typ. @ 15 V (1,0 MHz @ 3 V)", "przy Rf = 1 kOhm i Cd = 25 pF wzmacniacz jest stabilny bez kompensacji"],
     ["Napiecie zasilania", "3 - 15,5 V", "zasilamy z 5 V (albo 9-12 V dla wiekszego zapasu)"],
     ["Wejscie/wyjscie", "rail-to-rail (In, Out)", "wyjscie 0-5 V wpina sie wprost w ADS1115"],
     ["Szum napieciowy", "37 nV/sqrt(Hz)", "szum pradowy 0,03 pA/sqrt(Hz) - maly"],
@@ -653,7 +653,7 @@ p("Kondensator kompensacyjny: dla Rf 4,7 kOhm i C_in = 70 pF wymagane "
 h2("Krok 4 - stabilnosc wzmacniacza (krok, ktorego wczesniej nie bylo)")
 p("Wzmacniacz transimpedancyjny z BPW34 (C = 70 pF przy 0 V) wymaga kondensatora "
   "kompensacyjnego, inaczej dzwoni. Warunek: Cf >= sqrt(C_in / (2 pi Rf GBW)). Dla LMC6482 "
-  "(GBW 1,2 MHz wg noty TI) i Rf = 4,7 kOhm wychodzi Cf,min = 60,7 pF ze wzoru TI "
+  "(GBW ~1,2 MHz — szacunek dla zasilania 5 V; noty TI: 1,0 MHz @ 3 V, 1,5 MHz @ 15 V) i Rf = 4,7 kOhm wychodzi Cf,min = 60,7 pF ze wzoru TI "
   "(dokladniejszy) albo 44,4 pF z uproszczonego sqrt(Ct/(2pi Rf GBW)). Wiazacy jest "
   "wzor TI, wiec przyjmuje sie 220 pF na "
   "wszystkich kanalach, co daje pasmo 154-301 kHz - nadal 1200-2300x wiecej niz potrzeba "

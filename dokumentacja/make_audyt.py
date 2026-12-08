@@ -674,8 +674,9 @@ tab(["Rf", "Wymagane Cf (min.)", "Pasmo f-3dB", "Uwaga"],
     # ktora dokument 00 sam poprawil, a tutaj zostala. 852 kHz to gorna
     # granica GBW (sqrt(GBW/(2pi Rf Cin))), a nie pasmo ukladu. Pasmo ukladu
     # wyznacza Cf: f = 1/(2pi Rf Cf) = 154 kHz dla 220 pF.
-    # Cf,min policzone od nowa dla GBW = 1,2 MHz (nota TI, nie 1,5 MHz),
-    # wiazacym kryterium jest wzor TI, nie uproszczony sqrt(Ct/(2pi Rf GBW)).
+    # Cf,min policzone od nowa dla GBW = 1,2 MHz (szacunek dla zasilania ~5 V;
+    # noty TI podaja 1,0 MHz @ 3 V i 1,5 MHz @ 15 V). Wiazacym kryterium jest
+    # wzor TI, nie uproszczony sqrt(Ct/(2pi Rf GBW)).
     [["1 kOhm (zworka)", "ponizej 1 pF", "1,8 MHz", "pasmo ogranicza wzmacniacz"],
      ["4,7 kOhm (NOMINAL)", "60,7 pF (wzor TI)", "154 kHz przy Cf 220 pF", "zapas 1200x wobec 128 SPS"],
      ["10 kOhm (zworka)", "27 pF", "584 kHz", "tylko Ch3 - Ch1 przekracza zakres"],
