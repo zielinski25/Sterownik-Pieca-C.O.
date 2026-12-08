@@ -29,7 +29,14 @@ def dim_v(ax, y1, y2, x, text, size=7.2):
 
 # ==================================================== RYS 1: przekroj z boku
 def rys1():
-    fig, ax = plt.subplots(figsize=(9.4, 6.9))
+    """Przekroj z boku: obudowa + kubek w skali, stos optyczny jako DETAL B.
+
+    Uklad wspolrzednych rysunku: y = 0 to dno komory, y = 50 wierzch kubka.
+    Stos optyczny (14 mm) jest ZA MALY, zeby go narysowac w tej skali -
+    dlatego jest powiekszony w ramce i opisany wymiarami. Pelny przekroj
+    stosu: rys. 4.
+    """
+    fig, ax = plt.subplots(figsize=(10.2, 6.6))
     ax.set_aspect("equal")
     ax.axis("off")
 
@@ -37,119 +44,185 @@ def rys1():
     ax.add_patch(Rectangle((0, 0), 130, 92, fc="white", ec=DARK, lw=2.0))
     ax.add_patch(Rectangle((2, 1), 126, 90, fc="none", ec=DARK, lw=0.6))
     ax.add_patch(Rectangle((0, 92), 130, 6, fc=FILL, ec=DARK, lw=2.0))
-    ax.text(65, 95, "POKRYWA UCHYLNA  (zawias z tylu, uszczelka, mikroprzelacznik)", ha="center", va="center",
-            fontsize=8.0, color=DARK, weight="bold")
+    ax.text(65, 95, "POKRYWA UCHYLNA  (zawias z tylu, uszczelka, mikroprzelacznik)",
+            ha="center", va="center", fontsize=7.6, color=DARK, weight="bold")
 
-    # ---- komora probki
-    ax.add_patch(Rectangle((16, 4), 90, 50, fc="#f6f8fc", ec=DARK, lw=0.9, ls=(0, (4, 3))))
-    ax.add_patch(Rectangle((16, 4), 90, 50, fc="#f0e7cd", ec="none"))
-    for i in range(32):
+    # ---- kubek fi 80 x 50 z ziarnem
+    ax.add_patch(Rectangle((16, 3), 90, 50, fc="#f0e7cd", ec=DARK, lw=0.9, ls=(0, (4, 3))))
+    for i in range(30):
         cx = 21 + (i % 10) * 8.6
-        cy = 8 + (i // 10) * 11.5
+        cy = 8 + (i // 10) * 11.0
         ax.add_patch(Circle((cx, cy), 3.1, fc=GRAIN, ec="#a8905f", lw=0.5))
-    ax.text(61, 30.0, "KUBEK fi 80 x 50 - ziarno do pelna", ha="center", va="center",
-            fontsize=7.8, color="#6b5324", weight="bold")
+    ax.text(61, 30.0, "KUBEK fi 80 x 50 - ziarno do pelna (~200 g)",
+            ha="center", va="center", fontsize=7.4, color="#6b5324", weight="bold")
     ax.add_patch(Rectangle((16, 1.5), 90, 2.5, fc="#cfd6e2", ec=DARK, lw=0.8))
-    ax.text(61, 2.7, "dno matowe czarne", ha="center", va="center", fontsize=5.6, color=DARK)
+    ax.text(61, 2.7, "dno matowe czarne", ha="center", va="center", fontsize=5.4, color=DARK)
 
-    # ---- przeslona: szyba + PTFE
-    ax.add_patch(Rectangle((36, 54), 50, 2.6, fc="#bfe4ee", ec=DARK, lw=1.3))
-    ax.text(61, 52.0, "OKNO fi 50 - PTFE 0,25 mm + 2 x szkiełko 76x26x1 mm (od dolu)", ha="center", va="top",
-            fontsize=6.4, color=ACC)
+    # ---- okno na wierzchu kubka (plaszczyzna ziarno -> okno)
+    ax.plot([16, 106], [53, 53], color=ACC, lw=0.6, ls=(0, (2, 2)))
+    ax.add_patch(Rectangle((34, 53), 54, 2.0, fc="#bfe4ee", ec=ACC, lw=1.2))
+    ax.annotate("OKNO fi 40\nfolia PTFE 0,25\n+ 2 x szkolko 1 mm",
+                xy=(34, 54.0), xytext=(-14, 46.0), fontsize=5.8, color=DARK,
+                ha="right", va="center", linespacing=1.5,
+                arrowprops=dict(arrowstyle="-", color=ACC, lw=0.7))
 
-    # ---- BPW34 bez soczewki, 10 mm nad szyba (skala 1:1)
-    ax.add_patch(Rectangle((55, 66.6), 12, 3.4, fc="#3b4a5f", ec=DARK, lw=1.1))
-    ax.text(61, 68.3, "BPW34", ha="center", va="center", fontsize=5.8, color="white")
-    ax.annotate("", xy=(50, 56.6), xytext=(50, 66.6),
-                arrowprops=dict(arrowstyle="<->", color=ACC, lw=0.8, shrinkA=0, shrinkB=0))
-    ax.text(48.5, 61.6, "10 mm", ha="right", va="center", fontsize=5.8, color=ACC, rotation=90)
-    ax.text(70, 68.3, "bez soczewki", ha="left", va="center", fontsize=5.8, color=ACC)
+    # ---- plytka optyki z diodami (widok z boku: dwie skrajne diody)
+    ax.add_patch(Rectangle((20, 84), 88, 3, fc="#cfe0cf", ec=DARK, lw=1.2))
+    for x0 in (36.0, 96.0):
+        ax.add_patch(Rectangle((x0 - 2.5, 78), 5, 6.0, fc="#8a3b3b", ec=DARK, lw=0.9))
 
-    # ---- plytka optyki + diody
-    ax.add_patch(Rectangle((18, 84), 92, 3, fc="#cfe0cf", ec=DARK, lw=1.2))
-    for x0, x1 in ((30, 47), (85, 68)):
-        ax.add_patch(Rectangle((x0, 79), 8, 5, fc="#8a3b3b", ec=DARK, lw=1.0))
-        ax.annotate("", xy=(x1, 58.5), xytext=(x0 + 4, 79),
-                    arrowprops=dict(arrowstyle="->", color="#b03030", lw=1.5))
-    ax.text(20, 70, "LED / laser\n45 st.", ha="left", va="center", fontsize=6.2, color="#8a3b3b")
-    ax.text(102, 70, "LED / laser\n45 st.", ha="right", va="center", fontsize=6.2, color="#8a3b3b")
+
+    # ---- BPW34 na osi (tu: schematycznie, duzy)
+    ax.add_patch(Rectangle((55, 64), 12, 3.4, fc="#3b4a5f", ec=DARK, lw=1.1))
+    ax.text(61, 65.7, "BPW34", ha="center", va="center", fontsize=5.6, color="white")
+    ax.text(69.5, 67.6, "BPW34 na osi\nbez soczewki", ha="left", va="center",
+            fontsize=5.6, color="#3b4a5f", linespacing=1.5)
+
+    # ---- wiazki (schematyczne, katy niezachowane - patrz DETAL B)
+    for x0 in (36.0, 96.0):
+        ax.annotate("", xy=(61 + (x0 - 61) * 0.18, 55.0), xytext=(x0, 78),
+                    arrowprops=dict(arrowstyle="->", color="#b03030", lw=1.4))
+        ax.annotate("", xy=(61 + (x0 - 61) * 0.06, 64.0), xytext=(61 + (x0 - 61) * 0.30, 55.5),
+                    arrowprops=dict(arrowstyle="->", color="#c58a1a", lw=0.9))
+
+
+    # ---- wskaznik DETALU B (strefa optyki) - po lewej, poza korpusem
+    ax.annotate("DETAL B\n(rys. 4)", xy=(38, 60), xytext=(-14, 66),
+                fontsize=6.2, color="#b03030", weight="bold", ha="right", va="center",
+                arrowprops=dict(arrowstyle="->", color="#b03030", lw=0.8))
 
     # ---- elektronika
     ax.add_patch(Rectangle((110, 10), 14, 76, fc="#e6e6e6", ec=DARK, lw=0.9))
     ax.text(117, 48, "PCB elektroniki (komora sucha)", ha="center", va="center",
-            fontsize=6.2, rotation=90, color=DARK)
-    ax.plot([110, 104], [82, 85.5], color=DARK, lw=2.2)
-    ax.text(96, 86.5, "tasama", fontsize=5.4, color=DARK, ha="center")
+            fontsize=6.0, rotation=90, color=DARK)
+    ax.plot([108, 104], [82, 85], color=DARK, lw=2.0)
+    ax.text(101, 86.4, "tasama", fontsize=5.0, color=DARK, ha="center")
 
     # ---- wymiary
-    dim_h(ax, 0, 130, 104, "130 mm")
-    dim_v(ax, 0, 98, -26, "98 mm")
-    dim_v(ax, 4, 54, -13, "50", size=6.4)
-    dim_v(ax, 54, 84, -13, "30", size=6.4)
-    dim_h(ax, 36, 86, 47.5, "fi 50", size=6.0)
+    dim_h(ax, 0, 130, 103, "130 mm")
+    dim_v(ax, 0, 98, -46, "98 mm")
+    dim_h(ax, 16, 106, -10, "fi 80 (kubek)", size=5.8)
 
-    ax.set_xlim(-36, 138)
-    ax.set_ylim(-6, 110)
-    ax.set_title("RYS. 1   Obudowa - przekroj z boku", fontsize=10.5, color=DARK, weight="bold", loc="left")
-    fig.text(0.02, 0.015,
-             "PTFE 1 mm lezy pod oknem, przylapany pierscieniem drukowanym - bez kleju i bez podgrzewania.\n"
+    ax.set_xlim(-40, 140)
+    ax.set_ylim(-42, 106)
+    ax.set_title("RYS. 1   Obudowa - przekroj z boku (skala 1:1)", fontsize=10.5,
+                 color=DARK, weight="bold", loc="left")
+    fig.text(0.02, 0.012,
+             "Folia PTFE 0,25 mm lezy pod oknem, przylapana pierscieniem drukowanym - bez kleju i bez podgrzewania.\n"
+             "POPRAWKA (tura 57): poprzednie wersje rysunku i dokumentu 01 podawaly 'PTFE 1 mm' - sprzeczne z budzetem\n"
+             "optycznym liczonym dla 0,109 mm (transmisja 42,5 %). Przy 1 mm byloby 4-16 %. Wlasciwa jest FOLIA 0,25 mm.\n"
+             "Stos optyczny (14 mm) jest za maly na te skale - pelne wymiary i katy: rys. 4, DETAL B.\n"
+             "Wysokosc kubka 50 mm, srednica fi 80 mm. Warstwy od gory: ziarno z=0, okno z=10, BPW34 z=12,25, diody z=14.\n"
              "Mikroprzelacznik w pokrywie odcina laser, gdy wieko jest otwarte (wymog EN 60825-1 dla klasy 3B).",
-             fontsize=6.6, color="#444444")
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
+             fontsize=6.0, color="#444444", linespacing=1.5)
+    fig.tight_layout(rect=(0, 0.10, 1, 1))
     fig.savefig(OUT + "_rys1_bok.png", dpi=200, facecolor="white")
     plt.close(fig)
 
 
 # ==================================================== RYS 2: widok z gory
 def rys2():
-    fig, ax = plt.subplots(figsize=(6.6, 6.6))
+    """Plan + detal optyki w powiekszeniu (dwie osie)."""
+    fig, (axL, axR) = plt.subplots(1, 2, figsize=(11.4, 7.4),
+                                   gridspec_kw={"width_ratios": [1.15, 1.0]})
+
+    # ------------------------------------------------ PANEL A: plan
+    ax = axL
     ax.set_aspect("equal")
     ax.axis("off")
-
     ax.add_patch(Rectangle((0, 0), 130, 110, fc="white", ec=DARK, lw=2.0))
     ax.add_patch(Rectangle((16, 6), 90, 92, fc="#f6f8fc", ec=DARK, lw=0.9, ls=(0, (4, 3))))
     ax.add_patch(Rectangle((110, 6), 16, 98, fc="#e6e6e6", ec=DARK, lw=0.9))
-    ax.text(118, 55, "elektronika", rotation=90, ha="center", va="center", fontsize=6.6, color=DARK)
+    ax.text(118, 55, "elektronika", rotation=90, ha="center", va="center",
+            fontsize=6.6, color=DARK)
 
-    # otwor pomiarowy
-    ax.add_patch(Circle((61, 55), 25, fc="#eef4fa", ec=ACC, lw=1.6))
-    ax.add_patch(Circle((61, 55), 12, fc="#bfe4ee", ec=ACC, lw=1.0))
-    ax.text(61, 55, "fi 12\nwidzi\nBPW34", ha="center", va="center", fontsize=5.6, color=DARK)
-
-    # 4 kanaly na okregu R 34
-    chans = ((-45, "Ch4\n1030-1050"), (45, "Ch1\n890"), (135, "Ch2\n940"), (225, "Ch3\n975"))
-    for ang, lab in chans:
+    cx, cy = 61, 55
+    ax.add_patch(Circle((cx, cy), 20, fc="#eef4fa", ec=ACC, lw=1.4))
+    ax.add_patch(Circle((cx, cy), 10, fc="none", ec=ACC, lw=0.7, ls=":"))
+    for ang, lab in ((-45, "Ch4"), (45, "Ch1"), (135, "Ch2"), (225, "Ch3")):
         a = np.deg2rad(ang)
-        x, y = 61 + 34 * np.cos(a), 55 + 34 * np.sin(a)
-        ax.add_patch(Circle((x, y), 4.6, fc="#8a3b3b", ec=DARK, lw=1.0))
-        ax.annotate("", xy=(61 + 14 * np.cos(a), 55 + 14 * np.sin(a)), xytext=(x, y),
-                    arrowprops=dict(arrowstyle="->", color="#b03030", lw=1.2,
-                                    connectionstyle="arc3,rad=0.15"))
-        ax.text(61 + 46 * np.cos(a), 55 + 46 * np.sin(a), lab, ha="center", va="center",
-                fontsize=7.0, color="#8a3b3b", weight="bold")
+        ax.add_patch(Circle((cx + 10 * np.cos(a), cy + 10 * np.sin(a)), 2.2,
+                            fc="#8a3b3b", ec=DARK, lw=0.8))
+    ax.add_patch(Rectangle((cx - 1.4, cy - 1.4), 2.8, 2.8, fc="#3b4a5f", ec=DARK, lw=0.6))
+    # przegrody na zewnatrz pierscienia
+    for ang in (0, 90, 180, 270):
+        a = np.deg2rad(ang)
+        ax.plot([cx + 12.5 * np.cos(a), cx + 23 * np.cos(a)],
+                [cy + 12.5 * np.sin(a), cy + 23 * np.sin(a)],
+                color=DARK, lw=3.0, solid_capstyle="butt", alpha=0.85)
+
+    # znacznik detalu
+    ax.add_patch(Circle((cx, cy), 27, fc="none", ec="#b03030", lw=0.9, ls=(0, (5, 3))))
+    ax.text(cx, cy - 30.5, "DETAL A", ha="center", fontsize=6.6,
+            color="#b03030", weight="bold")
+
+    ax.annotate("", xy=(cx + 20, cy - 6), xytext=(cx + 34, cy - 22),
+                arrowprops=dict(arrowstyle="-", color=DARK, lw=0.6))
+    ax.text(cx + 35, cy - 24, "okno fi 40\n(R 20)", fontsize=5.8, color=DARK, ha="left")
+
+    dim_h(ax, 0, 130, -8, "130 mm")
+    dim_v(ax, 0, 110, -8, "110 mm")
+    ax.set_xlim(-20, 145)
+    ax.set_ylim(-32, 124)
+    ax.set_title("A. Plan komory (skala 1:1)", fontsize=9.5, color=DARK,
+                 weight="bold", loc="left")
+
+    # ------------------------------------------------ PANEL B: detal A
+    ax = axR
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.add_patch(Circle((0, 0), 20, fc="#eef4fa", ec=ACC, lw=1.6))
+    ax.add_patch(Circle((0, 0), 10, fc="none", ec=ACC, lw=0.7, ls=":"))
+    ax.add_patch(Circle((0, 0), 22.6, fc="none", ec="#b03030", lw=0.8, ls=(0, (1, 3))))
+    # detektor 2,65 x 2,65 mm (A_DET = 1,325 polowka boku)
+    ax.add_patch(Rectangle((-1.325, -1.325), 2.65, 2.65, fc="#3b4a5f", ec=DARK, lw=0.8))
+
+    # etykiety kanalow NA ZEWNATRZ okregu, z linia odniesienia do diody
+    LB = ((45, "Ch1  890 nm"), (135, "Ch2  940 nm"),
+          (225, "Ch3  975 nm"), (-45, "Ch4  1030-1050 nm"))
+    for ang, lab in LB:
+        a = np.deg2rad(ang)
+        x, y = 10 * np.cos(a), 10 * np.sin(a)
+        ax.add_patch(Circle((x, y), 2.0, fc="#8a3b3b", ec=DARK, lw=0.9))
+        ax.annotate("", xy=(2.6 * np.cos(a), 2.6 * np.sin(a)), xytext=(x, y),
+                    arrowprops=dict(arrowstyle="->", color="#b03030", lw=1.1))
+        xe, ye = 24.5 * np.cos(a), 24.5 * np.sin(a)
+        ax.annotate(lab, xy=(x, y), xytext=(xe, ye),
+                    fontsize=6.8, color="#8a3b3b", weight="bold",
+                    ha="left" if np.cos(a) > 0 else "right", va="center",
+                    arrowprops=dict(arrowstyle="-", color="#8a3b3b", lw=0.5,
+                                    shrinkA=0, shrinkB=3))
 
     # przegrody
     for ang in (0, 90, 180, 270):
         a = np.deg2rad(ang)
-        ax.plot([61 + 15 * np.cos(a), 61 + 44 * np.cos(a)],
-                [55 + 15 * np.sin(a), 55 + 44 * np.sin(a)],
-                color=DARK, lw=3.6, solid_capstyle="butt", alpha=0.8)
-    ax.text(61, 9.5, "grube czarne przegrody miedzy kanalami (baffle)", ha="center",
-            fontsize=6.4, color=DARK)
+        ax.plot([12.5 * np.cos(a), 23 * np.cos(a)], [12.5 * np.sin(a), 23 * np.sin(a)],
+                color=DARK, lw=4.0, solid_capstyle="butt", alpha=0.85)
 
-    ax.text(61, 114, "BPW34 + soczewka leza na osi otworu pomiarowego, nad nim", ha="center",
-            fontsize=6.8, color=DARK)
+    # krotki wskaznik detektora
+    ax.annotate("BPW34", xy=(1.4, -1.4), xytext=(15.0, -14.0), fontsize=6.2,
+                color="#3b4a5f", weight="bold", ha="left", va="center",
+                arrowprops=dict(arrowstyle="-", color="#3b4a5f", lw=0.6,
+                                shrinkA=0, shrinkB=1))
 
-    dim_h(ax, 0, 130, -8, "130 mm")
-    dim_v(ax, 0, 110, -8, "110 mm")
-    ax.annotate("", xy=(61, 55), xytext=(61 + 24, 55 - 24.5), arrowprops=dict(arrowstyle="<->", color=ACC, lw=0.8))
-    ax.text(74, 43, "R 34", fontsize=6.2, color=ACC, ha="center")
+    # LEGENDA WYMIAROW pod rysunkiem - zamiast wskaznikow na geometrii
+    ax.text(0, -40.0,
+            "R 10 mm - pierscien diod (4 szt.)\n"
+            "R 20 mm - okno fi 40 mm\n"
+            "2,65 x 2,65 mm - detektor BPW34 na osi\n"
+            "diody 4 mm nad oknem -> kat 35,5 st.\n"
+            "przegrody (baffle) na zewnatrz R 10",
+            ha="center", va="top", fontsize=6.4, color=DARK, linespacing=1.55,
+            bbox=dict(fc=FILL, ec=DARK, lw=0.6, pad=3.0))
 
-    ax.set_xlim(-20, 145)
-    ax.set_ylim(-20, 126)
-    ax.set_title("RYS. 2   Rozmieszczenie kanali - widok z gory (bez pokrywy)",
-                 fontsize=10.5, color=DARK, weight="bold", loc="left")
-    fig.tight_layout()
+    ax.set_xlim(-40, 40)
+    ax.set_ylim(-52, 30)
+    ax.set_title("B. DETAL A - skala 1:1, widok z gory", fontsize=9.5, color=DARK,
+                 weight="bold", loc="left")
+
+    fig.suptitle("RYS. 2   Rozmieszczenie kanali - widok z gory (bez pokrywy)",
+                 fontsize=11.0, color=DARK, weight="bold", x=0.01, ha="left", y=0.985)
+    fig.tight_layout(rect=(0, 0, 1, 0.95))
     fig.savefig(OUT + "_rys2_gora.png", dpi=200, facecolor="white")
     plt.close(fig)
 
@@ -193,50 +266,102 @@ def rys3():
 
 # ==================================================== RYS 4: optyka
 def rys4():
-    fig, ax = plt.subplots(figsize=(7.8, 4.6))
+    """Przekroj pionowy, SKALA 1:1 w obu osiach.
+
+    Geometria z optyka_mc.py (zrodlo prawdy):
+      ziarno                 z = 0        (powierzchnia)
+      plaszczyzna okna       z = 10,0     (Z_WIN)
+      detektor BPW34         z = 12,25    (H_DET)
+      dioda (pierscien)      z = 14,0     (Z_DIOD), x = +10
+      kat padania            atan(10/14) = 35,5 st. od pionu
+    """
+    fig, ax = plt.subplots(figsize=(9.8, 5.6))
     ax.set_aspect("equal")
     ax.axis("off")
 
-    # probka
-    ax.add_patch(Rectangle((0, 0), 96, 8, fc="#f0e7cd", ec="none"))
-    for i in range(16):
-        ax.add_patch(Circle((3 + i * 6, 4), 2.6, fc=GRAIN, ec="#a8905f", lw=0.4))
-    ax.text(48, -5, "PROBKA (ziarno sypkie, warstwa >= 40 mm - rysunek w skali skroconej w pionie)",
+    Z_WIN, H_DET, Z_DIOD, X_D = 10.0, 12.25, 14.0, 10.0
+    R_WIN = 20.0
+
+    # ---- ziarno (powierzchnia z = 0)
+    ax.add_patch(Rectangle((-26, -6.0), 52, 6.0, fc="#f0e7cd", ec="none"))
+    for i in range(18):
+        ax.add_patch(Circle((-24.5 + i * 2.9, -2.6), 1.4, fc=GRAIN,
+                            ec="#a8905f", lw=0.4))
+    ax.plot([-26, 26], [0, 0], color="#6b5324", lw=0.8)
+    ax.text(0, -7.6, "PROBKA - ziarno sypkie, powierzchnia z = 0",
             ha="center", fontsize=6.8, color="#6b5324")
 
-    # przeslona: szyba 12 mm nad dnem warstwy (skala 1:1 w pionie)
-    ax.add_patch(Rectangle((26, 8), 40, 1.4, fc="#bfe4ee", ec=DARK, lw=1.0))
-    ax.text(70, 8.7, "PTFE 0,25 + 2 x szklo 1 mm", fontsize=5.8, color=DARK)
+    # ---- okno: GORNA powierzchnia szyby = plaszczyzna z = 10 (Z_WIN).
+    # Szklo 2 x 1 mm lezy PONIZEJ tej plaszczyzny (8..10), zeby detektor
+    # na z = 12,25 byl 2,25 mm nad szyba, a nie w niej.
+    ax.add_patch(Rectangle((-R_WIN, Z_WIN - 2.0), 2 * R_WIN, 2.0,
+                           fc="#bfe4ee", ec=ACC, lw=1.1, alpha=0.85))
+    ax.text(-R_WIN - 0.8, Z_WIN - 1.0, "okno fi 40\n(2 x szklo 1 mm)",
+            fontsize=6.0, color=ACC, ha="right", va="center")
+    ax.plot([-R_WIN, R_WIN], [Z_WIN, Z_WIN], color=ACC, lw=0.5, ls=(0, (2, 2)))
 
-    # wiazka padajaca
-    ax.plot([12, 30], [34, 12], color="#b03030", lw=1.6)
-    ax.annotate("", xy=(30, 12), xytext=(27, 18),
-                arrowprops=dict(arrowstyle="->", color="#b03030", lw=1.6))
-    ax.text(9, 36, "LED  45 st.", fontsize=6.8, color="#b03030", ha="left")
-    ax.text(66, 15.5, "odbicie lustrzane\n(idzie w bok, nie do detektora)",
-            fontsize=5.6, color="#b03030", ha="left", va="center")
+    # ---- detektor na osi, z = 12.25
+    ax.add_patch(Rectangle((-1.325, H_DET), 2.65, 2.65, fc="#3b4a5f", ec=DARK, lw=0.9))
+    ax.annotate("BPW34\n(na osi)", xy=(1.325, H_DET + 1.3), xytext=(6.0, H_DET + 5.2),
+                fontsize=6.4, color="#3b4a5f", weight="bold", ha="left", va="center",
+                arrowprops=dict(arrowstyle="-", color="#3b4a5f", lw=0.6))
 
-    # odbicie rozproszone - zbiega sie na detektorze
-    for dx in (-5, -2.5, 0, 2.5, 5):
-        ax.annotate("", xy=(45 + dx * 0.55, 22), xytext=(37, 9.4),
-                    arrowprops=dict(arrowstyle="->", color="#c58a1a", lw=0.8))
-    ax.text(24, 24, "rozproszone", fontsize=5.8, color="#a06f10", rotation=62)
+    # ---- dioda na pierscieniu R = 10, z = 14
+    ax.add_patch(Rectangle((X_D - 2.0, Z_DIOD), 4.0, 2.2, fc="#8a3b3b", ec=DARK, lw=0.9))
+    ax.text(X_D + 2.6, Z_DIOD + 1.1, "LED / laser\n(Ch1-Ch4)", fontsize=6.4,
+            color="#8a3b3b", weight="bold", ha="left", va="center")
 
-    # detektor - bez soczewki, 10 mm nad szyba (skala 1:1 w pionie)
-    ax.add_patch(Rectangle((41, 22), 8, 3.2, fc="#3b4a5f", ec=DARK, lw=1.0))
-    ax.text(52, 23.6, "BPW34 (bez soczewki)", fontsize=6.2)
-    ax.plot([45, 45], [12, 22], color=ACC, lw=0.7, ls=(0, (2, 2)))
+    # ---- wiazka padajaca: dioda -> plamka na ziarnie
+    ax.plot([X_D, 0], [Z_DIOD, 0], color="#b03030", lw=1.7)
+    ax.annotate("", xy=(0.9, 0.0), xytext=(0.9 + (X_D - 0.9) * 0.22, Z_DIOD * 0.22),
+                arrowprops=dict(arrowstyle="->", color="#b03030", lw=1.7))
 
-    dim_v(ax, 9.4, 22, 62, "12,25 mm", size=6.0)
-    ax.text(48, -13.0, "detektor widzi kat +-65 st. -> z 12,25 mm obejmuje plamke do fi 44 mm;\n"
-                       "soczewka NIE pomaga (etendue) - patrz rozdz. 12 karty",
-            ha="center", va="center", fontsize=6.4, color=DARK,
-            bbox=dict(fc=FILL, ec=DARK, lw=0.7, pad=2.5))
+    # ---- kat padania od pionu (luk miedzy osia a wiazka)
+    th = np.degrees(np.arctan2(X_D, Z_DIOD))
+    arc = np.linspace(0, th, 50)
+    ax.plot(7.0 * np.sin(np.deg2rad(arc)), 7.0 * np.cos(np.deg2rad(arc)),
+            color=ACC, lw=1.0)
+    ax.text(4.6, 6.6, "35,5 st.", fontsize=6.6, color=ACC, weight="bold", ha="right")
 
-    ax.set_xlim(-4, 96)
-    ax.set_ylim(-19, 44)
-    ax.set_title("RYS. 4   Geometria optyczna jednego kanalu", fontsize=10.5, color=DARK,
-                 weight="bold", loc="left")
+    # ---- odbicie lustrzane: kontynuacja pod tym samym katem, w strone -x
+    ax.plot([0, -12.0], [0, Z_DIOD * 1.2], color="#b03030", lw=1.0, ls=(0, (4, 3)))
+    ax.text(-12.6, Z_DIOD * 1.2 + 0.4, "odbicie lustrzane\n(35,5 st. - mija detektor)",
+            fontsize=5.8, color="#b03030", ha="right", va="bottom")
+
+    # ---- swiatlo rozproszone: z plamki do detektora (stozek)
+    for dx in (-3.4, -1.7, 0, 1.7, 3.4):
+        ax.annotate("", xy=(dx * 0.42, H_DET),
+                    xytext=(dx, 0.15),
+                    arrowprops=dict(arrowstyle="->", color="#c58a1a", lw=0.9))
+    ax.text(-7.2, 4.2, "rozproszone\n(zbiera je BPW34)", fontsize=5.8,
+            color="#a06f10", ha="right", va="center")
+
+    # ---- wymiary pionowe (po prawej, z dala od optyki)
+    dim_v(ax, 0.0, Z_WIN, 23.5, "10 mm", size=6.2)
+    dim_v(ax, 0.0, H_DET, 27.0, "12,25 mm", size=6.2)
+    dim_v(ax, 0.0, Z_DIOD, 30.5, "14 mm", size=6.2)
+    # odstep dioda - plaszczyzna okna (4 mm, tak jak w optyka_mc.py)
+    ax.annotate("", xy=(X_D + 5.0, Z_WIN), xytext=(X_D + 5.0, Z_DIOD),
+                arrowprops=dict(arrowstyle="<->", color="#8a3b3b", lw=0.9))
+    ax.text(X_D + 5.6, (Z_WIN + Z_DIOD) / 2, "4 mm", fontsize=6.0,
+            color="#8a3b3b", va="center", ha="left", weight="bold")
+    # odstep detektor - szyba (2,25 mm) - istotny przy montazu
+    ax.annotate("", xy=(-X_D - 5.0, Z_WIN), xytext=(-X_D - 5.0, H_DET),
+                arrowprops=dict(arrowstyle="<->", color="#3b4a5f", lw=0.8))
+    ax.text(-X_D - 5.6, (Z_WIN + H_DET) / 2, "2,25 mm", fontsize=5.8,
+            color="#3b4a5f", va="center", ha="right")
+
+    ax.text(-26, 19.6,
+            "Kat 35,5 st. = atan(10 / 14). Odbicie lustrzane idzie pod tym samym katem\n"
+            "i mija detektor na osi. Detektor widzi +-65 st., wiec zbiera swiatlo\n"
+            "rozproszone z plamki - to jest sygnal. Soczewka NIE pomaga (etendue).",
+            ha="left", va="top", fontsize=6.2, color=DARK, linespacing=1.5,
+            bbox=dict(fc=FILL, ec=DARK, lw=0.6, pad=2.6))
+
+    ax.set_xlim(-22, 33)
+    ax.set_ylim(-9.5, 24.0)
+    ax.set_title("RYS. 4   Geometria optyczna jednego kanalu - przekroj, SKALA 1:1",
+                 fontsize=10.5, color=DARK, weight="bold", loc="left")
     fig.tight_layout()
     fig.savefig(OUT + "_rys4_optyka.png", dpi=200, facecolor="white")
     plt.close(fig)

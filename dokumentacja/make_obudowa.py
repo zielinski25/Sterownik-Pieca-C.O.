@@ -196,7 +196,7 @@ table([
     ["Klapka (gora)", "130 x 110 x 24 mm", "uchylna na zawiasie z tylu"],
     ["Komora pomiarowa", "88 x 88 x 50 mm", "miesci kubek fi 80"],
     ["Komora elektroniki", "22 x 96 x 90 mm", "sucha, oddzielona scianka"],
-    ["Okno pomiarowe", "fi 40 mm", "2 x szkiełko 60 x 20 mm"],
+    ["Okno pomiarowe", "fi 40 mm", "2 x szkiełko 60 x 20 mm + folia PTFE 0,25 mm"],
     ["Otwor na kubek", "fi 84 mm", "kubek wchodzi z luzem 2 mm"],
     ["Wysokosc calosci", "102 mm z klapka", "komora gorna nizsza o 20 mm (wer. 5)"],
 ], [48, 46, 88])
@@ -257,7 +257,7 @@ bullet([
     "Kubek fi 50 mm i mniejszy: warstwa 30 mm to tylko ~90 g - ponizej minimum NIST, a ziarno "
     "przestaje 'zakrywac' okno (swiatlo wychodzi bokiem). Dodatkowo dawalby za cienka warstwe: "
     "przy fi 50 nie da sie uzyskac 40 mm bez kubka 90 mm wysokiego.",
-    "Kubek fi 80 mm: ok. 200 g, warstwa 45-50 mm, okno fi 50 mm jest w calosci zakryte ziarnem. To jest "
+    "Kubek fi 80 mm: ok. 200 g, warstwa 45-50 mm, okno fi 40 mm jest w calosci zakryte ziarnem. To jest "
     "najmniejszy rozmiar, ktory spelnia jednoczesnie warunek grubosci (>= 40 mm) i warunek masy.",
     "Wiekszy (fi 100 mm) nie wnosi nic poza gabarytem - dlatego zostajemy przy 80 mm.",
 ])
@@ -481,7 +481,7 @@ table([
     ["5", "Korpus - dno komory", "otwor na kubek", "fi 84 mm", "1"],
     ["6", "Korpus - dno komory", "kolnierz oporowy kubka", "fi 88 x 5 mm", "1"],
     ["7", "Korpus - gora komory", "gniazdo okna pomiarowego", "fi 54 x 3 mm", "1"],
-    ["8", "Klapka", "okno (przelot swiatla)", "fi 50 mm", "1"],
+    ["8", "Klapka", "okno (przelot swiatla)", "fi 40 mm", "1"],
     ["9", "Klapka", "gniazdo mikroprzelacznika", "12 x 8 mm", "1"],
     ["10", "Klapka", "gniazdo magnesow", "fi 6,2 x 2 mm", "2"],
     ["11", "Plytka optyki", "otwory pod diody 5 mm", "fi 5,1 mm", "2"],
@@ -543,7 +543,7 @@ num([
     "Wtop nakretki M3 w polowki korpusu (lutownica z koncowka szeroka, 220 C) albo uzyj wkladke gwintowane.",
     "Skrec dolna polowke z gorna 4 srubami M3 - sprawdz, czy szczelina nie przekracza 0,3 mm.",
     "Wklej ramke okna: dolne szkiełko 76 x 26 mm na cienka warstwe uszczelki, NIE na klej.",
-    "Poloz PTFE 1 mm (przyciety do fi 40) i przylap go pierscieniem dociskowym - bez kleju.",
+    "Poloz folie PTFE 0,25 mm (przycieta do fi 40) i przylap ja pierscieniem dociskowym - bez kleju.",
     "Przykrec plytke optyki 4 srubami M3 x 8. Diody wsuwaj od dolu, klej tylko na krawedzi oprawki.",
     "Ustaw kazda diode pod katem 35,5 st. - uzyj szablonu z wydruku 3D albo kartonowego trojkata "
     "przycietego do tego kata. Kat mierzy sie do OSI okna, nie do podstawy.",
@@ -604,7 +604,7 @@ table([
     ["Element", "Czym czyscic", "Czego NIE robic"],
     ["Okno (szkiełko)", "miekkа szmatka + woda z mydlem, potem sucho", "NIE izopropanol, NIE przecierac na sucho"],
     ["Soczewka akrylowa", "dmuchnac, potem woda + mydlo", "NIE alkohol (mętnieje), NIE sucha szmatka (rysy)"],
-    ["PTFE 1 mm i krazek wzorcowy", "miecki pedzel, sprzezone powietrze", "NIE szlifowac, NIE myc rozpuszczalnikiem"],
+    ["Folia PTFE 0,25 mm i krazek wzorcowy", "miecki pedzel, sprezone powietrze", "NIE szlifowac, NIE myc rozpuszczalnikiem"],
     ["Kubek", "woda, szczotka, wysuszyc", "NIE myc w zmywarce (PETG sie odksztalca)"],
     ["Wneka optyczna", "pedzel, ewentualnie odkurzacz", "NIE wycierac szmatka - zostawia wlokna"],
     ["Styki mikroprzelacznika", "kontrola raz na sezon", "-"],
@@ -627,7 +627,12 @@ h1("12. Podsumowanie wymiarow (do wydruku)")
 note("ZEWNETRZNE: 130 x 110 x 98 mm (z klapka 122 mm)\n"
      "KOMORA PROBKI: 88 x 88 x 50 mm, otwor na kubek fi 84\n"
      "KOMORA ELEKTRONIKI: 22 x 96 x 90 mm\n"
-     "OKNO: fi 40 mm (2 x szkiełko 60 x 20 x 1 mm + PTFE 1 mm)\n"
+     "OKNO: fi 40 mm (2 x szkiełko 60 x 20 x 1 mm + FOLIA PTFE 0,25 mm)\n"
+     "  POPRAWKA (tura 57): bylo 'PTFE 1 mm' - sprzeczne z budzetem optycznym,\n"
+     "  ktory liczy transmitancje 42,5 % dla 0,109 mm. Model Kubelki-Munka dla\n"
+     "  plyty: przy 1 mm transmitancja spada do 4-16 % (zaleznie od S_PTFE),\n"
+     "  czyli sygnal bylby 3-10x slabszy, niz zakladaja wszystkie rachunki.\n"
+     "  Wlasciwa grubosc to FOLIA 0,1-0,25 mm, nie plytka 1 mm.\n"
      "BPW34: 10 mm nad szyba, na osi okna, BEZ soczewki\n"
      "       (soczewka odrzucona po ray tracingu - rozdz. 12 karty)\n"
      "DIODY: 4 szt. na okregu R 10 mm, 4 mm nad oknem, kat 35,5 st. (wer. 5)\n"
