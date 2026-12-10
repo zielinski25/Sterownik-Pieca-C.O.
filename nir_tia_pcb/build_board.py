@@ -231,6 +231,9 @@ for ch in range(1,5):
         segment(summ,target,f'SUM{ch}')
     for target in (global_pad(rf,2),global_pad(cf,2)):
         segment(outp,target,f'FB{ch}')
+# The ADC input nets run independently from each series resistor to its ADS1115 pin.
+for ch in range(1,5):
+    segment(global_pad('U3', ch+3), global_pad(f'R{ch+4}', 2), f'AIN{ch}')
 # Decouple both op-amp supplies with short local connections to their bypass capacitors.
 for amp, cap in (("U1", "C5"), ("U2", "C6")):
     segment(global_pad(amp, 8), global_pad(cap, 1), "VCC5")
