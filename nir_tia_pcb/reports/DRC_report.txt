@@ -1,20 +1,28 @@
 ** Drc report for NIR_TIA_DRAFT.kicad_pcb **
-** Created on 2026-12-10T10:13:28+0000 **
+** Created on 2026-12-10T10:15:07+0000 **
 ** Report includes: Errors, Warnings, Exclusions **
 
-** Found 66 DRC violations **
+** Found 68 DRC violations **
 [solder_mask_bridge]: Front solder mask aperture bridges items with different nets
     Rule: board setup solder mask min width; error
-    @(56.2500 mm, 42.4600 mm): Track [VCC5] on F.Cu, length 31.2060 mm
-    @(61.2700 mm, 30.0000 mm): PTH pad 2 [<no net>] of X8
-[shorting_items]: Items shorting two nets (nets VCC5 and )
+    @(54.0000 mm, 42.4600 mm): Track [VCC5] on F.Cu, length 22.4600 mm
+    @(54.0500 mm, 35.0000 mm): Pad 1 [I2C_SDA] of R11 on F.Cu
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(54.0000 mm, 42.4600 mm): Track [VCC5] on F.Cu, length 22.4600 mm
+    @(54.0500 mm, 37.2000 mm): Pad 1 [I2C_SCL] of R12 on F.Cu
+[tracks_crossing]: Tracks crossing
+    Rule: TIA: minimum copper clearance 0.20mm; error
+    @(48.0000 mm, 41.5000 mm): Track [VDD3V3] on F.Cu, length 7.0000 mm
+    @(54.0000 mm, 42.4600 mm): Track [VCC5] on F.Cu, length 22.4600 mm
+[shorting_items]: Items shorting two nets (nets VCC5 and I2C_SCL)
     Local override; error
-    @(56.2500 mm, 42.4600 mm): Track [VCC5] on F.Cu, length 31.2060 mm
-    @(61.2700 mm, 30.0000 mm): PTH pad 2 [<no net>] of X8
-[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)
-    Rule: board setup constraints hole; error
-    @(56.2500 mm, 42.4600 mm): Track [VCC5] on F.Cu, length 31.2060 mm
-    @(61.2700 mm, 30.0000 mm): PTH pad 2 [<no net>] of X8
+    @(54.0000 mm, 42.4600 mm): Track [VCC5] on F.Cu, length 22.4600 mm
+    @(54.0500 mm, 37.2000 mm): Pad 1 [I2C_SCL] of R12 on F.Cu
+[shorting_items]: Items shorting two nets (nets I2C_SDA and VCC5)
+    Local override; error
+    @(54.0500 mm, 35.0000 mm): Pad 1 [I2C_SDA] of R11 on F.Cu
+    @(54.0000 mm, 42.4600 mm): Track [VCC5] on F.Cu, length 22.4600 mm
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(18.5700 mm, 30.0000 mm): Reference field of R4
@@ -233,7 +241,7 @@
     @(29.0500 mm, 47.0000 mm): Pad 1 [V_BIAS] of R10 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
-    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 1.4645 mm
+    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 3.2752 mm
     @(49.2500 mm, 34.5000 mm): Pad 1 [FB1] of R5 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
@@ -250,7 +258,7 @@
 [unconnected_items]: Missing connection between items
     Local override; error
     @(49.2500 mm, 38.5000 mm): Pad 1 [FB3] of R7 on F.Cu
-    @(12.4600 mm, 28.0950 mm): Track [FB3] on F.Cu, length 3.2752 mm
+    @(12.4600 mm, 28.0950 mm): Track [FB3] on F.Cu, length 1.4645 mm
 [unconnected_items]: Missing connection between items
     Local override; error
     @(46.7500 mm, 41.0000 mm): Pad 6 [AIN3] of U3 on F.Cu
