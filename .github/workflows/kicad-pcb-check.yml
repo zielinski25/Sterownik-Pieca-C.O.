@@ -34,6 +34,19 @@ jobs:
         shell: bash
         run: |
           mkdir -p nir_tia_pcb/reports
+          {
+            echo '--- KiCad CLI version ---'
+            kicad-cli version
+            echo '--- pcbnew board-load preflight ---'
+            python3 - <<'PY'
+          import pcbnew
+          print('pcbnew version:', pcbnew.GetBuildVersion())
+          board = pcbnew.LoadBoard('nir_tia_pcb/NIR_TIA_DRAFT.kicad_pcb')
+          print('board loaded:', board is not None)
+          if board is None:
+              raise SystemExit(2)
+          PY
+          } > nir_tia_pcb/reports/board-load-diagnostics.txt 2>&1 || true
           set +e
           kicad-cli pcb drc \
             --severity-all \
@@ -57,7 +70,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f nir_tia_pcb/reports/DRC_report.txt nir_tia_pcb/reports/DRC_exit_code.txt nir_tia_pcb/reports/kicad-cli.stdout.txt
+          git add -f nir_tia_pcb/reports/DRC_report.txt nir_tia_pcb/reports/DRC_exit_code.txt nir_tia_pcb/reports/kicad-cli.stdout.txt nir_tia_pcb/reports/board-load-diagnostics.txt
           if git diff --cached --quiet; then
             echo 'DRC report unchanged.'
             exit 0
