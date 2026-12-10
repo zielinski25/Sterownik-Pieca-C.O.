@@ -1,0 +1,1 @@
+kicad-cli pcb drc exit code: 1
