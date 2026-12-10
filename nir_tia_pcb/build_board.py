@@ -257,7 +257,11 @@ for a, b in zip(
     [(50.0, 52.0), (50.0, 42.46), global_pad("K1", 1)],
 ):
     segment(a, b, "VCC5")
-segment(global_pad("K1", 1), global_pad("C9", 1), "VCC5")
+for a, b in zip(
+    [global_pad("K1", 1), (54.0, 42.46), (54.0, 20.0), (68.0, 20.0), (68.0, 14.0)],
+    [(54.0, 42.46), (54.0, 20.0), (68.0, 20.0), (68.0, 14.0), global_pad("C9", 1)],
+):
+    segment(a, b, "VCC5")
 segment(global_pad("C9", 1), global_pad("X3", 1), "VCC5")
 # Join the 3.3 V pull-up/decoupling branch to the sensor supply pin, routing
 # north of the ESP32 header's through-hole pads and around the pull-up's other terminal.
