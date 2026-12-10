@@ -41,7 +41,7 @@
 (gr_line (start 80 0) (end 80 60) (stroke (width 0.05) (type default)) (layer "Edge.Cuts") (uuid "2accb29c-d00c-4e58-b1e1-b6c112d76641"))
 (gr_line (start 80 60) (end 0 60) (stroke (width 0.05) (type default)) (layer "Edge.Cuts") (uuid "dc37880d-bb29-4b4d-ae42-7dde0ea3a7f8"))
 (gr_line (start 0 60) (end 0 0) (stroke (width 0.05) (type default)) (layer "Edge.Cuts") (uuid "abcb1169-6478-403a-81e2-031f7cab17fa"))
-(gr_text "NETLIST-BASED PLACEMENT DRAFT - NO ROUTING / VERIFY" (at 40 57) (layer "F.SilkS") (uuid "8bb0b73b-2dcb-4781-a75a-6246cf891e70") (effects (font (size 1.0 1.0) (thickness 0.16)) (justify center)))
+(gr_text "NETLIST-BASED PLACEMENT DRAFT - NO ROUTING / VERIFY" (at 4 57) (layer "F.SilkS") (uuid "8bb0b73b-2dcb-4781-a75a-6246cf891e70") (effects (font (size 1.0 1.0) (thickness 0.16))))
 (zone (net 1) (net_name "GND") (layer "B.Cu") (uuid "338f9964-0a26-44e6-ad8d-4a151f789041") (hatch edge 0.5) (connect_pads (clearance 0.2)) (min_thickness 0.2) (fill yes (thermal_gap 0.3) (thermal_bridge_width 0.3)) (polygon (pts (xy 0.5 0.5) (xy 79.5 0.5) (xy 79.5 59.5) (xy 0.5 59.5))))
 (zone (net 0) (net_name "") (layer "B.Cu") (uuid "8b2e8df8-5560-4eb3-8ea4-f6bb57e97fbe") (hatch edge 0.5) (keepout (tracks not_allowed) (vias not_allowed) (pads not_allowed) (copperpour not_allowed) (footprints allowed)) (polygon (pts (xy 4.7700 41.3650) (xy 15.4600 41.3650) (xy 15.4600 47.3650) (xy 4.7700 47.3650))))
 (zone (net 0) (net_name "") (layer "B.Cu") (uuid "0f2d86e8-ba15-44ed-aeac-f4405950585f") (hatch edge 0.5) (keepout (tracks not_allowed) (vias not_allowed) (pads not_allowed) (copperpour not_allowed) (footprints allowed)) (polygon (pts (xy 14.5400 42.6350) (xy 21.7300 42.6350) (xy 21.7300 52.5000) (xy 14.5400 52.5000))))

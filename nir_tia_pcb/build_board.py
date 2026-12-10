@@ -186,7 +186,7 @@ for name,i in NET_ID.items(): lines.append(f'(net {i} {q(name)})')
 # 80 x 60 outline; KiCad's normal board coordinate system is used.
 for a,b in [((0,0),(80,0)),((80,0),(80,60)),((80,60),(0,60)),((0,60),(0,0))]:
     lines.append(f'(gr_line (start {a[0]} {a[1]}) (end {b[0]} {b[1]}) (stroke (width 0.05) (type default)) (layer "Edge.Cuts") (uuid {q(uid())}))')
-lines.append(f'(gr_text "NETLIST-BASED PLACEMENT DRAFT - NO ROUTING / VERIFY" (at 40 57) (layer "F.SilkS") (uuid {q(uid())}) (effects (font (size 1.0 1.0) (thickness 0.16)) (justify center)))')
+lines.append(f'(gr_text "NETLIST-BASED PLACEMENT DRAFT - NO ROUTING / VERIFY" (at 4 57) (layer "F.SilkS") (uuid {q(uid())}) (effects (font (size 1.0 1.0) (thickness 0.16))))')
 # B.Cu GND plane outline; refill in KiCad. Cutouts are explicit copper keepouts around SUM pads.
 gnd=NET_ID['GND']
 lines.append(f'(zone (net {gnd}) (net_name "GND") (layer "B.Cu") (uuid {q(uid())}) (hatch edge 0.5) (connect_pads (clearance 0.2)) (min_thickness 0.2) (fill yes (thermal_gap 0.3) (thermal_bridge_width 0.3)) (polygon (pts (xy 0.5 0.5) (xy 79.5 0.5) (xy 79.5 59.5) (xy 0.5 59.5))))')
