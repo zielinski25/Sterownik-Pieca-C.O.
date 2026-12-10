@@ -1,5 +1,5 @@
 ** Drc report for NIR_TIA_DRAFT.kicad_pcb **
-** Created on 2026-12-10T09:43:47+0000 **
+** Created on 2026-12-10T09:49:17+0000 **
 ** Report includes: Errors, Warnings, Exclusions **
 
 ** Found 63 DRC violations **
@@ -277,7 +277,7 @@
     @(29.0500 mm, 47.0000 mm): Pad 1 [V_BIAS] of R10 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
-    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 1.4645 mm
+    @(12.4600 mm, 43.0950 mm): Pad 1 [FB1] of U1 on F.Cu
     @(49.2500 mm, 34.5000 mm): Pad 1 [FB1] of R5 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
