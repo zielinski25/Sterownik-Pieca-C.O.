@@ -9,7 +9,7 @@ W repozytorium `https://github.com/zielinski25/Sterownik-Pieca-C.O.` na branchu 
 
 | Plik | Ścieżka | Co zawiera |
 |------|---------|------------|
-| Netlist KiCad | `dokumentacja/netlist_TIA.kicad_net` | **Źródło prawdy dla połączeń** — 48 komponentów, 30 sieci, 121 węzłów |
+| Netlist KiCad | `dokumentacja/netlist_TIA.kicad_net` | **Źródło prawdy dla połączeń** — 49 komponentów, 30 sieci, 123 węzłów |
 | Schemat elektryczny | `dokumentacja/SCHEMAT_TIA_C_O.md` | Schemat TIA, reguły layoutu, tablice pinów |
 | Plan layoutu | `dokumentacja/LAYOUT_PCB_TIA.md` | Wymiary, współrzędne komponentów, reguły DRC, kroki w KiCad |
 
@@ -17,19 +17,24 @@ W repozytorium `https://github.com/zielinski25/Sterownik-Pieca-C.O.` na branchu 
 
 | Problem | Naprawa |
 |---------|---------|
-| S1.1 w dwóch sieciach (LID_SW + INTERLOCK_LOOP) | **Rozdzielone:** S1.1 tylko w INTERLOCK_LOOP; LID_SW ma osobne połączenie przez R_LID (4k7 pull-up do VDD3V3) |
-| R11, R12, R13 – tylko pin 1 | **Dodano pin 2** do VDD3V3 dla każdego pull-upu |
-| C8 – tylko pin 2 w GND | **Dodano pin 1** do VDD3V3 |
+| S1.1 w dwóch sieciach (LID_SW + INTERLOCK_LOOP) | **Rozdzielone:** S1.1 tylko w INTERLOCK_LOOP (sprzętowy interlock lasera) |
+| R13 (pull-up DS18B20) – oba piny w tej samej sieci | **Naprawione:** pin 1 do VDD3V3, pin 2 do DS18B20_DATA |
+| R_LID (pull-up klapki) – oba piny w tej samej sieci | **Naprawione:** pin 1 do VDD3V3, pin 2 do LID_SW |
+| GPIO32 nie ma połączenia do styku klapki | **Dodano S4** (styk klapki N.C.): pin 1 w LID_SW, pin 2 w GND |
+| C8 (decoupling ESP32) – tylko pin 2 w GND | **Dodano pin 1** do VDD3V3 |
 | Brak rezystorów ograniczających LED | **Dodano:** R_LED1, R_LED2, R_LED4, R_OK, R_BLOKADA (220 Ω, 0805) |
-| Razem komponentów | **48** (42 oryginalne + 6 nowe) |
+| Razem komponentów | **49** (42 oryginalne + 7 nowe) |
 
 ## Co trzeba zrobić — krok po kroku
 
 ### KROK 1: Zaimportuj poprawiony netlist do KiCad
 1. Otwórz KiCad, utwórz nowy projekt.
 2. Zaimportuj `dokumentacja/netlist_TIA.kicad_net` (Tools → Update PCB from Schematic).
-3. Sprawdź czy jest **48 komponentów** i **30 sieci**.
+3. Sprawdź czy jest **49 komponentów** i **30 sieci**.
 4. Sprawdź czy S1.1 jest tylko w sieci INTERLOCK_LOOP (nie w LID_SW).
+5. Sprawdź czy S4.1 jest w sieci LID_SW, a S4.2 w sieci GND (odczyt klapki przez GPIO32).
+6. Sprawdź czy R13.1 jest w sieci VDD3V3, a R13.2 w sieci DS18B20_DATA.
+7. Sprawdź czy R_LID.1 jest w sieci VDD3V3, a R_LID.2 w sieci LID_SW.
 
 ### KROK 2: Placement (rozmieszczenie komponentów)
 Użyj współrzędnych z `dokumentacja/LAYOUT_PCB_TIA.md` (rozdz. 2). Kluczowe zasady:
@@ -73,17 +78,23 @@ BPW34 kathoda → LMC6482 IN- → Rf → LMC6482 OUT
 - GPIO → R_OK → anoda LED OK → katoda → GND
 - GPIO → R_BLOKADA → anoda LED BLOKADA → katoda → GND
 
+**6. Odczyt klapki przez GPIO32 (S4):**
+- GPIO32 (X1 pin 11) → R_LID (4k7 pull-up do VDD3V3) → S4.1 → S4.2 → GND
+- S4.1 w sieci LID_SW, S4.2 w sieci GND
+- Klapka zamknięta = GPIO32 czyta LOW, klapka otwarta = GPIO32 czyta HIGH
+
 ### KROK 4: Płaszczyzna GND i wycięcia pod węzłami SUM
 - Warstwa B.Cu: płaszczyzna GND
 - **Pod węzłami sumowania SUM1-SUM4 i wokół nich (odstęp ≥ 3 mm) wyciąć płaszczyznę GND**
 - Masa analogowa i cyfrowa połączone w jednym punkcie gwiazdy przy wejściu zasilania
 
-### KROK 5: Zweryfikuj footprinty K1/S1–S3
+### KROK 5: Zweryfikuj footprinty K1/S1–S4
 Footprinty do weryfikacji:
 - K1 — przekaźnik safety 5V (cewka + styki)
-- S1 — klapka komory N.C.
-- S2 — E-stop N.C.
-- S3 — przycisk RESET N.O.
+- S1 — klapka komory N.C. (w pętli INTERLOCK_LOOP)
+- S2 — E-stop N.C. (w pętli INTERLOCK_LOOP)
+- S3 — przycisk RESET N.O. (w obwodzie cewki K1)
+- S4 — styk klapki do odczytu przez GPIO32 (w sieci LID_SW)
 
 ### KROK 6: Uruchom DRC w KiCad
 Inspect → Design Rules Checker. Wymagania:
@@ -103,10 +114,10 @@ Generate Drill Files → Excellon, ten sam origin co Gerbery.
 Wszystko spakuj do jednego ZIP.
 
 ## Checklista ukończenia KROKU 1
-- [ ] Wszystkie 48 komponentów z netlistu mają footprinty w pliku
-- [ ] Routing wykonany według priorytetów (SUMx najpierw)
+- [ ] Wszystkie 49 komponentów z netlistu mają footprinty w pliku
+- [ ] Routing wykonany według priorytetów (SUMx najpierw, potem S4/LID_SW)
 - [ ] Płaszczyzna GND na B.Cu z wycięciami pod węzłami SUM
-- [ ] Footprinty K1/S1–S3 zweryfikowane
+- [ ] Footprinty K1/S1–S4 zweryfikowane
 - [ ] DRC przechodzi bez błędów (zero unconnected nets)
 - [ ] Gerbery + drill wygenerowane i spakowane w ZIP
 - [ ] GerbView potwierdza: otwory na padach, kontur zamknięty
