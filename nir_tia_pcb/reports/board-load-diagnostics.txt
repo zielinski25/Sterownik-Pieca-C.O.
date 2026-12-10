@@ -1,0 +1,5 @@
+--- KiCad CLI version ---
+9.0.9
+--- pcbnew board-load preflight ---
+pcbnew version: 9.0.9-9.0.9~ubuntu24.04.1
+board loaded: False
