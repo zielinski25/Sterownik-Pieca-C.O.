@@ -8,7 +8,16 @@ Dokończyć plik `nir_tia_pcb/NIR_TIA_DRAFT.kicad_pcb` tak, aby był **płytką 
 
 Jeśli nie możesz uruchomić KiCad lokalnie (brak kicad-cli lub GUI) — szukaj rozwiązania w internecie (patrz sekcja „Jeśli nie masz KiCad”).
 
+## ⚠️ BLOKATOR — DRC NIE PRZECHODZI
+
+Najnowszy raport DRC (CI dla commitu `c987eb7`) wykazuje:
+- **63 naruszenia reguł projektowych**
+- **51 niepołączonych padów** (unconnected nets)
+
+**Gerberów, Excellon drill i ZIP-a NIE WOLNO generować przed czystym DRC (0 naruszeń).** To jest bezwzględne wymaganie — płytka z 51 niepołączonymi padami nie będzie działać poprawnie.
+
 ---
+
 
 ## Pliki źródłowe (w repo GitHub branch `arena/b6b60e59-sterownik-pieca-c-o`)
 
@@ -26,9 +35,12 @@ Jeśli nie możesz uruchomić KiCad lokalnie (brak kicad-cli lub GUI) — szukaj
 - ✅ 49 footprintów — wszystkie referencje z netlistu są na płytce
 - ✅ S1.1 tylko w sieci INTERLOCK_LOOP (poprawnie)
 - ✅ Częściowy routing: 34 segmenty, 14 przelotek, 5 stref/keepoutów
+- ✅ Poprawki użytkownika: obejścia SUM2/SUM4 przy pinach V_BIAS (commit `1fc6fbe`), przypisanie padów 2 R11/R12 do VDD3V3 (commit `c987eb7`)
+- ❌ **DRC z CI: 63 naruszenia, w tym 51 niepołączonych padów** — raport w `nir_tia_pcb/reports/DRC_report.txt`
 - ❌ Większość sieci nadal nieroutowana
-- ❌ DRC nieuruchomiony
-- ❌ Gerbery, Excellon drill i ZIP nie wygenerowane
+- ❌ Gerbery, Excellon drill i ZIP nie wygenerowane (zakaz przed czystym DRC)
+
+**Uwaga:** commity `1fc6fbe` i `c987eb7` nie są widoczne w gałęzi `arena/b6b60e59-sterownik-pieca-c-o` — pracujesz na własnej gałęzi `arena/e444d442-sterownik-pieca-c-o`.
 
 ---
 
@@ -143,14 +155,23 @@ Wszystko spakuj do jednego ZIP.
 
 - [ ] 49 komponentów z netlistu mają footprinty w pliku
 - [ ] 33 nazwane sieci + pusta sieć 0 (razem 34 wpisy) — poprawna liczba
-- [ ] Routing wykonany według priorytetów (SUMx najpierw, potem reszta)
+- [ ] **Pełny routing wszystkich sieci** (brak nieroutowanych połączeń)
 - [ ] Płaszczyzna GND na B.Cu z wycięciami pod węzłami SUM (±3 mm)
 - [ ] Footprinty K1/S1–S4 zweryfikowane gegenüber częściami z listy TME
-- [ ] DRC przechodzi bez błędów (zero unconnected nets)
-- [ ] Gerbery + drill wygenerowane i spakowane w ZIP
+- [ ] **DRC przechodzi bez błędów — 0 naruszeń, 0 unconnected nets** (obecnie: 63 naruszenia, 51 niepołączonych padów — NIEZGODNE)
+- [ ] Gerbery + drill wygenerowane i spakowane w ZIP (TYLKO po czystym DRC)
 - [ ] GerbView / PCBView.io potwierdza: otwory na padach, kontur zamknięty
 
 ---
+
+## Co zrobić jako pierwsze (przy 63 naruszeniach DRC)
+
+1. Otwórz `nir_tia_pcb/reports/DRC_report.txt` i przeanalizuj wszystkie 63 naruszenia
+2. Skup się na 51 niepołączonych padach — to są najpoważniejsze błędy (brak połączenia elektrycznego)
+3. Sprawdź czy poprawki z commitów `1fc6fbe` (SUM2/SUM4 przy V_BIAS) i `c987eb7` (pady 2 R11/R12 do VDD3V3) zostały poprawnie zastosowane
+4. Dokończ routing wszystkich nieroutowanych sieci według priorytetów z sekcji KROK 3
+5. Uruchom DRC ponownie — musi pokazać 0 naruszeń
+6. Dopiero wtedy generuj Gerbery
 
 ## Jeśli nie masz KiCad (brak kicad-cli lub GUI)
 
