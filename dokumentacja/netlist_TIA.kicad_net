@@ -40,6 +40,7 @@
    (node (ref U3) (pin 8)) ; ADS1115 VDD
    (node (ref X1) (pin 3)) ; ESP32 3.3V
    (node (ref X2) (pin 2)) ; DS18B20 VDD
+   (node (ref C8) (pin 1)) ; Decoupling ESP32, jeden koniec do VDD3V3
   )
   (net (code 4) (name "V_BIAS")
    (node (ref R9) (pin 2)) ; Dzielnik 47k+1k, punkt środkowy ≈100 mV
@@ -116,12 +117,14 @@
   (net (code 17) (name "I2C_SDA")
    (node (ref U3) (pin 9)) ; ADS1115 SDA
    (node (ref X1) (pin 4)) ; ESP32 GPIO21 (SDA)
-   (node (ref R11) (pin 1)) ; Pull-up 4k7 do VDD3V3
+   (node (ref R11) (pin 1)) ; Pull-up 4k7, jeden koniec do SDA
+   (node (ref R11) (pin 2)) ; Pull-up 4k7, drugi koniec do VDD3V3
   )
   (net (code 18) (name "I2C_SCL")
    (node (ref U3) (pin 10)) ; ADS1115 SCL
    (node (ref X1) (pin 5)) ; ESP32 GPIO22 (SCL)
-   (node (ref R12) (pin 1)) ; Pull-up 4k7 do VDD3V3
+   (node (ref R12) (pin 1)) ; Pull-up 4k7, jeden koniec do SCL
+   (node (ref R12) (pin 2)) ; Pull-up 4k7, drugi koniec do VDD3V3
   )
   (net (code 19) (name "ADDR_GND")
    (node (ref U3) (pin 1)) ; ADS1115 ADDR -> GND (adres I2C 0x48)
@@ -129,11 +132,15 @@
   )
   (net (code 20) (name "LED1_CTRL")
    (node (ref X1) (pin 6)) ; ESP32 GPIO25 -> dioda 880 nm
-   (node (ref X4) (pin 1)) ; LED1 anoda (przez rezystor ograniczający)
+   (node (ref R_LED1) (pin 1)) ; Rezystor ograniczający prąd LED1
+   (node (ref R_LED1) (pin 2)) ; Rezystor ograniczający prąd LED1, drugi koniec do anody LED1
+   (node (ref X4) (pin 1)) ; LED1 anoda
   )
   (net (code 21) (name "LED2_CTRL")
    (node (ref X1) (pin 7)) ; ESP32 GPIO26 -> dioda 940 nm
-   (node (ref X5) (pin 1)) ; LED2 anoda (przez rezystor ograniczający)
+   (node (ref R_LED2) (pin 1)) ; Rezystor ograniczający prąd LED2
+   (node (ref R_LED2) (pin 2)) ; Rezystor ograniczający prąd LED2, drugi koniec do anody LED2
+   (node (ref X5) (pin 1)) ; LED2 anoda
   )
   (net (code 22) (name "LASER_EN")
    (node (ref X1) (pin 8)) ; ESP32 GPIO27 -> ENABLE sterownika lasera 980 nm (klasa 3B)
@@ -141,16 +148,20 @@
   )
   (net (code 23) (name "LED4_CTRL")
    (node (ref X1) (pin 9)) ; ESP32 GPIO14 -> dioda 1050 nm
-   (node (ref X7) (pin 1)) ; LED4 anoda (przez rezystor ograniczający)
+   (node (ref R_LED4) (pin 1)) ; Rezystor ograniczający prąd LED4
+   (node (ref R_LED4) (pin 2)) ; Rezystor ograniczający prąd LED4, drugi koniec do anody LED4
+   (node (ref X7) (pin 1)) ; LED4 anoda
   )
   (net (code 24) (name "DS18B20_DATA")
    (node (ref X1) (pin 10)) ; ESP32 GPIO4 -> DS18B20 DATA (1-Wire)
    (node (ref X2) (pin 3)) ; DS18B20 DATA
    (node (ref R13) (pin 1)) ; Pull-up 4k7 do VDD3V3
+   (node (ref R13) (pin 2)) ; Pull-up 4k7, drugi koniec do VDD3V3
   )
   (net (code 25) (name "LID_SW")
    (node (ref X1) (pin 11)) ; ESP32 GPIO32 -> klapka komory (INPUT_PULLUP)
-   (node (ref S1) (pin 1)) ; Klapka N.C., druga strona do GND
+   (node (ref R_LID) (pin 1)) ; Pull-up 4k7 dla LID_SW do VDD3V3
+   (node (ref R_LID) (pin 2)) ; Pull-up 4k7, drugi koniec do GPIO32
   )
   (net (code 26) (name "INTERLOCK_LOOP")
    (node (ref K1) (pin 2)) ; Cewka przekaźnika safety - węzeł pętli bezpieczeństwa
@@ -163,11 +174,15 @@
    (node (ref K1) (pin 4)) ; Styk N.O. latch (zazębianie) przekaźnika K1
   )
   (net (code 28) (name "LED_OK")
-   (node (ref X1) (pin 12)) ; ESP32 GPIO (opcjonalnie) -> LED zielona INTERLOCK OK
+   (node (ref X1) (pin 12)) ; ESP32 GPIO -> LED zielona INTERLOCK OK
+   (node (ref R_OK) (pin 1)) ; Rezystor ograniczający prąd LED OK
+   (node (ref R_OK) (pin 2)) ; Rezystor ograniczający prąd LED OK, drugi koniec do anody LED OK
    (node (ref X8) (pin 1)) ; LED OK anoda
   )
   (net (code 29) (name "LED_BLOKADA")
-   (node (ref X1) (pin 13)) ; ESP32 GPIO (opcjonalnie) -> LED czerwona BLOKADA
+   (node (ref X1) (pin 13)) ; ESP32 GPIO -> LED czerwona BLOKADA
+   (node (ref R_BLOKADA) (pin 1)) ; Rezystor ograniczający prąd LED BLOKADA
+   (node (ref R_BLOKADA) (pin 2)) ; Rezystor ograniczający prąd LED BLOKADA, drugi koniec do anody LED BLOKADA
    (node (ref X9) (pin 1)) ; LED BLOKADA anoda
   )
  )
@@ -506,6 +521,54 @@
    (libsource (lib "LED") (part "LED") )
    (sheetname "/")
    (tstamp "42")
+   (fields)
+  )
+  (comp (ref R_LID)
+   (value 4k7)
+   (footprint Resistor_SMD:R_0805_2012Metric)
+   (libsource (lib "Resistor") (part "R") )
+   (sheetname "/")
+   (tstamp "43")
+   (fields)
+  )
+  (comp (ref R_LED1)
+   (value 220R)
+   (footprint Resistor_SMD:R_0805_2012Metric)
+   (libsource (lib "Resistor") (part "R") )
+   (sheetname "/")
+   (tstamp "44")
+   (fields)
+  )
+  (comp (ref R_LED2)
+   (value 220R)
+   (footprint Resistor_SMD:R_0805_2012Metric)
+   (libsource (lib "Resistor") (part "R") )
+   (sheetname "/")
+   (tstamp "45")
+   (fields)
+  )
+  (comp (ref R_LED4)
+   (value 220R)
+   (footprint Resistor_SMD:R_0805_2012Metric)
+   (libsource (lib "Resistor") (part "R") )
+   (sheetname "/")
+   (tstamp "46")
+   (fields)
+  )
+  (comp (ref R_OK)
+   (value 220R)
+   (footprint Resistor_SMD:R_0805_2012Metric)
+   (libsource (lib "Resistor") (part "R") )
+   (sheetname "/")
+   (tstamp "47")
+   (fields)
+  )
+  (comp (ref R_BLOKADA)
+   (value 220R)
+   (footprint Resistor_SMD:R_0805_2012Metric)
+   (libsource (lib "Resistor") (part "R") )
+   (sheetname "/")
+   (tstamp "48")
    (fields)
   )
  )
