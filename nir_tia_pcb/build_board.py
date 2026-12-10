@@ -234,6 +234,10 @@ for ch in range(1,5):
 # Decouple both op-amp supplies with short local connections to their bypass capacitors.
 for amp, cap in (("U1", "C5"), ("U2", "C6")):
     segment(global_pad(amp, 8), global_pad(cap, 1), "VCC5")
+# Join the local bypass capacitors on a clear F.Cu lane west of the TIA packages.
+segment(global_pad("C5", 1), (16.0, 41.0), "VCC5")
+segment((16.0, 41.0), (16.0, 26.0), "VCC5")
+segment((16.0, 26.0), global_pad("C6", 1), "VCC5")
 # GND vias: connect SMD ground pads locally. The ADS1115's adjacent GND pads
 # escape horizontally to vias outside the 0.5 mm-pitch pin field. Photodiode
 # anodes use short F.Cu drops to vias outside the SUM copper cutouts.

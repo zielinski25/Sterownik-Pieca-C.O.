@@ -539,4 +539,7 @@
 (via (at 70.9500 14.0000) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net 1) (uuid "f627650a-31ed-4398-9188-e3e2d93ffaeb"))
 (segment (start 17.5400 43.0950) (end 18.2500 41.0000) (width 0.2) (layer "F.Cu") (net 2) (uuid "c612e357-6309-4b62-9ad3-aebf0a00dfe4"))
 (segment (start 17.5400 28.0950) (end 18.2500 26.0000) (width 0.2) (layer "F.Cu") (net 2) (uuid "fdbdc00f-ad95-4973-bac5-bcb0537b0117"))
+(segment (start 18.2500 41.0000) (end 16.0000 41.0000) (width 0.2) (layer "F.Cu") (net 2) (uuid "046d833c-f02e-4637-8fed-978e1e84b806"))
+(segment (start 16.0000 41.0000) (end 16.0000 26.0000) (width 0.2) (layer "F.Cu") (net 2) (uuid "18b170f9-76ce-4a71-aeda-ce2c89d9614c"))
+(segment (start 16.0000 26.0000) (end 18.2500 26.0000) (width 0.2) (layer "F.Cu") (net 2) (uuid "8e7bacc6-5aa3-4417-8800-3331e9edbe6f"))
 )
