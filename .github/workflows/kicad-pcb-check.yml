@@ -38,6 +38,7 @@ jobs:
           kicad-cli pcb drc \
             --severity-all \
             --all-track-errors \
+            --refill-zones \
             --exit-code-violations \
             --output nir_tia_pcb/reports/DRC_report.txt \
             nir_tia_pcb/NIR_TIA_DRAFT.kicad_pcb \

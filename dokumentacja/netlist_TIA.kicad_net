@@ -32,6 +32,8 @@
   (net (code 2) (name "VCC5")
    (node (ref U1) (pin 8)) ; LMC6482 kanał 1+2, V+
    (node (ref U2) (pin 8)) ; LMC6482 kanał 3+4, V+
+   (node (ref C5) (pin 1)) ; Odsprzęganie zasilania U1
+   (node (ref C6) (pin 1)) ; Odsprzęganie zasilania U2
    (node (ref R9) (pin 1)) ; Dzielnik V_BIAS, górny koniec z 5V
    (node (ref K1) (pin 1)) ; Cewka przekaźnika safety, początek z 5V
    (node (ref C9) (pin 1)) ; Decoupling wejście 5V

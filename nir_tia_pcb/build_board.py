@@ -79,23 +79,23 @@ NET_ID = {name: i + 1 for i, name in enumerate(NETS)}
 # Placement: exact anchors from LAYOUT_PCB_TIA.md where practical; close placement for SUM loops.
 PLACEMENT = {
     "U1": (15,45,0), "U2": (15,30,0), "U3": (45,40,0),
-    "D1": (6.5,44.365,0), "D2": (20,49.5,180),
-    "D3": (6.5,29.365,0), "D4": (20,34.5,180),
-    "R1": (9.8,43.73,90), "C1": (11.1,43.73,90),
-    "R2": (19.3,45.0,90), "C2": (21.0,45.0,90),
-    "R3": (9.8,28.73,90), "C3": (11.1,28.73,90),
-    "R4": (19.3,30.0,90), "C4": (21.0,30.0,90),
-    "R5": (41.0,39.5,0), "R6": (41.0,40.5,0),
-    "R7": (49.0,40.5,0), "R8": (49.0,39.5,0),
+    "D1": (5.5,44.365,0), "D2": (20,49.5,180),
+    "D3": (5.5,29.365,0), "D4": (20,34.5,180),
+    "R1": (9.2,43.73,90), "C1": (11.0,43.73,90),
+    "R2": (20.0,45.0,90), "C2": (21.8,45.0,90),
+    "R3": (9.2,28.73,90), "C3": (11.0,28.73,90),
+    "R4": (20.0,30.0,90), "C4": (21.8,30.0,90),
+    "R5": (50.0,34.5,0), "R6": (50.0,36.5,0),
+    "R7": (50.0,38.5,0), "R8": (50.0,40.5,0),
     "R9": (30,50,0), "R10": (30,47,0),
-    "R11": (49.5,42.0,90), "R12": (49.5,38.0,90), "R13": (55,13,0),
+    "R11": (55.0,35.0,0), "R12": (55.0,37.2,0), "R13": (60.0,16.0,0),
     "R_LID": (31,14,0), "R_LED1": (5,12,0), "R_LED2": (12,12,0),
-    "R_LED4": (28,12,0), "R_OK": (57,30,0), "R_BLOKADA": (69,30,0),
-    "C5": (19,47,0), "C6": (19,32,0), "C7": (43,44,0),
+    "R_LED4": (58,22,0), "R_OK": (57,26,0), "R_BLOKADA": (70,25,0),
+    "C5": (19.0,41.0,0), "C6": (19.0,26.0,0), "C7": (43,44,0),
     "C8": (35,14,0), "C9": (70,14,0),
-    "K1": (60,45,0), "S1": (70,45,0), "S2": (70,40,0), "S3": (65,35,0), "S4": (75,30,0),
-    "X1": (35,10,90), "X2": (55,10,0), "X3": (70,10,0),
-    "X4": (5,7,0), "X5": (12,7,0), "X6": (20,7,0), "X7": (28,7,0),
+    "K1": (60,45,0), "S1": (74,54,0), "S2": (74,48,0), "S3": (74,42,0), "S4": (74,36,0),
+    "X1": (35,10,90), "X2": (57.5,10,0), "X3": (70,10,0),
+    "X4": (5,4.5,0), "X5": (12,4.5,0), "X6": (20,4.5,0), "X7": (28,4.5,0),
     "X8": (60,30,0), "X9": (66,30,0),
 }
 
@@ -154,7 +154,7 @@ def footprint(ref, meta):
     elif ref.startswith("D"): w,h=5.4,3.2; style="through_hole"; lib="DIP-2_W5.4xH3.2mm_P2.54mm_Vertical"
     elif ref=="K1": w,h=15,10; style="through_hole"; lib="Shrl-05VDC-SL-C_PROVISIONAL"
     elif ref in ("S1","S2","S3","S4"): w,h=6,3; style="through_hole"; lib="SPST_2P_UNVERIFIED"
-    elif ref=="X1": w,h=38,5; style="through_hole"; lib="ESP32_Header_2x15_UNVERIFIED"
+    elif ref=="X1": w,h=5,38; style="through_hole"; lib="ESP32_Header_2x15_UNVERIFIED"
     elif ref=="X2": w,h=3,8; style="through_hole"; lib="1-Wire_Sonda_1x3"
     elif ref in ("X3","X6"): w,h=5,3; style="through_hole"; lib="PinHeader_1x2_P2.54mm"
     else: w,h=3,5; style="through_hole"; lib="LED_DIP_3mm"
@@ -195,7 +195,7 @@ sum_envelopes=[(4.77,41.365,15.46,47.365),(14.54,42.635,21.73,52.5),
                (4.77,26.365,15.46,32.365),(14.54,27.635,23.0,37.5)]
 for x1,y1,x2,y2 in sum_envelopes:
     poly=f'(xy {x1:.4f} {y1:.4f}) (xy {x2:.4f} {y1:.4f}) (xy {x2:.4f} {y2:.4f}) (xy {x1:.4f} {y2:.4f})'
-    lines.append(f'(zone (net 0) (net_name "") (layer "B.Cu") (uuid {q(uid())}) (hatch edge 0.5) (keepout (tracks not_allowed) (vias not_allowed) (pads not_allowed) (copperpour not_allowed) (footprints allowed)) (polygon (pts {poly})))')
+    lines.append(f'(zone (net 0) (net_name "") (layer "B.Cu") (uuid {q(uid())}) (hatch edge 0.5) (keepout (tracks not_allowed) (vias not_allowed) (pads allowed) (copperpour not_allowed) (footprints allowed)) (polygon (pts {poly})))')
 for ref,meta in COMPS.items(): lines.append(footprint(ref,meta))
 
 # Locally route the four critical SUM nodes and feedback loops first; other nets remain ratsnest.
@@ -220,22 +220,28 @@ for ch in range(1,5):
         segment(summ,target,f'SUM{ch}')
     for target in (global_pad(rf,2),global_pad(cf,2)):
         segment(outp,target,f'FB{ch}')
-# Short GND drops/vias from SMD GND pads into the B.Cu plane. Photodiode anode
-# vias are placed outside the SUM keepouts so the plane is not present under the input.
+# GND vias: connect SMD ground pads locally. The ADS1115's adjacent GND pads
+# escape horizontally to vias outside the 0.5 mm-pitch pin field. Photodiode
+# anodes use short F.Cu drops to vias outside the SUM copper cutouts.
 def via(x,y,net="GND"):
     lines.append(f'(via (at {x:.4f} {y:.4f}) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net {NET_ID[net]}) (uuid {q(uid())}))')
-for ref,pin,point in [
-    ("U1","4",(12.46,48.0)), ("U2","4",(12.46,33.0)),
-    ("U3","1",(42.0,39.0)), ("U3","3",(42.0,40.0)),
-    ("C5","2",(20.9,47.0)), ("C6","2",(20.9,32.0)),
-    ("C7","2",(44.8,44.0)), ("C8","2",(36.8,14.0)),
-    ("C9","2",(72.0,14.0)), ("R10","2",(32.0,47.0)),
-    ("D1","1",(4.2,44.365)), ("D2","1",(23.4,49.5)),
-    ("D3","1",(4.2,29.365)), ("D4","1",(24.0,34.5)),
-]:
+via_escape={
+    ("U1","4"):(12.46,48.0), ("U2","4"):(12.46,33.0),
+    ("U3","1"):(41.5,39.0), ("U3","3"):(41.5,40.0),
+}
+for (ref,pin),point in via_escape.items():
+    segment(global_pad(ref,pin),point,"GND")
+    via(*point)
+for ref,pin in [("D1","1"),("D2","1"),("D3","1"),("D4","1")]:
     start=global_pad(ref,pin)
+    point={"D1":(4.2,44.365),"D2":(23.4,49.5),"D3":(4.2,29.365),"D4":(24.0,34.5)}[ref]
     segment(start,point,"GND")
     via(*point)
+for (ref,pin),nets in NODE_NET.items():
+    if nets != {"GND"} or (ref,pin) in via_escape or ref in {"D1","D2","D3","D4"}:
+        continue
+    if any(p[0]==str(pin) and p[3]=="smd" for p in pads_for(ref)):
+        via(*global_pad(ref,pin))
 lines.append(')')
 OUT.write_text('\n'.join(lines)+'\n',encoding='utf-8')
 print(f'Wrote {OUT}: {len(COMPS)} footprints, {len(NETS)} named nets (+ empty net 0), {sum(len(d["nodes"]) for n,d in SOURCE_NETS.items() if n)} netlist nodes')
