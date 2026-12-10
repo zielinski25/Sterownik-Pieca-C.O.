@@ -245,6 +245,20 @@ for a, b in zip(
     [(16.0, 52.0), (29.05, 52.0), global_pad("R9", 1)],
 ):
     segment(a, b, "VCC5")
+# Connect the front-end supply rail to the ESP32 header via a lane clear of its pads.
+for a, b in zip(
+    [(16.0, 26.0), (15.6, 26.0), (15.6, 8.73)],
+    [(15.6, 26.0), (15.6, 8.73), global_pad("X1", 2)],
+):
+    segment(a, b, "VCC5")
+# Extend VCC5 to the relay and the external 5 V connector/decoupler.
+for a, b in zip(
+    [(29.05, 52.0), (50.0, 52.0), (50.0, 42.46)],
+    [(50.0, 52.0), (50.0, 42.46), global_pad("K1", 1)],
+):
+    segment(a, b, "VCC5")
+segment(global_pad("K1", 1), global_pad("C9", 1), "VCC5")
+segment(global_pad("C9", 1), global_pad("X3", 1), "VCC5")
 # Join the 3.3 V pull-up/decoupling branch to the sensor supply pin, routing
 # north of the ESP32 header's through-hole pads and around the pull-up's other terminal.
 for a, b in zip(
