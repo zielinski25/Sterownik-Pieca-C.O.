@@ -343,6 +343,10 @@ for (ref,pin),nets in NODE_NET.items():
         continue
     if any(p[0]==str(pin) and p[3]=="smd" for p in pads_for(ref)):
         via(*global_pad(ref,pin))
+# Bridge the GND vias around (not through) the SUM1 copper keepout.
+for a, b in zip([(12.46, 48.0), (4.0, 48.0)], [(4.0, 48.0), (4.0, 44.365)]):
+    segment(a, b, "GND", "B.Cu")
+segment((4.0, 44.365), (3.2, 44.365), "GND", "B.Cu")
 lines.append(')')
 OUT.write_text('\n'.join(lines)+'\n',encoding='utf-8')
 print(f'Wrote {OUT}: {len(COMPS)} footprints, {len(NETS)} named nets (+ empty net 0), {sum(len(d["nodes"]) for n,d in SOURCE_NETS.items() if n)} netlist nodes')
