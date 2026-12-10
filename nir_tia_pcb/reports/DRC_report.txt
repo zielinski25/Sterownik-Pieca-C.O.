@@ -1,16 +1,8 @@
 ** Drc report for NIR_TIA_DRAFT.kicad_pcb **
-** Created on 2026-12-10T09:24:29+0000 **
+** Created on 2026-12-10T09:26:34+0000 **
 ** Report includes: Errors, Warnings, Exclusions **
 
-** Found 204 DRC violations **
-[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
-    Rule: board setup solder mask min width; error
-    @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 4.6900 mm
-    @(9.8000 mm, 44.6800 mm): Pad 2 [FB1] of R1 on F.Cu
-[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
-    Rule: board setup solder mask min width; error
-    @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 4.6900 mm
-    @(11.1000 mm, 44.4800 mm): Pad 2 [FB1] of C1 on F.Cu
+** Found 160 DRC violations **
 [solder_mask_bridge]: Front solder mask aperture bridges items with different nets
     Rule: board setup solder mask min width; error
     @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 4.0440 mm
@@ -19,14 +11,6 @@
     Rule: board setup solder mask min width; error
     @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 4.0440 mm
     @(17.5400 mm, 46.9050 mm): Pad 5 [V_BIAS] of U1 on F.Cu
-[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
-    Rule: board setup solder mask min width; error
-    @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 4.6900 mm
-    @(9.8000 mm, 29.6800 mm): Pad 2 [FB3] of R3 on F.Cu
-[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
-    Rule: board setup solder mask min width; error
-    @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 4.6900 mm
-    @(11.1000 mm, 29.4800 mm): Pad 2 [FB3] of C3 on F.Cu
 [solder_mask_bridge]: Front solder mask aperture bridges items with different nets
     Rule: board setup solder mask min width; error
     @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 4.0440 mm
@@ -69,11 +53,11 @@
     @(18.2500 mm, 32.0000 mm): Pad 1 [<no net>] of C6 on F.Cu
 [solder_mask_bridge]: Front solder mask aperture bridges items with different nets
     Rule: board setup solder mask min width; error
-    @(19.3000 mm, 45.9500 mm): Pad 2 [FB2] of R2 on F.Cu
+    @(19.3000 mm, 45.9500 mm): Pad 1 [SUM2] of R2 on F.Cu
     @(19.7500 mm, 47.0000 mm): Pad 2 [GND] of C5 on F.Cu
 [solder_mask_bridge]: Front solder mask aperture bridges items with different nets
     Rule: board setup solder mask min width; error
-    @(19.3000 mm, 30.9500 mm): Pad 2 [FB4] of R4 on F.Cu
+    @(19.3000 mm, 30.9500 mm): Pad 1 [SUM4] of R4 on F.Cu
     @(19.7500 mm, 32.0000 mm): Pad 2 [GND] of C6 on F.Cu
 [solder_mask_bridge]: Front solder mask aperture bridges items with different nets
     Rule: board setup solder mask min width; error
@@ -143,70 +127,6 @@
     Rule: board setup constraints courtyard; error
     @(9.8000 mm, 43.7300 mm): Footprint R1
     @(11.1000 mm, 43.7300 mm): Footprint C1
-[shorting_items]: Items shorting two nets (nets SUM1 and FB1)
-    Local override; error
-    @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 4.6900 mm
-    @(11.1000 mm, 44.4800 mm): Pad 2 [FB1] of C1 on F.Cu
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 4.6900 mm
-    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 3.0964 mm
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 4.6900 mm
-    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 1.9411 mm
-[shorting_items]: Items shorting two nets (nets SUM1 and FB1)
-    Local override; error
-    @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 4.6900 mm
-    @(9.8000 mm, 44.6800 mm): Pad 2 [FB1] of R1 on F.Cu
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 3.0964 mm
-    @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 3.0964 mm
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 1.9411 mm
-    @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 3.0964 mm
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1200 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(11.1000 mm, 44.4800 mm): Pad 2 [FB1] of C1 on F.Cu
-    @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 3.0964 mm
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 3.0964 mm
-    @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 1.9411 mm
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 1.9411 mm
-    @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 1.9411 mm
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.0630 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 43.0950 mm): Pad 1 [FB1] of U1 on F.Cu
-    @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 1.9411 mm
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.0630 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 28.0950 mm): Pad 1 [FB3] of U2 on F.Cu
-    @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 1.9411 mm
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1200 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(11.1000 mm, 42.9800 mm): Pad 1 [SUM1] of C1 on F.Cu
-    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 3.0964 mm
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 28.0950 mm): Track [FB3] on F.Cu, length 3.0964 mm
-    @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 1.9411 mm
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 1.9411 mm
-    @(12.4600 mm, 28.0950 mm): Track [FB3] on F.Cu, length 1.9411 mm
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.0630 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 1.9411 mm
-    @(12.4600 mm, 44.3650 mm): Pad 2 [SUM1] of U1 on F.Cu
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 3.0964 mm
-    @(12.4600 mm, 28.0950 mm): Track [FB3] on F.Cu, length 3.0964 mm
 [shorting_items]: Items shorting two nets (nets V_BIAS and SUM2)
     Local override; error
     @(17.5400 mm, 46.9050 mm): Pad 5 [V_BIAS] of U1 on F.Cu
@@ -215,46 +135,18 @@
     Local override; error
     @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 4.0440 mm
     @(18.2500 mm, 47.0000 mm): Pad 1 [<no net>] of C5 on F.Cu
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 2.3685 mm
-    @(17.5400 mm, 44.3650 mm): Track [FB2] on F.Cu, length 2.3685 mm
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 2.3685 mm
-    @(17.5400 mm, 44.3650 mm): Track [FB2] on F.Cu, length 3.7269 mm
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1200 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(11.1000 mm, 27.9800 mm): Pad 1 [SUM3] of C3 on F.Cu
-    @(12.4600 mm, 28.0950 mm): Track [FB3] on F.Cu, length 3.0964 mm
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 28.0950 mm): Track [FB3] on F.Cu, length 3.0964 mm
-    @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 4.6900 mm
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1372 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 2.3685 mm
-    @(17.5400 mm, 44.3650 mm): Pad 7 [FB2] of U1 on F.Cu
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1404 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 3.7269 mm
-    @(19.3000 mm, 45.9500 mm): Pad 2 [FB2] of R2 on F.Cu
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 3.7269 mm
-    @(17.5400 mm, 44.3650 mm): Track [FB2] on F.Cu, length 2.3685 mm
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 3.7269 mm
-    @(17.5400 mm, 44.3650 mm): Track [FB2] on F.Cu, length 3.7269 mm
+[shorting_items]: Items shorting two nets (nets  and SUM4)
+    Local override; error
+    @(18.2500 mm, 32.0000 mm): Pad 1 [<no net>] of C6 on F.Cu
+    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 4.0440 mm
 [shorting_items]: Items shorting two nets (nets AIN1 and GND)
     Local override; error
     @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
     @(43.2500 mm, 39.0000 mm): Track [GND] on F.Cu, length 1.2500 mm
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1372 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(17.5400 mm, 44.3650 mm): Track [FB2] on F.Cu, length 2.3685 mm
-    @(17.5400 mm, 45.6350 mm): Pad 6 [SUM2] of U1 on F.Cu
+[shorting_items]: Items shorting two nets (nets V_BIAS and SUM4)
+    Local override; error
+    @(17.5400 mm, 31.9050 mm): Pad 5 [V_BIAS] of U2 on F.Cu
+    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 4.0440 mm
 [shorting_items]: Items shorting two nets (nets AIN1 and GND)
     Local override; error
     @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
@@ -263,42 +155,18 @@
     Rule: board setup constraints hole; error
     @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
     @(42.0000 mm, 39.0000 mm): Via [GND] on F.Cu - B.Cu
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1404 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(19.3000 mm, 44.0500 mm): Pad 1 [SUM2] of R2 on F.Cu
-    @(17.5400 mm, 44.3650 mm): Track [FB2] on F.Cu, length 3.7269 mm
-[shorting_items]: Items shorting two nets (nets FB3 and SUM3)
-    Local override; error
-    @(11.1000 mm, 29.4800 mm): Pad 2 [FB3] of C3 on F.Cu
-    @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 4.6900 mm
 [shorting_items]: Items shorting two nets (nets AIN1 and GND)
     Local override; error
     @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
     @(43.2500 mm, 40.0000 mm): Track [GND] on F.Cu, length 1.2500 mm
-[shorting_items]: Items shorting two nets (nets FB3 and SUM3)
+[shorting_items]: Items shorting two nets (nets AIN2 and GND)
     Local override; error
-    @(9.8000 mm, 29.6800 mm): Pad 2 [FB3] of R3 on F.Cu
-    @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 4.6900 mm
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 4.6900 mm
-    @(12.4600 mm, 28.0950 mm): Track [FB3] on F.Cu, length 1.9411 mm
-[shorting_items]: Items shorting two nets (nets GND and AIN2)
-    Local override; error
-    @(43.2500 mm, 40.0000 mm): Track [GND] on F.Cu, length 1.2500 mm
     @(41.7500 mm, 40.5000 mm): Pad 2 [AIN2] of R6 on F.Cu
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1200 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 3.0964 mm
-    @(11.1000 mm, 29.4800 mm): Pad 2 [FB3] of C3 on F.Cu
+    @(43.2500 mm, 40.0000 mm): Track [GND] on F.Cu, length 1.2500 mm
 [shorting_items]: Items shorting two nets (nets AIN1 and GND)
     Local override; error
     @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
     @(42.0000 mm, 40.0000 mm): Via [GND] on F.Cu - B.Cu
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 3.0964 mm
-    @(12.4600 mm, 28.0950 mm): Track [FB3] on F.Cu, length 1.9411 mm
 [hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)
     Rule: board setup constraints hole; error
     @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
@@ -311,81 +179,21 @@
     Rule: board setup constraints hole; error
     @(41.7500 mm, 40.5000 mm): Pad 2 [AIN2] of R6 on F.Cu
     @(42.0000 mm, 40.0000 mm): Via [GND] on F.Cu - B.Cu
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.0630 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 29.3650 mm): Pad 2 [SUM3] of U2 on F.Cu
-    @(12.4600 mm, 28.0950 mm): Track [FB3] on F.Cu, length 1.9411 mm
-[shorting_items]: Items shorting two nets (nets SUM4 and )
-    Local override; error
-    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 4.0440 mm
-    @(18.2500 mm, 32.0000 mm): Pad 1 [<no net>] of C6 on F.Cu
-[shorting_items]: Items shorting two nets (nets SUM4 and V_BIAS)
-    Local override; error
-    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 4.0440 mm
-    @(17.5400 mm, 31.9050 mm): Pad 5 [V_BIAS] of U2 on F.Cu
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 2.3685 mm
-    @(17.5400 mm, 29.3650 mm): Track [FB4] on F.Cu, length 2.3685 mm
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(17.5400 mm, 29.3650 mm): Track [FB4] on F.Cu, length 3.7269 mm
-    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 2.3685 mm
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1372 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 2.3685 mm
-    @(17.5400 mm, 29.3650 mm): Pad 7 [FB4] of U2 on F.Cu
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 3.7269 mm
-    @(17.5400 mm, 29.3650 mm): Track [FB4] on F.Cu, length 2.3685 mm
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 3.7269 mm
-    @(17.5400 mm, 29.3650 mm): Track [FB4] on F.Cu, length 3.7269 mm
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1404 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(19.3000 mm, 30.9500 mm): Pad 2 [FB4] of R4 on F.Cu
-    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 3.7269 mm
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1372 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(17.5400 mm, 30.6350 mm): Pad 6 [SUM4] of U2 on F.Cu
-    @(17.5400 mm, 29.3650 mm): Track [FB4] on F.Cu, length 2.3685 mm
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1404 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(19.3000 mm, 29.0500 mm): Pad 1 [SUM4] of R4 on F.Cu
-    @(17.5400 mm, 29.3650 mm): Track [FB4] on F.Cu, length 3.7269 mm
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1850 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 43.0950 mm): Pad 1 [FB1] of U1 on F.Cu
-    @(11.1000 mm, 42.9800 mm): Pad 1 [SUM1] of C1 on F.Cu
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1850 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 44.3650 mm): Pad 2 [SUM1] of U1 on F.Cu
-    @(11.1000 mm, 44.4800 mm): Pad 2 [FB1] of C1 on F.Cu
 [clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.0000 mm)
     Rule: TIA: minimum copper clearance 0.20mm; error
     @(17.5400 mm, 46.9050 mm): Pad 5 [V_BIAS] of U1 on F.Cu
     @(18.2500 mm, 47.0000 mm): Pad 1 [<no net>] of C5 on F.Cu
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1850 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 28.0950 mm): Pad 1 [FB3] of U2 on F.Cu
-    @(11.1000 mm, 27.9800 mm): Pad 1 [SUM3] of C3 on F.Cu
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1850 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(12.4600 mm, 29.3650 mm): Pad 2 [SUM3] of U2 on F.Cu
-    @(11.1000 mm, 29.4800 mm): Pad 2 [FB3] of C3 on F.Cu
 [clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.0000 mm)
     Rule: TIA: minimum copper clearance 0.20mm; error
     @(17.5400 mm, 31.9050 mm): Pad 5 [V_BIAS] of U2 on F.Cu
     @(18.2500 mm, 32.0000 mm): Pad 1 [<no net>] of C6 on F.Cu
-[shorting_items]: Items shorting two nets (nets FB2 and GND)
+[shorting_items]: Items shorting two nets (nets SUM2 and GND)
     Local override; error
-    @(19.3000 mm, 45.9500 mm): Pad 2 [FB2] of R2 on F.Cu
+    @(19.3000 mm, 45.9500 mm): Pad 1 [SUM2] of R2 on F.Cu
     @(19.7500 mm, 47.0000 mm): Pad 2 [GND] of C5 on F.Cu
-[shorting_items]: Items shorting two nets (nets FB4 and GND)
+[shorting_items]: Items shorting two nets (nets SUM4 and GND)
     Local override; error
-    @(19.3000 mm, 30.9500 mm): Pad 2 [FB4] of R4 on F.Cu
+    @(19.3000 mm, 30.9500 mm): Pad 1 [SUM4] of R4 on F.Cu
     @(19.7500 mm, 32.0000 mm): Pad 2 [GND] of C6 on F.Cu
 [shorting_items]: Items shorting two nets (nets FB1 and FB2)
     Local override; error
@@ -475,34 +283,48 @@
     @(18.7300 mm, 34.5000 mm): PTH pad 2 [SUM4] of D4
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(11.2300 mm, 43.7300 mm): Reference field of R1
-    @(12.3500 mm, 43.7300 mm): Reference field of C1
+    @(19.0000 mm, 45.7500 mm): Reference field of C5
+    @(19.7500 mm, 45.0000 mm): Reference field of C2
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
-    @(12.3500 mm, 28.7300 mm): Reference field of C3
-    @(11.2300 mm, 28.7300 mm): Reference field of R3
+    @(19.0000 mm, 45.7500 mm): Reference field of C5
+    @(17.8700 mm, 45.0000 mm): Reference field of R2
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(19.0000 mm, 30.7500 mm): Reference field of C6
+    @(17.8700 mm, 30.0000 mm): Reference field of R4
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(19.7500 mm, 30.0000 mm): Reference field of C4
+    @(19.0000 mm, 30.7500 mm): Reference field of C6
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
     @(48.0700 mm, 38.0000 mm): Reference field of R12
     @(49.0000 mm, 38.2500 mm): Reference field of R8
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
-    @(11.2300 mm, 43.7300 mm): Reference field of R1
+    @(8.3700 mm, 43.7300 mm): Reference field of R1
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
-    @(20.7300 mm, 45.0000 mm): Reference field of R2
+    @(17.8700 mm, 45.0000 mm): Reference field of R2
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
-    @(11.2300 mm, 28.7300 mm): Reference field of R3
+    @(8.3700 mm, 28.7300 mm): Reference field of R3
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
-    @(20.7300 mm, 30.0000 mm): Reference field of R4
+    @(17.8700 mm, 30.0000 mm): Reference field of R4
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
-    @(12.3500 mm, 43.7300 mm): Reference field of C1
+    @(9.8500 mm, 43.7300 mm): Reference field of C1
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
-    @(12.3500 mm, 28.7300 mm): Reference field of C3
+    @(19.7500 mm, 45.0000 mm): Reference field of C2
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(9.8500 mm, 28.7300 mm): Reference field of C3
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(19.7500 mm, 30.0000 mm): Reference field of C4
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(41.0000 mm, 39.2500 mm): Reference field of R6
@@ -873,15 +695,15 @@
     @(29.0500 mm, 47.0000 mm): Pad 1 [V_BIAS] of R10 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
+    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 2.6786 mm
     @(40.2500 mm, 39.5000 mm): Pad 1 [FB1] of R5 on F.Cu
-    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 3.0964 mm
 [unconnected_items]: Missing connection between items
     Local override; error
     @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
     @(43.2500 mm, 40.5000 mm): Pad 4 [AIN1] of U3 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
-    @(17.5400 mm, 44.3650 mm): Track [FB2] on F.Cu, length 3.7269 mm
+    @(17.5400 mm, 44.3650 mm): Track [FB2] on F.Cu, length 3.4619 mm
     @(40.2500 mm, 40.5000 mm): Pad 1 [FB2] of R6 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
@@ -890,7 +712,7 @@
 [unconnected_items]: Missing connection between items
     Local override; error
     @(48.2500 mm, 40.5000 mm): Pad 1 [FB3] of R7 on F.Cu
-    @(12.4600 mm, 28.0950 mm): Track [FB3] on F.Cu, length 1.9411 mm
+    @(12.4600 mm, 28.0950 mm): Track [FB3] on F.Cu, length 1.3649 mm
 [unconnected_items]: Missing connection between items
     Local override; error
     @(46.7500 mm, 41.0000 mm): Pad 6 [AIN3] of U3 on F.Cu
@@ -898,7 +720,7 @@
 [unconnected_items]: Missing connection between items
     Local override; error
     @(48.2500 mm, 39.5000 mm): Pad 1 [FB4] of R8 on F.Cu
-    @(17.5400 mm, 29.3650 mm): Track [FB4] on F.Cu, length 3.7269 mm
+    @(17.5400 mm, 29.3650 mm): Track [FB4] on F.Cu, length 3.4619 mm
 [unconnected_items]: Missing connection between items
     Local override; error
     @(46.7500 mm, 40.5000 mm): Pad 7 [AIN4] of U3 on F.Cu

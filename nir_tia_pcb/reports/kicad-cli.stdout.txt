@@ -1,3 +1,3 @@
-Found 204 violations
+Found 160 violations
 Found 65 unconnected items
 Saved DRC Report to nir_tia_pcb/reports/DRC_report.txt
