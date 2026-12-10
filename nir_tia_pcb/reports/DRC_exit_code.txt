@@ -1,1 +1,1 @@
-kicad-cli pcb drc exit code: 3
+kicad-cli pcb drc exit code: 5

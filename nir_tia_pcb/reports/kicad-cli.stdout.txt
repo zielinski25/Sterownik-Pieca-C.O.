@@ -1,1 +1,3 @@
-Failed to load board
+Found 216 violations
+Found 81 unconnected items
+Saved DRC Report to nir_tia_pcb/reports/DRC_report.txt
