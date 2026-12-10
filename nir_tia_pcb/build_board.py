@@ -263,6 +263,25 @@ for a, b in zip(
 ):
     segment(a, b, "VCC5")
 segment(global_pad("C9", 1), global_pad("X3", 1), "VCC5")
+def via(x,y,net="GND"):
+    lines.append(f'(via (at {x:.4f} {y:.4f}) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net {NET_ID[net]}) (uuid {q(uid())}))')
+# Center the analog V_BIAS on the divider and carry it to both op-amp inputs.
+segment(global_pad("R9", 2), global_pad("R10", 1), "V_BIAS")
+bias_escapes = {
+    ("U1", "3"): (11.2, 48.0), ("U1", "5"): (22.5, 46.905),
+    ("U2", "3"): (11.2, 33.5), ("U2", "5"): (23.8, 31.905),
+}
+for (ref, pin), point in bias_escapes.items():
+    segment(global_pad(ref, pin), point, "V_BIAS")
+    via(point[0], point[1], "V_BIAS")
+segment((22.5, 46.905), global_pad("R10", 1), "V_BIAS")
+for a, b in zip(
+    [(11.2, 48.0), (4.0, 48.0), (4.0, 38.5), (11.2, 33.5),
+     (11.2, 38.5), (23.8, 38.5), (4.0, 48.0), (4.0, 52.8), (22.5, 52.8)],
+    [(4.0, 48.0), (4.0, 38.5), (11.2, 38.5), (11.2, 38.5),
+     (23.8, 38.5), (23.8, 31.905), (4.0, 52.8), (22.5, 52.8), (22.5, 46.905)],
+):
+    segment(a, b, "V_BIAS", "B.Cu")
 # Join the 3.3 V pull-up/decoupling branch to the sensor supply pin, routing
 # north of the ESP32 header's through-hole pads and around the pull-up's other terminal.
 for a, b in zip(
@@ -295,8 +314,6 @@ for a, b in zip(
 # GND vias: connect SMD ground pads locally. The ADS1115's adjacent GND pads
 # escape horizontally to vias outside the 0.5 mm-pitch pin field. Photodiode
 # anodes use short F.Cu drops to vias outside the SUM copper cutouts.
-def via(x,y,net="GND"):
-    lines.append(f'(via (at {x:.4f} {y:.4f}) (size 0.6) (drill 0.3) (layers "F.Cu" "B.Cu") (net {NET_ID[net]}) (uuid {q(uid())}))')
 via_escape={
     ("U1","4"):(12.46,48.0), ("U2","4"):(12.46,33.0),
     ("U3","1"):(41.5,39.0), ("U3","3"):(41.5,40.0),
