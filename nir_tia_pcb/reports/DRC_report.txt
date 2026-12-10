@@ -1,24 +1,8 @@
 ** Drc report for NIR_TIA_DRAFT.kicad_pcb **
-** Created on 2026-12-10T09:33:20+0000 **
+** Created on 2026-12-10T09:35:39+0000 **
 ** Report includes: Errors, Warnings, Exclusions **
 
-** Found 73 DRC violations **
-[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
-    Rule: board setup solder mask min width; error
-    @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 4.0440 mm
-    @(17.5400 mm, 46.9050 mm): Pad 5 [V_BIAS] of U1 on F.Cu
-[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
-    Rule: board setup solder mask min width; error
-    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 4.0440 mm
-    @(17.5400 mm, 31.9050 mm): Pad 5 [V_BIAS] of U2 on F.Cu
-[shorting_items]: Items shorting two nets (nets V_BIAS and SUM2)
-    Local override; error
-    @(17.5400 mm, 46.9050 mm): Pad 5 [V_BIAS] of U1 on F.Cu
-    @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 4.0440 mm
-[shorting_items]: Items shorting two nets (nets V_BIAS and SUM4)
-    Local override; error
-    @(17.5400 mm, 31.9050 mm): Pad 5 [V_BIAS] of U2 on F.Cu
-    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 4.0440 mm
+** Found 63 DRC violations **
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(18.5700 mm, 30.0000 mm): Reference field of R4
@@ -205,32 +189,10 @@
 [lib_footprint_issues]: The current configuration does not include the footprint library 'NIR_Draft'.
     Local override; warning
     @(74.0000 mm, 36.0000 mm): Footprint S4
-[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2495 mm; actual 0.0000 mm)
-    Rule: board setup constraints; warning
-    @(4.2000 mm, 29.3650 mm): Via [GND] on F.Cu - B.Cu
-    @(4.2300 mm, 29.3650 mm): PTH pad 1 [GND] of D3
-[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2495 mm; actual 0.0000 mm)
-    Rule: board setup constraints; warning
-    @(4.2000 mm, 44.3650 mm): Via [GND] on F.Cu - B.Cu
-    @(4.2300 mm, 44.3650 mm): PTH pad 1 [GND] of D1
-[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2495 mm; actual 0.0000 mm)
-    Rule: board setup constraints; warning
-    @(4.2000 mm, 44.3650 mm): Via [GND] on F.Cu - B.Cu
-    @(4.2300 mm, 44.3650 mm): PTH pad 1 [GND] of D1
-[hole_to_hole]: Drilled hole too close to other hole (board setup constraints min 0.2495 mm; actual 0.0000 mm)
-    Rule: board setup constraints; warning
-    @(4.2000 mm, 29.3650 mm): Via [GND] on F.Cu - B.Cu
-    @(4.2300 mm, 29.3650 mm): PTH pad 1 [GND] of D3
 [silk_edge_clearance]: Silkscreen clipped by board edge
     Rule: board setup constraints silk; warning
     @(0.0000 mm, 60.0000 mm): Segment on Edge.Cuts
     @(4.0000 mm, 57.0000 mm): PCB text 'NETLIST-BASED PLACEMENT DRAFT - NO ROUTING / VERIFY' on F.Silkscreen
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; warning
-    @(4.2000 mm, 29.3650 mm): Via [GND] on F.Cu - B.Cu
-[via_dangling]: Via is not connected or connected on only one layer
-    Local override; warning
-    @(4.2000 mm, 44.3650 mm): Via [GND] on F.Cu - B.Cu
 
 ** Found 51 unconnected pads **
 [unconnected_items]: Missing connection between items
