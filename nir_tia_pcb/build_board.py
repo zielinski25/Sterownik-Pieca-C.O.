@@ -216,7 +216,18 @@ for ch in range(1,5):
     out_pin=1 if ch in (1,3) else 7
     diode=f'D{ch}'; rf=f'R{ch}'; cf=f'C{ch}'
     summ=global_pad(amp,in_pin); outp=global_pad(amp,out_pin)
-    for target in (global_pad(diode,2),global_pad(rf,1),global_pad(cf,1)):
+    diode_cathode=global_pad(diode,2)
+    if ch in (2,4):
+        # Leave the op-amp pin horizontally before descending to the detector;
+        # a direct diagonal crosses the adjacent V_BIAS input pad (pin 5).
+        escape=(18.8,summ[1])
+        bend=(18.8,diode_cathode[1])
+        segment(summ,escape,f'SUM{ch}')
+        segment(escape,bend,f'SUM{ch}')
+        segment(bend,diode_cathode,f'SUM{ch}')
+    else:
+        segment(summ,diode_cathode,f'SUM{ch}')
+    for target in (global_pad(rf,1),global_pad(cf,1)):
         segment(summ,target,f'SUM{ch}')
     for target in (global_pad(rf,2),global_pad(cf,2)):
         segment(outp,target,f'FB{ch}')
@@ -234,7 +245,7 @@ for (ref,pin),point in via_escape.items():
     via(*point)
 for ref,pin in [("D1","1"),("D2","1"),("D3","1"),("D4","1")]:
     start=global_pad(ref,pin)
-    point={"D1":(4.2,44.365),"D2":(23.4,49.5),"D3":(4.2,29.365),"D4":(24.0,34.5)}[ref]
+    point={"D1":(3.2,44.365),"D2":(23.4,49.5),"D3":(3.2,29.365),"D4":(24.0,34.5)}[ref]
     segment(start,point,"GND")
     via(*point)
 for (ref,pin),nets in NODE_NET.items():
