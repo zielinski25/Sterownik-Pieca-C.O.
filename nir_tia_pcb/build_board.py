@@ -231,6 +231,9 @@ for ch in range(1,5):
         segment(summ,target,f'SUM{ch}')
     for target in (global_pad(rf,2),global_pad(cf,2)):
         segment(outp,target,f'FB{ch}')
+# Decouple both op-amp supplies with short local connections to their bypass capacitors.
+for amp, cap in (("U1", "C5"), ("U2", "C6")):
+    segment(global_pad(amp, 8), global_pad(cap, 1), "VCC5")
 # GND vias: connect SMD ground pads locally. The ADS1115's adjacent GND pads
 # escape horizontally to vias outside the 0.5 mm-pitch pin field. Photodiode
 # anodes use short F.Cu drops to vias outside the SUM copper cutouts.
