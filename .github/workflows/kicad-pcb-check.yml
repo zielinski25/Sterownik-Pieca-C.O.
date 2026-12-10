@@ -35,17 +35,31 @@ jobs:
         run: |
           mkdir -p nir_tia_pcb/reports
           set +e
+          python3 - <<'PY' > nir_tia_pcb/reports/zone-fill.stdout.txt 2>&1
+          import pcbnew
+          path = 'nir_tia_pcb/NIR_TIA_DRAFT.kicad_pcb'
+          board = pcbnew.LoadBoard(path)
+          if board is None:
+              raise SystemExit('pcbnew could not load the board for zone refill')
+          filler = pcbnew.ZONE_FILLER(board)
+          filler.Fill(board.Zones())
+          pcbnew.SaveBoard(path, board)
+          print('Refilled and saved all copper zones with pcbnew', pcbnew.GetBuildVersion())
+          PY
+          fill_result=$?
+          rm -f nir_tia_pcb/reports/DRC_report.txt
           kicad-cli pcb drc \
             --severity-all \
             --all-track-errors \
-            --refill-zones \
             --exit-code-violations \
             --output nir_tia_pcb/reports/DRC_report.txt \
             nir_tia_pcb/NIR_TIA_DRAFT.kicad_pcb \
             > nir_tia_pcb/reports/kicad-cli.stdout.txt 2>&1
           result=$?
-          printf 'kicad-cli pcb drc exit code: %s\n' "$result" | tee nir_tia_pcb/reports/DRC_exit_code.txt
-          echo "drc_exit_code=$result" >> "$GITHUB_OUTPUT"
+          printf 'kicad-cli pcb drc exit code: %s\npcbnew zone refill exit code: %s\n' "$result" "$fill_result" | tee nir_tia_pcb/reports/DRC_exit_code.txt
+          check_result=$result
+          if [ "$fill_result" -ne 0 ] && [ "$check_result" -eq 0 ]; then check_result=$fill_result; fi
+          echo "drc_exit_code=$check_result" >> "$GITHUB_OUTPUT"
           if [ ! -s nir_tia_pcb/reports/DRC_report.txt ]; then
             cp nir_tia_pcb/reports/kicad-cli.stdout.txt nir_tia_pcb/reports/DRC_report.txt
           fi
@@ -58,7 +72,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f nir_tia_pcb/reports/DRC_report.txt nir_tia_pcb/reports/DRC_exit_code.txt nir_tia_pcb/reports/kicad-cli.stdout.txt
+          git add -f nir_tia_pcb/reports/DRC_report.txt nir_tia_pcb/reports/DRC_exit_code.txt nir_tia_pcb/reports/kicad-cli.stdout.txt nir_tia_pcb/reports/zone-fill.stdout.txt
           if git diff --cached --quiet; then
             echo 'DRC report unchanged.'
             exit 0
