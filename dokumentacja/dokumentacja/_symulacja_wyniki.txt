@@ -1,0 +1,406 @@
+==============================================================================
+ SYMULACJA v2 - CZUJNIK WILGOTNOSCI ZBOZA NIR
+ model Kubelka-Munk, pszenica, warstwa 45 mm, rho_ziarna = 1.35 g/cm3
+==============================================================================
+
+==============================================================================
+ ROZDZIAL A - WYBOR DLUGOSCI FALI
+==============================================================================
+
+[A1] Absorpcja wody na kanalach
+------------------------------------------------------------------------------
+kanal element         lambda     alpha_w     wzgledem
+                        [nm]      [1/cm]       975 nm
+Ch1   TSHF5410           890      0.0595          13%
+Ch2   TSAL6400           940      0.2200          47%
+Ch3   LCU982561A         975      0.4723         100%
+Ch4   LED 3535 3W       1040      0.1550          33%
+
+[A1b] KOREKTA MOJEJ POPRZEDNIEJ TEZY
+------------------------------------------------------------------------------
+Twierdzilem: '975 nm jest glebiej w pasmie wody niz 980 nm, wiec lepszy sygnal'.
+Sprawdzenie: alpha(975) = 0.4723, alpha(980) = 0.4712 -> roznica 0.23%
+=> TEZA FALSZYWA. Roznica 5 nm to 0.23% absorpcji. W granicach bledu.
+   Szczyt pasma wody to 970-976 nm (2. v1+v3). Zarowno 975 jak i 980 nm
+   leza praktycznie na szczycie. Wybor lasera NIE moze opierac sie na tym.
+
+==============================================================================
+ ROZDZIAL B - WERYFIKACJA MODELU I CZULOSCI
+==============================================================================
+
+[B1] Kalibracja wspolczynnika rozpraszania S
+------------------------------------------------------------------------------
+S = 2.0 /cm przyjete tak, aby:
+  (a) R(975 nm, 12% m.c.) = 0.678  [typowa refleksja ziarna w pasmie wody]
+  (b) glebokosc wnikania delta = 1/mu_eff = 13.7 mm  [literatura: 10-20 mm]
+  (c) R(890 nm, 12%) = 0.870
+
+Literatura potwierdza: '970 nm radiation penetrates deeply into unmilled grain,
+unlike 1450 nm' - dlatego 970-980 nm jest wlasciwym pasmem dla CALEGO ziarna
+
+[B2] Refleksja R(m.c.) - wszystkie kanaly
+------------------------------------------------------------------------------
+m.c.[%]        Ch1 890       Ch2 940       Ch3 975      Ch4 1040
+10              0.8810        0.7842        0.7010        0.8153
+12              0.8705        0.7663        0.6779        0.7996
+14              0.8609        0.7502        0.6574        0.7855
+16              0.8520        0.7356        0.6389        0.7726
+18              0.8438        0.7221        0.6221        0.7606
+20              0.8361        0.7096        0.6067        0.7495
+22              0.8288        0.6980        0.5923        0.7391
+25              0.8187        0.6818        0.5727        0.7247
+
+[B3] Czulosc: zmiana sygnalu na 1 punkt procentowy m.c. (przy 16%)
+------------------------------------------------------------------------------
+kanal  wzgledna     bezwzgledna 
+Ch1    -0.497 %/pkt -0.00426 /pkt
+Ch2    -0.944 %/pkt -0.00701 /pkt
+Ch3    -1.359 %/pkt -0.00880 /pkt
+Ch4    -0.796 %/pkt -0.00620 /pkt
+
+Czulosc Ch3 = 1.378 %/pkt% m.c.
+To NIE zalezy od mocy lasera - to stosunek. 25 mW czy 100 mW daje ta sama
+czulosc; rozni sie tylko margines SNR (a ten i tak jest ogromny).
+
+==============================================================================
+ ROZDZIAL C - KLUCZOWE OGRANICZENIE: GESTOSC NASYPOWA
+==============================================================================
+
+[C1] Wplyw rozpraszania S na wynik
+------------------------------------------------------------------------------
+Packing density zmienia S. Roznica +/-15% to realny rozrzut miedzy
+'nasypane z gory' a 'lekko przyklepane'.
+S [1/cm] R(975,16%)   pozorna m.c.   blad            
+1.7      0.6156       18.82          +2.82 pkt       
+2.0      0.6389       16.00          -0.00 pkt       
+2.3      0.6583       13.91          -2.09 pkt       
+
+[C2] Dlaczego kanal referencyjny TEGO NIE naprawia (wazne!)
+------------------------------------------------------------------------------
+F(R) = K/S, gdzie K = 2*alpha*v_w. Dla DWOCH dlugosci fal z tym samym
+absorbentem (woda):  F(l1)/F(l2) = alpha(l1)/alpha(l2)  - niezalezne od S
+I niezalezne od wilgotnosci! Bo obie K skaluja sie z v_w.
+
+Sprawdzenie numeryczne:
+  S=1.7  F975=0.120020  F1040=0.039388  stosunek=3.04710  (m.c.=16% i 20%:)
+  S=2.0  F975=0.102017  F1040=0.033480  stosunek=3.04710  (m.c.=16% i 20%:)
+  S=2.3  F975=0.088710  F1040=0.029113  stosunek=3.04710  (m.c.=16% i 20%:)
+  S=1.7  przy m.c.=20%: stosunek=3.04710
+  S=2.0  przy m.c.=20%: stosunek=3.04710
+  S=2.3  przy m.c.=20%: stosunek=3.04710
+
+WNIOSEK TWARDY: zaden stosunek dwoch kanalow wodnych nie mierzy wilgotnosci.
+Ratunkiem NIE jest elektronika, tylko MECHANIKA i PROCEDURA:
+  1. kubek napelniany do pelna, z ustalonej wysokosci, bez stukania/ubijania
+  2. pomiar ZAWSZE po tym samym ubiciu (opadanie swobodne 2-3 cm)
+  3. kalibracja na probkach o roznej gestosci nasypowej (wpisuje sie w model)
+Przy S powtarzalnym do +/-5% -> blad ok. +/-0,8 pkt m.c.
+Przy S powtarzalnym do +/-15% -> blad ok. +/-2,4 pkt m.c. (za duzo!)
+
+[C3] Alternatywa: druga fotodioda w innej odleglosci
+------------------------------------------------------------------------------
+Pomiar R(r) w dwoch odleglosciach daje mu_eff = sqrt(3KS) NIEZALEZNIE.
+  R(25mm)/R(10mm) = exp(-mu_eff*1.5cm) = 0.335  -> bardzo mierzalne
+  Uklad 2 rownan (R absolutne + spadek) -> rozwiazywalne na (v_w, S).
+  Koszt: 1 x BPW34 (~6 zl) + 1 kanal ADC. => ZALECENIE: PRZEWIDZIEC PAD,
+  nie kupowac teraz. Jesli kalibracja nie wyjdzie - dokladamy bez nowej plytki.
+
+[C4] Ktory kanal MOZE byc referencja rozpraszania?
+------------------------------------------------------------------------------
+Wniosek z C2 jest ostry: referencja musi miec absorpcje NIEZALEZNA od wody.
+W rzeczywistym ziarnie sucha masa daje staly wklad alpha_dry (bialka, skrobia).
+Przyjeto alpha_dry = 0.030 1/cm (stala, niezalezna od m.c.).
+
+### POPRAWKA TURY 56 - NAJWAZNIEJSZA W CALYM PROJEKCIE ###
+------------------------------------------------------------------------------
+Wczesniejszy werdykt w tym rozdziale ('kanal 890 DZIALA jako referencja
+rozpraszania') byl BLEDNY i sprzeczny z C2 kilka linijek wyzej.
+
+Prawda jest taka:
+  - przy alpha_dry = 0 (czysty model wody) uklad jest DOKLADNIE
+    zdegenerowany: R zalezy tylko od vw/S, wiec 4 kanaly to 1 pomiar.
+    Dowod: degeneracja.py, rozdz. 2-3.
+  - przy alpha_dry = 0,030 (realna sucha masa) degeneracja przestaje byc
+    dokladna, ale jest bardzo ZLE UWARUNKOWANA:
+
+Uwarunkowanie ukladu (kanaly 890/940/975/1050 -> mc, S):
+alpha_dry  kat wektorow   cond(S abs)   cond(S rel)   ocena       
+0.000      180.0000       inf           inf           Z DEGENERACJA
+0.010      175.2188       108.7         215.3         zle         
+0.030      169.1248       57.2          113.6         zle         
+0.060      163.7505       47.3          94.2          umiarkowane 
+
+Przy alpha_dry = 0 wektory sa ROWNOLEGLE (kat 180 st., cos = -1,00000000),
+wiec cond -> nieskonczonosc: zadna kombinacja kanalow nie rozdzieli mc od S.
+Przy 0,030 kat wynosi 169 st. - odstepstwo od rownoleglosci zaledwie 11 st.
+UWAGA: cond zalezy od skalowania kolumny S - 57 przy S bezwzglednym [1/cm],
+114 przy S wzglednym [%]. Obie liczby sa poprawne i opisuja to samo;
+dlatego podaje sie ZAWSZE kat miedzy wektorami, ktory skalowania nie zalezy.
+To wystarcza do rozwiazania ukladu W ZUPELNOSCI BEZ SZUMU:
+  prawda (16.0 %, S=2.00) -> odtworzone (16.0000 %)  blad +0.0000 pkt
+  prawda (12.8 %, S=1.60) -> odtworzone (12.8000 %)  blad -0.0000 pkt
+  prawda (20.0 %, S=2.50) -> odtworzone (20.0000 %)  blad +0.0000 pkt
+
+ALE to jest rozwiazanie bez szumu. Z szumem uwarunkowanie 114 mnozy go
+110-krotnie. Policzone Monte Carlo (400 probek, szum na R):
+szum na R    wynik mc         ocena       
+1.0e-04      16.00 +- 0.04    OK          
+1.0e-03      16.00 +- 0.38    OK          
+3.0e-03      16.05 +- 1.15    za duzo     
+1.5e-02      17.50 +- 7.35    BEZUZYTECZNE
+
+WNIOSEK: uklad JEST matematycznie rozwiazywalny, ale PRAKTYCZNIE nie,
+bo dryft zrodel (1,5 %) daje +-7,6 pkt proc. wilgotnosci. Ratunkiem NIE
+jest zmiana kanalow ani lepszy detektor - to nic nie da przy cond=113.
+Ratunkiem jest to, zeby S bylo ZNANE, a nie wyliczane z tych samych
+czterech amplitud. Wtedy mc idzie z jednego kanalu wprost:
+    vw = (F(R) * S - alpha_dry) / (2 * alpha_w)      <- bez inwersji
+Sprawdzone: blad S 1 %% -> blad mc 0,18 pkt; blad S 0,4 %% -> 0,07 pkt.
+
+S poznaje sie NIE z optyki, tylko z wagi i objetosci kubka (gestosc
+nasypowa) - patrz rozdzial C5 nizej i PLAN_BUDOWY.md etap 2.
+
+
+[C5] Rozwiazanie: waga zamiast piatego kanalu
+------------------------------------------------------------------------------
+Gestosc nasypowa rho_b = m/V. Porowatosc eps = 1 - rho_b/rho_t.
+S ~ (1 - eps) = rho_b / rho_t  (im ciasniej ubite, tym wiecej
+rozpraszajacych ziaren na cm3).
+
+rho_b [g/cm3] porowatosc   S [1/cm]       uwaga         
+0.718        0.476        1.84           zasyp lekki   
+0.750        0.453        1.92                         
+0.780        0.431        2.00                         
+0.805        0.412        2.06           ubite         
+0.842        0.385        2.16           ubite         
+
+Zakres z literatury (Kansas State, pszenica): rho_b 718-805 kg/m3,
+sciśliwosc zasypu 4,84-7,99 %%, rho_t 1367-1405 kg/m3.
+Skrajne ubicie zmienia S o 8 %%.
+
+Przeliczenie na wilgotnosc (policzone, nie oszacowane):
+  S 2,00 -> 2,16 (ubicie 8 %%) zmienia WI o 1,06 %%
+  czulosc WI = 0,923 %%/pkt  =>  BLAD = 1,2 pkt proc. wilgotnosci
+A celem jest +-0,5 pkt. Zaklocenie od ubicia jest 2,4x wieksze niz
+caly budzet bledu - jesli S nie jest mierzone.
+
+Waga 0,1 g na probe 195 g: blad masy 0,05 %%. Kubek z tolerancja 1 %%
+=> rho_b znane do 1 %% => S znane do 1 %% => blad mc 0,18 pkt.
+To jest 6,7x lepiej niz bez wagi i 8x lepiej niz zapas wobec ubicie.
+
+SOCZEWKA: odrzucona. Ray tracing (mc_optyka.py, 400 000 promieni):
+  samo BPW34 12 mm nad ziarnem            0,553 % polkuli
+  + soczewka f = +42 mm, 10 mm nad ziarnem 0,477 % (0,86x - GORZEJ)
+  + soczewka f = +25 mm, przyssana         0,513 % (0,93x - tez gorzej)
+Powod: etendue. Soczewka zbiera -65 st. z plamki fi 30, ale obrazuje
+obszar, ktory jest wiekszy od detektora - swiatlo nie znika, tylko nie
+trafia. Zysk ma dopiero stozek skupiajacy fi 20 -> fi 3,2: 1,24x.
+
+==============================================================================
+ ROZDZIAL D - BILANS OPTYCZNY I ELEKTRYCZNY (POPRAWIONY)
+==============================================================================
+
+[D1] Ile swiatla dolatuje do BPW34
+------------------------------------------------------------------------------
+P_laser (przy 41,7 mA, 30 Ohm)      = 23.0 mW
+R(975, 16%)                        = 0.639
+Sprawnosc zbioru (BPW34, 12 mm)     = 0.553% <- MC, 5% bylo 9x za duzo
+Transmisja okna (2 x szklo)         = wliczona w 0,553%
+Czulosc BPW34 @975 nm               = 0.539 A/W
+
+I_foto = 23.0 mW * 0.639 * 0.00553 * 0.539 = 43.8 uA
+
+[D2] KOREKTA BLEDU WERSJI 1
+------------------------------------------------------------------------------
+Wersja 1: I_foto 100 nA, Rf 10...100 MOhm. Wersja 2: I_foto 0,39 mA (5% zbioru).
+Teraz: 43.8 uA -> na 10 MOhm byloby 437.7 V. WZMACNIACZ BY SIE ZATKAL.
+=> Rezystory 10 MOhm i 100 MOhm w BOM sa BLEDNE o 5-6 rzedow wielkosci.
+   To jest dokladnie ten 'byk', ktory powoduje kupowanie dwa razy.
+
+[D3] Dobor Rf - wszystkie kanaly
+------------------------------------------------------------------------------
+kanal element       P_opt     I_foto Rf dla 1,0 V    U @4,7k
+P_opt: Ch3 z noty LCU982561A przy 41,7 mA; Ch1/Ch2 deklaracje not LED;
+Ch4 policzone dla 300 mA z 5 V (rozdz. 11.4: 55 mW optycznie).
+Ch1   TSHF5410        50 mW   179.7 uA       5566 Ohm   0.844 V
+Ch2   TSAL6400        40 mW   111.5 uA       8971 Ohm   0.524 V
+Ch3   LCU982561A      23 mW    43.8 uA      22846 Ohm   0.206 V
+Ch4   LED 3535 3W      55 mW    39.7 uA      25190 Ohm   0.187 V
+
+
+[D3b] KONTROLA ZAKRESU - czy po poprawce rho cokolwiek sie przesterowuje?
+------------------------------------------------------------------------------
+Poprawka rho 0,78 -> 1,35 podniosla K, czyli OBNIZYLA R:
+kanal    R przy 0,78    R przy 1,35    zmiana    
+890      0.8853         0.8520         -3.8 %    
+940      0.7915         0.7356         -7.1 %    
+975      0.7106         0.6389         -10.1 %   
+1050     0.8348         0.7887         -5.5 %    
+
+Czyli sygnaly SPADLY - przesterowania nie ma. Sprawdzone na prawdziwych
+sprawnosciach per kanal (stale_projektu.py): najwyzszy kanal to 239 mV
+przy zakresie 512 mV, czyli 47 procent. Zapas 2,1x.
+BLAD, ktory tu popelnilem i poprawiam: policzylem 760 mV dla Ch1, bo
+uzyłem ETA = 0,553 % (wartosc dla innego ukladu) zamiast 0,174 %.
+Wniosek 'Ch1 sie przesterowuje' byl FALSZYWY - i byl wynikiem uzycia
+niewlasciwej stalej, nie fizyki. Zostawiam to zapisane, bo to jest
+dokladnie ten typ bledu, ktory tura 56 tepi.
+
+RF = 4,7 kOhm dla wszystkich czterech kanalow (jedna wartosc, mniej bledow).
+Najgorszy egzemplarz lasera (10,9 mW) daje 20,0 uA -> 94 mV na 4,7 kOhm.
+ZWORKI: 1 kOhm (slaba dioda), 10 kOhm (tylko Ch3). Pady Cf: 0/10/22/47 pF.
+Cf,min = 40 pF (C_in 70 pF, GBW 1,5 MHz) -> f-3dB = 851 kHz, zapas 6600x.
+
+[D4] Punkt pracy lasera LCU982561A
+------------------------------------------------------------------------------
+Zrodlo pradowe LM317: I = 1,25 V / R   (Iadj 50 uA pomijalny)
+R [Ohm]        I [mA]    Po [mW]   P_R [mW] ocena     
+33               37.9       21.2         47 OK        
+30               41.7       24.3         52 OK        
+27               46.3       28.1         58 PRZECIAZENIE
+18               69.4       47.1         87 PRZECIAZENIE
+15               83.3       58.5        104 PRZECIAZENIE
+
+Nota: Po max = 25 mW (abs.), Iop typ 44 mA, max 55 mA.
+R = 30 Ohm -> 41,7 mA -> 24,3 mW -> 3% ponizej limitu. DOBRZE.
+R = 30 Ohm realizujemy jako 2 x PR02-15R w szeregu (ten sam SKU co w proformie).
+Sprawdzone w TME: PR02-15R = 2490 szt., 0,97 zl. PR02-27R = 0 szt., MOQ 1000. NIE KUPOWAC 27R.
+
+[D5] Warunki zasilania zrodla pradowego
+------------------------------------------------------------------------------
+LM317 wymaga Vin - Vout >= 2,5 V. Tu: Vout(ADJ) = 1,25 + 1,5 = 2,75 V.
+=> Vin >= 5,25 V. Szyna 5 V NIE WYSTARCZY. Laser zasilac z 12 V.
+P_LM317 = (12 - 2,75) * 0,0417 = 0.39 W -> LM317BT (TO-220), bez radiatora.
+P_R     = 0,0417^2 * 30 = 52 mW -> 2 x PR02 2 W = 2,5% obciazenia. Zimne.
+
+[D6] Monitor PD wbudowana w lasere - BONUS
+------------------------------------------------------------------------------
+LCU982561A ma monitor PD: Im = 0,10 mA @ Po = 25 mW (0,04 mA @ 10 mW).
+=> Rezystor 10 kOhm do masy daje 1,0 V przy 25 mW. Mozna ZMIERZYC MOC
+   multimetrem, BEZ kupowania miernika mocy optycznej (200-2000 zl).
+   To kolejne 'nie kupuj dwa razy'. Podpiac na pad TP-LASER, nie na ADC.
+
+==============================================================================
+ ROZDZIAL E - TERMOKA I DRYF
+==============================================================================
+
+[E1] Dryf dlugosci fali lasera
+------------------------------------------------------------------------------
+Z noty: 974,5 nm @25C -> 994,5 nm @85C  =>  +0.333 nm/K
+Wplyw na R(975): +0.0034% na 1 K
+Wplyw na wynik: +0.002 pkt m.c. na 1 K
+=> POMIJALNE. Dryf lambda lasera nie jest problemem.
+
+[E2] Dryf mocy lasera
+------------------------------------------------------------------------------
+Slope efficiency 0,82 mW/mA @25C -> 0,78 mW/mA @85C = -4,9%.
+Prad staly 41,7 mA, prog rosnie 12,5->21 mA przy 85 C.
+Po(25C) = 23.9 mW, Po(85C) = 16.1 mW -> spadek 33%
+=> TO jest realny problem. Rozwiazanie: monitor PD + korekcja w firmware,
+   albo kanal referencyjny Ch4. Nie wymaga zmian sprzetowych.
+
+[E3] Bilans cieplny obudowy
+------------------------------------------------------------------------------
+Moc tracona: LM317 0,39 + laser 0,07 + R 0,05 + LED Ch1/Ch2 0,52
+            + Ch4 0,05 + elektronika 0,50 = 1.65 W
+Powierzchnia obudowy 130x110x98 = 0.0756 m2, h = 6 W/m2K
+Przyrost temperatury = 3.6 K -> wnetrze ~30 C przy 20 C otoczenia.
+=> Wentylator NIE jest potrzebny.
+
+==============================================================================
+ ROZDZIAL F - BEZPIECCZEŃSTWO LASEROWE (EN 60825-1)
+==============================================================================
+
+[F1] Granice klas dla 975 nm (CW, 100 s, zrenica 7 mm)
+------------------------------------------------------------------------------
+C4 = 10^(0,002*(975-700)) = 3.55   [nota: przy 1064 nm C4 = 5]
+AEL klasa 1  = 1.38 mW
+AEL klasa 3R = 6.9 mW  (5 x AEL kl.1)
+AEL klasa 3B = 500 mW   (sufit, niezaleznie od lambda)
+
+Weryfikacja krzyzowa: podreczniki podaja AEL kl.1 @1064 nm ~2 mW.
+Nasze C4=5 przy 1064 -> 0,39*5 = 1,95 mW. ZGODNE. Model poprawny.
+
+moc                 klasa    zapas do 3B
+7 mW                   3B            71x
+25 mW                  3B            20x
+100 mW                 3B             5x
+
+[F2] Co to znaczy praktycznie
+------------------------------------------------------------------------------
+25 mW nadal = klasa 3B. Interlock w klapce, etykieta, klucz - ZOSTAJA.
+NIE ma tu oszczednosci formalnej. Jest tylko:
+  - 4x mniejsza energia przy przypadkowym odbiciu (25 vs 100 mW)
+  - 20x zapas do sufitu 3B (500 mW) zamiast 5x
+  - Iop 44 mA zamiast 150 mA -> 3,4x mniej ciepla w komorze
+UWAGA: produkt KOMPLETNY (z zamknieta klapka) jest KLASA 1, bo promieniowanie
+nie jest dostepne. Klasa 3B dotyczy lasera wewnatrz = 'embedded laser'.
+
+==============================================================================
+ ROZDZIAL G - ZESTAWIENIE: CO ZAMIENIC, CO ZOSTAWIC
+==============================================================================
+
+                              ZOSTAW                ZAMIEN
+  laser Ch3                   LCU98A071A            LCU982561A
+                              100 mW / 980 nm       25 mW / 975 nm
+                              0 szt. w TME          8 szt. w TME
+                              41,92 zl netto        33,46 zl netto
+                              Iop 150 mA            Iop 44 mA
+
+  R lasera                    15 Ohm (83 mA)        2 x PR02-15R = 30 Ohm
+                                                     (41,7 mA, ten sam SKU)
+
+  Rf kanalu Ch3               10 MOhm / 100 MOhm    1 kOhm + zworka 100R/10k
+                                                     (10 MOhm = ZATKANIE)
+
+  Ch1/Ch2/Ch4                 bez zmian             bez zmian
+  ADS1115, BPW34, LMC6482     bez zmian             bez zmian
+  soczewka, PTFE, okno        bez zmian             bez zmian
+
+Roznica kosztu: 33,46 - 41,92 = -8.46 zl netto W DOL.
+Dodatkowo: 1 x PR02-15R (~0,97 zl), 3 x rezystor do Rf (~0,60 zl),
+1 x BAT42 zabezpieczenie (~0,40 zl). Bilans: ~-6,50 zl netto.
+
+==============================================================================
+ ROZDZIAL H - OCZEKIWANA DOKLADNOSC
+==============================================================================
+
+Benchmarki z literatury (nie moje obietnice):
+  - Norris, pojedyncze orzeszki ziemne, dOD(0.97-0.90 um):  +-0,7 pkt m.c.
+  - NIR transmission, cale ziarno pszenicy, PLS 900-1050 nm: SEP 0,34 pkt
+  - filtr NIR 970 nm, pojedyncze ziarna pszenicy, PLS:       SEP ~1,0 pkt
+
+Nasz uklad: 4 kanaly, refleksja, kubek 250 g, bez monochromatora.
+REALNA OCENA:  +-0,8 ... +-1,5 pkt m.c.  po wlasnej kalibracji suszarkowa.
+  - powtarzalnosc (ten sam kubek, ta sama procedura): +-0,3 pkt
+  - dokladnosc bezwzgledna (rozne gestosci nasypowe):  +-1,0 ... +-1,5 pkt
+
+NIE obiecywac +-0,1 pkt. To wymaga monochromatora i PLS na 100+ probkach.
+
+
+==============================================================================
+ ROZDZIAL I - GRUBOSC WARSTWY PROBKI (ile trzeba nasypac)
+==============================================================================
+Czulosc w punkcie 16%: 1.3779 %/pkt m.c.
+grubosc    R          dR/R [%]     blad [pkt m.c.]
+10 mm      0.5756     -9.92        -7.20         
+15 mm      0.6148     -3.77        -2.74         
+20 mm      0.6295     -1.47        -1.07         
+25 mm      0.6352     -0.58        -0.42         
+30 mm      0.6375     -0.23        -0.17         
+35 mm      0.6384     -0.09        -0.07         
+40 mm      0.6387     -0.04        -0.03         
+45 mm      0.6388     -0.01        -0.01         
+50 mm      0.6389     -0.01        -0.00         
+
+UWAGA - korekta: w pierwszej wersji uzylem blednego przelicznika i podalem
+blad 2,6x za duzy (np. -8 pkt przy 20 mm zamiast -2,9). Powyzsze liczby sa
+policzone bezposrednio z wzoru na warstwe o skonczonej grubosci.
+UWAGA METODOLOGICZNA: ten test skaluje sie z S = 2,0/cm, ktore bylo PRZYJETE,
+a nie zmierzone. R_inf (i fotoprad) nie zalezy od S - zalezy tylko K/S. Ale
+to, PRZY JAKIEJ grubosci warstwa jest 'nieskonczona', zalezy od S wprost:
+  S = 2,0 /cm  -> delta = 14,4 mm -> potrzeba 36 mm (model najbardziej ostrozny)
+  S = 20 /cm   -> delta = 4,6 mm  -> potrzeba 9,5 mm
+  literatura, maka pszenna 1,8 mm -> potrzeba 3,5 mm (Laborde 2020)
+Literatura dla luznego ziarna nie podaje S. Dlatego kubek 50 mm: spelnia
+najostrozniejszy model i zostaje zapas. Minimum 30 mm = 2 x 14,4 mm.

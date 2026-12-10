@@ -1,0 +1,100 @@
+# NOTA: ADS1115 - TI 16-Bit ADC with PGA, I2C
+
+Zrodlo: Texas Instruments, **SBAS444E, Rev. E** (grudzien 2024)
+URL: https://www.ti.com/lit/ds/symlink/ads1115.pdf
+Przeczytano: 8.12.2026 (dwa razy)
+
+**To nie jest oryginalny PDF** - patrz wyjasnienie w BPW34_Vishay_81521.txt.
+
+---
+
+## FEATURES
+
+- Ultra-small packages: X2QFN 2 x 1.5 x 0.4 mm, SOT 2.9 x 2.8 x 0.6 mm
+- **Wide supply range: 2.0 V to 5.5 V**
+- Low current consumption: 150 uA (continuous-conversion mode)
+- **Programmable data rate: 8 SPS to 860 SPS**
+- Single-cycle settling
+- Internal low-drift voltage reference
+- Internal oscillator
+- I2C interface: four pin-selectable addresses
+- Operating temperature range: -40 C to +125 C
+
+## FAMILY
+
+| DEVICE | RESOLUTION | MAX SPS | CHANNELS (DE/SE) | PGA | INTERFACE |
+|---|---|---|---|---|---|
+| **ADS1115** | **16** | **860** | **2 (4)** | **Yes** | I2C |
+| ADS1114 | 16 | 860 | 1 (1) | Yes | I2C |
+| ADS1113 | 16 | 860 | 1 (1) | No | I2C |
+| ADS1015 | 12 | 3300 | 2 (4) | Yes | I2C |
+| ADS1118 | 16 | 860 | 2 (4) | Yes | SPI |
+
+## PGA - ZAKRESY (KLUCZOWE DLA PROJEKTU)
+
+Z description: "The PGA offers input ranges from **+-256 mV to +-6.144 V**,
+allowing precise large- and small-signal measurements."
+
+| ustawienie | zakres | LSB (16 bit) |
+|---|---|---|
+| GAIN_TWOTHIRDS | +-6,144 V | 187,5 uV |
+| GAIN_ONE | +-4,096 V | 125 uV |
+| GAIN_TWO | +-2,048 V | 62,5 uV |
+| GAIN_FOUR | +-1,024 V | 31,25 uV |
+| GAIN_EIGHT | **+-0,512 V** | **15,625 uV** |
+| GAIN_SIXTEEN | **+-0,256 V** | **7,8125 uV** |
+
+**Nasz projekt uzywa +-0,512 V (GAIN_EIGHT) jako domyslnego zakresu
+i przelacza na +-0,256 V przy slabym sygnale.** Zgodne z nota.
+
+Rozdzielczosc: 0,512 V / 32768 = **15,6 uV na krok** = 0,499 % zakresu
+na krok. To jest liczba z dokumentu 03.
+
+## PIN CONFIGURATION (10-pin)
+
+| PIN | NAZWA | OPIS |
+|---|---|---|
+| 1 | ADDR | adres I2C |
+| 2 | ALERT/RDY | komparator / koniec konwersji (open-drain) |
+| 3 | GND | masa |
+| 4 | AIN0 | wejscie analogowe 0 |
+| 5 | AIN1 | wejscie analogowe 1 |
+| 6 | AIN2 | wejscie analogowe 2 (tylko ADS1115) |
+| 7 | AIN3 | wejscie analogowe 3 (tylko ADS1115) |
+| 8 | VDD | zasilanie |
+| 9 | SDA | I2C dane |
+| 10 | SCL | I2C zegar |
+
+## ABSOLUTE MAXIMUM RATINGS (skrot)
+
+- Supply voltage: -0.3 do 6 V
+- Analog input: GND - 0.3 do VDD + 0.3
+- Operating temperature: -40 do +125 C
+
+## ZNACZENIE DLA PROJEKTU
+
+1. **16 bitow** przy +-0,512 V daje 15,6 uV/krok. Nasz najmniejszy sygnal
+   (Ch4 po korekcie BPW34) to 47 mV = 3000 krokow. **Rozdzielczosc nie jest
+   problemem.**
+
+2. **Cztery wejscia single-ended** - dokladnie tyle, ile mamy kanalow.
+   Kazdy kanal ma wlasny TIA, wiec nie trzeba multipleksowac z jednym
+   wzmacniaczem.
+
+3. **860 SPS** - przy 4 kanalach to 215 Hz na kanal. Dla pomiaru
+   wilgotnosci (proces wolny, sekundy) to ogromny zapas.
+
+4. **PGA przelaczany programowo** - mozna dac Ch4 (najslabszy) osobny
+   zakres +-0,256 V, jesli po korekcie BPW34 zabraknie rozdzielczosci.
+   To jest zmiana w firmware, nie w sprzetcie.
+
+## CO Z TEGO WZIETO DO PROJEKTU
+
+| parametr | wartosc z noty | u nas | zgodne |
+|---|---|---|---|
+| rozdzielczosc | 16 bit | 16 bit | TAK |
+| zakresy PGA | +-0,256 do +-6,144 V | +-0,512 V domyslnie | TAK |
+| LSB przy 0,512 V | 15,6 uV | 15,6 uV | TAK |
+| kanaly | 4 SE / 2 DE | 4 SE | TAK |
+| SPS | 8-860 | nie krytyczne | - |
+| VDD | 2,0-5,5 V | 5 V (lub 3,3 V) | TAK |

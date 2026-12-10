@@ -1,0 +1,239 @@
+# NOTA: BPW34 / BPW34S - Vishay Silicon PIN Photodiode
+
+Zrodlo: Vishay Semiconductors, Document Number 81521, Rev. 2.1, 23-Aug-11
+URL: https://www.vishay.com/docs/81521/bpw34.pdf
+Pobrano i przeczytano: 8.12.2026 (dwa razy, niezaleznie - patrz PROWENIENCJA_LICZB.md)
+
+**UWAGA: to NIE jest oryginalny PDF producenta.** Srodowisko robocze ma
+dostep do sieci tylko przez github.com, pypi.org oraz narzedzie do czytania
+stron; nie da sie pobrac pliku PDF bezposrednio. Ten plik to **wierny zapis
+tresci noty** (tabele przepisane znak po znaku z pobranego tekstu), zeby
+istnial trwaly slad w repozytorium. Oryginalny PDF: patrz URL powyzej.
+
+Zasada: jesli ten zapis rozni sie od oryginalu, **obowiazuje oryginal**.
+Kazda liczba uzyta w projekcie ma tu podane miejsce w nocie (tabela/figura).
+
+---
+
+## DESCRIPTION
+
+BPW34 is a PIN photodiode with high speed and high radiant sensitivity in
+miniature, flat, top view, clear plastic package. It is sensitive to visible
+and near infrared radiation. BPW34S is packed in tubes, specifications like
+BPW34.
+
+## FEATURES
+
+- Package type: leaded
+- Package form: top view
+- Dimensions (L x W x H in mm): 5.4 x 4.3 x 3.2
+- Radiant sensitive area (in mm2): 7.5
+- High photo sensitivity / High radiant sensitivity
+- Suitable for visible and near infrared radiation
+- Fast response times
+- **Angle of half sensitivity: phi = +- 65 deg**
+- Compliant to RoHS Directive 2002/95/EC
+
+## PRODUCT SUMMARY
+
+| COMPONENT | I_ra (uA) | phi (deg) | lambda_0.1 (nm) |
+|---|---|---|---|
+| BPW34 | 50 | +-65 | 430 to 1100 |
+| BPW34S | 50 | +-65 | 430 to 1100 |
+
+## ORDERING INFORMATION
+
+| ORDERING CODE | PACKAGING | REMARKS | PACKAGE FORM |
+|---|---|---|---|
+| BPW34 | Bulk | MOQ 3000 pcs | Top view |
+| BPW34S | Tube | MOQ 1800 pcs | Top view |
+
+## ABSOLUTE MAXIMUM RATINGS (Tamb = 25 C)
+
+| PARAMETER | TEST CONDITION | SYMBOL | VALUE | UNIT |
+|---|---|---|---|---|
+| Reverse voltage | | V_R | 60 | V |
+| Power dissipation | Tamb <= 25 C | P_V | 215 | mW |
+| Junction temperature | | T_j | 100 | C |
+| Operating temperature range | | T_amb | -40 to +100 | C |
+| Storage temperature range | | T_stg | -40 to +100 | C |
+| Soldering temperature | t <= 3 s | T_sd | 260 | C |
+| Thermal resistance junction/ambient | Cu wire 0.14 mm2 | R_thJA | 350 | K/W |
+
+## BASIC CHARACTERISTICS (Tamb = 25 C)
+
+| PARAMETER | TEST CONDITION | SYMBOL | MIN | TYP | MAX | UNIT |
+|---|---|---|---|---|---|---|
+| Breakdown voltage | I_R = 100 uA, E = 0 | V_(BR) | 60 | | | V |
+| Reverse dark current | V_R = 10 V, E = 0 | I_ro | | 2 | 30 | nA |
+| Diode capacitance | V_D = 0 V, f = 1 MHz | C_D | | 70 | | pF |
+| Diode capacitance | V_R = 3 V, f = 1 MHz | C_D | | 25 | 40 | pF |
+| Open circuit voltage | E_e = 1 mW/cm2, 950 nm | V_o | | 350 | | mV |
+| Temp. coeff. of V_o | E_e = 1 mW/cm2, 950 nm | TK_Vo | | -2.6 | | mV/K |
+| Short circuit current | E_A = 1 klx | I_k | | 70 | | uA |
+| Short circuit current | E_e = 1 mW/cm2, 950 nm | I_k | | 47 | | uA |
+| Temp. coeff. of I_k | E_e = 1 mW/cm2, 950 nm | TK_Ik | | 0.1 | | %/K |
+| Reverse light current | E_A = 1 klx, V_R = 5 V | I_ra | | 75 | | uA |
+| **Reverse light current** | **E_e = 1 mW/cm2, 950 nm, V_R = 5 V** | **I_ra** | **40** | **50** | | **uA** |
+| **Angle of half sensitivity** | | **phi** | | **+-65** | | **deg** |
+| Wavelength of peak sensitivity | | lambda_p | | 900 | | nm |
+| Range of spectral bandwidth | | lambda_0.1 | | 430 to 1100 | | nm |
+| Noise equivalent power | V_R = 10 V, 950 nm | NEP | | 4e-14 | | W/sqrt(Hz) |
+| Rise time | V_R = 10 V, R_L = 1 kOhm, 820 nm | t_r | | 100 | | ns |
+| Fall time | V_R = 10 V, R_L = 1 kOhm, 820 nm | t_f | | 100 | | ns |
+
+### KLUCZOWE DO PRZELICZEN: pole czule
+
+Nota podaje **7,5 mm2** (dokladnie, w FEATURES i na rysunku "SENSITIVE AREA").
+Nasz projekt uzywa 2,65 x 2,65 = 7,0225 mm2. **Roznica 6,4 %.**
+
+Weryfikacja krzyzowa: 50 uA przy 1 mW/cm2 i 7,5 mm2 daje
+R(950) = 50e-6 / (1e-3 * 7,5e-2) = **0,667 A/W**.
+Dla 7,0225 mm2 wychodzi 0,712 A/W. Nota nie podaje A/W wprost - wiec
+**7,5 mm2 jest jedynym twardym punktem** i to on jest prawda.
+
+## FIG. 1 - Reverse Dark Current vs. Ambient Temperature (V_R = 10 V)
+
+| T_amb (C) | I_o (nA) |
+|---|---|
+| 30 | 2.2 |
+| 40 | 6.5 |
+| 50 | 17 |
+| 60 | 40 |
+| 70 | 95 |
+| 80 | 210 |
+
+## FIG. 2 - Relative Reverse Light Current vs. Ambient Temperature
+
+(V_R = 5 V, 950 nm)
+
+| T_amb (C) | I_ra,rel |
+|---|---|
+| 0 | 0.97 |
+| 20 | 0.99 |
+| 40 | 1.00 |
+| 60 | 1.01 |
+| 80 | 1.02 |
+| 100 | 1.06 |
+
+## FIG. 3 - Reverse Light Current vs. Irradiance
+
+| E_e (mW/cm2) | I_a (uA) |
+|---|---|
+| 0.01 | 0.45 |
+| 0.02 | 0.8 |
+| 0.03 | 1.2 |
+| 0.04 | 1.7 |
+| 0.05 | 2.3 |
+| 0.06 | 2.9 |
+| 0.07 | 3.5 |
+| 0.08 | 4.1 |
+| 0.09 | 4.7 |
+| 0.1 | 5.3 |
+| 0.2 | 9 |
+| 0.3 | 13 |
+| 0.4 | 17 |
+| 0.5 | 21 |
+| 0.6 | 25 |
+| 0.7 | 29 |
+| 0.8 | 33 |
+| 0.9 | 37 |
+| 1 | 41 |
+| 2 | 70 |
+| 3 | 100 |
+
+**UWAGA: przy 1 mW/cm2 Fig. 3 daje 41 uA, a tabela BASIC CHARACTERISTICS
+daje 50 uA (typ.).** To nie sprzecznosc - Fig. 3 jest "typowa", tabela
+podaje MIN 40 / TYP 50. Do obliczen przyjmujemy 50 uA (tabela), bo to
+wartosc gwarantowana typowa. Rozrzut 41-50 uA = 20 %.
+
+## FIG. 5 - Reverse Light Current vs. Reverse Voltage
+
+| V_R (V) | 1 mW/cm2 | 0.5 | 0.2 | 0.1 | 0.05 |
+|---|---|---|---|---|---|
+| 0.1 | 50 | 26 | 9.2 | 4.8 | 2.6 |
+| 1 | 50 | 26 | 9.5 | 5.0 | 2.6 |
+| 10 | 51 | 26 | 9.7 | 5.0 | 2.6 |
+| 100 | 60 | 26 | 10.0 | 5.0 | 2.6 |
+
+W trybie fotowoltaicznym (0 V) prad jest praktycznie taki sam jak przy 5 V
+(50 uA) - **nasz uklad pracuje przy 0 V i to jest poprawne zalozenie.**
+
+## FIG. 6 - Diode Capacitance vs. Reverse Voltage
+
+| V_R (V) | C_D (pF) |
+|---|---|
+| 0.1 | 70 |
+| 1 | 35 |
+| 3 | 26 |
+| 5 | 21 |
+| 10 | 16 |
+| 30 | 10.5 |
+| 60 | 8.2 |
+
+Nasz uklad: 0 V -> **70 pF**. To wchodzi do warunku stabilnosci TIA
+(Cf,min = 40 pF w projekcie).
+
+## FIG. 7 - Relative Spectral Sensitivity vs. Wavelength (KLUCZOWA)
+
+| lambda (nm) | S_rel |
+|---|---|
+| 400 | 0.13 |
+| 450 | 0.25 |
+| 500 | 0.37 |
+| 550 | 0.49 |
+| 600 | 0.61 |
+| 650 | 0.73 |
+| 700 | 0.85 |
+| 750 | 0.97 |
+| 800 | 0.99 |
+| **850** | **1.00** |
+| **900** | **0.98** |
+| **950** | **0.86** |
+| **1000** | **0.53** |
+| **1050** | **0.14** |
+
+**To jest tabela, ktora obalila nasza SREL w symulacja_czujnik.py.**
+Patrz blad E1 w PROWENIENCJA_LICZB.md.
+
+## FIG. 8 - Relative Radiant Sensitivity vs. Angular Displacement
+
+| phi (deg) | S_rel |
+|---|---|
+| 0 | 1.0 |
+| 10 | 1.0 |
+| 20 | 0.98 |
+| 30 | 0.93 |
+| 40 | 0.86 |
+| 50 | 0.78 |
+| 60 | 0.69 |
+| 70 | 0.59 |
+| 80 | 0.48 |
+
+**Wazne dla nas:** przy 60 st. czulosc spada do 0,69. Nasze diody sa pod
+35,5 st. od osi, a swiatlo dochodzi pod wiekszymi katami - patrz model
+w optyka_mc.py (charakterystyki katowe z not).
+
+## PACKAGE DIMENSIONS
+
+5.4 x 4.3 x 3.2 mm, okienko, katoda zaznaczona. Pole czule kwadratowe
+2,65 x 2,65 mm (wg rysunku "SENSITIVE AREA").
+
+## DISCLAIMER (skrot)
+
+Vishay zastrzega, ze dane moga sie zmienic bez powiadomienia i ze
+parametry typowe musza byc zweryfikowane w aplikacji klienta.
+
+---
+
+## CO Z TEGO WZIETO DO PROJEKTU
+
+| parametr | wartosc z noty | gdzie uzyta |
+|---|---|---|
+| pole czule | 7,5 mm2 | eta (przez A_DET) - **do ujednolicenia z 7,02** |
+| kat +-65 st. | | kat widzenia, H_DET |
+| C_D 70 pF @ 0 V | | Cf,min stabilnosci TIA |
+| I_ra 50 uA | | wzorcowanie czulosci |
+| S_rel (Fig. 7) | | **BLAD E1 - nasza tabela byla inna** |
+| S(phi) (Fig. 8) | | profil kata w optyka_mc.py |
+| NEP 4e-14 | | nieuzyte (szum zdominowany przez Rf) |

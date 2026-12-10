@@ -1,0 +1,24 @@
+ARCHIWUM - CZEGO NIE USUWAC BEZMYSLNIE
+======================================
+
+Ten folder NIE jest smieciem. To jednorazowe skrypty latania, ktorymi
+wprowadzalem poprawki do generatorow w turach 44-48. Kazdy z nich robi
+podmiane konkretnego fragmentu tekstu w make_pdf.py / make_audyt.py /
+make_obudowa.py przez funkcje rep(stary, nowy, tag) i przerywa prace,
+jesli fragment nie wystepuje dokladnie raz.
+
+PO CO JE TRZYMAC:
+  - sa zapisem DOKLADNIE tego, co i kiedy zmienilem (data w nazwie nie,
+    ale kolejnosc tak: patch1 -> patch8 to tury 44-48),
+  - gdyby kiedys trzeba bylo odtworzyc, jak powstal konkretny akapit
+    w PDF-ach, tutaj jest zrodlo,
+  - nie sa potrzebne do generowania dokumentow - generatory ich nie
+    wywoluja (sprawdzone: zaden plik w dokumentacja/ nie importuje
+    ani nie exec'uje patch*.py).
+
+MOZNA JE USUNAC, jesli zabraknie miejsca. Wtedy warto najpierw zrobic
+commit albo wrzucic na dysk. Same w sobie nie wplywaja na wynik.
+
+Czyszczenie wykonane 7.12.2026: 10 plikow patch*.py przeniesione
+z dokumentacja/ do tego folderu, zeby katalog roboczy zawieral tylko
+pliki potrzebne do pracy (7 generatorow + 3 PDF + wyniki + rysunki).

@@ -1,0 +1,84 @@
+# NOTA/KARTA: PTFE White Reflectance Standard - Thunder Optics
+
+Zrodlo: https://thunderoptics.fr/product/white-reference/
+Przeczytano: 8.12.2026 (dwa razy)
+
+**To karta produktu (strona sklepu), NIE nota techniczna z tabelami.**
+Nie ma w niej liczb - i to jest najwazniejsze, co z niej wynika.
+
+---
+
+## CO KARTA PODAJE
+
+- Material: **solid sintered PTFE** (spiekane PTFE, nie folia)
+- Zakres widmowy: **~250-2500 nm**
+- "High diffuse reflectance" - BEZ PODANIA WARTOSCI
+- "Near-Lambertian behavior" - BEZ PODANIA ROZKADU KATOWEGO
+- Obudowa: czernione aluminium
+- Wymiary: 3 x 2 x 2 cm, masa 200 g
+- Cena: 110 EUR
+- "excellent balance between performance and cost compared to certified
+  Spectralon standards" - czyli **nie jest certyfikowany**
+
+## CZEGO KARTA NIE PODAJE (a jest nam potrzebne)
+
+1. **Wartosci odbicia** - ani jednej liczby. "High" to nie parametr.
+2. **Rozkladu katowego** - "near-Lambertian" bez liczb.
+3. **Niepewnosci kalibracji** - bo nie jest certyfikowany.
+4. **Chropowatosci powierzchni** - a to wplywa na odbicie.
+
+## WNIOSEK: NIE MOZNA SIE NA TYM OPRZEC LICZBOWO
+
+Nie ma z czego wziac 99 %. Dokument 00 podaje "PTFE spiekane bez
+certyfikatu: 97-99 %" - to jest **literatura producentow Spectralonu,
+nie ta karta**. Trzeba to nazwac po imieniu: **zalozone, nie z noty.**
+
+## ALE: ZNALEZIONY PROBLEM - DWIE ROZNE RZECZY POD TA SAMA NAZWA
+
+Projekt uzywa "PTFE" w dwoch rolach, ktore maja **zupelnie inne odbicie**:
+
+| rola | grubosc | odbicie (nasz model K-M) | gdzie |
+|---|---|---|---|
+| **wzorzec bieli** (krazek) | arkusz 4 mm | ~99 % (literatura, nie zmierzone) | dokument 00 rozdz. 9 |
+| **dyfuzor / okno** | folia 0,25 mm | **~60 %** + 19 % przechodzi | dokument 03 rozdz. 8.4 |
+
+Model K-M plyty rozpraszajacej (S = 10 1/mm, R_inf = 0,639):
+
+| grubosc | odbicie | transmisja |
+|---|---|---|
+| 0,25 mm | 60,0 % | 19,4 % |
+| 1,0 mm | 63,9 % | 0,6 % |
+| 4,0 mm | 63,9 % | 0,0 % |
+
+**UWAGA: to nie jest sprzecznosc w dokumentach** - dokument 00 rozdz. 9
+wyraznie rozdziela "krazek 4 mm jako zero (100 % odbicia)" od "cienka
+folia jako rozpraszacz". Sprawdzone 8.12.2026, jest poprawnie.
+
+**Ale jest pułapka jezykowa:** jesli ktos przeczyta "wzorzec PTFE odbija
+99 %" i pomysli, ze dotyczy to folii 0,25 mm w oknie pomiarowym - dostanie
+blad 40 punktow procentowych. Dlatego ten wpis istnieje.
+
+## CO Z TEGO WYNIKA DLA PROJEKTU
+
+1. **Wzorzec bieli (4 mm) - potrzebny, ale 99 % jest ZALOZONE.**
+   Pierwszy pomiar na zywo powinien go zmierzyc wzgledem czegos znanego.
+   Bez tego kalibracja bezwzgledna stoi na literaturze, nie na pomiarze.
+
+2. **Folia 0,25 mm - liczby 28,3 % transmisji sa z NASZEGO modelu K-M,
+   nie z pomiaru.** Dokument 00 podaje "zmierzone transmisje" 0,109 mm
+   -> 42,5 %; 0,259 mm -> 28,2 %. **"Zmierzone" jest tu slowem zbyt
+   mocnym - to jest model, chyba ze istnieje pomiar, ktorego nie widze.**
+   Do sprawdzenia i ewentualnej poprawki slowa.
+
+3. **Karta Thunder Optics nie wystarcza jako zrodlo.** Trzeba albo
+   kupic certyfikowany wzorzec (drogo), albo zmierzyc wlasny.
+
+## CO Z TEGO WZIETO DO PROJEKTU
+
+| parametr | wartosc | zrodlo |
+|---|---|---|
+| zakres widmowy PTFE | 250-2500 nm | karta (TAK) |
+| material | spiekane PTFE | karta (TAK) |
+| odbicie wzorca | 97-99 % | **literatura, NIE karta** |
+| transmisja folii 0,25 mm | 28,3 % | **model K-M, nie pomiar** |
+| rozklad katowy | Lamberta | **zalozenie** |

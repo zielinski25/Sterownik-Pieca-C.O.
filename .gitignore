@@ -9,3 +9,26 @@ __pycache__/
 # Hasla do firmware (WiFi AP + OTA). Plik zostaje TYLKO lokalnie.
 # Wzorem jest secrets.h.example, ktory JEST w gicie.
 secrets.h
+
+# Dokumentacja czujnika NIR - W REPO od 7.12.2026 (decyzja: git jako
+# trzecia kopia, bo chmury ograniczaja liczbe wgranych plikow).
+# Kopie w chmurze (te same pliki, co do bajta):
+#   Google Drive: folder 11X4qOgFSswfAxH2a5Q-F0RmHgYxPty8l (bez numeru wersji w nazwie)
+#   Dropbox:      /Czujnik NIR - dokumentacja (wer. 8)
+# Oba miejsca sa lustrem - zmiana w jednym wymaga zmiany w pozostalych.
+# Uwaga: dokumentacja/ zawiera 2.1 MB (PDF-y z obrazkami), to swiadome.
+
+# Nie wersjonujemy jednak smieci z tych katalogow:
+dokumentacja/**/__pycache__/
+dokumentacja/**/*.pyc
+
+# Stuby do kompilacji firmware bez Arduino IDE - W REPO od 8.12.2026.
+# Powod: byly ignorowane i zniknely miedzy turami razem z resetem repo,
+# przez co nie dalo sie sprawdzic, czy firmware sie kompiluje. Stuby to
+# 5 malych plikow tekstowych - nie ma po co ich odtwarzac za kazdym razem.
+# Ignorujemy tylko SKOPIOWANY plik fw.cpp (powstaje z .ino) i artefakty.
+_fwstub/fw.cpp
+_fwstub/*.o
+_fwstub/*.out
+
+.venv/

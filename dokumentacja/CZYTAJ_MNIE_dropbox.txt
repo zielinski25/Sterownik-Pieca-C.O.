@@ -1,0 +1,237 @@
+CZUJNIK WILGOTNOSCI ZIARNA NIR - DOKUMENTACJA, WERSJA 8
+=======================================================
+
+To jest LUSTRZANE odbicie folderu z Google Drive:
+  https://drive.google.com/drive/folders/11X4qOgFSswfAxH2a5Q-F0RmHgYxPty8l
+
+Oba miejsca sa utrzymywane recznie i powinny zawierac te sama wersje plikow.
+Jesli daty sie roznia - nowsza jest ta, ktora ma pozniejsza godzine
+w kolumnie "zmodyfikowano".
+
+Folder w Dropboxie nazywa sie "Czujnik NIR - dokumentacja (wer. 8)".
+Folder na Drive nie ma numeru wersji w nazwie, ale zawiera ten sam zestaw
+plikow w tej samej wersji. Jesli musisz wybrac - Drive jest zrodlem prawdy.
+
+
+CO JEST W SRODKU (wersja 8, 80 stron razem)
+-------------------------------------------
+00_KARTA_KATALOGOWA_elementy_czujnika_NIR.pdf         (17 stron,  85 901 B)
+    Parametry z not producentow + budzet optyczny. Rozdzialy 1-8: element
+    po elemencie. 9-10: folia PTFE, szyba, soczewka (ODRZUCONA).
+    11: elementy napedu i zabezpieczen + zrodlo pradowe LM317.
+    12: budzet optyczny (12a: nierozroznialnosc wilgotnosc/gęstośc upakowania).
+    13: zrodla.
+
+01_PROJEKT_OBUDOWY_i_KUBKA_POMIAROWEGO.pdf            (14 stron, 503 528 B)
+    Geometria obudowy, kubek pomiarowy, okno, uszczelnienia, rysunki 1-4.
+    Rozdz. 1: glebokosc wnikania NIR. Rozdz. 4: stos warstw nad ziarnem
+    (PTFE 0,25 mm + 2 x szklo 1 mm + 10 mm powietrza = 12,25 mm).
+
+02_AUDYT_i_SYMULACJA_czujnika_NIR.pdf                 (17 stron, 307 532 B)
+    Kolejna tura audytu. Rozdzial 11 zawiera m.in.:
+      11.6  rozstrzygniecie sporu o grubosc warstwy
+      11.7  blad w mojej wlasnej kontroli analitycznej - znaleziony i poprawiony
+      11.8  blad elektryczny w opisie zrodla pradowego (laser by sie nie zapalil)
+
+03_BILANS_DOKLADNOSCI.pdf                             (14 stron,  81 783 B)
+    Budzet bledu metrologicznego (1 sigma): elektronika, temperatura,
+    upakowanie, wypelnienie, swiatlo obce, stabilnosc lasera.
+    Razem 3,75 pkt wilgotnosci = 0,31 z wagą.
+
+04_ODPOWIEDZ_NA_AUDYT.pdf                             (11 stron,  71 879 B)
+    Odpowiedz punkt po punkcie na 22 zarzuty audytu zewnetrznego.
+    Wynik: 15 POTWIERDZONY, 4 CZESCIOWO, 1 ODRZUCONY, 2 OTWARTE.
+
+05_RAPORT_BADANIA_MODELU.pdf                          ( 7 stron,  55 452 B)
+    NOWY. Badanie, czy cztery kanaly naprawde daja cztery niezalezne
+    informacje. Wynik: uklad jest zdegenerowany w granicy suchego ziarna,
+    a miara jakosci jest kat miedzy wierszami macierzy czulosci.
+
+PLAN_BUDOWY.md                                        (plan wykonawczy, wer. 7)
+MAPA_FOLDERU.md                                       (mapa tego folderu, wer. 8)
+LINKI_do_zrodel.txt                                   (149 linii, 47 pozycji)
+symulacja_wyniki_pelny_wydruk.txt                     (pelny wydruk symulacji)
+
+wykres_absorpcja_wody_NIR.png
+wykres_czulosc_kanalow.png
+wykres_monte_carlo_optyka.png
+
+02 - RYSUNKI obudowy (PNG)/
+    rys1_przekroj_z_boku.png       210 532 B   obudowa + kubek, stos optyczny
+    rys2_widok_z_gory.png          205 186 B   plan komory 1:1 + DETAIL A
+    rys3_panel_przedni.png          55 168 B   panel przedni
+    rys4_geometria_optyczna.png    141 477 B   przekroj optyki w skali 1:1
+
+03 - SKRYPTY generatorow (PY)/
+    stale_projektu.py     JEDNO ZRODLO PRAWDY liczb optycznych (importuje reszta)
+    optyka_mc.py          geometria + Monte Carlo ray tracing (400 000 promieni)
+    make_pdf.py           generuje 00 (uruchamiac z katalogu glownego repo!)
+    make_obudowa.py       generuje 01
+    make_audyt.py         generuje 02 (na koncu wykonuje rozdz11.py)
+    rozdz11.py            rozdzial 11 audytu
+    make_czulosc.py       generuje 03
+    make_odpowiedz.py     generuje 04
+    make_raport.py        generuje 05
+    make_rysunki.py       generuje 4 rysunki PNG
+    symulacja_czujnik.py  budzet optyczny, fotoprady, wykresy
+    mc_optyka.py          Monte Carlo optyki
+    mc_plamka.py          Monte Carlo plamki na ziarnie
+    degeneracja.py        badanie nierozroznialnosci kanalow (dok. 05)
+    widma_zrodel.py       widma diod i calka widmowa
+
+    Uruchamianie: z katalogu glownego repo, np.
+        python3 dokumentacja/make_pdf.py
+
+01 - NOTY PDF producentow (datasheets)/
+    Pusta celowo. Noty producentow sa linkowane w LINKI_do_zrodel.txt
+    i w rozdz. 13 karty - nie kopiujemy ich, zeby nie rozprowadzac
+    cudzych PDF-ow.
+
+04 - ARCHIWUM materialy zrodlowe (nieaktualne zalozenia)/
+    Najstarsza warstwa projektu: 2 ZIP-y (EN i PL) ze strona HTML, BOM-em
+    i firmware nit_grain_moisture_esp32.ino.
+    UWAGA: pliki w srodku maja NIEAKTUALNE zalozenia (5 % sprawnosci
+    zbierania przez soczewke, rezystory 10 MOhm). Sa tu jako kopia
+    bezpieczenstwa. Nie kopiowac z nich liczb - aktualne sa w PDF-ach.
+
+
+KLUCZOWE LICZBY (aktualne, wer. 8)
+----------------------------------
+Gestosc ziarna (nie nasypowa!)                            1,35 g/cm3
+  Poprzednio uzywano 0,78 g/cm3 - to gestosc NASYPOWA, zanizala
+  objetosc wody o 42 %. Wszystkie fotoprady ponizej sa po korekcie.
+
+Sprawnosc zbioru geometryczna (eta_geo, Monte Carlo):
+    Ch1 890 nm  0,174 %     Ch2 940 nm  0,231 %
+    Ch3 975 nm  0,674 %     Ch4 1050 nm 0,213 %
+
+Fotoprady i napiecia (Rf = 4,7 kOhm, PGA +-0,512 V):
+    Ch1 890 nm   50,9 uA   239,1 mV   47 % zakresu   SNR 161
+    Ch2 940 nm   42,1 uA   197,9 mV   39 % zakresu   SNR 134
+    Ch3 975 nm   49,9 uA   234,8 mV   46 % zakresu   SNR 158
+    Ch4 1050 nm  25,4 uA   119,5 mV   23 % zakresu   SNR  81
+  Najgorszy kanal przy najslabszym laserze (10,9 mW): 20,0 uA / 94 mV.
+
+Rezystancja sprzezenia zwrotnego TIA Rf                  4,7 kOhm
+Kondensator kompensacyjny Cf                             220 pF (C0G), 154 kHz
+Rezystor nastawczy lasera                                30 Ohm
+Zamowienie: proforma 36140757, 179,42 zl - NIE skladac drugi raz
+
+GEOMETRIA (wszystkie 4 rysunki zgodne z optyka_mc.py):
+  ziarno styka sie z folia PTFE        z = 0
+  plaszczyzna okna                     z = 10 mm, okno fi 40 mm
+  detektor BPW34 na osi                z = 12,25 mm (2,65 x 2,65 mm)
+  4 diody na okregu R = 10 mm          z = 14 mm, kat 35,5 st.
+  kubek pomiarowy                      fi 80 x 50 mm, ~200 g
+  obudowa                              130 x 98 mm
+
+Folia PTFE - ROZSTRZYGNIETE:
+  0,25 mm. Wczesniej dokument 01 podawal 1 mm, a budzet transmisji
+  (T = 42,5 %) byl policzony dla 0,109 mm. Model Kubelki-Munka plyty
+  rozpraszajacej (S = 10 1/mm) daje transmitancje:
+      0,109 mm -> 47,7 %     0,25 mm -> 28,3 %     1,0 mm -> 8,4 %
+  Przy 1 mm zostaje 8 % swiatla - czujnik nie ma szans. Wybrano 0,25 mm.
+
+
+KONTROLA SPOJNOSCI - URUCHOM PRZED KAZDA ZMIANA LICZB
+----------------------------------------------------
+  python3 dokumentacja/test_spojnosci.py        (kod 0 = wszystko OK)
+
+32 kontrole: geometria plamki (analityka vs Monte Carlo, plus odrzucone
+bledne wzory jako strazaki), R w tabelach policzone przy gestosci ziarna
+1,35 a nie nasypowej 0,78, stos warstw 12,25 mm, fotoprady zgodne
+z PDF-ami co do 0,15 uA, stale w firmware zgodne z projektem, Rf 4,7 kOhm
+i PGA 0,512 V bez przesterowania, oraz to, ze rozdz. 9 dok. 03 (policzony
+dla starego H = 12,00 mm) daje te same wnioski po przejsciu na 12,25 mm.
+
+Test byl celowo psuty (rho 0,78; PTFE 1,0 mm) - zadal kodu 1 i wskazal
+ktora kontrola pekla. Jesli po Twojej zmianie test przechodzi, a liczby
+w PDF sie rozjechaly, to znaczy ze test czegos jeszcze nie pilnuje -
+dopisz kontrole, nie popraw test.
+
+PLIKI, KTORYCH NIE WOLNO UZYWAC (zostawione jako historia)
+----------------------------------------------------------
+  mc_plamka.py          wzor + MC, ale Rf per kanal i PGA +-1,024 V - wycofane
+  analiza_plamki.py     H_DET 12,0 mm i plamka fi 30 mm - ta geometria nie istnieje
+  _archiwum_patchy/*.py patche z tur 44-48; uruchomione ZEPSUJA generatory
+  firmware_nir_wer4.ino NAZWA jest historyczna - w srodku jest wer. 6
+
+KAZDY z tych plikow ma na gorze ostrzezenie. Jesli go nie widzisz,
+to znaczy ze plik zostal nadpisany i trzeba je odtworzyc.
+
+
+HISTORIA WERSJI
+---------------
+wer. 1  pierwsze opracowanie
+wer. 2  poprawki po drugiej turze (soczewka odrzucona, 0,553 % zamiast 5 %)
+wer. 3  trzecia tura: fotoprady z modelu, PR02-22R x2 dla Ch4,
+        BAT42 zamiast BAT85S na wyjsciu TIA, AO3401A w zabezpieczeniu
+        zasilania, rozdz. 11.6-11.8
+wer. 4  czwarta tura: audyt zewnetrzny, dokument 04, poprawki Rf per kanal
+wer. 5  geometria pierscienia R = 10 mm zamiast R = 33,5 mm;
+        okno fi 40 zamiast fi 50; kat 35,5 st.; wzor eta = rho*T*A/(3*pi*h^2)
+wer. 6  gestosc ziarna 1,35 zamiast 0,78 g/cm3 - fotoprady spadly o 42 %
+wer. 7  dokument 05 (badanie degeneracji); H_DET 12,25 mm; PTFE 0,25 mm
+wer. 8  rysunki 1, 2 i 4 przepisane od zera i sprawdzone wizualnie;
+        PTFE 1 mm -> 0,25 mm we wszystkich miejscach; stale_projektu.py
+        dostaje D_PTFE i kontrole zgodnosci z optyka_mc; R_WIN w optyka_mc
+        poprawione z fi 50 na fi 40; stopki wersji ujednolicone
+        (00: wer. 8, 01: wer. 8, 02: wer. 8, 03: wer. 8, 04: wer. 2, 05: wer. 1);
+        korekta gestosci ziarna DOPROWADZONA do tabel odbicia: rozdz. 2.2-2.3
+        dokumentu 02 mial R(975, 16%) = 0,711 zamiast 0,639 (cala tabela
+        R(m.c.), tabela czulosci i S-sweep w dokumentach 00 i 02);
+        tabela grubosci warstwy byla 3x zawyzona (20 mm: -2,97 pkt -> -1,06 pkt);
+        objetosc kubka 250 cm3 -> 251 cm3 z jawnego wzoru walca (pi x 4^2 x 5),
+        masa proby 181-205 g; tabela "czego nie wiem" w 11.5 podawala
+        sprawnosc 0,553 % dla geometrii, ktorej nie ma - teraz per kanal;
+        mc_plamka.py oznaczony jako HISTORYCZNY (promowal wycofany Rf per
+        kanal i PGA +-1,024 V); zaden generator go nie wywoluje
+
+wer. 9  (kontrola spojnosci, bez zmian fizyki) test_spojnosci.py - 24 kontrole,
+        najpierw celowo psuty, zeby udowodnic, ze lapie rozjazd; dodana
+        kontrola "(2b) R policzone przy 1,35, nie 0,78" - bez niej podmiana
+        stalej RHO_ZIARNA przechodzila niezauwazona (sprawdzone);
+        dokument 00: "z 12 mm widzi fi 56 mm" -> "z 12,25 mm widzi fi 52,5 mm"
+        (2 x 12,25 x tg 65 st.; fi 56 mm wymagaloby 66,8 st.), "12 mm nad
+        ziarnem" -> 12,25 mm; zapisane jako POPRAWKA w rozdz. 2.
+        Zmiana dotyczy tylko dokumentu 00 - pozostale mialy juz 12,25 mm
+wer. 9a dokument 03: rozdz. 8-9 jest ZAPISEM bledu H = 12,00 mm i zostaje
+        bez zmian liczb (przepisanie na 12,25 zniszczyloby dowod). Dodana
+        ramka "jak czytac liczby 9.1-9.3" z przeliczeniem: plamki +2,1 %,
+        laser 2,82 ziarna zamiast 2,71 (nadal "okolo 3"), blad losowania
+        1,19 % zamiast 1,21 % - wniosek identyczny. Kontrole 25-32 w
+        test_spojnosci.py pilnuja, ze ta niewrazliwosc nie zniknie
+
+Data: 8 grudnia 2026
+
+────────────────────────────────────────────────────────────────────────
+AKTUALIZACJA 8.12.2026 — PRZECZYTAJ, ZANIM ZACZNIESZ CZYTAK COKOLWIEK
+────────────────────────────────────────────────────────────────────────
+
+Jesli przejmujesz ten projekt (czlowiek albo AI), otworz najpierw:
+
+    STAN_PRZEKAZANIA.md
+
+To jest jednorazowy dokument "stan na dzis": co jest zrobione, co jest
+zalozeniem, czego NIE wolno robic i jaki jest nastepny krok.
+
+Zmiany wersji 8 z 8.12.2026:
+
+1. LICZBY MAJA JEDNO ZRODLO. Wszystkie tabele w szesciu PDF-ach sa liczone
+   ze stale_projektu.py. Wczesniej te same liczby byly przepisywane recznie
+   okolo 230 razy w 8 plikach - i dlatego co ture wychodzil jakis blad.
+
+2. NOWY TEST CZYTA GOTOWE PDF-Y (_weryfikator.py). Porownuje 88 komorek
+   tabel z modelem. Sprawdzony mutacyjnie: 5 wstrzyknietych bledow zostalo
+   zlapanych 5/5. Test_spojnosci.py ma teraz 41 kontroli (bylo 34).
+
+3. POPRAWIONY REZYSTOR NAPEDU LED w dokumencie 01: bylo PR01-10R (10 Ohm,
+   palil sie - 1,16 W w rezystorze 1 W), jest PR01-36R (36 Ohm, 94 mA).
+
+4. COFNIETY MOJ WLASNY BLAD: sprawnosci 0,238 / 0,317 / 1,106 / 0,292 %
+   sa poprawne. Wersja 0,277 / 0,365 / 1,181 / 0,686 % byla bledna.
+
+5. KOSZYK W TME USUNIETY, nic nie jest zamowione. Lista zakupowa do
+   zlozenia od zera: ZMIANY_W_ZAKUPACH.md.
+
+Stan testow: 41/41 zielonych. Nastepny krok: etap 1 z PLAN_BUDOWY.md.
