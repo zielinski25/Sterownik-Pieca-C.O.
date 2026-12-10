@@ -317,6 +317,11 @@ via(sda_supply_via[0], sda_supply_via[1], "VDD3V3")
 segment(global_pad("R12", 2), rs_pullup_via, "VDD3V3")
 via(rs_pullup_via[0], rs_pullup_via[1], "VDD3V3")
 segment(sda_supply_via, rs_pullup_via, "VDD3V3", "B.Cu")
+for a, b in zip(
+    [global_pad("R12", 2), (57.6, 37.2), (57.6, 16.0)],
+    [(57.6, 37.2), (57.6, 16.0), (58.8, 16.0)],
+):
+    segment(a, b, "VDD3V3")
 segment(global_pad("R12", 2), global_pad("R11", 2), "VDD3V3")
 for a, b in zip(
     [(54.0, 10.0), (58.8, 10.0), (58.8, 16.0)],
