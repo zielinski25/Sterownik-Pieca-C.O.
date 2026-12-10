@@ -238,8 +238,13 @@ for amp, cap in (("U1", "C5"), ("U2", "C6")):
 segment(global_pad("C5", 1), (16.0, 41.0), "VCC5")
 segment((16.0, 41.0), (16.0, 26.0), "VCC5")
 segment((16.0, 26.0), global_pad("C6", 1), "VCC5")
-# Bring the analog front-end's VCC5 rail to the divider's supply resistor pad.
-segment(global_pad("C5", 1), global_pad("R9", 1), "VCC5")
+# Bring VCC5 around the bottom edge of the TIA/photodiode area to R9,
+# avoiding the FB2 feedback capacitor pad and the D2 through-hole pads.
+for a, b in zip(
+    [(16.0, 41.0), (16.0, 52.0), (29.05, 52.0)],
+    [(16.0, 52.0), (29.05, 52.0), global_pad("R9", 1)],
+):
+    segment(a, b, "VCC5")
 # Join the 3.3 V pull-up/decoupling branch to the sensor supply pin, routing
 # north of the ESP32 header's through-hole pads and around the pull-up's other terminal.
 for a, b in zip(
