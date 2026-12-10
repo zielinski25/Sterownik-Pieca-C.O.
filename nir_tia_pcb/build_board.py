@@ -310,11 +310,13 @@ for a, b in zip(
     [(19.76, 12.8), (29.4, 12.8)],
 ):
     segment(a, b, "VDD3V3")
-for a, b in zip(
-    [global_pad("U3", 8), (48.0, 40.0), (48.0, 43.0), (55.0, 43.0), (55.95, 37.2)],
-    [(48.0, 40.0), (48.0, 43.0), (55.0, 43.0), (55.95, 37.2), global_pad("R12", 2)],
-):
-    segment(a, b, "VDD3V3")
+sda_supply_via = (48.0, 40.0)
+rs_pullup_via = (55.95, 38.4)
+segment(global_pad("U3", 8), sda_supply_via, "VDD3V3")
+via(sda_supply_via[0], sda_supply_via[1], "VDD3V3")
+segment(global_pad("R12", 2), rs_pullup_via, "VDD3V3")
+via(rs_pullup_via[0], rs_pullup_via[1], "VDD3V3")
+segment(sda_supply_via, rs_pullup_via, "VDD3V3", "B.Cu")
 segment(global_pad("R12", 2), global_pad("R11", 2), "VDD3V3")
 for a, b in zip(
     [(54.0, 10.0), (58.8, 10.0), (58.8, 16.0)],
