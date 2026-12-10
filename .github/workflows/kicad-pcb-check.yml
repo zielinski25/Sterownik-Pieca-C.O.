@@ -40,11 +40,44 @@ jobs:
             echo '--- pcbnew board-load preflight ---'
             python3 - <<'PY'
           import pcbnew
+          from pathlib import Path
           print('pcbnew version:', pcbnew.GetBuildVersion())
-          board = pcbnew.LoadBoard('nir_tia_pcb/NIR_TIA_DRAFT.kicad_pcb')
-          print('board loaded:', board is not None)
-          if board is None:
-              raise SystemExit(2)
+          source = Path('nir_tia_pcb/NIR_TIA_DRAFT.kicad_pcb').read_text()
+          start = source.find('(kicad_pcb') + len('(kicad_pcb')
+          children, depth, quoted, escaped, child_start = [], 1, False, False, None
+          for index in range(start, len(source)):
+              char = source[index]
+              if quoted:
+                  if escaped: escaped = False
+                  elif char == '\\': escaped = True
+                  elif char == '"': quoted = False
+                  continue
+              if char == '"': quoted = True
+              elif char == '(':
+                  if depth == 1: child_start = index
+                  depth += 1
+              elif char == ')':
+                  depth -= 1
+                  if depth == 1 and child_start is not None:
+                      children.append(source[child_start:index + 1])
+                      child_start = None
+                  if depth == 0: break
+          kinds = {}
+          for child in children:
+              kind = child[1:].split(None, 1)[0]
+              kinds.setdefault(kind, []).append(child)
+          base = {'version', 'generator', 'general', 'paper', 'layers', 'setup', 'net'}
+          def try_load(name, selected):
+              path = Path('/tmp') / f'board-{name}.kicad_pcb'
+              path.write_text('(kicad_pcb\n' + '\n'.join(selected) + '\n)')
+              loaded = pcbnew.LoadBoard(str(path)) is not None
+              print(f'{name}: {loaded}')
+              return loaded
+          metadata = [item for kind, items in kinds.items() if kind in base for item in items]
+          try_load('metadata-only', metadata)
+          for kind, items in kinds.items():
+              if kind not in base:
+                  try_load(kind, metadata + items)
           PY
           } > nir_tia_pcb/reports/board-load-diagnostics.txt 2>&1 || true
           set +e
