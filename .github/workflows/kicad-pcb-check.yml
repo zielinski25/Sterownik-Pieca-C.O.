@@ -29,6 +29,8 @@ jobs:
           kicad-cli version
           kicad-cli pcb drc --help > /tmp/kicad-drc-help.txt 2>&1
           grep -qi 'drc' /tmp/kicad-drc-help.txt
+      - name: Validate source netlist safety topology
+        run: python3 nir_tia_pcb/validate_netlist.py
       - name: Run PCB DRC (diagnostic; does not export fabrication files)
         id: drc
         shell: bash
