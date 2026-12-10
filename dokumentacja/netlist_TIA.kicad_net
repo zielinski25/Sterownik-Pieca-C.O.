@@ -23,6 +23,7 @@
    (node (ref C9) (pin 2)) ; Decoupling wejście 5V
    (node (ref S1) (pin 2)) ; Klapka komory N.C. - druga strona do GND
    (node (ref S2) (pin 2)) ; E-stop N.C. - druga strona do GND
+   (node (ref S4) (pin 2)) ; Styk klapki do odczytu, druga strona do GND
    (node (ref K1) (pin 3)) ; Cewka przekaźnika safety, koniec do GND
    (node (ref X1) (pin 1)) ; ESP32 GND
    (node (ref X2) (pin 1)) ; DS18B20 GND
@@ -41,6 +42,8 @@
    (node (ref X1) (pin 3)) ; ESP32 3.3V
    (node (ref X2) (pin 2)) ; DS18B20 VDD
    (node (ref C8) (pin 1)) ; Decoupling ESP32, jeden koniec do VDD3V3
+   (node (ref R13) (pin 1)) ; Pull-up DS18B20, koniec do VDD3V3
+   (node (ref R_LID) (pin 1)) ; Pull-up LID_SW, koniec do VDD3V3
   )
   (net (code 4) (name "V_BIAS")
    (node (ref R9) (pin 2)) ; Dzielnik 47k+1k, punkt środkowy ≈100 mV
@@ -155,13 +158,12 @@
   (net (code 24) (name "DS18B20_DATA")
    (node (ref X1) (pin 10)) ; ESP32 GPIO4 -> DS18B20 DATA (1-Wire)
    (node (ref X2) (pin 3)) ; DS18B20 DATA
-   (node (ref R13) (pin 1)) ; Pull-up 4k7 do VDD3V3
-   (node (ref R13) (pin 2)) ; Pull-up 4k7, drugi koniec do VDD3V3
+   (node (ref R13) (pin 2)) ; Pull-up 4k7, koniec do DS18B20 DATA
   )
   (net (code 25) (name "LID_SW")
    (node (ref X1) (pin 11)) ; ESP32 GPIO32 -> klapka komory (INPUT_PULLUP)
-   (node (ref R_LID) (pin 1)) ; Pull-up 4k7 dla LID_SW do VDD3V3
-   (node (ref R_LID) (pin 2)) ; Pull-up 4k7, drugi koniec do GPIO32
+   (node (ref R_LID) (pin 2)) ; Pull-up 4k7, koniec do GPIO32
+   (node (ref S4) (pin 1)) ; Styk klapki do odczytu przez GPIO32
   )
   (net (code 26) (name "INTERLOCK_LOOP")
    (node (ref K1) (pin 2)) ; Cewka przekaźnika safety - węzeł pętli bezpieczeństwa
@@ -569,6 +571,14 @@
    (libsource (lib "Resistor") (part "R") )
    (sheetname "/")
    (tstamp "48")
+   (fields)
+  )
+  (comp (ref S4)
+   (value Klapka_odczyt_NC)
+   (footprint Switch:SPST_NC)
+   (libsource (lib "Switch") (part "SPST") )
+   (sheetname "/")
+   (tstamp "49")
    (fields)
   )
  )
