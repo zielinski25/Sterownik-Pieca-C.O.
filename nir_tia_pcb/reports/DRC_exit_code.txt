@@ -1,1 +1,2 @@
-kicad-cli pcb drc exit code: 1
+kicad-cli pcb drc exit code: 5
+pcbnew zone refill exit code: 0
