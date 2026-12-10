@@ -203,7 +203,10 @@ def global_pad(ref, number):
     x,y,rot=PLACEMENT[ref]; t=math.radians(rot)
     item=next(p for p in pads_for(ref) if p[0]==str(number))
     px,py=item[1],item[2]
-    return (x+px*math.cos(t)-py*math.sin(t), y+px*math.sin(t)+py*math.cos(t))
+    # KiCad PCB coordinates have +Y downward and footprint angles rotate clockwise.
+    # In its board coordinate frame this is the mirrored-Y transform, not the
+    # conventional Cartesian transform used for a +Y-up plane.
+    return (x+px*math.cos(t)+py*math.sin(t), y-px*math.sin(t)+py*math.cos(t))
 def segment(a,b,net):
     if math.dist(a,b)<0.01: return
     lines.append(f'(segment (start {a[0]:.4f} {a[1]:.4f}) (end {b[0]:.4f} {b[1]:.4f}) (width 0.2) (layer "F.Cu") (net {NET_ID[net]}) (uuid {q(uid())}))')
