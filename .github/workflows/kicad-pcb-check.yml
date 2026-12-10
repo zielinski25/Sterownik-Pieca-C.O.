@@ -37,15 +37,16 @@ jobs:
             --all-track-errors \
             --exit-code-violations \
             --output nir_tia_pcb/reports/DRC_report.txt \
-            nir_tia_pcb/NIR_TIA_DRAFT.kicad_pcb
+            nir_tia_pcb/NIR_TIA_DRAFT.kicad_pcb \
+            > nir_tia_pcb/reports/kicad-cli.stdout.txt 2>&1
           result=$?
           printf 'kicad-cli pcb drc exit code: %s\n' "$result" | tee nir_tia_pcb/reports/DRC_exit_code.txt
           echo "drc_exit_code=$result" >> "$GITHUB_OUTPUT"
-          if [ ! -f nir_tia_pcb/reports/DRC_report.txt ]; then
-            echo 'KiCad did not create the report file.' > nir_tia_pcb/reports/DRC_report.txt
+          if [ ! -s nir_tia_pcb/reports/DRC_report.txt ]; then
+            cp nir_tia_pcb/reports/kicad-cli.stdout.txt nir_tia_pcb/reports/DRC_report.txt
           fi
           echo "### KiCad DRC exit code: $result" >> "$GITHUB_STEP_SUMMARY"
-          sed -n '1,160p' nir_tia_pcb/reports/DRC_report.txt >> "$GITHUB_STEP_SUMMARY"
+          sed -n '1,200p' nir_tia_pcb/reports/DRC_report.txt >> "$GITHUB_STEP_SUMMARY"
           exit 0
       - name: Persist DRC report on the current branch
         if: always()
@@ -53,7 +54,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f nir_tia_pcb/reports/DRC_report.txt nir_tia_pcb/reports/DRC_exit_code.txt
+          git add -f nir_tia_pcb/reports/DRC_report.txt nir_tia_pcb/reports/DRC_exit_code.txt nir_tia_pcb/reports/kicad-cli.stdout.txt
           if git diff --cached --quiet; then
             echo 'DRC report unchanged.'
             exit 0
