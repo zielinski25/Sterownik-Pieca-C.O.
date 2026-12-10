@@ -250,6 +250,23 @@ for a, b in zip(
     [(33.4, 12.8), (54.0, 12.8), (54.0, 10.0), global_pad("X2", 2)],
 ):
     segment(a, b, "VDD3V3")
+# Extend the same supply branch to ESP32 3V3, ADS1115, pull-ups and DS18B20.
+for a, b in zip(
+    [global_pad("X1", 3), (19.76, 12.8)],
+    [(19.76, 12.8), (29.4, 12.8)],
+):
+    segment(a, b, "VDD3V3")
+for a, b in zip(
+    [global_pad("U3", 8), (48.0, 40.0), (48.0, 41.5), (55.0, 41.5), (55.95, 37.2)],
+    [(48.0, 40.0), (48.0, 41.5), (55.0, 41.5), (55.95, 37.2), global_pad("R12", 2)],
+):
+    segment(a, b, "VDD3V3")
+segment(global_pad("R12", 2), global_pad("R11", 2), "VDD3V3")
+for a, b in zip(
+    [(54.0, 10.0), (58.8, 10.0), (58.8, 16.0)],
+    [(58.8, 10.0), (58.8, 16.0), global_pad("R13", 1)],
+):
+    segment(a, b, "VDD3V3")
 # GND vias: connect SMD ground pads locally. The ADS1115's adjacent GND pads
 # escape horizontally to vias outside the 0.5 mm-pitch pin field. Photodiode
 # anodes use short F.Cu drops to vias outside the SUM copper cutouts.
