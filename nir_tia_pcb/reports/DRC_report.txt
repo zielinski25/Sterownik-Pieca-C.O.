@@ -1,8 +1,20 @@
 ** Drc report for NIR_TIA_DRAFT.kicad_pcb **
-** Created on 2026-12-10T10:11:41+0000 **
+** Created on 2026-12-10T10:13:28+0000 **
 ** Report includes: Errors, Warnings, Exclusions **
 
-** Found 63 DRC violations **
+** Found 66 DRC violations **
+[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
+    Rule: board setup solder mask min width; error
+    @(56.2500 mm, 42.4600 mm): Track [VCC5] on F.Cu, length 31.2060 mm
+    @(61.2700 mm, 30.0000 mm): PTH pad 2 [<no net>] of X8
+[shorting_items]: Items shorting two nets (nets VCC5 and )
+    Local override; error
+    @(56.2500 mm, 42.4600 mm): Track [VCC5] on F.Cu, length 31.2060 mm
+    @(61.2700 mm, 30.0000 mm): PTH pad 2 [<no net>] of X8
+[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)
+    Rule: board setup constraints hole; error
+    @(56.2500 mm, 42.4600 mm): Track [VCC5] on F.Cu, length 31.2060 mm
+    @(61.2700 mm, 30.0000 mm): PTH pad 2 [<no net>] of X8
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(18.5700 mm, 30.0000 mm): Reference field of R4
@@ -194,23 +206,7 @@
     @(0.0000 mm, 60.0000 mm): Segment on Edge.Cuts
     @(4.0000 mm, 57.0000 mm): PCB text 'NETLIST-BASED PLACEMENT DRAFT - NO ROUTING / VERIFY' on F.Silkscreen
 
-** Found 41 unconnected pads **
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(16.0000 mm, 26.0000 mm): Track [VCC5] on F.Cu, length 2.2500 mm
-    @(17.2200 mm, 8.7300 mm): PTH pad 2 [VCC5] of X1
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(56.2500 mm, 42.4600 mm): PTH pad 1 [VCC5] of K1
-    @(29.0500 mm, 52.0000 mm): Track [VCC5] on F.Cu, length 2.0000 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(56.2500 mm, 42.4600 mm): PTH pad 1 [VCC5] of K1
-    @(69.0500 mm, 14.0000 mm): Pad 1 [VCC5] of C9 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(69.0500 mm, 14.0000 mm): Pad 1 [VCC5] of C9 on F.Cu
-    @(68.7300 mm, 10.0000 mm): PTH pad 1 [VCC5] of X3
+** Found 37 unconnected pads **
 [unconnected_items]: Missing connection between items
     Local override; error
     @(55.9500 mm, 37.2000 mm): Track [VDD3V3] on F.Cu, length 2.2000 mm
