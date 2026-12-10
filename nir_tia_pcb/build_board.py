@@ -238,6 +238,18 @@ for amp, cap in (("U1", "C5"), ("U2", "C6")):
 segment(global_pad("C5", 1), (16.0, 41.0), "VCC5")
 segment((16.0, 41.0), (16.0, 26.0), "VCC5")
 segment((16.0, 26.0), global_pad("C6", 1), "VCC5")
+# Join the 3.3 V pull-up/decoupling branch to the sensor supply pin, routing
+# north of the ESP32 header's through-hole pads and around the pull-up's other terminal.
+for a, b in zip(
+    [global_pad("R_LID", 1), (29.4, 14.0), (29.4, 12.8), (34.25, 12.8)],
+    [(29.4, 14.0), (29.4, 12.8), (34.25, 12.8), global_pad("C8", 1)],
+):
+    segment(a, b, "VDD3V3")
+for a, b in zip(
+    [global_pad("C8", 1), (33.4, 12.8), (54.0, 12.8), (54.0, 10.0)],
+    [(33.4, 12.8), (54.0, 12.8), (54.0, 10.0), global_pad("X2", 2)],
+):
+    segment(a, b, "VDD3V3")
 # GND vias: connect SMD ground pads locally. The ADS1115's adjacent GND pads
 # escape horizontally to vias outside the 0.5 mm-pitch pin field. Photodiode
 # anodes use short F.Cu drops to vias outside the SUM copper cutouts.
