@@ -1,5 +1,5 @@
 ** Drc report for NIR_TIA_DRAFT.kicad_pcb **
-** Created on 2026-12-10T10:06:05+0000 **
+** Created on 2026-12-10T10:08:29+0000 **
 ** Report includes: Errors, Warnings, Exclusions **
 
 ** Found 63 DRC violations **
@@ -194,7 +194,7 @@
     @(0.0000 mm, 60.0000 mm): Segment on Edge.Cuts
     @(4.0000 mm, 57.0000 mm): PCB text 'NETLIST-BASED PLACEMENT DRAFT - NO ROUTING / VERIFY' on F.Silkscreen
 
-** Found 46 unconnected pads **
+** Found 42 unconnected pads **
 [unconnected_items]: Missing connection between items
     Local override; error
     @(17.5400 mm, 43.0950 mm): Track [VCC5] on F.Cu, length 2.2120 mm
@@ -217,24 +217,8 @@
     @(68.7300 mm, 10.0000 mm): PTH pad 1 [VCC5] of X3
 [unconnected_items]: Missing connection between items
     Local override; error
-    @(29.4000 mm, 12.8000 mm): Track [VDD3V3] on F.Cu, length 4.8500 mm
-    @(19.7600 mm, 11.2700 mm): PTH pad 3 [VDD3V3] of X1
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(46.7500 mm, 40.0000 mm): Pad 8 [VDD3V3] of U3 on F.Cu
-    @(55.9500 mm, 37.2000 mm): Pad 2 [VDD3V3] of R12 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(55.9500 mm, 35.0000 mm): Pad 2 [VDD3V3] of R11 on F.Cu
-    @(55.9500 mm, 37.2000 mm): Pad 2 [VDD3V3] of R12 on F.Cu
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(59.0500 mm, 16.0000 mm): Pad 1 [VDD3V3] of R13 on F.Cu
-    @(33.4000 mm, 12.8000 mm): Track [VDD3V3] on F.Cu, length 20.6000 mm
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(59.0500 mm, 16.0000 mm): Pad 1 [VDD3V3] of R13 on F.Cu
-    @(55.9500 mm, 35.0000 mm): Pad 2 [VDD3V3] of R11 on F.Cu
+    @(55.9500 mm, 37.2000 mm): Track [VDD3V3] on F.Cu, length 2.2000 mm
+    @(58.8000 mm, 10.0000 mm): Track [VDD3V3] on F.Cu, length 6.0000 mm
 [unconnected_items]: Missing connection between items
     Local override; error
     @(12.4600 mm, 45.6350 mm): Pad 3 [V_BIAS] of U1 on F.Cu
@@ -257,7 +241,7 @@
     @(29.0500 mm, 47.0000 mm): Pad 1 [V_BIAS] of R10 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
-    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 3.2752 mm
+    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 1.4645 mm
     @(49.2500 mm, 34.5000 mm): Pad 1 [FB1] of R5 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
