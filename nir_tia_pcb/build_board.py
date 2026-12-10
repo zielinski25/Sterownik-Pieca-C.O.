@@ -207,9 +207,9 @@ def global_pad(ref, number):
     # In its board coordinate frame this is the mirrored-Y transform, not the
     # conventional Cartesian transform used for a +Y-up plane.
     return (x+px*math.cos(t)+py*math.sin(t), y-px*math.sin(t)+py*math.cos(t))
-def segment(a,b,net):
+def segment(a,b,net,layer="F.Cu"):
     if math.dist(a,b)<0.01: return
-    lines.append(f'(segment (start {a[0]:.4f} {a[1]:.4f}) (end {b[0]:.4f} {b[1]:.4f}) (width 0.2) (layer "F.Cu") (net {NET_ID[net]}) (uuid {q(uid())}))')
+    lines.append(f'(segment (start {a[0]:.4f} {a[1]:.4f}) (end {b[0]:.4f} {b[1]:.4f}) (width 0.2) (layer {q(layer)}) (net {NET_ID[net]}) (uuid {q(uid())}))')
 for ch in range(1,5):
     amp='U1' if ch in (1,2) else 'U2'
     in_pin=2 if ch in (1,3) else 6
