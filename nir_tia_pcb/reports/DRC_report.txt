@@ -1,40 +1,24 @@
 ** Drc report for NIR_TIA_DRAFT.kicad_pcb **
-** Created on 2026-12-10T10:19:32+0000 **
+** Created on 2026-12-10T10:22:06+0000 **
 ** Report includes: Errors, Warnings, Exclusions **
 
-** Found 71 DRC violations **
-[solder_mask_bridge]: Rear solder mask aperture bridges items with different nets
-    Rule: board setup solder mask min width; error
-    @(4.0000 mm, 48.0000 mm): Track [V_BIAS] on B.Cu, length 9.5000 mm
-    @(4.2300 mm, 44.3650 mm): PTH pad 1 [GND] of D1
-[shorting_items]: Items shorting two nets (nets V_BIAS and GND)
-    Local override; error
-    @(23.8000 mm, 38.5000 mm): Track [V_BIAS] on B.Cu, length 6.5950 mm
-    @(24.0000 mm, 34.5000 mm): Via [GND] on F.Cu - B.Cu
-[shorting_items]: Items shorting two nets (nets GND and V_BIAS)
-    Local override; error
-    @(4.2300 mm, 44.3650 mm): PTH pad 1 [GND] of D1
-    @(4.0000 mm, 48.0000 mm): Track [V_BIAS] on B.Cu, length 9.5000 mm
-[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)
-    Rule: board setup constraints hole; error
-    @(23.8000 mm, 38.5000 mm): Track [V_BIAS] on B.Cu, length 6.5950 mm
-    @(24.0000 mm, 34.5000 mm): Via [GND] on F.Cu - B.Cu
-[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)
-    Rule: board setup constraints hole; error
-    @(4.0000 mm, 48.0000 mm): Track [V_BIAS] on B.Cu, length 9.5000 mm
-    @(4.2300 mm, 44.3650 mm): PTH pad 1 [GND] of D1
+** Found 67 DRC violations **
 [tracks_crossing]: Tracks crossing
     Rule: TIA: minimum copper clearance 0.20mm; error
-    @(17.5400 mm, 46.9050 mm): Track [V_BIAS] on F.Cu, length 4.9600 mm
-    @(18.8000 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 3.8650 mm
+    @(55.0000 mm, 43.0000 mm): Track [VDD3V3] on F.Cu, length 5.8773 mm
+    @(56.2500 mm, 42.4600 mm): Track [VCC5] on F.Cu, length 3.7500 mm
 [tracks_crossing]: Tracks crossing
     Rule: TIA: minimum copper clearance 0.20mm; error
-    @(18.8000 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 3.8650 mm
-    @(17.5400 mm, 31.9050 mm): Track [V_BIAS] on F.Cu, length 6.2600 mm
+    @(55.0000 mm, 43.0000 mm): Track [VDD3V3] on F.Cu, length 5.8773 mm
+    @(50.0000 mm, 42.4600 mm): Track [VCC5] on F.Cu, length 6.2500 mm
 [tracks_crossing]: Tracks crossing
     Rule: TIA: minimum copper clearance 0.20mm; error
-    @(48.0000 mm, 41.5000 mm): Track [VDD3V3] on F.Cu, length 7.0000 mm
-    @(52.5000 mm, 42.4600 mm): Track [VCC5] on F.Cu, length 22.4600 mm
+    @(48.0000 mm, 43.0000 mm): Track [VDD3V3] on F.Cu, length 7.0000 mm
+    @(50.0000 mm, 52.0000 mm): Track [VCC5] on F.Cu, length 9.5400 mm
+[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1463 mm)
+    Rule: TIA: minimum copper clearance 0.20mm; error
+    @(55.0000 mm, 43.0000 mm): Track [VDD3V3] on F.Cu, length 5.8773 mm
+    @(56.2500 mm, 42.4600 mm): PTH pad 1 [VCC5] of K1
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(18.5700 mm, 30.0000 mm): Reference field of R4
@@ -233,11 +217,11 @@
     @(4.2300 mm, 44.3650 mm): PTH pad 1 [GND] of D1
 [unconnected_items]: Missing connection between items
     Local override; error
-    @(55.9500 mm, 37.2000 mm): Track [VDD3V3] on F.Cu, length 2.2000 mm
     @(58.8000 mm, 10.0000 mm): Track [VDD3V3] on F.Cu, length 6.0000 mm
+    @(55.9500 mm, 37.2000 mm): Track [VDD3V3] on F.Cu, length 2.2000 mm
 [unconnected_items]: Missing connection between items
     Local override; error
-    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 1.4645 mm
+    @(12.4600 mm, 43.0950 mm): Pad 1 [FB1] of U1 on F.Cu
     @(49.2500 mm, 34.5000 mm): Pad 1 [FB1] of R5 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
@@ -245,7 +229,7 @@
     @(50.7500 mm, 34.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
-    @(17.5400 mm, 44.3650 mm): Track [FB2] on F.Cu, length 4.2616 mm
+    @(21.8000 mm, 44.2500 mm): Pad 2 [FB2] of C2 on F.Cu
     @(49.2500 mm, 36.5000 mm): Pad 1 [FB2] of R6 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
