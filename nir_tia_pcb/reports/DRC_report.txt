@@ -1,5 +1,5 @@
 ** Drc report for NIR_TIA_DRAFT.kicad_pcb **
-** Created on 2026-12-10T09:01:59+0000 **
+** Created on 2026-12-10T09:03:47+0000 **
 ** Report includes: Errors, Warnings, Exclusions **
 
 ** Found 216 DRC violations **
@@ -239,38 +239,98 @@
     Rule: board setup constraints courtyard; error
     @(9.8000 mm, 43.7300 mm): Footprint R1
     @(11.1000 mm, 43.7300 mm): Footprint C1
+[shorting_items]: Items shorting two nets (nets FB1 and SUM1)
+    Local override; error
+    @(9.8000 mm, 44.6800 mm): Pad 2 [FB1] of R1 on F.Cu
+    @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 4.6900 mm
 [shorting_items]: Items shorting two nets (nets SUM3 and FB3)
     Local override; error
     @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 1.3649 mm
     @(11.1000 mm, 29.4800 mm): Pad 2 [FB3] of C3 on F.Cu
-[shorting_items]: Items shorting two nets (nets SUM1 and FB1)
+[shorting_items]: Items shorting two nets (nets GND and AIN1)
     Local override; error
-    @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 4.6900 mm
-    @(9.8000 mm, 44.6800 mm): Pad 2 [FB1] of R1 on F.Cu
-[shorting_items]: Items shorting two nets (nets AIN1 and GND)
-    Local override; error
-    @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
     @(43.2500 mm, 39.0000 mm): Track [GND] on F.Cu, length 1.2500 mm
-[shorting_items]: Items shorting two nets (nets SUM3 and FB3)
+    @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
+[shorting_items]: Items shorting two nets (nets FB3 and SUM3)
     Local override; error
-    @(11.1000 mm, 27.9800 mm): Pad 1 [SUM3] of C3 on F.Cu
     @(12.4600 mm, 28.0950 mm): Track [FB3] on F.Cu, length 2.6786 mm
+    @(11.1000 mm, 27.9800 mm): Pad 1 [SUM3] of C3 on F.Cu
 [shorting_items]: Items shorting two nets (nets FB3 and SUM3)
     Local override; error
     @(12.4600 mm, 28.0950 mm): Track [FB3] on F.Cu, length 2.6786 mm
     @(9.8000 mm, 27.7800 mm): Pad 1 [SUM3] of R3 on F.Cu
-[shorting_items]: Items shorting two nets (nets SUM1 and FB1)
-    Local override; error
-    @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 4.6900 mm
-    @(11.1000 mm, 44.4800 mm): Pad 2 [FB1] of C1 on F.Cu
-[shorting_items]: Items shorting two nets (nets AIN1 and GND)
-    Local override; error
-    @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
-    @(42.0000 mm, 39.0000 mm): Via [GND] on F.Cu - B.Cu
 [shorting_items]: Items shorting two nets (nets SUM3 and FB3)
     Local override; error
     @(11.1000 mm, 27.9800 mm): Pad 1 [SUM3] of C3 on F.Cu
     @(12.4600 mm, 28.0950 mm): Track [FB3] on F.Cu, length 1.3649 mm
+[shorting_items]: Items shorting two nets (nets GND and AIN1)
+    Local override; error
+    @(42.0000 mm, 39.0000 mm): Via [GND] on F.Cu - B.Cu
+    @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
+[shorting_items]: Items shorting two nets (nets SUM4 and )
+    Local override; error
+    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 4.0440 mm
+    @(18.2500 mm, 32.0000 mm): Pad 1 [<no net>] of C6 on F.Cu
+[shorting_items]: Items shorting two nets (nets SUM4 and V_BIAS)
+    Local override; error
+    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 4.0440 mm
+    @(17.5400 mm, 31.9050 mm): Pad 5 [V_BIAS] of U2 on F.Cu
+[shorting_items]: Items shorting two nets (nets FB4 and SUM4)
+    Local override; error
+    @(19.3000 mm, 30.9500 mm): Pad 2 [FB4] of R4 on F.Cu
+    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 1.7880 mm
+[shorting_items]: Items shorting two nets (nets FB4 and SUM4)
+    Local override; error
+    @(21.0000 mm, 30.7500 mm): Pad 2 [FB4] of C4 on F.Cu
+    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 3.4619 mm
+[shorting_items]: Items shorting two nets (nets FB4 and SUM4)
+    Local override; error
+    @(19.3000 mm, 30.9500 mm): Pad 2 [FB4] of R4 on F.Cu
+    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 3.4619 mm
+[shorting_items]: Items shorting two nets (nets SUM4 and FB4)
+    Local override; error
+    @(19.3000 mm, 29.0500 mm): Pad 1 [SUM4] of R4 on F.Cu
+    @(17.5400 mm, 29.3650 mm): Track [FB4] on F.Cu, length 1.7880 mm
+[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)
+    Rule: board setup constraints hole; error
+    @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
+    @(42.0000 mm, 39.0000 mm): Via [GND] on F.Cu - B.Cu
+[shorting_items]: Items shorting two nets (nets SUM4 and FB4)
+    Local override; error
+    @(19.3000 mm, 29.0500 mm): Pad 1 [SUM4] of R4 on F.Cu
+    @(17.5400 mm, 29.3650 mm): Track [FB4] on F.Cu, length 3.4619 mm
+[shorting_items]: Items shorting two nets (nets FB4 and SUM4)
+    Local override; error
+    @(17.5400 mm, 29.3650 mm): Track [FB4] on F.Cu, length 3.4619 mm
+    @(21.0000 mm, 29.2500 mm): Pad 1 [SUM4] of C4 on F.Cu
+[shorting_items]: Items shorting two nets (nets AIN1 and GND)
+    Local override; error
+    @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
+    @(43.2500 mm, 40.0000 mm): Track [GND] on F.Cu, length 1.2500 mm
+[shorting_items]: Items shorting two nets (nets GND and AIN2)
+    Local override; error
+    @(43.2500 mm, 40.0000 mm): Track [GND] on F.Cu, length 1.2500 mm
+    @(41.7500 mm, 40.5000 mm): Pad 2 [AIN2] of R6 on F.Cu
+[shorting_items]: Items shorting two nets (nets AIN1 and GND)
+    Local override; error
+    @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
+    @(42.0000 mm, 40.0000 mm): Via [GND] on F.Cu - B.Cu
+[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)
+    Rule: board setup constraints hole; error
+    @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
+    @(42.0000 mm, 40.0000 mm): Via [GND] on F.Cu - B.Cu
+[shorting_items]: Items shorting two nets (nets AIN2 and GND)
+    Local override; error
+    @(41.7500 mm, 40.5000 mm): Pad 2 [AIN2] of R6 on F.Cu
+    @(42.0000 mm, 40.0000 mm): Via [GND] on F.Cu - B.Cu
+[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)
+    Rule: board setup constraints hole; error
+    @(41.7500 mm, 40.5000 mm): Pad 2 [AIN2] of R6 on F.Cu
+    @(42.0000 mm, 40.0000 mm): Via [GND] on F.Cu - B.Cu
+[shorting_items]: Items shorting two nets (nets FB1 and SUM1)
+    Local override; error
+    @(11.1000 mm, 44.4800 mm): Pad 2 [FB1] of C1 on F.Cu
+    @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 4.6900 mm
 [shorting_items]: Items shorting two nets (nets FB1 and SUM1)
     Local override; error
     @(9.8000 mm, 44.6800 mm): Pad 2 [FB1] of R1 on F.Cu
@@ -279,102 +339,42 @@
     Local override; error
     @(11.1000 mm, 44.4800 mm): Pad 2 [FB1] of C1 on F.Cu
     @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 2.6786 mm
-[shorting_items]: Items shorting two nets (nets SUM4 and )
-    Local override; error
-    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 4.0440 mm
-    @(18.2500 mm, 32.0000 mm): Pad 1 [<no net>] of C6 on F.Cu
 [shorting_items]: Items shorting two nets (nets FB1 and SUM1)
     Local override; error
     @(11.1000 mm, 44.4800 mm): Pad 2 [FB1] of C1 on F.Cu
     @(12.4600 mm, 44.3650 mm): Track [SUM1] on F.Cu, length 1.3649 mm
-[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)
-    Rule: board setup constraints hole; error
-    @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
-    @(42.0000 mm, 39.0000 mm): Via [GND] on F.Cu - B.Cu
 [shorting_items]: Items shorting two nets (nets SUM1 and FB1)
     Local override; error
     @(9.8000 mm, 42.7800 mm): Pad 1 [SUM1] of R1 on F.Cu
     @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 2.6786 mm
-[shorting_items]: Items shorting two nets (nets SUM4 and V_BIAS)
-    Local override; error
-    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 4.0440 mm
-    @(17.5400 mm, 31.9050 mm): Pad 5 [V_BIAS] of U2 on F.Cu
 [shorting_items]: Items shorting two nets (nets FB1 and SUM1)
     Local override; error
     @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 2.6786 mm
     @(11.1000 mm, 42.9800 mm): Pad 1 [SUM1] of C1 on F.Cu
-[shorting_items]: Items shorting two nets (nets AIN1 and GND)
-    Local override; error
-    @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
-    @(43.2500 mm, 40.0000 mm): Track [GND] on F.Cu, length 1.2500 mm
 [shorting_items]: Items shorting two nets (nets FB1 and SUM1)
     Local override; error
     @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 1.3649 mm
     @(11.1000 mm, 42.9800 mm): Pad 1 [SUM1] of C1 on F.Cu
-[shorting_items]: Items shorting two nets (nets GND and AIN2)
-    Local override; error
-    @(43.2500 mm, 40.0000 mm): Track [GND] on F.Cu, length 1.2500 mm
-    @(41.7500 mm, 40.5000 mm): Pad 2 [AIN2] of R6 on F.Cu
-[shorting_items]: Items shorting two nets (nets FB4 and SUM4)
-    Local override; error
-    @(19.3000 mm, 30.9500 mm): Pad 2 [FB4] of R4 on F.Cu
-    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 1.7880 mm
 [shorting_items]: Items shorting two nets (nets V_BIAS and SUM2)
     Local override; error
     @(17.5400 mm, 46.9050 mm): Pad 5 [V_BIAS] of U1 on F.Cu
     @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 4.0440 mm
-[shorting_items]: Items shorting two nets (nets AIN1 and GND)
+[shorting_items]: Items shorting two nets (nets SUM2 and )
     Local override; error
-    @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
-    @(42.0000 mm, 40.0000 mm): Via [GND] on F.Cu - B.Cu
-[shorting_items]: Items shorting two nets (nets FB4 and SUM4)
-    Local override; error
-    @(21.0000 mm, 30.7500 mm): Pad 2 [FB4] of C4 on F.Cu
-    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 3.4619 mm
-[shorting_items]: Items shorting two nets (nets  and SUM2)
-    Local override; error
-    @(18.2500 mm, 47.0000 mm): Pad 1 [<no net>] of C5 on F.Cu
     @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 4.0440 mm
-[shorting_items]: Items shorting two nets (nets FB4 and SUM4)
-    Local override; error
-    @(19.3000 mm, 30.9500 mm): Pad 2 [FB4] of R4 on F.Cu
-    @(17.5400 mm, 30.6350 mm): Track [SUM4] on F.Cu, length 3.4619 mm
+    @(18.2500 mm, 47.0000 mm): Pad 1 [<no net>] of C5 on F.Cu
 [shorting_items]: Items shorting two nets (nets SUM2 and FB2)
     Local override; error
     @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 1.7880 mm
     @(19.3000 mm, 45.9500 mm): Pad 2 [FB2] of R2 on F.Cu
-[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)
-    Rule: board setup constraints hole; error
-    @(41.7500 mm, 39.5000 mm): Pad 2 [AIN1] of R5 on F.Cu
-    @(42.0000 mm, 40.0000 mm): Via [GND] on F.Cu - B.Cu
-[shorting_items]: Items shorting two nets (nets SUM4 and FB4)
-    Local override; error
-    @(19.3000 mm, 29.0500 mm): Pad 1 [SUM4] of R4 on F.Cu
-    @(17.5400 mm, 29.3650 mm): Track [FB4] on F.Cu, length 1.7880 mm
-[shorting_items]: Items shorting two nets (nets AIN2 and GND)
-    Local override; error
-    @(41.7500 mm, 40.5000 mm): Pad 2 [AIN2] of R6 on F.Cu
-    @(42.0000 mm, 40.0000 mm): Via [GND] on F.Cu - B.Cu
-[shorting_items]: Items shorting two nets (nets SUM4 and FB4)
-    Local override; error
-    @(19.3000 mm, 29.0500 mm): Pad 1 [SUM4] of R4 on F.Cu
-    @(17.5400 mm, 29.3650 mm): Track [FB4] on F.Cu, length 3.4619 mm
 [shorting_items]: Items shorting two nets (nets SUM2 and FB2)
     Local override; error
     @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 3.4619 mm
     @(19.3000 mm, 45.9500 mm): Pad 2 [FB2] of R2 on F.Cu
-[shorting_items]: Items shorting two nets (nets SUM4 and FB4)
+[shorting_items]: Items shorting two nets (nets FB2 and SUM2)
     Local override; error
-    @(21.0000 mm, 29.2500 mm): Pad 1 [SUM4] of C4 on F.Cu
-    @(17.5400 mm, 29.3650 mm): Track [FB4] on F.Cu, length 3.4619 mm
-[shorting_items]: Items shorting two nets (nets SUM2 and FB2)
-    Local override; error
-    @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 3.4619 mm
     @(21.0000 mm, 45.7500 mm): Pad 2 [FB2] of C2 on F.Cu
-[hole_clearance]: Hole clearance violation (board setup constraints hole clearance 0.2500 mm; actual 0.0000 mm)
-    Rule: board setup constraints hole; error
-    @(41.7500 mm, 40.5000 mm): Pad 2 [AIN2] of R6 on F.Cu
-    @(42.0000 mm, 40.0000 mm): Via [GND] on F.Cu - B.Cu
+    @(17.5400 mm, 45.6350 mm): Track [SUM2] on F.Cu, length 3.4619 mm
 [shorting_items]: Items shorting two nets (nets SUM2 and FB2)
     Local override; error
     @(19.3000 mm, 44.0500 mm): Pad 1 [SUM2] of R2 on F.Cu
@@ -391,18 +391,18 @@
     Local override; error
     @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 4.6900 mm
     @(11.1000 mm, 29.4800 mm): Pad 2 [FB3] of C3 on F.Cu
-[shorting_items]: Items shorting two nets (nets SUM3 and FB3)
+[shorting_items]: Items shorting two nets (nets FB3 and SUM3)
     Local override; error
-    @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 4.6900 mm
     @(9.8000 mm, 29.6800 mm): Pad 2 [FB3] of R3 on F.Cu
+    @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 4.6900 mm
 [shorting_items]: Items shorting two nets (nets SUM3 and FB3)
     Local override; error
     @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 2.6786 mm
     @(11.1000 mm, 29.4800 mm): Pad 2 [FB3] of C3 on F.Cu
-[shorting_items]: Items shorting two nets (nets SUM3 and FB3)
+[shorting_items]: Items shorting two nets (nets FB3 and SUM3)
     Local override; error
-    @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 2.6786 mm
     @(9.8000 mm, 29.6800 mm): Pad 2 [FB3] of R3 on F.Cu
+    @(12.4600 mm, 29.3650 mm): Track [SUM3] on F.Cu, length 2.6786 mm
 [clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1850 mm)
     Rule: TIA: minimum copper clearance 0.20mm; error
     @(12.4600 mm, 43.0950 mm): Pad 1 [FB1] of U1 on F.Cu
