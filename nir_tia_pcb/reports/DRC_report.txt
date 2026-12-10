@@ -1,32 +1,8 @@
 ** Drc report for NIR_TIA_DRAFT.kicad_pcb **
-** Created on 2026-12-10T10:32:21+0000 **
+** Created on 2026-12-10T10:34:17+0000 **
 ** Report includes: Errors, Warnings, Exclusions **
 
-** Found 69 DRC violations **
-[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
-    Rule: board setup solder mask min width; error
-    @(57.6000 mm, 37.2000 mm): Track [VDD3V3] on F.Cu, length 21.2000 mm
-    @(57.0500 mm, 22.0000 mm): Pad 1 [LED4_CTRL] of R_LED4 on F.Cu
-[solder_mask_bridge]: Front solder mask aperture bridges items with different nets
-    Rule: board setup solder mask min width; error
-    @(57.6000 mm, 37.2000 mm): Track [VDD3V3] on F.Cu, length 21.2000 mm
-    @(57.9500 mm, 26.0000 mm): Pad 2 [LED_OK_DRV] of R_OK on F.Cu
-[tracks_crossing]: Tracks crossing
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(57.6000 mm, 37.2000 mm): Track [VDD3V3] on F.Cu, length 21.2000 mm
-    @(52.5000 mm, 20.0000 mm): Track [VCC5] on F.Cu, length 15.5000 mm
-[clearance]: Clearance violation (rule 'TIA: minimum copper clearance 0.20mm' clearance 0.2000 mm; actual 0.1300 mm)
-    Rule: TIA: minimum copper clearance 0.20mm; error
-    @(57.6000 mm, 37.2000 mm): Track [VDD3V3] on F.Cu, length 21.2000 mm
-    @(58.7300 mm, 30.0000 mm): PTH pad 1 [LED_OK_DRV] of X8
-[shorting_items]: Items shorting two nets (nets VDD3V3 and LED4_CTRL)
-    Local override; error
-    @(57.6000 mm, 37.2000 mm): Track [VDD3V3] on F.Cu, length 21.2000 mm
-    @(57.0500 mm, 22.0000 mm): Pad 1 [LED4_CTRL] of R_LED4 on F.Cu
-[shorting_items]: Items shorting two nets (nets LED_OK_DRV and VDD3V3)
-    Local override; error
-    @(57.9500 mm, 26.0000 mm): Pad 2 [LED_OK_DRV] of R_OK on F.Cu
-    @(57.6000 mm, 37.2000 mm): Track [VDD3V3] on F.Cu, length 21.2000 mm
+** Found 64 DRC violations **
 [silk_over_copper]: Silkscreen clipped by solder mask
     Local override; warning
     @(18.5700 mm, 30.0000 mm): Reference field of R4
@@ -217,11 +193,22 @@
     Rule: board setup constraints silk; warning
     @(0.0000 mm, 60.0000 mm): Segment on Edge.Cuts
     @(4.0000 mm, 57.0000 mm): PCB text 'NETLIST-BASED PLACEMENT DRAFT - NO ROUTING / VERIFY' on F.Silkscreen
+[via_dangling]: Via is not connected or connected on only one layer
+    Local override; warning
+    @(55.9500 mm, 38.4000 mm): Via [VDD3V3] on F.Cu - B.Cu
 
-** Found 31 unconnected pads **
+** Found 33 unconnected pads **
 [unconnected_items]: Missing connection between items
     Local override; error
-    @(12.4600 mm, 43.0950 mm): Track [FB1] on F.Cu, length 1.4645 mm
+    @(55.9500 mm, 35.0000 mm): Pad 2 [VDD3V3] of R11 on F.Cu
+    @(55.9500 mm, 37.2000 mm): Pad 2 [VDD3V3] of R12 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(55.9500 mm, 38.4000 mm): Track [VDD3V3] on B.Cu, length 22.5806 mm
+    @(55.9500 mm, 37.2000 mm): Pad 2 [VDD3V3] of R12 on F.Cu
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(12.4600 mm, 43.0950 mm): Pad 1 [FB1] of U1 on F.Cu
     @(49.2500 mm, 34.5000 mm): Pad 1 [FB1] of R5 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
@@ -246,7 +233,7 @@
 [unconnected_items]: Missing connection between items
     Local override; error
     @(49.2500 mm, 40.5000 mm): Pad 1 [FB4] of R8 on F.Cu
-    @(17.5400 mm, 29.3650 mm): Track [FB4] on F.Cu, length 4.2616 mm
+    @(21.8000 mm, 29.2500 mm): Pad 2 [FB4] of C4 on F.Cu
 [unconnected_items]: Missing connection between items
     Local override; error
     @(46.7500 mm, 40.5000 mm): Pad 7 [AIN4] of U3 on F.Cu
