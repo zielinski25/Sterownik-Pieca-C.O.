@@ -29,6 +29,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.SterownikCo">
@@ -38,11 +39,22 @@
             </intent-filter>
         </activity>
 
-        <!-- Pełnoekranowe okienko alarmu — także na blokadzie ekranu. -->
+        <!-- Pełnoekranowe okienko alarmu bezpieczeństwa — także na blokadzie ekranu. -->
         <activity
             android:name=".AlarmActivity"
             android:exported="false"
             android:directBootAware="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density"
+            android:theme="@style/Theme.SterownikCo" />
+
+        <!-- Osobny pełnoekranowy alert informacyjny; nie korzysta z alarmowej pętli dźwięku. -->
+        <activity
+            android:name=".WygasanieActivity"
+            android:exported="false"
             android:excludeFromRecents="true"
             android:launchMode="singleTop"
             android:showWhenLocked="true"
@@ -58,7 +70,7 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Ciągły monitoring alarmów dymu i przegrzania kotła C.O. ze strumienia Firebase (SSE) — powiadomienie dźwiękowe użytkownika także przy zminimalizowanej aplikacji." />
+                android:value="Monitoring statusu kotła C.O. ze strumienia Firebase — alarmy bezpieczeństwa oraz informacyjne ostrzeżenie wygasania także przy zminimalizowanej aplikacji." />
         </service>
 
         <!-- Akcje alarmu + wznowienie monitoringu przy locked boot i po odblokowaniu. -->

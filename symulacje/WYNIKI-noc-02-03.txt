@@ -1,0 +1,47 @@
+NOC 02/03.12 22:00-04:55, Ciagly PI 3.58.38, zadana 55, wyprz 10, klapa 180, syberek 0
+odczyt: srednia 56.07 std 1.93 min 52.8 max 63.0 w ±2: 74%  ruchy 59 (8.5/h)
+okres oscylacji (autokorelacja): [42, 62, 108] min
+
+Symulacja tej nocy: plant z syberkiem szczelniejszym niz zaklada regulator (D0=0.3, q=5), G=1.0, tauF 6, Dart 3, pompa co 21 min
+G=1.0 A dzis               odczyt std=1.19  |e| wody=0.81  max+=+2.3  ruchy/h=9.7
+G=1.0 B okno>=10           odczyt std=1.21  |e| wody=0.83  max+=+2.1  ruchy/h=9.6
+G=1.0 C B+kp.04            odczyt std=1.43  |e| wody=1.06  max+=+2.6  ruchy/h=9.1
+G=1.0 Y B+wyprz~u+alfa.4   odczyt std=0.92  |e| wody=0.41  max+=+1.3  ruchy/h=5.0
+G=1.5 A dzis               odczyt std=1.11  |e| wody=0.81  max+=+2.3  ruchy/h=8.3
+G=1.5 B okno>=10           odczyt std=1.08  |e| wody=0.65  max+=+2.5  ruchy/h=8.6
+G=1.5 C B+kp.04            odczyt std=1.24  |e| wody=0.86  max+=+2.5  ruchy/h=8.6
+G=1.5 Y B+wyprz~u+alfa.4   odczyt std=0.94  |e| wody=0.44  max+=+1.2  ruchy/h=6.4
+
+--- ODCZYT 3.12 (eksport 03-export (2), zadana 55) ---
+3.58.38 noc 01:00-06:21 (5,35 h): sr 56.64 std 1.74 min 53.8 max 63.0  w ±2: 69%  w ±1: 44%  ruchy 43 (8.0/h)
+3.58.39     06:25-07:39 (1,23 h): sr 54.45 std 0.91 min 52.8 max 56.0  w ±2: 95%  w ±1: 69%  ruchy  7 (5.7/h)
+3.58.40     07:42-09:08 (1,43 h): sr 55.92 std 2.05 min 52.8 max 61.3  w ±2: 71%  w ±1: 48%  ruchy 12 (8.4/h)
+  3.58.40: start bez artefaktu (u=22% od 07:43, bez skoku do 30%); 08:40-08:59 s=88-90 przy T 53.8->56.5,
+  potem przeregulowanie do 61.3 o 09:08 przy s=0 (inercja po 19 min szeroko otwartej klapy). Za krotko na ocene.
+
+--- CO JEST ARCHIWIZOWANE Z REGULATORA (stan na 3.58.40) ---
+W historii Firebase (rekord 1 min, trwale): zd_tkor, zd_tf, zd_pred, zd_u, zd_ruch. NIE ma: D (nauczona poprawka), v (trend), wyprzEff.
+D i v tylko "na zywo": /api/status "zd":{d,v,tau,wyprz}, status Telegram, DLOG "nauka_poprawki" (ring RAM, ginie po restarcie). NVS: nic
+(po restarcie D = ZD_D_START 1,0; u z pozycji serw).
+Odtworzenie offline (ten plik, skrypt w rozmowie 3.12): D ≈ (zd_tkor - a[2]/10) / (1 - exp(-(tau-1)/8)), tau = min od wylaczenia pompy (bit0 state).
+  3.58.38 noc: D mediana 0,70;  3.58.39 06:25-07:39: D 2,7 (start 3,0, ZD_UCZ 0,1 - nie zdazyl zejsc);  3.58.40 07:42-09:08: D 0,67 (start 1,0 -> real. 0,8 w ~1 h).
+v*horyzont = zd_pred - zd_tf.  Kandydat na 3.58.41 (razem z hamulcem): pole "zd_d" (D x100) w probce po nauce + "zd_v" (K/h x10) co minute.
+
+[03.12 po poludniu] CZY ARTEFAKT CZUJNIKA PRZY STOJACEJ POMPIE ISTNIEJE? (26.11-03.12, 167 wlaczen pompy)
+  postoje 20-40 min (n=145): zmiana odczytu w postoju mediana -1,0 (P25 -2,5 / P75 +0,8; rosl w 34%);
+  skok 1-2 min po starcie pompy mediana +0,8 (P25 +0,5 / P75 +1,3); >+2 K tylko 3%;
+  "klasyczny artefakt" (spadlo >1 i wrocilo >1) 12%; korelacja spadek<->skok 0,11.
+  Wniosek: systematyczny podskok ~0,8 K przy starcie pompy TAK; "czujnik pokazuje mniej gdy pompa stoi" NIE
+  (zmiany w postoju to glownie prawdziwa T kotla). D ~0,7-0,8 (3.58.40/41) jest wlasciwe; 3,0 (<=3.58.39) bylo za duzo.
+  Duze skoki +5..+9 tylko przy postojach 5-10 min / >40 min (n=9) - rozruch, nie artefakt.
+
+[03.12 po poludniu, cd.] PROFIL ODCZYTU W CYKLU POMPY (nastawa: 1 min ON / 20 min OFF -> okres 21,0 min, P10-P90 20,1-21,0; w probkach 1-min praca widoczna jako 2 probki; 151 cykli 20-40 min)
+  mediana wzgledem ostatniej minuty przed startem pompy: t-7..-6: -1,0 | t-1: 0 | t+1..+2: +1,0 | t+5: +0,5 | t+7: 0 | t+12..+15: -1,0..-1,2
+  -> po starcie pompy krotki podskok +1 K (2-3 min), potem spadek do minimum ~13 min po starcie (0,62 cyklu), potem WZROST az do
+     nastepnego startu. Amplituda w cyklu mediana 2,8 K (P25 2,2 / P75 4,0). T tuz przed pompa = srednia cyklu (+0,06).
+  Interpretacja (uzytkownik): pompa stoi -> ogien grzeje stojaca wode, odczyt rosnie; pompa chodzi -> cieplo na kaloryfery, odczyt
+  spada (z opoznieniem). Podskok przy starcie to przejsciowy efekt (najgoretsza woda z gory kotla), NIE powrot "wystygnietego" czujnika.
+  Model firmware ("czujnik stygnie w postoju, D*(1-exp(-tau/8))") jest fizycznie bledny; przy D~0,8 skutek maly (bias +0,8 K pod
+  koniec postoju, gdy odczyt i tak najwyzszy). Do rozwazenia w 3.58.42: D=0 + pomijanie 3 min po starcie pompy w trendzie / filtr
+  skladowej 21-min; decyzja po nocy 03/04.12 z zd_skok.
+  UWAGA (uzytkownik 03.12): pompa ustawiona 20 min OFF / 1 min ON. "2 min pracy" w danych to tylko rozdzielczosc 1-min probek.

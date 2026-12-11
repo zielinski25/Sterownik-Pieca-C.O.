@@ -127,22 +127,22 @@ fun ChartsPage(m: AppModel) {
         verticalArrangement = Arrangement.spacedBy(Dimens.gap)
     ) {
         PageHead("WYKRESY TELEMETRII", "historia pomiarów · temperatury · serwa · pompa",
-            action = { IconBtn("refresh", "Odśwież historię", onClick = { m.loadRange(m.rangeSec) }) })
+            action = { IconBtn("refresh", "Odśwież historię", onClick = { m.loadRange(m.rangeSec, force = true) }) })
 
-        // `.chart-status-rail`
-        Row(
-            Modifier.fillMaxWidth().background(Pal.Surface, RoundedCornerShape(12.dp))
-                .border(BorderStroke(1.dp, Pal.Border), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            AppIcon("clock", size = 16.dp, tint = Pal.Cyan)
-            Text(m.chartStatus, style = Txt.sect.copy(fontSize = 9.5.sp, fontWeight = FontWeight.SemiBold,
-                letterSpacing = 0.sp, color = Pal.TextDim), modifier = Modifier.weight(1f))
-            Text(m.chartReality, fontSize = 8.sp, fontWeight = FontWeight.ExtraBold, color = Pal.Cyan,
-                modifier = Modifier.background(Pal.rgba(0, 212, 245, .12f), RoundedCornerShape(10.dp))
-                    .border(BorderStroke(1.dp, Pal.rgba(0, 212, 245, .35f)), RoundedCornerShape(10.dp))
-                    .padding(horizontal = 8.dp, vertical = 3.dp))
+        // [0.31.42] Na prosbe uzytkownika (zrzut 02:54) zdjete z nad wykresu:
+        //   - pasek statusu "Załadowano 9944 próbek z RTDB ... · odcinki
+        //     symulowane są kreskowane" razem z plakietka "FIREBASE RTDB",
+        //   - trzy kafelki W CHMURZE / KOLEJKA / WYSYŁKA.
+        // Po pobraniu nad wykresem nie ma ZADNEGO tekstu — od razu karta DANE.
+        // Zostaje tylko cienka linijka na czas pobierania: bez niej nie widac,
+        // czy przycisk "Odśwież" cokolwiek robi (7 dni to kilka sekund).
+        if (m.chartLoading) {
+            Text(
+                m.chartStatus,
+                fontSize = 8.5.sp,
+                color = Pal.TextDim,
+                modifier = Modifier.fillMaxWidth().padding(start = 2.dp)
+            )
         }
         // `.chart-ctrl-card`
         Column(
@@ -212,6 +212,11 @@ fun ChartsPage(m: AppModel) {
                     areaBand = m.chartAreaBand,
                     alarmLines = m.chartAlarmLines && hasTemperatureSeries,
                     alarmLevels = m.alarmLevels,
+                    regBand = if (hasTemperatureSeries) m.regulatorBand() else null,
+                    regAimW = if (hasTemperatureSeries && m.chartRegAim) m.regulatorAheadMin() else 0,
+                    regRoom = m.regulatorRoom(),
+                    pumpTicks = m.chartPumpTicks,
+                    predShiftW = if (hasTemperatureSeries && m.chartPredShift) m.regulatorAheadMin() else 0,
                     mode = m.chartMode,
                     lineStyle = m.chartStyle,
                     crossIdx = cross,
@@ -275,6 +280,11 @@ fun ChartsPage(m: AppModel) {
                         ChartCanvas(
                             view = view, modifier = Modifier.fillMaxSize(),
                             areaBand = m.chartAreaBand, alarmLines = m.chartAlarmLines && hasTemperatureSeries, alarmLevels = m.alarmLevels,
+                            regBand = if (hasTemperatureSeries) m.regulatorBand() else null,
+                            regAimW = if (hasTemperatureSeries && m.chartRegAim) m.regulatorAheadMin() else 0,
+                            regRoom = m.regulatorRoom(),
+                            pumpTicks = m.chartPumpTicks,
+                            predShiftW = if (hasTemperatureSeries && m.chartPredShift) m.regulatorAheadMin() else 0,
                             mode = m.chartMode, lineStyle = m.chartStyle, crossIdx = cross, onCross = { cross = it },
                             onPan = { m.panChart(it) }, onPinch = { f, x -> m.pinchChart(f, x) },
                             onResetView = { m.resetChartView() }
@@ -395,6 +405,12 @@ fun ChartSeriesSheet(m: AppModel) {
                 Text(
                     when {
                         s.servo -> "Pozycja serwomechanizmu (%)"
+                        s.ch == "zd_u" -> "Regulator Ciągły PI: ile powietrza zadał (0–100 %, kreskowana; centrala ≥ 3.58.37). Serwa ruszają dopiero, gdy wynikający z tego kąt różni się o ≥ 10°. W trybie Podstawowy/Trend linia pusta."
+                        s.ch == "mieszadlo" -> "Mieszadło: pionowa kreska = pracowało w tej minucie (centrala ≥ 3.58.24)"
+                        s.ch == "zd_tkor" -> "Regulator (Trend / Ciągły PI): kocioł „jak widzi go soft” = czujnik Ogrz. + poprawka artefaktu (kreskowana; centrala ≥ 3.58.33). W trybie Podstawowy linia pusta."
+                        s.ch == "zd_tf" -> "Regulator (Trend / Ciągły PI): temperatura po filtrze — z niej liczony trend (kropkowana; centrala ≥ 3.58.33)"
+                        s.ch == "zd_pred" -> "Regulator (Trend / Ciągły PI): oczekiwana temperatura za „wyprzedzenie” min (kropkowana; centrala ≥ 3.58.33)"
+                        s.ch == "reg_ruch" -> "Regulator (Trend / Ciągły PI): pionowa kreska = ruch serw w tej minucie (centrala ≥ 3.58.33); w Ciągłym PI rzadziej, ale większe kroki"
                         s.group == "pump" -> "Stan pompy: PRACA / STOP"
                         else -> "Kanał telemetryczny (${s.unit})"
                     },
@@ -436,13 +452,19 @@ fun ChartAxisSheet(m: AppModel) {
 @Composable
 fun ChartToolsSheet(m: AppModel) {
     Note(
-        if (m.chartGroupSelected("pump")) "Stan pompy pochodzi z bitu 0 pola state i jest rysowany schodkowo; filtry ani progi temperatur nie zmieniają jego wartości."
+        if (m.chartGroupSelected("pump")) "Stan pompy pochodzi z bitu 0, a mieszadła z bitu 3 pola state (centrala ≥ 3.58.24; starsze firmware pokaże mieszadło zawsze STOI); pompa rysowana schodkowo, mieszadło jako pionowe kreski w minutach, w których pracowało (bez poziomej linii STOI)."
         else "Filtry zmieniają wygląd wykresu; dane w Firebase pozostają bez zmian."
     )
     CheckRow("Filtr anomalii i szpilek (Hampel / Glitch)", null, m.chartGlitch) { v -> m.setChartGlitch(v) }
     CheckRow("Wypełnienie gradientowe (Area Band)", null, m.chartAreaBand) { v -> m.setChartAreaBand(v) }
     CheckRow("Gładkie linie Bezier (odznacz: schodkowe)", null, m.chartStyle == "SMOOTH") { v -> m.setChartStyle(if (v) "SMOOTH" else "STEPPED") }
     CheckRow("Poziome linie progów temperatury", null, m.chartAlarmLines) { v -> m.setChartAlarmLines(v) }
+    CheckRow("Pasmo regulatora: zadana ± histereza (ze statusu centrali)", null, m.chartRegBand) { v -> m.setChartRegBand(v) }
+    SectionHeader("Regulator na wykresie (centrala ≥ 3.58.33)")
+    Note("Oczekiwana to prognoza regulatora: „za W min będzie X°” rysowana w chwili, gdy regulator tak pomyślał (dlatego ruchy serw są w jednej linii z nią). Poniżej: dodatki, które pokazują, DOKĄD to zmierza i CZY się sprawdza.")
+    CheckRow("Celownik „dokąd zmierza”: strzałka do prognozy, oś wydłużona o wyprzedzenie", "zielona = celuje w pasmo, pomarańczowa = za wysoko (domknie), niebieska = za nisko (otworzy)", m.chartRegAim) { v -> m.setChartRegAim(v) }
+    CheckRow("Kreseczki załączeń pompy u dołu wykresu", "po nich czujnik jest „świeży” — tu ocenia się poprawkę regulatora (odstęp Kocioł wg reg. − Ogrz.)", m.chartPumpTicks) { v -> m.setChartPumpTicks(v) }
+    CheckRow("Prognoza vs rzeczywistość: Oczekiwana przesunięta o wyprzedzenie w prawo", "punkt ląduje w chwili, której dotyczy — różnica do Ogrz. w tym samym miejscu = błąd prognozy; ogon za „teraz” to prognoza na najbliższe minuty. Przesunięcie o AKTUALNE wyprzedzenie (po zmianie nastawy starsze punkty są przesunięte o nową wartość).", m.chartPredShift) { v -> m.setChartPredShift(v) }
     SectionHeader("Poziomy odniesienia · wykres temperatur")
     Note("Dla wszystkich widocznych serii temperatur na wspólnej osi (°C). Linie odniesienia, nie alarmy sterownika; zapis po puszczeniu suwaka.")
     listOf(
@@ -480,19 +502,66 @@ private fun AlarmThresholdRow(m: AppModel, key: String, label: String, default: 
 fun ChartAnalysisSheet(m: AppModel) {
     val dataset = remember { m.chartDataset() }
     Note(
-        if (m.chartGroupSelected("pump")) "Stan pompy z bitu 0 pola telemetrycznego state; brakujące stany są pomijane, a nie liczone jako STOP."
+        if (m.chartGroupSelected("pump")) "Stan pompy z bitu 0, mieszadła z bitu 3 pola telemetrycznego state; brakujące stany są pomijane, a nie liczone jako STOP. Mieszadło: bit obejmuje całą minutę (pracowało w chwili próbki lub od poprzedniej)."
         else "Analiza liczona z pobranych próbek telemetrycznych. Statystyki min/max, średnie, cykle grzania i różnice A−B."
     )
+    // [0.31.122] „Czy regulator ma rację” — trzy liczby zamiast drugiego wykresu (błąd prognozy liczony po aktualnym wyprzedzeniu).
+    if (m.chartGroupSelected("temp") && m.S.hasAllData("tempZadServo", "histerServo") && dataset.any { it.zd_pred != null || it.regMoveOn == true }) {
+        val ra = remember(dataset) {
+            com.sterownikco.pro.core.analyzeRegulator(dataset, m.S.tempZadServo.toDouble(), m.S.histerServo.toDouble(), m.regulatorAheadMin())
+        }
+        if (ra != null) {
+            SectionHeader("Regulator — czy ma rację (zakres ${m.rangeLabel()})")
+            val errTxt = if (ra.meanAbsErr.isFinite()) "±${fmt1(ra.meanAbsErr)} °C (${ra.errPairs} par)" else "— (za mało danych)"
+            val dirTxt = buildString {
+                if (ra.opens > 0) append("${ra.opens} ▲ otwarć")
+                if (ra.closes > 0) { if (isNotEmpty()) append(" · "); append("${ra.closes} ▼ domknięć") }
+                val unknown = ra.moves - ra.opens - ra.closes
+                if (unknown > 0) { if (isNotEmpty()) append(" · "); append("$unknown bez kierunku") }
+            }
+            DiagCard(
+                lbl = "CZAS W PAŚMIE ${m.S.tempZadServo - m.S.histerServo}–${m.S.tempZadServo + m.S.histerServo} °C",
+                value = "${ra.inBandPct.toInt()} % z ${ra.samples} minut",
+                sub = "Najważniejsza liczba: ile czasu Ogrz. (czujnik) siedziała w paśmie zadana ± histereza. ≥ 60 % = dobrze, < 30 % = źle."
+            )
+            DiagCard(
+                lbl = "BŁĄD PROGNOZY PO ${m.regulatorAheadMin()} MIN",
+                value = errTxt,
+                sub = "Średnio o tyle „Oczekiwana” sprzed W minut rozminęła się z Ogrz. w chwili, której dotyczyła. ≤ 1,5 °C dobrze · > 3 °C prognoza przesadza."
+            )
+            DiagCard(
+                lbl = "RUCHY SERW · POD PRĄD",
+                value = "${ra.moves} ruchów · ${ra.movesAgainst} pod prąd",
+                sub = (if (dirTxt.isNotEmpty()) "$dirTxt. " else "") + "Pod prąd = domknięcie, gdy czujnik był pod pasmem, albo otwarcie, gdy był nad nim."
+            )
+            Note(ra.verdict)
+        }
+    }
     m.catalogOn().forEach { s ->
         val vals = dataset.mapNotNull { com.sterownikco.pro.core.ChartSeries.value(it, s.ch) }.filter { it.isFinite() }
         if (vals.isEmpty()) return@forEach
+        if (s.ch == "reg_ruch") {
+            // [0.31.120] ruchy regulatora: liczba minut z ruchem w zakresie + odstęp między ruchami
+            val moves = dataset.filter { (com.sterownikco.pro.core.ChartSeries.value(it, "reg_ruch") ?: 0.0) >= 50.0 }
+            val gaps = moves.map { it.ts }.zipWithNext { a, b -> (b - a) / 60_000.0 }
+            val spanH = (dataset.last().ts - dataset.first().ts) / 3_600_000.0
+            DiagCard(
+                lbl = "● RUCHY REGULATORA",
+                value = "${moves.size} ruchów serw" + (if (spanH >= 1.0) " · ${fmt1(moves.size / spanH)} / h" else ""),
+                sub = if (gaps.isEmpty()) "Za mało ruchów na odstępy (centrala ≥ 3.58.33, regulator WŁ)"
+                    else "Odstęp między ruchami: min ${fmt1(gaps.min())} min · średnio ${fmt1(gaps.sum() / gaps.size)} min · max ${fmt1(gaps.max())} min"
+            )
+            return@forEach
+        }
         if (s.group == "pump") {
             val onSamples = vals.count { it >= 50.0 }
             val transitions = vals.zipWithNext().count { (a, b) -> (a >= 50.0) != (b >= 50.0) }
+            val cycles = vals.zipWithNext().count { (a, b) -> a < 50.0 && b >= 50.0 }
             DiagCard(
-                lbl = "● POMPA C.O.",
+                lbl = if (s.ch == "mieszadlo") "● MIESZADŁO" else "● POMPA C.O.",
                 value = "Ostatni stan: ${if (vals.last() >= 50.0) "PRACUJE" else "STOI"}",
-                sub = "$onSamples próbek PRACA · ${vals.size - onSamples} STOP · $transitions zmian stanu"
+                sub = if (s.ch == "mieszadlo") "$onSamples minut z pracą · ${vals.size - onSamples} bez · $cycles załączeń"
+                    else "$onSamples próbek PRACA · ${vals.size - onSamples} STOP · $transitions zmian stanu"
             )
         } else {
             val mn = vals.min(); val mx = vals.max()
@@ -523,12 +592,20 @@ fun ChartAnalysisSheet(m: AppModel) {
         .filter { it.on }
     if (temperatureSeries.size >= 2 && m.chartGroupSelected("temp")) {
         val s1 = temperatureSeries[0]; val s2 = temperatureSeries[1]
-        val nowDelta = m.S.valOf(s1.id, s1.ch) - m.S.valOf(s2.id, s2.ch)
+        // [0.31.123] Serie regulatora (zd_*) nie mają pola w /piec/status → bierzemy ostatnią próbkę wykresu,
+        // inaczej karta pokazywała „— °C”.
+        fun lastOf(ch: String, id: String): Double {
+            val live = m.S.valOf(id, ch)
+            if (live.isFinite()) return live
+            return dataset.asReversed().firstNotNullOfOrNull { com.sterownikco.pro.core.ChartSeries.value(it, ch)?.takeIf { v -> v.isFinite() } } ?: Double.NaN
+        }
+        val v1 = lastOf(s1.ch, s1.id); val v2 = lastOf(s2.ch, s2.id)
+        val nowDelta = v1 - v2
         SectionHeader("Różnica temperatur A − B")
         DiagCard(
             lbl = s1.label + " − " + s2.label,
             value = "Aktualna różnica: ${fmt1(nowDelta)} °C",
-            sub = "Różnica liczona na bieżąco ze strumienia /piec/status"
+            sub = "${fmt1(v1)} − ${fmt1(v2)} °C · z ostatniej próbki wykresu (serie regulatora) lub ze strumienia /piec/status"
         )
     }
     if (m.chartGroupSelected("temp")) {
@@ -540,6 +617,13 @@ fun ChartAnalysisSheet(m: AppModel) {
 }
 
 private fun fmt1(v: Double): String = if (v.isFinite()) String.format(java.util.Locale.US, "%.1f", v) else "—"
+
+/** [0.31.122] „GG:MM” dla podpisu prognozy w dymku. */
+private fun chartHhMm(ts: Long): String {
+    val c = java.util.Calendar.getInstance().apply { timeInMillis = ts }
+    fun p(v: Int) = if (v < 10) "0$v" else "$v"
+    return p(c.get(java.util.Calendar.HOUR_OF_DAY)) + ":" + p(c.get(java.util.Calendar.MINUTE))
+}
 
 private fun chartTimeLabel(m: AppModel, ts: Long): String {
     val c = java.util.Calendar.getInstance().apply { timeInMillis = ts }
@@ -578,6 +662,15 @@ private fun ChartLegendStroke(dashed: Boolean) {
     }
 }
 
+/** [v0.31.33 CLOUD-MARK] „3 min temu" zamiast liczby sekund. */
+private fun cloudAgeLabel(sec: Long): String = when {
+    sec < 0 -> "brak danych"
+    sec < 90 -> "teraz"
+    sec < 3600 -> "${(sec / 60).toInt()} min temu"
+    sec < 86_400 -> "${(sec / 3600).toInt()} h temu"
+    else -> "${(sec / 86_400).toInt()} dni temu"
+}
+
 /** Dymek nad wykresem: każda wartość używa koloru swojej serii, jak w Piec.html. */
 @Composable
 private fun ChartHoverTooltip(
@@ -596,9 +689,26 @@ private fun ChartHoverTooltip(
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         Text(chartTimeLabel(m, row.ts), fontSize = 8.5.sp, fontWeight = FontWeight.ExtraBold, color = Pal.Cyan)
+        // [v0.31.33 TIMELINE] Przerwa przed tą próbką — dotąd dziura była
+        // niewidoczna, bo oś liczyła numery próbek, nie czas.
+        val prev = view.rows.getOrNull(index - 1)
+        if (prev != null && row.ts - prev.ts > 360_000L) {
+            Text(
+                "⏸ przerwa w danych: " + ((row.ts - prev.ts) / 60_000L) + " min",
+                fontSize = 8.sp, fontWeight = FontWeight.Bold, color = Pal.Accent
+            )
+        }
+        // Próbka, której nie ma w chmurze — pochodzi z lokalnego archiwum centrali.
+        if (row.seq < 0L && !row.isLive) {
+            Text("z archiwum centrali (brak w chmurze)", fontSize = 7.5.sp, color = Pal.TextDim)
+        }
         view.cat.forEach { s ->
             val x = view.values[s.id]?.getOrNull(index)
             val value = when {
+                s.ch == "reg_ruch" && x != null && x.isFinite() -> if (x >= 50.0) {
+                    // [0.31.122] kierunek z pozycji serw (▲ otwarcie / ▼ domknięcie)
+                    when (com.sterownikco.pro.core.regMoveDirection(view.rows, index)) { 1 -> "▲ OTWARCIE"; -1 -> "▼ DOMKNIĘCIE"; else -> "RUCH SERW" }
+                } else "—"
                 s.group == "pump" && x != null && x.isFinite() -> if (x >= 50.0) "PRACUJE" else "STOI"
                 s.group == "pump" -> "—"
                 x != null && x.isFinite() -> (if (row.isSimulated(s.ch)) "~" else "") + fmt1(x) + " " + s.unit
@@ -606,7 +716,11 @@ private fun ChartHoverTooltip(
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text("●", fontSize = 7.sp, color = hexColor(s.accent))
-                Text("${s.label}: ", fontSize = 8.sp, color = hexColor(s.accent), fontWeight = FontWeight.SemiBold)
+                // [0.31.122] Oczekiwana = prognoza NA chwilę t + wyprzedzenie — w dymku podajemy, której godziny dotyczy.
+                val label = if (s.ch == "zd_pred" && m.regulatorAheadMin() > 0 && x != null && x.isFinite())
+                    "${s.label} (na ${chartHhMm(row.ts + m.regulatorAheadMin() * 60_000L)}): "
+                else "${s.label}: "
+                Text(label, fontSize = 8.sp, color = hexColor(s.accent), fontWeight = FontWeight.SemiBold)
                 Text(value, fontSize = 8.sp, color = Color.White, fontWeight = FontWeight.Bold)
             }
         }

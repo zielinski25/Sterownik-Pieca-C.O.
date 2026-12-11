@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Podgląd — Możliwe wygasanie na telefonie</title>
+<style>
+:root{color-scheme:dark;--bg:#060d18;--surface:#0c1829;--surface2:#111f35;--text:#e6f0f7;--muted:#8ea6ba;--cyan:#00d4f5;--green:#4ade80;--amber:#f5b441;--amberText:#f6d28a;--line:rgba(80,109,132,.28);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(900px 500px at 50% -10%,rgba(0,212,245,.12),transparent 70%),#02060c;color:var(--text);display:grid;place-items:center;padding:24px}
+.wrap{width:min(100%,410px)}.caption{text-align:center;color:var(--muted);font-size:12px;letter-spacing:.12em;font-weight:800;margin:0 0 12px}.phone{min-height:min(850px,calc(100vh - 82px));border:1px solid rgba(255,255,255,.12);border-radius:32px;background:var(--bg);overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.55),0 0 0 1px rgba(0,212,245,.08);display:flex;flex-direction:column}
+.statusbar{height:35px;padding:10px 23px 0;display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#dce7ef}.status-icons{letter-spacing:2px}.appbar{padding:9px 18px 15px;border-bottom:1px solid rgba(80,109,132,.16);display:flex;align-items:center;gap:11px}.logo{width:37px;height:37px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,#0e4054,#10253b);border:1px solid rgba(0,212,245,.24);font-size:20px}.title{flex:1}.title b{font-size:14px;letter-spacing:.045em}.title small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.online{font-size:9px;color:var(--green);font-weight:800;letter-spacing:.08em;border:1px solid rgba(74,222,128,.28);background:rgba(74,222,128,.08);border-radius:20px;padding:6px 8px;white-space:nowrap}
+.content{padding:14px 14px 18px;overflow:auto;flex:1}.warning{display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:14px;background:linear-gradient(135deg,rgba(245,180,65,.18),rgba(245,180,65,.07));border:1px solid rgba(245,180,65,.42);color:var(--amberText);box-shadow:0 8px 22px rgba(0,0,0,.12)}.warning-icon{font-size:19px;line-height:1.1}.warning-copy{font-size:11px;line-height:1.45;font-weight:800;letter-spacing:.025em}.warning-copy strong{display:block;font-size:12px;margin-bottom:2px;color:#ffe0a0}.warning-copy span{display:block;font-size:10px;font-weight:550;letter-spacing:0;color:#e8c981}.card{margin-top:13px;padding:16px;border-radius:21px;background:linear-gradient(145deg,#0f2438,#07131f);border:1px solid rgba(67,111,135,.38);box-shadow:0 10px 30px rgba(0,0,0,.25)}.eyebrow{font-size:9px;font-weight:800;letter-spacing:.12em;color:var(--muted)}.temp-row{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.temp{font-size:42px;font-weight:750;letter-spacing:-.055em}.flame{font-size:33px;filter:drop-shadow(0 0 10px rgba(255,159,67,.4))}.sub{color:var(--muted);font-size:11px;margin-top:2px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.stat{border:1px solid rgba(80,109,132,.2);background:rgba(5,14,24,.35);border-radius:12px;padding:10px 8px;min-height:58px}.stat small{display:block;color:var(--muted);font-size:8px;font-weight:800;letter-spacing:.07em}.stat b{display:block;margin-top:7px;font-size:11px}.good{color:var(--green)}.section-title{font-size:10px;color:var(--muted);font-weight:800;letter-spacing:.1em;margin:20px 3px 9px}.tile{padding:13px;border:1px solid var(--line);background:var(--surface);border-radius:15px;display:flex;align-items:center;gap:11px}.tile-icon{width:34px;height:34px;border-radius:11px;background:rgba(0,212,245,.1);display:grid;place-items:center;font-size:16px}.tile b{display:block;font-size:12px}.tile small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.tag{margin-left:auto;color:var(--cyan);font-size:9px;font-weight:800}.footer{padding:10px 15px max(14px,env(safe-area-inset-bottom));border-top:1px solid rgba(80,109,132,.16);display:flex;justify-content:space-around;color:var(--muted);font-size:9px;font-weight:700}.footer span:first-child{color:var(--cyan)}
+.demo-controls{margin-top:12px;display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px}.toggle{border:1px solid rgba(0,212,245,.35);background:rgba(0,212,245,.1);color:#a8efff;border-radius:10px;padding:9px 12px;font-weight:750;font-size:11px;cursor:pointer}.note{text-align:center;color:#71869a;font-size:10px;line-height:1.45;margin:9px 12px 0}
+.warning.hidden{display:none}
+@media(max-width:480px){body{padding:0;display:block}.wrap{width:100%;}.caption{display:none}.phone{min-height:100dvh;height:100dvh;border:0;border-radius:0;box-shadow:none}.demo-controls{margin:0;padding:12px 16px;background:#081421}.note{margin:8px 18px 12px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="caption">PODGLĄD WYGLĄDU NA TELEFONIE · DANE PRZYKŁADOWE</p>
+  <section class="phone" aria-label="Podgląd pulpitu aplikacji na telefonie">
+    <div class="statusbar"><span>21:37</span><span class="status-icons">◉ ▮▮ ▰</span></div>
+    <header class="appbar"><div class="logo">♨️</div><div class="title"><b>STEROWNIK C.O.</b><small>Centrala · pulpit</small></div><span class="online">● ONLINE</span></header>
+    <div class="content">
+      <div class="warning" id="warning" role="status" aria-live="polite">
+        <span class="warning-icon" aria-hidden="true">🪵</span>
+        <div class="warning-copy"><strong>MOŻLIWE WYGASANIE — DOŁÓŻ</strong><span>Sprawdź palenisko. To ostrzeżenie, nie potwierdzenie zgaśnięcia.</span></div>
+      </div>
+      <section class="card">
+        <div class="eyebrow">GŁÓWNY OBIEG KOTŁA</div>
+        <div class="temp-row"><span class="temp">62,4 °C</span><span class="flame" aria-hidden="true">🔥</span></div>
+        <div class="sub">Temperatura pieca C.O. · odczyt stabilny</div>
+        <div class="stats"><div class="stat"><small>TRYB SERWA</small><b>PI</b></div><div class="stat"><small>POMPA C.O.</small><b class="good">PRACUJE</b></div><div class="stat"><small>BEZPIECZEŃSTWO</small><b class="good">OK</b></div></div>
+      </section>
+      <div class="section-title">STAN INSTALACJI</div>
+      <div class="tile"><div class="tile-icon">🌬️</div><div><b>Powietrze do spalania</b><small>Próg ostrzeżenia skonfigurowany w nastawach PI</small></div><span class="tag">INFO</span></div>
+      <p class="note">Ostrzeżenie ma spokojny, bursztynowy wygląd — odróżnia się od czerwonego alarmu bezpieczeństwa i nie zmienia pracy regulatora, serw ani pompy.</p>
+    </div>
+    <nav class="footer"><span>⌂ PULPIT</span><span>◷ HISTORIA</span><span>⚙ USTAWIENIA</span></nav>
+  </section>
+  <div class="demo-controls"><span>Widok demonstracyjny — nie steruje piecem</span><button class="toggle" id="toggle" type="button">Ukryj ostrzeżenie</button></div>
+</main>
+<script>
+const warning=document.getElementById('warning');
+const toggle=document.getElementById('toggle');
+toggle.addEventListener('click',()=>{const hidden=warning.classList.toggle('hidden');toggle.textContent=hidden?'Pokaż ostrzeżenie':'Ukryj ostrzeżenie'});
+</script>
+</body>
+</html>

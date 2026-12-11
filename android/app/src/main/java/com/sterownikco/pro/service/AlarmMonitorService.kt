@@ -24,7 +24,11 @@ import com.sterownikco.pro.core.AlarmMonitorPhase
 import com.sterownikco.pro.core.AlarmMonitorStartGate
 import com.sterownikco.pro.core.AlarmNotify
 import com.sterownikco.pro.core.AlarmSnapshotCoordinator
+import com.sterownikco.pro.core.AlarmSoundSync
+import com.sterownikco.pro.core.AppRuntime
 import com.sterownikco.pro.core.Prefs
+import com.sterownikco.pro.core.TelemPoint
+import com.sterownikco.pro.core.WygasanieNotify
 import com.sterownikco.pro.core.Rtdb
 import com.sterownikco.pro.core.controllerAlarmMuteStatus
 import com.sterownikco.pro.core.parseAlarmFlag
@@ -45,7 +49,7 @@ import kotlinx.coroutines.sync.withLock
 import org.json.JSONObject
 
 /* ══════════════════════════════════════════════════════════════════════════
-   Usługa czuwająca nad alarmami dymu i przegrzania (APK-only).
+   Usługa czuwająca nad alarmami dymu/przegrzania oraz informacją o wygasaniu (APK-only).
 
    • Foreground service typu `specialUse` z widocznym powiadomieniem; Android,
      nakładka producenta lub użytkownik nadal mogą zatrzymać usługę.
@@ -63,6 +67,10 @@ class AlarmMonitorService : Service() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var alarmPlayer: MediaPlayer? = null
     private var alarmSoundId: String? = null
+    /** [0.31.89] Ostatnie dociagniecie historii do pamieci (elapsedRealtime). */
+    private var lastHistoryPrefetchMs = 0L
+    /** [0.31.89] Ostatni zapis pamieci historii na dysk (elapsedRealtime). */
+    private var lastHistoryDiskFlushMs = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -111,6 +119,7 @@ class AlarmMonitorService : Service() {
                 val seconds = secondsExtra.takeUnless { it == NO_MUTE_SECONDS }
                 scope.launch { syncControllerMute(signature, seconds) }
             }
+            ACT_SYNC_WYGASANIE_MUTE -> scope.launch { syncControllerWygasanieMute() }
         }
         return START_STICKY
     }
@@ -265,6 +274,30 @@ class AlarmMonitorService : Service() {
         }
     }
 
+    private suspend fun syncControllerWygasanieMute() {
+        alarmMuteCommandMutex.withLock {
+            if (Rtdb.refreshToken.isBlank()) {
+                reportMuteSync("Brak sesji Firebase — nie mogę potwierdzić wyłączenia na wszystkich telefonach.", error = true)
+                stopIfOnlyStartedForMute()
+                return@withLock
+            }
+            val ack = try {
+                Rtdb.sendCommand(Rtdb.makeFireCmdId(), "wygasanie_mute")
+            } catch (_: Exception) {
+                null
+            }
+            when {
+                ack == null -> reportMuteSync("Brak potwierdzenia centrali. Ostrzeżenie pozostaje aktywne.", error = true)
+                !ack.ok -> reportMuteSync("Centrala odrzuciła potwierdzenie: ${ack.error}", error = true)
+                else -> {
+                    WygasanieNotify.finishLocally(applicationContext)
+                    reportMuteSync("Centrala potwierdziła wyłączenie; pozostałe telefony ucichną po synchronizacji statusu.")
+                }
+            }
+            stopIfOnlyStartedForMute()
+        }
+    }
+
     private fun reportMuteSync(message: String, error: Boolean = false) {
         if (error) Log.w(TAG, message) else Log.i(TAG, message)
         mainHandler.post {
@@ -303,19 +336,87 @@ class AlarmMonitorService : Service() {
                 Log.w(TAG, "Błąd minutowego GET /piec/status", e)
             }
 
+            // [0.31.89] Historia telemetrii do pamieci telefonu - takze gdy aplikacja
+            // jest w tle.
+            try {
+                prefetchHistoryIfDue()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Historia w tle: blad pobierania", e)
+            }
+
+            // [0.31.110] Prognoza dla widżetu także gdy aplikacja jest zamknięta — inaczej po 2 h
+            // bez otwierania aplikacji pole ZEWN. (z internetu) pokazywało „—".
+            try {
+                com.sterownikco.pro.widget.WidgetForecastRefresher.refreshIfDue(applicationContext)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Prognoza dla widżetu w tle: blad", e)
+            }
+
             val elapsedMs = SystemClock.elapsedRealtime() - cycleStartedAt
             val waitMs = (BACKGROUND_STATUS_POLL_MS - elapsedMs).coerceAtLeast(1_000L)
             delay(waitMs)
         }
     }
 
+    /**
+     * [0.31.89 HISTORIA-W-TLE] Dociaga BRAKUJACY kawalek historii do pamieci telefonu,
+     * gdy aplikacja jest w tle. Probki laduja w RAM - wykres po wejsciu jest pelny.
+     * Plik na dysku zapisujemy najwyzej raz na godzine.
+     */
+    private suspend fun prefetchHistoryIfDue() {
+        val nowElapsed = SystemClock.elapsedRealtime()
+        if (lastHistoryPrefetchMs > 0L &&
+            nowElapsed - lastHistoryPrefetchMs < HISTORY_PREFETCH_INTERVAL_MS
+        ) return
+        lastHistoryPrefetchMs = nowElapsed
+        if (Rtdb.refreshToken.isBlank()) return
+        val cache = AppRuntime.telemetryCache(applicationContext)
+        val nowMs = System.currentTimeMillis()
+        val plan = cache.plan(nowMs - HISTORY_PREFETCH_WINDOW_MS, nowMs)
+        if (plan.missing.isEmpty()) return
+        val fetched = ArrayList<TelemPoint>()
+        val emptyParts = ArrayList<LongRange>()
+        for (seg in plan.missing) {
+            val res = try {
+                Rtdb.fetchWindow(seg.first / 1000L, seg.last / 1000L)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            } ?: continue
+            fetched.addAll(res.points)
+            if (res.complete) emptyParts.addAll(cache.emptyParts(seg, res.points))
+        }
+        if (fetched.isEmpty() && emptyParts.isEmpty()) return
+        val flush = lastHistoryDiskFlushMs == 0L ||
+            nowElapsed - lastHistoryDiskFlushMs >= HISTORY_DISK_FLUSH_MS
+        cache.store(fetched, emptyParts, persist = flush)
+        if (flush) lastHistoryDiskFlushMs = nowElapsed
+        Log.i(TAG, "Historia w tle: " + fetched.size + " probek, zapis na dysk: " + (if (flush) "tak" else "nie"))
+    }
+
     private fun onSnapshot(d: JSONObject) {
         AlarmSnapshotCoordinator.applyServiceSnapshot {
             try {
+                // Zwykłe powiadomienie z czterema piknięciami; nigdy nie uruchamia alarm-loop.
+                val wygasanie = alarmFlag(d, "wygasanie")
+                if (wygasanie != null) {
+                    val sequence = (d.opt("wygasanie_seq") as? Number)?.toLong()
+                    WygasanieNotify.onStatus(
+                        applicationContext, wygasanie,
+                        alarmFlag(d, "wygasanie_wyciszone") == true, sequence
+                    )
+                }
+
                 val smoke = alarmFlag(d, "dym_alarm")
                 val overheat = alarmFlag(d, "alarm_ogrzewanie")
                 val complete = smoke != null && overheat != null
                 val prefs = Prefs(applicationContext)
+                AlarmSoundSync.applyStatus(prefs, d, SystemClock.elapsedRealtime())
                 val activeSignature = AlarmMuteCommands.signature(
                     smoke, overheat, prefs.get(AlarmCenter.K_LAST_SIG).orEmpty()
                 )
@@ -389,11 +490,18 @@ class AlarmMonitorService : Service() {
         const val ACT_STOP = "com.sterownikco.pro.STOP_MONITOR"
         const val ACT_PLAY_ALARM_LOOP = "com.sterownikco.pro.PLAY_ALARM_LOOP"
         const val ACT_SYNC_ALARM_MUTE = "com.sterownikco.pro.SYNC_ALARM_MUTE"
+        const val ACT_SYNC_WYGASANIE_MUTE = "com.sterownikco.pro.SYNC_WYGASANIE_MUTE"
         const val EXTRA_ALARM_SOUND = "alarm_sound"
         const val EXTRA_MUTE_SIGNATURE = "alarm_mute_signature"
         const val EXTRA_MUTE_SECONDS = "alarm_mute_seconds"
         private const val NO_MUTE_SECONDS = Int.MIN_VALUE
         const val BACKGROUND_STATUS_POLL_MS = 60_000L
+        /** [0.31.89] Co ile dociagamy historie telemetrii w tle. */
+        private const val HISTORY_PREFETCH_INTERVAL_MS = 15L * 60_000L
+        /** [0.31.89] Co ile przepisujemy pamiec historii na dysk (plik = cala historia). */
+        private const val HISTORY_DISK_FLUSH_MS = 60L * 60_000L
+        /** [0.31.89] Ile historii wstecz trzymamy swiezej w pamieci telefonu. */
+        private const val HISTORY_PREFETCH_WINDOW_MS = 24L * 3_600_000L
         private const val ALARM_LOOP_RESTART_MS = 250L
         private const val ALARM_LOOP_RETRY_MS = 5_000L
         private const val TAG = "AlarmMonitorService"
@@ -468,6 +576,23 @@ class AlarmMonitorService : Service() {
             requestedAlarmSound = null
             val service = activeInstance ?: return
             service.mainHandler.post { if (activeInstance === service) service.stopLoopingAlarm() }
+        }
+
+        /** Shared acknowledgment for the informational warning; never touches safety alarms. */
+        fun requestControllerWygasanieMute(ctx: Context) {
+            val appContext = ctx.applicationContext
+            try {
+                val intent = Intent(appContext, AlarmMonitorService::class.java)
+                    .setAction(ACT_SYNC_WYGASANIE_MUTE)
+                ContextCompat.startForegroundService(appContext, intent)
+            } catch (e: Exception) {
+                Log.e(TAG, "Nie udało się wysłać potwierdzenia ostrzeżenia do centrali", e)
+                Handler(Looper.getMainLooper()).post {
+                    try {
+                        Toast.makeText(appContext, "Nie mogę połączyć się z centralą — przypomnienie nie zostało globalnie wyłączone.", Toast.LENGTH_LONG).show()
+                    } catch (_: Exception) { /* ignore */ }
+                }
+            }
         }
 
         /** Requests a controller-side mute; no furnace or actuator command is sent. */
