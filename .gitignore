@@ -36,3 +36,7 @@ _fwstub/*.out
 # Archiwum - nie wersjonujemy starych kopii ZIP ani patchy.
 dokumentacja/archiwum/*.zip
 dokumentacja/_archiwum_patchy/*.py
+
+# Tymczasowy katalog pobranych plikow (zrodlo dla z_chmur/)
+/dropbox/
+/google_drive/
