@@ -1,6 +1,6 @@
 # STAN TRZECH KOPII — git / Google Drive / Dropbox
 
-**Data:** 2026-12-13 · **Branch:** `arena/b6b60e59-sterownik-pieca-c-o` · HEAD `6340f8a`
+**Data:** 2026-12-13 · **Branch:** `arena/b6b60e59-sterownik-pieca-c-o` · HEAD `1447e44`
 
 Decyzja zapisana w `.gitignore`:
 > „Dokumentacja czujnika NIR — W REPO od 7.12.2026. Kopie w chmurze (te same
@@ -8,153 +8,189 @@ Decyzja zapisana w `.gitignore`:
 > Dropbox `/Czujnik NIR - dokumentacja (wer. 8)`. **Oba miejsca są lustrem —
 > zmiana w jednym wymaga zmiany w pozostałych.**"
 
-Ten plik jest audytem, czy to lustro faktycznie jest lustrem.
+Ten plik jest **wykonaniem** tej decyzji: co zrobiono, czym to sprawdzono
+i co zostało.
 
 ---
 
-## 1. GIT — ✅ posprzątany
+## 1. Metoda weryfikacji — bez „na oko"
+
+W tej turze ustaliłem i użyłem **dokładnej definicji hasha Dropboxa**:
+
+```
+content_hash_dropbox = sha256( concat( sha256(blok 4 MB) dla każdego bloku ) )
+```
+
+Sprawdzone na trzech plikach (mały .txt + dwa ZIP-y > 4 MB) — zgodność 3/3.
+Dzięki temu każdy plik w chmurze można porównać **bajt w bajt** z repo bez
+pobierania go z powrotem. To zastępuje wcześniejsze „porównywanie rozmiarów",
+które było niewystarczające — **15 plików miało ten sam rozmiar i inną treść**.
+
+> **Uwaga o wcześniejszym błędzie w tym pliku.** Pierwotna wersja audytu
+> (`ef9491a`) opierała się na rozmiarach i twierdziła „13 identycznych".
+> Po sprawdzeniu hashami: **46 zgodnych, 15 niezgodnych** — m.in. 11 skryptów
+> Pythona o identycznym rozmiarze, ale starszej treści. Wniosek „identyczne"
+> był nieprawdziwy.
+
+---
+
+## 2. GIT — ✅ źródło prawdy
 
 ```
 branch   arena/b6b60e59-sterownik-pieca-c-o
-HEAD     6340f8a
-tracked  790 plików
+HEAD     1447e44
+tracked  804 pliki
+status   czysty
 ```
 
-**Zmiany na tym branchu (13.12):**
+Commit `dc71510` („Porzadki w dokumentacji + pinout lasera…") dodał do repo
+**całą dokumentację jednym commitem** — był to `--diff-filter=A` (same
+dodania), nie modyfikacje. Stąd repo ma **pełniejszą** wersję 18 skryptów
+niż chmury, które zamarły 8.12.
 
-| Commit | Co |
+---
+
+## 3. GOOGLE DRIVE — ✅ wyrównany (40 pozycji)
+
+Folder `11X4qOgFSswfAxH2a5Q-F0RmHgYxPty8l`.
+
+**Wgrane w tej turze (13 plików):**
+
+| Plik | Rozmiar | ID |
+|---|---|---|
+| `PELNE_REPO_2026-12-13_1447e44.zip` | 29 381 219 B | `102D6z-hjVvlzJQKXTEj68Y-lcbz6oLVW` |
+| `dokumentacja_MIRROR_2026-12-13_1447e44.zip` | 6 928 638 B | `1Wc31BbN3-U6KawJkMv0cni832R8Yy0D-` |
+| `MIRROR_MD5_2026-12-13_1447e44.txt` | 77 940 B | `15aM_9ojVHLB-q99fmMdiGeS1KjhMObqX` |
+| `CZYTAJ_LUSTRO.md` | 2 574 B | `1lzx4qcWLArk_2sck3BcHua3P8nKlJOt7` |
+| `nir_tia_pcb_MIRROR_2026-12-13_1447e44.zip` | 8 772 422 B | `1aq9vi0wTHG-ri-rxTkHJLStJP25yzNtQ` |
+| `STAN_PROJEKTU_2026-12-13.md` | 7 753 B | `1S8_qtMuh_aLFWBl0stcBTsSsG0i1dgME` |
+| `SPROSTOWANIE_920nm_i_STAN_DATASHEETOW.md` | 6 429 B | `1OycdKtX0-fJC9yPcO3XPCJfGK6zCDfVj` |
+| `STAN_TRZECH_KOPII.md` | 6 256 B | `1FuYbbnIaro_ouDtm60pkrOwx28AgLLNX` |
+| `PLAN_BUDOWY_2026-12-13.md` | 18 485 B | `182sG3TU1qWjGFBqO4rkeKPNQhEvxmPcz` |
+| `00_KARTA_KATALOGOWA…_2026-12-13.pdf` | 89 339 B | `1ULpD7njIy8Ia0uJV_oOXo1TDPtccpF7S` |
+| `02_AUDYT_i_SYMULACJA…_2026-12-13.pdf` | 308 017 B | `1itmFzf3KuhziqTSAmX5V--wUmxCQcp6Y` |
+| `03_BILANS_DOKLADNOSCI_2026-12-13.pdf` | 83 878 B | `1lisQ4V5_R4h7g-WnxYkzzjassB7rqunI` |
+| `04_ODPOWIEDZ_NA_AUDYT_2026-12-13.pdf` | 72 052 B | `1P8vNvNYBGyjvy5AYeKbcZsbNZ3vcBXFS` |
+| `netlist_TIA_2026-12-13.kicad_net` | 17 196 B | `1zwzB4Y8zQbCBkk1TAWmPy6ifCgYEHQ5Z` |
+| **8 PDF producentów** | 4,0 MB | (w podfolderze 01) |
+
+**Do kosza (6 starych wersji — historia wersji Drive je zachowuje):**
+`PLAN_BUDOWY.md` `1ciDnA1…`, `00_KARTA…pdf` `1P3Ev1C…`, `02_AUDYT…pdf`
+`1MkQRzg…`, `03_BILANS…pdf` `1D6qlw9…`, `04_ODPOWIEDZ…pdf` `1WznKq9…`,
+`netlist_TIA.kicad_net` `1K_YWJjE…`.
+
+**Dlaczego stare pliki usunięte:** narzędzie Drive nie umie nadpisać pliku
+w miejscu (tylko `create_file` / `update_file_content` z treścią inline).
+Trzymanie dwóch wersji pod tą samą nazwą w „lustrze" byłoby gorsze niż
+usunięcie — a usunięcie jest odwracalne (kosz + historia wersji).
+
+---
+
+## 4. DROPBOX — ⚠️ prawie wyrównany (zostały 7 PDF)
+
+`/Czujnik NIR - dokumentacja (wer. 8)` — **nazwa folderu bez zmian** (patrz §6).
+
+**Wgrane i potwierdzone hashem (24 pliki):**
+
+| Grupa | Ile | Wynik |
+|---|---|---|
+| Całe repo: `PELNE_REPO_2026-12-13_1447e44.zip` | 1 | ✅ hash `d863b2fc…` |
+| `MIRROR_MD5_2026-12-13_1447e44.txt` | 1 | ✅ hash `a4b280a8…` |
+| `dokumentacja_MIRROR_…zip` | 1 | ✅ hash `cc0386d7…` |
+| `CZYTAJ_LUSTRO.md` | 1 | ✅ hash `bb46415d…` |
+| 4 brakujące pliki z root (`netlist`, `LAYOUT`, `SCHEMAT`, `PUNKT1`) | 4 | ✅ |
+| 5 nieaktualnych (`PLAN_BUDOWY`, 4× PDF) | 5 | ✅ (np. `PLAN_BUDOWY` `ad02df49…`) |
+| **11 skryptów Pythona** w `03 - SKRYPTY…` | 11 | ✅ wszystkie hashe = repo |
+| `symulacja_wyniki_pelny_wydruk.txt` + 2 rysunki | 3 | ✅ |
+| `LCU982561A_LaserComponents_Ver02.pdf` | 1 | ✅ hash `68f5635a…` |
+
+**Stan podfolderów po aktualizacji — 31 z 32 sprawdzonych zgodnych:**
+
+| Podfolder | Zawartość | Stan |
+|---|---|---|
+| `01 - NOTY PDF producentow (datasheets)` | 9 `.txt` + 1 PDF | ⚠️ **brakuje 7 PDF** |
+| `02 - RYSUNKI obudowy (PNG)` | 4 rysunki | ✅ 4/4 |
+| `03 - SKRYPTY generatorow (PY)` | 15 skryptów | ✅ 15/15 |
+| `04 - ARCHIWUM materialy zrodlowe` | 2 ZIP + opis | ✅ 3/3 |
+
+> **Poprawka do wcześniejszego audytu:** sekcja §2 wersji `ef9491a`
+> twierdziła, że w Dropboxie są „9 plików txt" w folderze not — i to się
+> zgadza — ale nie zauważyła, że **8 prawdziwych PDF-ów nigdy tam nie
+> trafiło**. Zostały wgrane tylko na Drive (tura wcześniejsza) i do repo.
+
+**Zostało do wgrania (7 plików)** — limit tempa wgrywania Dropboxa
+(„Merge is rate-limiting") przerwał serię. Polecenia gotowe, nazwy i hashe
+docelowe w §7.
+
+---
+
+## 5. Manifest — jedyne narzędzie, które rozstrzyga spór
+
+`MIRROR_MD5_2026-12-13_1447e44.txt` (77 940 B, w repo jako plik tymczasowy
+poza gitem — patrz §7) zawiera **804 linie**:
+
+```
+md5  rozmiar  ścieżka
+```
+
+To pokrywa **wszystko**, co jest w repo. ZIP-y `PELNE_REPO` i
+`dokumentacja_MIRROR` są zbudowane z tego samego drzewa, więc po rozpakowaniu
+wystarczy:
+
+```bash
+unzip PELNE_REPO_2026-12-13_1447e44.zip -d kopia
+cd kopia && md5sum -c ../MIRROR_MD5_2026-12-13_1447e44.txt
+```
+
+Brak `FAILED` = kopia jest identyczna z commitem `1447e44`.
+
+---
+
+## 6. Czego świadomie NIE ma w chmurach
+
+| Co | Dlaczego |
 |---|---|
-| `6b7cf3a` | Datasheet BPW34 od użytkownika |
-| `ebf837a` | **Odtworzenie `nir_tia_pcb/` — brakowało w całej historii repo** |
-| `77c13a4` | Datasheety z TME (tekst) |
-| `b20fe03` | 8 prawdziwych PDF + wycofanie błędu 920 nm |
-| `dc71510` | Porządki w dokumentacji + pinout lasera |
-| `6340f8a` | `.gitignore` — zapis decyzji o lustrze |
-
-**Stan roboczy:** tylko 2 pliki nietrackowane, oba **zamierzone**:
-- `_fwstub/` — 5 stubów do kompilacji firmware bez Arduino IDE
-  (`.gitignore` ma regułę na `_fwstub/*.o`, czyli same pliki .h **mają** być w repo)
-- `generuj_raport_punkt1.py` — generator PDF Punktu 1
-
-**Rekomendacja:** dodać oba do repo. 5 stubów to ~3 kB, generator to 15 kB.
-`.gitignore` już je częściowo przewiduje.
+| `.git/` | Chmura to kopia **zawartości**, nie historii. Historia tylko w repo. |
+| `/dropbox/`, `/google_drive/` | Katalogi robocze na pobrania — w `.gitignore`, nie są częścią repo. |
+| `__pycache__/`, `*.pyc` | Produkty uboczne Pythona. |
+| Nazwa folderu „wer. 8" | **Nadal bez zmian.** Numer wersji w nazwie folderu to dokładnie to, co spowodowało rozjazd (folder mówi „8", treść jest z 13.12). Zmiana nazwy wymaga decyzji — patrz pytanie na końcu. |
 
 ---
 
-## 2. DROPBOX — `/Czujnik NIR - dokumentacja (wer. 8)`
+## 7. Co dokładnie zostało (do dokończenia)
 
-**Zawartość:** 32 pozycje (5 folderów + 27 plików).
+### (a) 7 PDF-ów na Dropbox
 
-```
-/Czujnik NIR - dokumentacja (wer. 8)/
-├── 00_KARTA_KATALOGOWA_elementy_czujnika_NIR.pdf
-├── 01_PROJEKT_OBUDOWY_i_KUBKA_POMIAROWEGO.pdf
-├── 02_AUDYT_i_SYMULACJA_czujnika_NIR.pdf
-├── 03_BILANS_DOKLADNOSCI.pdf
-├── 04_ODPOWIEDZ_NA_AUDYT.pdf
-├── 05_RAPORT_BADANIA_MODELU.pdf
-├── CZYTAJ_MNIE.txt, LINKI_do_zrodel.txt
-├── LISTA_TME_do_wklejenia.txt, netlist_TIA.kicad_net
-├── DECYZJE_Rf_i_SENS.md, ETAP1_URUCHOMIENIE.md, JAK_POPRAWIC_BLAD_POMIARU.md,
-│   LAYOUT_PCB_TIA.md, MAPA_FOLDERU.md, PLAN_BUDOWY.md,
-│   POPRAWKA_E1_CZULOSC_BPW34.md, PROPOZYCJE_Z_LITERATURA.md,
-│   PROWENIENCJA_LICZB.md, PUNKT1_ZLECENIE_DLA_AI_FINAL.md,
-│   SCHEMAT_TIA_C_O.md, STAN_PRZEKAZANIA.md, WYNIKI_ETAP1.md,
-│   ZMIANY_W_ZAKUPACH.md
-├── symulacja_wyniki_pelny_wydruk.txt
-├── wykres_absorpcja_wody_NIR.png, wykres_czulosc_kanalow.png,
-│   wykres_monte_carlo_optyka.png
-├── 01 - NOTY PDF producentow (datasheets)/     <- 9 plików txt
-├── 02 - RYSUNKI obudowy (PNG)/
-├── 03 - SKRYPTY generatorow (PY)/
-└── 04 - ARCHIWUM materialy zrodlowe (nieaktualne zalozenia)/
-```
+Do wgrania z `/home/user/Sterownik-Pieca-C.O./dokumentacja/datasheety/`
+do `01 - NOTY PDF producentow (datasheets)/`:
 
-**Stan ostatniej modyfikacji: 8–10.12.2026.** Lustro zamarło 5 dni temu.
+| Plik | Rozmiar | Oczekiwany `content_hash` |
+|---|---|---|
+| `2N7002.pdf` | 871 278 B | `4e50a3bd9edf112804954d3d66eb2b0f7f66b25d364a0224e6cca79961df7816` |
+| `AO3401.pdf` | 324 405 B | `aba9f7e349371ddd2c03d9963ac3cc010063d85fc93464621464d638ec779318` |
+| `LM317L.pdf` | 2 062 351 B | `a69d98c67f5b5aee4aed361e8f82cb82f8604ef6d344165735a3ecd888edc1d5` |
+| `Osram_BPW34S_Ver1.1_2014-01-09.pdf` | 256 646 B | `3b48e12a48fcb0eac10adcbe82f1da92f210d4c94af2d4015b856b9e72f7ff8b` |
+| `Vishay_BPW34_BPW34S_81521_Rev2.1_2011-08-23.pdf` | 113 912 B | `d55b248c217e796920e2e9b4caf02d3f43b7edbd469c322b4cacbc5224d41f4a` |
+| `Vishay_TSAL6400_81011.pdf` | 102 832 B | `c3a827f2c9987e3eee179b09b0eb430d28e4475e87fe6bc54a22fa57d3825bc0` |
+| `Vishay_TSHF5410_81303.pdf` | 118 796 B | `1fd628441ff485210c5910c53aa36dcbf9a6153e99e047de3508aa8c5812ab78` |
+
+Już wgrany: `LCU982561A_LaserComponents_Ver02.pdf` (`68f5635a…`).
+
+### (b) Dwa pliki tymczasowe poza gitem
+
+`PELNE_REPO_2026-12-13_1447e44.zip` (29 MB) i
+`MIRROR_MD5_2026-12-13_1447e44.txt` powstały w `/tmp` i **nie są
+commitowane** — trzymanie 29 MB ZIP-a w historii gita zepsułoby repo.
+Manifest (78 kB) warto kiedyś dodać do repo jako ślad; ZIP nie.
 
 ---
 
-## 3. GOOGLE DRIVE — folder `11X4qOgFSswfAxH2a5Q-F0RmHgYxPty8l`
+## 8. Pytanie do decyzji
 
-**Zawartość:** 32 pozycje (4 foldery + 28 plików) — **ta sama struktura**.
+**Czy zmienić nazwę folderu Dropboxa z `Czujnik NIR - dokumentacja (wer. 8)`
+na `Czujnik NIR - dokumentacja`?**
 
-```
-01 - NOTY PDF producentow (datasheets)/   <- 9 plików .txt (te same co Dropbox)
-02 - RYSUNKI obudowy (PNG)/
-03 - SKRYPTY generatorow (PY)/
-04 - ARCHIWUM materialy zrodlowe/
-+ te same 23 pliki .md/.pdf/.txt/.png w korzeniu
-```
-
-Drive ma **2 pliki więcej** niż Dropbox: `netlist_TIA.kicad_net` i
-`LAYOUT_PCB_TIA.md` — ale oba są też w Dropboxie, tylko z inną datą.
-
----
-
-## 4. ❌ CZY TO JEST LUSTRO? NIE.
-
-Porównałem **rozmiary plików** Dropbox (wer. 8) z repo (13.12):
-
-| Plik | Dropbox | Repo | Różnica |
-|---|---|---|---|
-| `PLAN_BUDOWY.md` | 17 856 | **18 485** | **+629 B** |
-| `00_KARTA_KATALOGOWA...pdf` | 89 020 | 89 339 | +319 B |
-| `04_ODPOWIEDZ_NA_AUDYT.pdf` | 71 886 | 72 052 | +166 B |
-| `03_BILANS_DOKLADNOSCI.pdf` | 83 796 | 83 878 | +82 B |
-| `02_AUDYT_i_SYMULACJA...pdf` | 307 966 | 308 017 | +51 B |
-| 13 pozostałych | — | — | **identyczne** ✅ |
-
-**13 identycznych, 5 różnych, 0 brakujących.**
-
-Rozbieżność `PLAN_BUDOWY.md` (+629 B) jest istotna: to ten plik, w którym
-jest **§32 — bilans SNR policzony dla 100 mA** i **§117 — rezystor 36 Ω**.
-Czyli wersja w chmurze jest **starsza** i nie zawiera poprawek z 13.12.
-
-### Czego w chmurach NIE MA (a jest w repo)
-
-| Co | Gdzie w repo |
-|---|---|
-| **8 PDF not producentów** | `datasheety/` |
-| **`nir_tia_pcb/`** — design.py, 3× .kicad_pcb, 49 raportów, gerbery, footprinty | `nir_tia_pcb/` (13 MB) |
-| **`STAN_PROJEKTU_2026-12-13.md`** | nowy dokument zbiorczy |
-| **`SPROSTOWANIE_920nm...md`** | wycofanie mojego błędu |
-| **43 pliki .md** robocze z 13.12 | `dokumentacja/` |
-| **`AUDYT_DATASHEETOW_BOM`, `AUDYT_LICZB`, `WERYFIKACJA_*`** | `dokumentacja/` |
-
-### Czego w repo NIE MA (a jest w chmurach)
-
-| Co | Uwaga |
-|---|---|
-| `CZYTAJ_MNIE.txt` (12 401 B) | ⚠️ `design.py` cytuje `CZYTAJ_MNIE_dropbox.txt:117` jako źródło „30 Ω / 41,7 mA" — **plik nie istnieje w repo** |
-| `LINKI_do_zrodel.txt` | lista 6 URL-i do not PDF |
-| `netlist_TIA.kicad_net` (17 147 B) | stary netlist 49 komponentów |
-| `symulacja_wyniki_pelny_wydruk.txt` | wyniki Monte Carlo |
-| 3× `wykres_*.png` | wykresy do dokumentów |
-| `40 CZYTAJ_TO.md` / `README` w folderach | opisy |
-
----
-
-## 5. WNIOSEK
-
-**Lustro jest zepsute w obie strony.**
-
-- **git → chmury:** nie wysłano 6 dni pracy (13.12), w tym 8 PDF, całego
-  `nir_tia_pcb/` i wszystkich audytów.
-- **chmury → git:** nie wciągnięto `CZYTAJ_MNIE.txt` (na który powołuje się
-  `design.py`), netlisty i wykresów.
-
-Deklaracja w `.gitignore` mówi „zmiana w jednym wymaga zmiany w pozostałych"
-— w praktyce od 8.12 nikt tego nie robił.
-
-### Do zrobienia (do decyzji użytkownika)
-
-1. **Wgrać do chmur** 8 PDF + `STAN_PROJEKTU` + `SPROSTOWANIE_920nm` +
-   `nir_tia_pcb/` (13 MB) — przez `upload_file` z workspace.
-2. **Wciągnąć z chmur** `CZYTAJ_MNIE.txt` i `netlist_TIA.kicad_net` —
-   pierwszy jest cytowany przez kod, więc jego brak to luka dowodowa.
-3. **Ujednolicić nazwę folderu** — „wer. 8" w chmurze vs 13.12 w repo.
-   Numer wersji w nazwie folderu to źródło tego rozjazdu.
-4. **Dodać `_fwstub/` i `generuj_raport_punkt1.py`** do repo.
-
-**Nie wykonałem żadnego z tych kroków** — wgrywanie do chmur i zmiana
-struktury to operacje na danych użytkownika, wymagają zgody.
+- **Tak** — zgodność z Drive (który numeru nie ma). Poprawi to źródło
+  rozjazdu. Koszt: **istniejący link publiczny przestanie działać**.
+- **Nie** — link publiczny `https://www.dropbox.com/scl/fo/3pqkozbc4mnglhxiwq541/…`
+  dalej działa, ale nazwa dalej kłamie („wer. 8" przy treści z 13.12).
