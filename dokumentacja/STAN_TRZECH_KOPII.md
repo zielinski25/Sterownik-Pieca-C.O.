@@ -237,3 +237,84 @@ na `Czujnik NIR - dokumentacja`?**
   rozjazdu. Koszt: **istniejący link publiczny przestanie działać**.
 - **Nie** — link publiczny `https://www.dropbox.com/scl/fo/3pqkozbc4mnglhxiwq541/…`
   dalej działa, ale nazwa dalej kłamie („wer. 8" przy treści z 13.12).
+
+---
+
+## 9. DRUGA TURA (13.12, wieczór) — dokończenie i sprzątanie
+
+### 9a. Dokończone 7 PDF na Dropboxie
+
+Limit wgrywania zresetował się w nowej turze. Wgrane i **potwierdzone
+hashem 7/7** (wszystkie `content_hash` = hashe repo):
+
+| Plik | `content_hash` |
+|---|---|
+| `Osram_BPW34S_Ver1.1_2014-01-09.pdf` | `3b48e12a…` |
+| `Vishay_BPW34_BPW34S_81521_Rev2.1_2011-08-23.pdf` | `d55b248c…` |
+| `Vishay_TSHF5410_81303.pdf` | `1fd62844…` |
+| `Vishay_TSAL6400_81011.pdf` | `c3a827f2…` |
+| `2N7002.pdf` | `4e50a3bd…` |
+| `AO3401.pdf` | `aba9f7e3…` |
+| `LM317L.pdf` | `a69d98c6…` |
+
+### 9b. Usunięte śmieci — 8 duplikatów (804 → 796 plików)
+
+Przed usunięciem każdego sprawdziłem **trzy rzeczy**:
+1. identyczny md5 z plikiem kanonicznym,
+2. **zero cytowań ścieżki** w całym repo (poza moimi własnymi audytami),
+3. czy da się odtworzyć — uruchomiłem `symulacja_czujnik.py`:
+   `_symulacja_wyniki.txt` i oba wykresy odtworzyły się **bajt w bajt**
+   (`git status` czysty po uruchomieniu). To dowód, że duplikaty były zbędne.
+
+| Usunięty plik | Identyczny z |
+|---|---|
+| `z_chmur/CZYTAJ_MNIE.txt` | `CZYTAJ_MNIE_dropbox.txt` |
+| `z_chmur/LINKI_do_zrodel.txt` | `LINKI_do_not_PDF.txt` |
+| `z_chmur/wykres_absorpcja_wody_NIR.png` | `_wyk_absorpcja.png` |
+| `z_chmur/wykres_czulosc_kanalow.png` | `_wyk_czulosc.png` |
+| `z_chmur/wykres_monte_carlo_optyka.png` | `_mc_wykres.png` |
+| `archiwum/_symulacja_wyniki.txt` | `_symulacja_wyniki.txt` |
+| `archiwum/_wyk_absorpcja.png` | `_wyk_absorpcja.png` |
+| `archiwum/_wyk_czulosc.png` | `_wyk_czulosc.png` |
+
+**Zostawione w `z_chmur/`** (unikalne, jedyny egzemplarz w repo):
+`netlist_TIA.kicad_net`, `symulacja_wyniki_pelny_wydruk.txt`.
+
+Historia usuniętych plików **zostaje w gicie** — `git show 5c67153~1:ścieżka`.
+
+### 9c. Domknięta luka „repo → chmury": 52 pliki
+
+Wykryłem **52 pliki w repo, które nie miały odpowiednika w chmurach**
+(audyt z pierwszej tury ich nie widział, bo porównywał tylko pliki
+istniejące w chmurach). Najważniejsze:
+
+- 11 plików `dokumentacja/archiwum/` — `WERYFIKACJA_*`, `SPROSTOWANIE_*`
+- `dokumentacja/datasheety/_archiwum/` — 3 noty tekstowe TME
+- `firmware_nir_wer4.ino` — **firmware, nigdzie indziej**
+- `archiwum_patchy/*.py` — 10 patchy (`NIE_UZYWAC`)
+- 34 × audyty, weryfikacje, instrukcje, listy TME
+
+Rozwiązanie: **`dokumentacja_RESZTA_52pliki_2026-12-13.zip`** (566 381 B,
+52 pliki ze strukturą katalogów) — leży w folderze 05 na Dropboxie i Drive.
+Plus 20 plików wgranych pojedynczo do nowego folderu
+**`05 - ARCHIWUM weryfikacji i materialy`** (Dropbox id `...Ab4`, Drive `1UzbNWWPQ-5iNt6RVB_pzPSHvA8uuYD8V`).
+
+### 9d. Nowe paczki (po sprzątaniu)
+
+| Plik | Rozmiar | Dropbox `content_hash` | Drive ID |
+|---|---|---|---|
+| `PELNE_REPO_2026-12-13_5c67153.zip` | 29 013 611 B | `1c7d8bdb…` | `1s6qF19udEiwOx5B4W0KPEsqkTLWDNmc5` |
+| `MIRROR_MD5_2026-12-13_5c67153.txt` | 77 240 B — **796 linii** | `5ae7bd60…` | `13Ka6pbeYOcMnGXGoTGHhmmgChTMUIqX8` |
+| `dokumentacja_MIRROR_2026-12-13_5c67153.zip` | 6 561 030 B | `51529b5a…` | `1aAqZH8NvjY5Kc3WioVYiUALAcz9PfQAr` |
+| `nir_tia_pcb_MIRROR_2026-12-13_5c67153.zip` | 8 772 422 B | `7f1878be…` | `1rE_Cl42gBn9kmtttrTv7oOKXgoA9SHtZ` |
+
+> `nir_tia_pcb` ma **ten sam hash co paczka `1447e44`** — dowód, że
+> usunięcie duplikatów nie tknęło płytki.
+
+### 9e. Usunięte stare wersje (żeby nie było dwóch prawd)
+
+Dropbox (trwale usunięte) i Drive (do kosza — odwracalne):
+`PELNE_REPO_..._1447e44.zip`, `MIRROR_MD5_..._1447e44.txt`,
+`dokumentacja_MIRROR_..._1447e44.zip`, `nir_tia_pcb_MIRROR_..._1447e44.zip`.
+
+**Stan po tej turze: git 796 plików, `5c67153`, czysty.**
