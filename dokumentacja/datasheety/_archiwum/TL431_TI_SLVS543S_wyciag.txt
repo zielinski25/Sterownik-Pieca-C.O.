@@ -127,3 +127,39 @@ Copyright © 2024 Texas Instruments Incorporated
 Submit Document Feedback
 3
 Product Folder Links: TL431 TL432
+
+=====================================================================
+### 8.3 Feature Description (str. 22) — KLUCZOWE DLA PROJEKTU
+=====================================================================
+"When operated with enough voltage headroom (>= 2.5V) and cathode current
+(IKA), TL431 forces the reference pin to 2.5V. However, the reference pin
+can not be left floating, as it needs IREF >= 4uA (please see Electrical
+Characteristics, TL431C, TL432C). This is because the reference pin is
+driven into an npn, which needs base current in order operate properly."
+
+Wniosek: wymaganiem funkcjonalnym jest Imin (regulacja) = 0,4 typ / 1 max mA,
+NIE 10 mA (10 mA to tylko warunek testu z tabeli elektrycznej).
+
+=====================================================================
+### CZEGO W NOCIE NIE MA (sprawdzone renderem 500 dpi + tekst)
+=====================================================================
+- BRAK wykresu "Reference Voltage vs Cathode Current" (Vref vs IKA).
+  Strona 15 ma 6 figur: 6-1 Ref Voltage vs Free-Air Temp, 6-2 Ref Current vs
+  Free-Air Temp, 6-3 i 6-4 Cathode Current vs Cathode Voltage, 6-5 Off-State
+  Cathode Current, 6-6 Ratio of Delta Ref Voltage to Delta Cathode Voltage.
+  Strony 16-18: szum, impedancja, odpowiedz impulsowa, stabilnosc. Temat
+  Vref(IKA) NIE WYSTEPUJE w calej nocie.
+- BRAK gwarancji Vref przy IKA < 10 mA (tabela mierzy przy 10 mA).
+  Ale nota nie twierdzi tez, ze Vref sie zmienia — po prostu nie podaje.
+
+=====================================================================
+### PRZELICZENIE DLA PROJEKTU (R_feed, dzielnik 1k/1k, VCC5)
+=====================================================================
+R_feed  I_feed   I_div    Ika      zapas nad Imin=1mA
+1 kΩ    2,50 mA  1,25 mA  1,26 mA  +26 %   <- v4, za cienko
+680 Ω   3,68 mA  1,25 mA  2,44 mA  +144 %  <- REKOMENDACJA
+470 Ω   5,33 mA  1,25 mA  4,08 mA  +308 %
+330 Ω   7,59 mA  1,25 mA  6,34 mA  +534 %  (nota przyklad: Ik = 5 mA)
+
+Ponizej Imin: Fig. 6-4 pokazuje "Vref = 0" — odniesienie ZNIKA, petla jedzie
+na maksimum (dla nas: laser dostaje pelny prad).

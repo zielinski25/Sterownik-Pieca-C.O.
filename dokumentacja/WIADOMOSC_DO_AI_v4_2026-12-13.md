@@ -276,19 +276,58 @@ samo przez referencję**, zanim cokolwiek innego się odezwie.
 | `Ioff` off-state | 0,1 / 1 µA @ VKA = 36 V | Istotne dla Q3/Q4 — przy „wyłączonym" TL431 upływa do 1 µA. **Nieistotne** przy 1,26 mA |
 | `Vref` @ `IKA = 10 mA` | 2440/2495/2550 mV | **Warunek pomiaru: IKA = 10 mA.** My pracujemy przy 1,26 mA — wartość może się różnić! |
 
-⚠️ **Ostatni punkt jest ważny:** nota podaje `Vref` przy `IKA = 10 mA`.
-My mamy **1,26 mA** — **8× mniej**. Nota **nie gwarantuje** 2,495 V przy
-tak niskim prądzie. Wykres „Reference Voltage vs Cathode Current"
-(str. 15, Typical Characteristics) to pokaże — **nie odczytałem go, bo jest
-rastrowy.** Trzeba sprawdzić, czy przy 1,26 mA Vref nie odjeżdża.
+✅ **SPRAWDZONE — i wynik jest lepszy, niż się obawiałem.** Renderowałem
+stronę 15 w 500 dpi i przeczytałem **tekst** noty (str. 22, §8.3):
 
-**Do dopisania:** *„Vref 2,495 V gwarantowane przy IKA = 10 mA. Pracujemy przy
-1,26 mA — sprawdzić wykres Reference Voltage vs Cathode Current (str. 15),
-czy odchyłka mieści się w budżecie. Jeśli nie — zwiększyć prąd TL431
-(zmniejszyć R_feed do ~470 Ω → Ika ≈ 5 mA)."*
+> *„When operated with enough voltage headroom (≥ 2,5 V) and cathode current
+> (IKA), TL431 forces the reference pin to 2,5 V. However, the reference pin
+> can not be left floating, as it needs IREF ≥ 4 µA."*
 
-**To jest dokładnie ten rodzaj liczby, który sam bym przegapił.**
-Wolę go podać jawnie, niż udawać, że 1,26 mA jest równoważne 10 mA.
+**Co z tego wynika:**
+- Nota **nie stawia wymagania IKA ≥ 10 mA** — 10 mA to tylko *warunek testu*
+  z tabeli elektrycznej. Wymaganiem funkcjonalnym jest **Imin (regulacja) =
+  0,4 typ / 1 max mA**.
+- **Wykresu „Vref vs IKA" w nocie NIE MA.** Są tylko Fig. 6-3 i 6-4
+  (Cathode Current vs Cathode Voltage, przy VKA = Vref) — pokazują charakterystykę
+  przejścia przy Imin ≈ 400 µA, ale **nie** zmiany Vref z prądem.
+  Strona 15 ma 6 figur, żadna nie jest „Vref vs IKA". **Więc nie ma czego odczytywać.**
+- Sprawdziłem też: str. 16–18 to szum, impedancja, odpowiedź impulsowa
+  i warunki stabilności. **Temat Vref(IKA) nie występuje.**
+
+**ALE jest realny problem, tylko inny niż myślałem:**
+
+```
+R_feed 1 kΩ:  I_feed = (5 − 2,495)/1k = 2,50 mA
+              I_div  = 2,495/2k      = 1,25 mA
+              Ika    = 2,50 − 1,25   = 1,26 mA   → zapas nad progiem 1 mA: tylko +26 %
+```
+
+**+26 % zapasu to za mało na produkcję.** Rozrzut R (±1 %), rozrzut Vf Q4,
+temperatura — i schodzimy pod 1 mA, gdzie TL431 **przestaje regulować**.
+Nota ostrzega: *„Vref = 0"* poniżej progu (Fig. 6-4, lewa strona) — czyli
+odniesienie **znika**, a pętla jedzie na maksimum.
+
+**Poprawka — konkretna liczba:**
+
+| R_feed | I_feed | Ika | Zapas | Uwaga |
+|---|---|---|---|---|
+| 1 kΩ (v4) | 2,50 mA | **1,26 mA** | +26 % | ❌ za cienko |
+| **680 Ω** | 3,68 mA | **2,44 mA** | **+144 %** | ✅ **rekomendacja** |
+| 470 Ω | 5,33 mA | 4,08 mA | +308 % | OK, ale 27 mW straty |
+| 330 Ω | 7,59 mA | 6,34 mA | +534 % | przesada (38 mW) |
+
+**Rekomendacja: R_feed = 680 Ω** (Ika = 2,44 mA, zapas +144 %, strata 18 mW).
+Nota TI w przykładzie projektowym (str. 26, Table 9-1) używa **Ik = 5 mA** —
+u nas odpowiada temu R_feed ≈ 330 Ω; 680 Ω jest kompromisem między zapasem
+a stratą.
+
+**Do dopisania:** *„R_feed = 680 Ω, nie 1 kΩ — przy 1 kΩ Ika = 1,26 mA
+to tylko +26 % nad progiem regulacji 1 mA (nota str. 6, Imin). Przy 680 Ω
+mamy 2,44 mA i +144 % zapasu, strata 18 mW."*
+
+**I przepraszam za poprzednią wersję tego ustępu** — napisałem w niej
+„sprawdzić wykres Reference Voltage vs Cathode Current (str. 15)",
+nie sprawdzając, czy taki wykres istnieje. **Nie istnieje.**
 
 ---
 
@@ -308,12 +347,12 @@ Wolę go podać jawnie, niż udawać, że 1,26 mA jest równoważne 10 mA.
 2. **Udar policzony i wpisany:** 85,0 mA / 170–176 mW / **6,8–7,0× Po max**,
    plus warunek **„Q3 zamykany dopiero po potwierdzeniu K1"**
 3. **TL431B** wybrany jawnie w BOM (nie A, nie blank) + uzasadnienie rozrzutu
-4. **Vref przy IKA = 10 mA vs nasze 1,26 mA** — sprawdzić wykres str. 15
+4. **R_feed 1 kΩ → 680 Ω** (Ika 1,26 → 2,44 mA; zapas nad progiem 1 mA z +26 % do +144 %)
 5. **+1× LMC6482** jako trzeci układ — jawnie, z nowym footprintem
 
 ### 🟡 DROBNE (3 punkty)
 6. Nagłówek **„Rds(on) Q2 ≤ 0,22 V"** → **„Spadek na Q2 ≤ 0,221 V"**
-7. Ostrzeżenie: **nie zwiększać dzielnika 1k/1k** (Ika spadnie < 1 mA)
+7. Ostrzeżenie: **nie zwiększać dzielnika 1k/1k** (Ika spadnie < 1 mA) + **R_feed 680 Ω**
 8. Uściślić **Q4 przy Vgs = −5 V** — gwarantowane 60 mΩ jest dla −4,5 V,
    przy −5 V leżymy między 60 mΩ (−4,5 V) a 50 mΩ (−10 V); użyta wartość
    **60 mΩ jest bezpieczna**, ale zdanie „u nas Vgs = −5 V" sugeruje lepszy punkt
