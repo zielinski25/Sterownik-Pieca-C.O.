@@ -1,0 +1,131 @@
+======================================================================
+ QUICK BUY TME — PŁYTKA TIA — WERSJA 3 (POPRAWKI PO KOSZYKU)
+ 2026-12-07 — na podstawie zrzutów z Quick Buy
+======================================================================
+
+CO POSZŁO DOBRZE (potwierdzone na zrzutach, ceny brutto):
+  LMC6482AIMX/NOPB    14,29 zł   stan 851     OK
+  ESP32-WROOM-32E     21,66 zł   stan 11 140  OK
+  BPW34-V              4,56 zł   stan 5 682   OK  (Uwaga: x4!)
+  RC0805FR-074K7       0,22 zł   stan 92 274  OK  (Uwaga: x8!)
+  CRCW060349R9FKEA     0,46 zł   stan 18 023  OK  (Uwaga: x4!)
+  RC0805FR-07220R      0,23 zł   stan 8 570   OK  (Uwaga: x5!)
+  RC0805FR-0747K       0,33 zł   stan 3 122   OK
+  RC0805FR-071K       (ok. 0,28)  stan 184 033 OK
+  GRM188R71H104KA93D   0,31 zł   stan 1 579 914  OK (MOQ 10)
+  CL21A106KAYNNNG      2,55 zł   stan 312     OK
+  SS-5GL               7,55 zł   stan 7 855   OK  (Uwaga: x3!)
+  L-934GD              0,36 zł   stan 35 149  OK
+  L-934SRD-J4          2,33 zł   stan 11 079  OK
+  ZL201-40G            1,63 zł   stan 158 090 OK (MOQ 10 — wzięte 10)
+
+----------------------------------------------------------------------
+ TRZY POPRAWKI — DO ZMIANY W KOSZYKU
+----------------------------------------------------------------------
+
+1) ADS1115IDGSR — "Produkt trudno dostępny" + czerwone pole ilości
+   POWÓD: niewielki stan (557 szt.) i status trudno dostępny.
+   ZAMIENNIK: ADS1115IDGSR — ten sam symbol, ale:
+     - albo zamówić mimo ostrzeżenia (stan 557 szt. w TME),
+     - albo wziąć ADS1115IDGST — sprawdzone: 0 szt. (odpada),
+     - albo kupić poza TME: Mouser/DigiKey/TI sample ~25-30 zł,
+       Allegro (moduł) 20 zł.
+   DECYZJA: zostaw ADS1115IDGSR x1 — jeśli TME nie przyjmie,
+   kup poza TME. NIE zmieniaj na inny układ (ADS1015 to 12 bit,
+   nie 16 — nie spełnia wymagań).
+
+2) 220pF C0G — CC0603JRNPO9BN221 = "Produkt trudno dostępny"
+   i ilość 100 (czerwone pole — TME narzuciło 100 szt.??)
+   POPRAWKA: C0603C221J5GAC  (KEMET, 220pF C0G 0603, 50V, ±5%)
+              stan 840 szt. — sprawdzone, dostępny
+   ALTERNATYWA: CL10C221JB8NNNC (Samsung, ten sam typ)
+              stan 88 825 szt. — jeszcze lepiej
+   ILOŚĆ: 4 szt. (NIE 100!)
+
+3) LM1117MP-3.3/NO — "Brak artykułu o takim symbolu"
+   POWÓD: zły symbol. Prawidłowy TME: LM1117MP-3.3/NO
+   (bez "PB" na końcu) — ale i tak może być wycofany.
+   POPRAWKA: LD1117S33CTR  (STMicro, LDO 3,3V 0,8A SOT-223)
+              stan 7 347 szt. — sprawdzone, dostępny, ~1,5 zł
+   ALTERNATYWA: LD1117S33TR (ten sam, 54 599 szt.)
+   UWAGA: AMS1117-3.3 NIE MA w TME — tylko poza TME (Allegro/LCSC).
+          LD1117S33CTR to bezpośredni zamiennik pin-to-pin SOT-223.
+
+----------------------------------------------------------------------
+ POPRAWIONA LISTA — SKOPIUJ DO QUICK BUY (jeden na linię)
+----------------------------------------------------------------------
+
+LMC6482AIMX/NOPB
+ADS1115IDGSR
+ESP32-WROOM-32E
+BPW34-V
+RC0805FR-074K7
+CRCW060349R9FKEA
+RC0805FR-07220R
+RC0805FR-0747K
+RC0805FR-071K
+C0603C221J5GAC
+GRM188R71H104KA93D
+CL21A106KAYNNNG
+SS-5GL
+L-934GD
+L-934SRD-J4
+ZL201-40G
+LD1117S33CTR
+
+----------------------------------------------------------------------
+ ILOŚCI — SPRAWDŹ PRZED DODANIEM DO KOSZYKA
+ (na zrzutach wszystkie były =1, a powinno być:)
+----------------------------------------------------------------------
+
+| Symbol TME             | ILOŚĆ | Ref                        |
+|------------------------|-------|----------------------------|
+| LMC6482AIMX/NOPB       |   2   | U1, U2                     |
+| ADS1115IDGSR           |   1   | U3                         |
+| ESP32-WROOM-32E        |   1   | X1                         |
+| BPW34-V                |   4   | D1, D2, D3, D4             |
+| RC0805FR-074K7         |   8   | R1-R4, R11-R13, R_LID      |
+| CRCW060349R9FKEA       |   4   | R5, R6, R7, R8             |
+| RC0805FR-07220R        |   5   | R_LED1/2/4, R_OK, R_BLOKADA|
+| RC0805FR-0747K         |   1   | R9                         |
+| RC0805FR-071K          |   1   | R10                        |
+| C0603C221J5GAC         |   4   | C1, C2, C3, C4             |
+| GRM188R71H104KA93D     |  10   | C5-C8 (MOQ 10, potrzeba 4) |
+| CL21A106KAYNNNG        |   2   | C9 (+1 zapas)              |
+| SS-5GL                 |   3   | S1, S2, S4                 |
+| L-934GD                |   1   | X8                         |
+| L-934SRD-J4            |   1   | X9                         |
+| ZL201-40G              |  10   | MOQ 10 — złamać na 3+2+2   |
+| LD1117S33CTR           |   1   | brak w netliście — patrz niżej |
+
+----------------------------------------------------------------------
+ UWAGA O STABILIZATORZE 3V3 (LD1117S33CTR)
+----------------------------------------------------------------------
+Ten układ NIE JEST w netliście, ale MUSI być na płytce —
+sieć VDD3V3 (U3.8, X1.3, X2.2, C8, R13, R_LID) nie ma źródła.
+Kupując go, musisz też:
+  - dodać go do schematu/netlisty (VIN=VCC5, VOUT=VDD3V3, GND)
+  - dodać 2 kondensatory 10u na wejściu i wyjściu
+  - dodać footprint SOT-223 w .kicad_pcb
+Bez tego płytka nie ma zasilania 3,3 V.
+
+----------------------------------------------------------------------
+ NADAL POZA TME
+----------------------------------------------------------------------
+
+  K1 — przekaźnik SRD-05VDC-SL-C (Songle) 5V, 5-pin THT, SPDT
+       Allegro / ABC-RC / Maritex / Gotronik, ~3-10 zł
+       UWAGA: potrzebny dokładnie ten typ (footprint
+       "Shrl-05VDC-SL-C" w netliście). TME nie ma.
+
+  X4, X5, X7 — diody IR 880/940/1050 nm, THT 3mm
+       TME ma konkretne symbole TSHA/TSHF/TSAL — do wyboru po
+       decyzji, które diody. Nie kupować "na oko".
+
+======================================================================
+ SUMA KOSZYKA (bez ADS1115 i przekaźnika): ok. 74 zł brutto
+ + ADS1115 (jeśli TME przyjmie) ~ 5 zł
+ + przekaźnik poza TME ~ 5 zł
+ + diody IR poza TME (3 szt.) ~ 15-25 zł
+ = ok. 100 zł brutto za część elektroniczną płytki
+======================================================================

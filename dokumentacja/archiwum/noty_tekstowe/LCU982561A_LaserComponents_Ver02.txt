@@ -1,0 +1,208 @@
+# NOTA: LCU982561A - Laser Components LCU98xx Series Laser Diode
+
+Zrodlo: Laser Components S.A.S., LCU98xx SERIES LASER DIODE, **Ver. 02**
+URL: https://www.tme.eu/Document/105ab120321df155c55089fb75f910ae/LCU982561A.pdf
+Przeczytano: 8.12.2026 (dwa razy - drugie czytanie po wskazaniu linku przez uzytkownika)
+
+**To nie jest oryginalny PDF** - patrz wyjasnienie w BPW34_Vishay_81521.txt.
+
+---
+
+## FEATURES
+
+1. Peak wavelength at 25 C: **975 nm (typical)**
+2. Standard light output: **25 mW (CW)**
+3. TO-18 (fi 5.6 mm) packaged, cap window with flat Pb-free lens,
+   **monitor PD inside**
+
+## APPLICATIONS
+
+Medical laser treatment, laser indicator, laser detector, night vision.
+
+## ABSOLUTE MAXIMUM RATINGS (Tc = 25 C)
+
+| PARAMETER | SYMBOL | RATING | UNIT |
+|---|---|---|---|
+| **Optical Output** | **Po** | **25** | **mW** |
+| Reverse Voltage | Vr | 2 | V |
+| **Operating Temperature (Case)** | **Top** | **-10 to +60** | **C** |
+| Storage Temperature | Tstg | -40 to +85 | C |
+
+## ELECTRICAL AND OPTICAL CHARACTERISTICS (Tc = 25 C)
+
+| PARAMETER | SYMBOL | CONDITION | MIN | TYP | MAX | UNIT |
+|---|---|---|---|---|---|---|
+| Threshold Current | Ith | Po = 25 mW | - | **12** | **20** | mA |
+| Operating Current | Iop | Po = 25 mW | - | **44** | **55** | mA |
+| Operating Voltage | Vop | Po = 10 mW | - | 1.5 | 2.0 | V |
+| Slope Efficiency | eta | Po = 6.25-18.75 mW | **0.5** | **0.8** | - | mW/mA |
+| Monitor Current | Im | Po = 25 mW | - | **0.1** | 0.2 | mA |
+| **Beam Divergence (FWHM)** | **theta //** | Po = 25 mW | 8 | **13** | 18 | deg |
+| **Beam Divergence (FWHM)** | **theta perp** | Po = 25 mW | 30 | **35** | 40 | deg |
+| Lasing Wavelength | lambda | Po = 25 mW | 965 | **975** | 990 | nm |
+
+**UWAGA KRYTYCZNA (blad E2):** nota podaje wyraznie
+"theta// and theta_perp are defined as the angle within which the
+intensity is **50% of the peak value**" - czyli sa to **FWHM, PELNE
+szerokosci**, nie polowy. Nasz `optyka_mc.lobe_gauss(half_deg)` przyjmuje
+POLOWA. Wolanie `lobe_gauss(13.0)` daje FWHM 26 st. zamiast 13 st.
+
+## TYPICAL CHARACTERISTIC CURVES
+
+### Optical Output Power vs. Forward Current
+
+| I_F (mA) | 25 C | 40 C | 50 C | 60 C | 70 C | 85 C |
+|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 10 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 15 | 2.5 | 2.2 | 1.8 | 1.2 | 0.5 | 0 |
+| 20 | 6.5 | 5.8 | 5 | 4 | 3 | 2 |
+| 25 | 10.5 | 9.5 | 8.3 | 7.2 | 6 | 5.5 |
+| 30 | 14.5 | 13.3 | 12 | 10.5 | 9.2 | 9.5 |
+| 35 | 18.5 | 17 | 15.3 | 13.8 | 12.2 | 13.5 |
+| 40 | 22.5 | 20.8 | 18.5 | 17 | 15 | 17.5 |
+| **45** | **25.5** | 23.5 | 21.3 | 19.5 | 17.5 | **21.5** |
+| 50 | | | | | | 25.3 |
+
+**Spadek mocy 25 C -> 85 C przy 45 mA: 25,5 -> 21,5 mW = 16 %.**
+Nasz model z Ith i eta daje 33 %. Model jest OSTROZNIEJSZY.
+
+### Forward Voltage vs. Forward Current
+
+| I_F (mA) | 25 C (V) | 85 C (V) |
+|---|---|---|
+| 10 | 1.36 | 1.25 |
+| 20 | 1.43 | 1.32 |
+| 30 | 1.48 | 1.37 |
+| 40 | 1.52 | 1.41 |
+| 45 | | 1.43 |
+
+Vop typ. 1,5 V - zgodne z naszym 1,5 V w bilansie LM317.
+
+### Peak Wavelength vs. Case Temperature
+
+| T_case (C) | lambda (nm) |
+|---|---|
+| 25 | 974.5 |
+| 30 | 977 |
+| 35 | 979.5 |
+| 40 | 982 |
+| 45 | 983 |
+| 50 | 984 |
+| 55 | 986.5 |
+| 60 | 988.5 |
+| 65 | 989.5 |
+| 70 | 991 |
+| 75 | 992 |
+| 80 | 993.5 |
+| 85 | 994.5 |
+
+**974,5 -> 994,5 nm w zakresie 25-85 C = +0,333 nm/K.** Zgodne z naszym.
+
+### Monitoring Current vs. Optical Output Power
+
+| Po (mW) | Im (mA) |
+|---|---|
+| 0 | 0.00 |
+| 5 | 0.02 |
+| 10 | 0.04 |
+| 15 | 0.06 |
+| 20 | 0.08 |
+| 25 | 0.10 |
+
+**0,10 mA przy 25 mW - zgodne.** Monitor PD daje 4 uA/mW, wiec rezystor
+10 kOhm daje 1,0 V przy 25 mW i 0,4 V przy 10 mW - mozna zmierzyc
+multimetrem, bez miernika mocy optycznej.
+
+### Slope Efficiency vs. Case Temperature
+
+| T_case (C) | eta (mW/mA) |
+|---|---|
+| 25 | 0.82 |
+| 40 | 0.82 |
+| 50 | 0.80 |
+| 60 | 0.80 |
+| 70 | 0.79 |
+| 80 | 0.78 |
+| 85 | 0.78 |
+
+**0,82 -> 0,78 = -4,9 %.** Zgodne z naszym.
+
+### Threshold Current vs. Case Temperature
+
+| T_case (C) | Ith (mA) |
+|---|---|
+| 25 | 12.5 |
+| 40 | 14.0 |
+| 50 | 15.0 |
+| 60 | 16.5 |
+| 70 | 18.0 |
+| 85 | 21.0 |
+
+**12,5 -> 21,0 mA.** Zgodne z naszym.
+
+### Far-Field Pattern (wzgledna intensywnosc)
+
+| kat (deg) | prostopadle | rownolegle |
+|---|---|---|
+| -40 | 0.03 | 0.00 |
+| -30 | 0.14 | 0.00 |
+| -20 | 0.42 | 0.00 |
+| -10 | 0.82 | 0.25 |
+| 0 | 1.00 | 1.00 |
+| 10 | 0.80 | 0.20 |
+| 20 | 0.40 | 0.00 |
+| 30 | 0.14 | 0.00 |
+| 40 | 0.03 | 0.00 |
+
+Z tego wynika: wiazka jest **eliptyczna**, szersza prostopadle (35 st.)
+niz rownolegle (13 st.). Przy 20 st. prostopadle jest jeszcze 0,40,
+rownolegle juz 0,00.
+
+**Nasz model uzywa jednego kata (13 st.) dla obu osi - to uproszczenie.**
+Blad E2: dodatkowo 13 st. jest traktowane jako polowa zamiast FWHM.
+Skutek na fotoprad Ch3: 49,9 -> 50,7 uA (1,6 %), bo pole detektora
+widzi waski stozek niezaleznie od ksztaltu wiazki.
+
+---
+
+## PROBLEM: 85 C JEST POZA SPECYFIKACJA
+
+**Top (obudowa) = -10 do +60 C.** To jest temperatura PRACY.
+85 C wystepuje w nocie tylko jako **Tstg (magazynowanie)** - i wykresy
+typow charakterystyk sa rysowane do 85 C, ale to nie znaczy, ze wolno
+tak pracowac.
+
+Nasze dokumenty licza dryf mocy i dlugosci fali **przy 85 C**, czyli
+25 C powyzej granicy specyfikacji. Wniosek (dryf jest realny i wymaga
+korekcji) sie nie zmienia, ale liczby sa zawyzone:
+
+| temperatura | Ith | eta | Po przy 41,7 mA | spadek |
+|---|---|---|---|---|
+| 25 C | 12,5 | 0,82 | 23,9 mW | - |
+| **60 C (granica pracy)** | **16,5** | **0,80** | **20,2 mW** | **16 %** |
+| 85 C (poza spec.) | 21,0 | 0,78 | 16,1 mW | 33 % |
+
+**Do poprawienia w dokumentach: uzywac 60 C jako granicy pracy,
+85 C podawac jako "skrajny przypadek poza specyfikacja".**
+
+## CO Z TEGO WZIETO DO PROJEKTU
+
+| parametr | wartosc z noty | u nas | zgodne |
+|---|---|---|---|
+| Po (CW) | 25 mW | 25 mW | TAK |
+| Iop @25 mW | typ. 44 mA | 41,7 mA (R = 30 Ohm) | TAK, ponizej typ. |
+| Ith | typ. 12 / max 20 mA | 12,5 mA | TAK |
+| eta | min 0,5 / typ 0,8 | 0,82 | TAK |
+| Vop | 1,5 V | 1,5 V | TAK |
+| Im | 0,10 mA | 0,10 mA | TAK |
+| kat FWHM | 13 / 35 st. | **13 traktowane jako polowa** | **BLAD E2** |
+| lambda | 965-975-990 nm | 975 nm | TAK |
+| dryf lambda | +0,333 nm/K | +0,333 nm/K | TAK |
+| dryf Ith | 12,5 -> 21,0 | uzyte | TAK |
+| dryf eta | 0,82 -> 0,78 | -4,9 % | TAK |
+| **Top (praca)** | **-10 do +60 C** | **liczone do 85 C** | **POZA SPEC.** |
+
+**Weryfikacja "najgorszego egzemplarza 10,9 mW":**
+Ith max 20 mA, eta min 0,50 mW/mA, I = 41,7 mA:
+Po = (41,7 - 20,0) x 0,50 = **10,85 mW**. Zgodne z dokumentami.

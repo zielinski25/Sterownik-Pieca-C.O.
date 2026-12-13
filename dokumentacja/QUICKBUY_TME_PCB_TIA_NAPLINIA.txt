@@ -1,0 +1,114 @@
+======================================================================
+ QUICK BUY TME — PŁYTKA TIA — JEDEN SYMBOL NA LINIĘ
+ Wersja 2 (2026-12-07) — symbole POTWIERDZONE w katalogu TME
+======================================================================
+
+INSTRUKCJA (to naprawia błąd z poprzedniej próby):
+1. Wejdź na tme.pl → Quick Buy (lub Koszyk → Quick Buy).
+2. Wklej PONIŻSZĄ listę do pola wklejania — ALE UWAGA:
+   Quick Buy wkleja JEDEN SYMBOL NA WIERSZ. Nie może być przecinków,
+   średników ani opisów typu "4k7 0805 1%". Tylko czysty symbol TME.
+3. Ilości wpisz ręcznie w kolumnie "Ilość" (tabela niżej).
+4. Po dodaniu sprawdź, czy nie ma "Brak artykułu o takim symbolu".
+
+----------------------------------------------------------------------
+ LISTA SYMBOLI — SKOPIUJ DO QUICK BUY (jeden na linię)
+----------------------------------------------------------------------
+
+LMC6482AIMX/NOPB
+ADS1115IDGSR
+ESP32-WROOM-32E
+BPW34-V
+RC0805FR-074K7
+CRCW060349R9FKEA
+RC0805FR-07220R
+RC0805FR-0747K
+RC0805FR-071K
+CC0603JRNPO9BN221
+GRM188R71H104KA93D
+CL21A106KAYNNNG
+SS-5GL
+L-934GD
+L-934SRD-J4
+ZL201-40G
+LM1117MP-3.3/NO
+
+----------------------------------------------------------------------
+ ILOŚCI DO WPISANIA
+----------------------------------------------------------------------
+
+| Symbol TME            | Ilość | Co to jest                              |
+|-----------------------|-------|-----------------------------------------|
+| LMC6482AIMX/NOPB      |   2   | wzmacniacz SOIC-8 (U1, U2)              |
+| ADS1115IDGSR          |   1   | ADC 16-bit VSSOP-10 (U3)                |
+| ESP32-WROOM-32E       |   1   | moduł ESP32 SMD 18x25,5 (X1)            |
+| BPW34-V               |   4   | fotodioda PIN (D1-D4)                   |
+| RC0805FR-074K7        |   8   | 4,7k 0805 1% (Rf + pull-upy)            |
+| CRCW060349R9FKEA      |   4   | 49,9R 0603 1% (Rs)                      |
+| RC0805FR-07220R       |   5   | 220R 0805 1% (rezystory LED)            |
+| RC0805FR-0747K        |   1   | 47k 0805 1% (R9)                        |
+| RC0805FR-071K         |   1   | 1k 0805 1% (R10)                        |
+| CC0603JRNPO9BN221     |   4   | 220pF C0G 0603 (Cf)                     |
+| GRM188R71H104KA93D    |  10   | 100nF 0603 X7R (MOQ=10, potrzeba 4)     |
+| CL21A106KAYNNNG       |   2   | 10uF 0805 X5R (C9)                      |
+| SS-5GL                |   3   | mikroprzełącznik N.C. (S1, S2, S4)      |
+| L-934GD               |   1   | LED 3mm zielona (X8)                    |
+| L-934SRD-J4           |   1   | LED 3mm czerwona (X9)                   |
+| ZL201-40G             |   1   | goldpin męski 1x40 — złamać na 3+2+2   |
+| LM1117MP-3.3/NO       |   1   | LDO 3,3 V SOT-223 — BRAKUJĄCY w netliście |
+
+----------------------------------------------------------------------
+ CO ZMIENIŁO SIĘ WOBEC POPRZEDNIEJ LISTY (i dlaczego)
+----------------------------------------------------------------------
+
+1. RC0805FR-074K7  — symbol BEZ litery "L" na końcu.
+   Producent podaje RC0805FR-074K7L, ale TME ma symbol
+   RC0805FR-074K7. Wpisanie z "L" = "Brak artykułu".
+
+2. CC0603JRNPO9BN221 zamiast GRM1885C1H221JA01D.
+   Murata GRM1885C1H221JA01D ma 0 szt. w TME.
+   Yageo CC0603JRNPO9BN221 (220pF C0G 0603) jest w katalogu.
+
+3. CL21A106KAYNNNG zamiast CL21A106KAYNNNE.
+   Wersja "...NNE" miała 0 szt.; "...NNG" ma 341 szt.
+
+4. CRCW060349R9FKEA zamiast RC0603FR-0749R9.
+   Yageo RC0603FR-0749R9 jest "dostępny do wyczerpania";
+   Vishay CRCW060349R9FKEA ma 18 023 szt.
+
+5. ZL201-40G zamiast "PINHEADER 2X01".
+   Goldpinów 1x2/1x3 w TME często brak lub MOQ=10.
+   Listwa 1x40 (176 510 szt.) łamie się na potrzebne odcinki.
+
+6. LM1117MP-3.3/NO — DODANE. Stabilizator 3,3 V.
+   Uwaga: na TME status "dostępny do wyczerpania stanów".
+   Zamiennik: AMS1117-3.3 (SOT-223) z Allegro/LCSC.
+
+----------------------------------------------------------------------
+ CZEGO NIE MA W TME POD TYM SYMBOLEM — KUPIĆ POZA TME
+----------------------------------------------------------------------
+
+  PRZEKAŹNIK K1 (SRD-05VDC-SL-C) — brak w TME jako SRD-05VDC-SL-C.
+  Kupić: Allegro / ABC-RC / Maritex / Gotronik (~3-10 zł).
+  Uwaga na wyprowadzenia: potrzebny 5-pinowy THT, cewka 5 V,
+  styk przełączny SPDT (1C), obudowa ~19x15,5x15,5 mm.
+  W TME jest tylko RS-5 (Rayex) — ale to DPDT i inna obudowa:
+  NIE PASUJE bez zmiany footprintu.
+
+  LED IR 880/940/1050 nm (X4, X5, X7) — jeśli mają być THT 3mm.
+  W TME są, ale jako konkretne symbole (np. TSHA/TSHF/TSAL),
+  nie jako "LED IR 3mm". Do potwierdzenia po decyzji, które diody.
+
+----------------------------------------------------------------------
+ JEDNA LINIA DO WYSZUKIWARKI (NIE do Quick Buy!) — tylko podgląd
+----------------------------------------------------------------------
+
+Jeśli chcesz tylko zobaczyć ofertę bez dodawania do koszyka,
+wpisz w zwykłą wyszukiwarkę TME (pole "szukaj"):
+
+LMC6482AIMX/NOPB ADS1115IDGSR ESP32-WROOM-32E BPW34-V
+
+(to działa, bo wyszukiwarka tekstowa dzieli po spacjach —
+ Quick Buy NIE dzieli, dlatego tam każdy symbol musi być w osobnym wierszu)
+
+======================================================================

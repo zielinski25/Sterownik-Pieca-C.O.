@@ -1,0 +1,48 @@
+MATERIALY ZRODLOWE - ETAP PRZED AUDYTEM
+=======================================
+
+Ten folder to najstarsza warstwa projektu czujnika NIR: jeszcze przed
+przejsciem na dokumentacje PDF. NIE jest to wersja aktualna i nie nalezy
+z niej korzystac przy budowie - sluzy tylko jako zapis punktu wyjscia.
+
+CO TU JEST
+----------
+czujnik-wilgotnosci-zboz-nir.html          (168 636 B)
+wizualizacja-czujnik-wilgotnosci-zboz.html (124 382 B)
+    Interaktywne strony HTML z opisem ukladu, wygenerowane przed
+    powstaniem dokumentacji PDF. Zawieraja STARSZE zalozenia:
+      - sprawnosc zbioru 5 % przez soczewke (OBALONE: naprawde 0,553 %
+        bez soczewki, soczewka daje 0,86x czyli POGARSZA),
+      - fotoprady liczone z tego 5 % (OBALONE: 158,5 / 108,3 / 47,0 /
+        78,0 uA przy Rf 4,7 kOhm),
+      - rezystory sprzezenia 10 MOhm (OBALONE: blad o 4 rzedy, ma byc
+        4,7 kOhm).
+    nie kopiowac z nich liczb.
+
+czujnik-wilgotnosci-zboz-nir-paczka.zip     ( 39 351 B)
+    Pakiet 4 plikow: HTML + BOM + firmware .ino + CZYTAJ_TO.txt
+    Wersja angielsko/uniwersalna, 4 kanaly 910/930/970/1050 nm.
+
+czujnik-wilgotnosci-zboz-nir-paczka-pl.zip  ( 60 254 B)
+    Pakiet 6 plikow - WERSJA POLSKA, NOWSZA I PELNIEJSZA:
+      czujnik-wilgotnosci-zboz-nir-pl.html
+      bom-polskie-sklepy.csv          (TME, ceny w zl)
+      bom-referencyjny-thorlabs.csv   (odpowiedniki zachodnie)
+      koszyk-tme-quick-buy.csv        (gotowy koszyk)
+      nit_grain_moisture_esp32.ino    (firmware, 4 profile diod)
+      CZYTAJ_TO.txt
+    Ten ZIP ma najwartosciowszy plik w calym tym folderze: firmware
+    z profilami PROFILE_PL_ETAP1 / _MIX / _LASER / _REF_4LED.
+
+UWAGA O FIRMWARE: .ino wystepuje TYLKO wewnatrz tych dwoch ZIP-ow.
+Nie ma go nigdzie indziej w repozytorium. Jesli kiedys bedzie potrzebny
+do wgrania na plytke, trzeba go wypakowac stad.
+
+DLACZEGO NIE MA ICH W KORZENIU REPO
+-----------------------------------
+Lezaly w katalogu glownym obok kodu sterownika pieca, jako 4 nieśledzone
+pliki. Nie sa czescia projektu Sterownik Pieca C.O., wiec zostaly
+przeniesione tutaj - do folderu, ktory jest juz w .gitignore i ktory
+jest archiwum dokumentacji NIR. Katalog glowny repo jest teraz czysty.
+
+Data uporzadkowania: 7.12.2026
