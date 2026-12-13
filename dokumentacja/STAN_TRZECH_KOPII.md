@@ -156,8 +156,14 @@ usunięcie — a usunięcie jest odwracalne (kosz + historia wersji).
 > trafiło**. Zostały wgrane tylko na Drive (tura wcześniejsza) i do repo.
 
 **Zostało do wgrania (7 plików)** — limit tempa wgrywania Dropboxa
-(„Merge is rate-limiting") przerwał serię. Polecenia gotowe, nazwy i hashe
-docelowe w §7.
+(„Merge is rate-limiting") przerwał serię i **utrzymał się do końca tury**:
+po 24 udanych wgraniach kolejna próba (po 20 s i po 25 s przerwy) nadal
+zwracała ten sam błąd. To limit **na turę**, nie na minutę — dlatego
+dokończenie wymaga nowej wiadomości. Polecenia gotowe, nazwy i hashe
+docelowe niżej.
+
+**Jeden plik już wgrany:** `LCU982561A_LaserComponents_Ver02.pdf`
+(`content_hash 68f5635a…`) — reszta z listy w §7.
 
 ---
 
