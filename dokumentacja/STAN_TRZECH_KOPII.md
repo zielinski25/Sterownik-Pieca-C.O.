@@ -34,19 +34,56 @@ które było niewystarczające — **15 plików miało ten sam rozmiar i inną t
 
 ---
 
-## 2. GIT — ✅ źródło prawdy
+## 2. GIT — ✅ źródło prawdy, historia scalona
 
 ```
 branch   arena/b6b60e59-sterownik-pieca-c-o
-HEAD     1447e44
+HEAD     a39cfe8 (scalenie) <- 3d8eacf <- 1447e44
 tracked  804 pliki
 status   czysty
 ```
 
-Commit `dc71510` („Porzadki w dokumentacji + pinout lasera…") dodał do repo
-**całą dokumentację jednym commitem** — był to `--diff-filter=A` (same
-dodania), nie modyfikacje. Stąd repo ma **pełniejszą** wersję 18 skryptów
-niż chmury, które zamarły 8.12.
+### 2a. Rozjazd historii — najważniejsze odkrycie tej tury
+
+Lokalna gałąź i `origin` **nie miały wspólnych commitów poza `314effa`**:
+
+| | commity od `314effa` |
+|---|---|
+| lokalnie | **15** (cała praca 13.12: audyty, 8 PDF, `nir_tia_pcb/`) |
+| na `origin` | **63** (historia dokumentacji NIR od wer. 3 do „Punkt 1 final") |
+
+`git push` został odrzucony (`non-fast-forward`), bo obie historie rosły
+niezależnie z tego samego punktu. **Pierwsza próba pusha nie powiodła się** —
+zostało to wykryte i naprawione w tej samej turze.
+
+**Weryfikacja przed scaleniem — blob po blobie, nie „na oko":**
+
+| Kategoria | Ile | Wynik |
+|---|---|---|
+| wspólne pliki | 602 | **600 identycznych**, 2 różne |
+| tylko zdalne | 12 | **wszystkie 12 ma u mnie identyczny blob pod inną ścieżką** |
+| tylko lokalne | 202 | `nir_tia_pcb/` (126), 8 PDF, audyty 13.12, `_fwstub/` |
+
+Dwa różne wspólne pliki:
+- `.gitignore` — celowa zmiana (reguły archiwum + kopia decyzji o lustrze),
+- `dokumentacja/netlist_TIA.kicad_net` — 17 196 B (moja) vs 17 147 B (zdalna).
+
+Dwanaście „zdalnych" plików to **te same bajty pod starą ścieżką**:
+`dokumentacja/NOTY_PRODUCENTOW/*` → u mnie `dokumentacja/archiwum/noty_tekstowe/*`,
+`dokumentacja/dokumentacja/*` → u mnie `dokumentacja/archiwum/*`.
+Sprawdzone hashem — 12/12 identycznych.
+
+**Wniosek:** lokalna gałąź jest **nadzbiorem** zdalnej, zdalna nie wnosi
+żadnej nowej *treści*. Wykonano `git merge -s ours` (commit `a39cfe8`) —
+zachowuje moje drzewo, a wszystkie 63 zdalne commity stają się przodkami,
+więc historia jest domknięta i push przechodzi fast-forward.
+
+### 2b. Skąd wzięła się pełniejsza wersja 18 skryptów
+
+Commit `dc71510` dodał do repo całą dokumentację **jednym commitem**
+(`--diff-filter=A` — same dodania, zero modyfikacji). Dlatego repo ma
+nowszą wersję skryptów, a chmury — starszą z 8.12. To nie był błąd
+chmur, tylko skutek tego, że `dc71510` nigdy nie został na nie wypchnięty.
 
 ---
 
