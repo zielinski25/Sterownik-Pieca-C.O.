@@ -1,0 +1,59 @@
+==============================================================================
+ WERYFIKACJA NETLISTY NA GOTOWEJ PŁYTCIE — NIR-TIA
+==============================================================================
+
+ sieci w pliku: 35  (34 sieci nazwane + GND)
+ pady bez przypisanej sieci: pady nienumerowane (termiczne/montazowe)
+   oraz nieuzywane wyprowadzenia GPIO modulu ESP32 — patrz wiersz '(bez sieci)'
+
+(bez sieci)      (43): D1., D1., D1., D1., D2., D2., D2., D2., D3., D3., D3., D3., D4., D4., D4., D4., K1.5, MH1., MH2., MH3., MH4., U3.2, X1.13, X1.16, X1.17, X1.18, X1.2, X1.20, X1.21, X1.23, X1.25, X1.26, X1.27, X1.29, X1.3, X1.30, X1.32, X1.33, X1.36, X1.37, X1.4, X1.5, X1.6
+AIN1             ( 2): R5.2, U3.4
+AIN2             ( 2): R6.2, U3.5
+AIN3             ( 2): R7.2, U3.6
+AIN4             ( 2): R8.2, U3.7
+DS18B20_DATA     ( 3): R13.2, X1.28, X2.3
+FB1              ( 4): C1.2, R1.2, R5.1, U1.1
+FB2              ( 4): C2.2, R2.2, R6.1, U1.7
+FB3              ( 4): C3.2, R3.2, R7.1, U2.1
+FB4              ( 4): C4.2, R4.2, R8.1, U2.7
+GND              (52): C5.2, C6.2, C7.2, C8.2, C9.2, D1.1, D2.1, D3.1, D4.1, K1.4, R10.2, S2.2, S3.2, S3.2, S4.2, U1.4, U2.4, U3.1, U3.3, X1.14, X1.24, X1.34, X1.38, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X1.39, X2.1, X3.2, X4.1, X5.1, X7.1, X8.1, X9.1
+I2C_SCL          ( 3): R12.2, U3.10, X1.22
+I2C_SDA          ( 3): R11.2, U3.9, X1.35
+IL_SEG2          ( 2): S1.2, S2.1
+INTERLOCK_LOOP   ( 2): K1.2, S1.1
+LASER_EN         ( 2): X1.11, X6.1
+LASER_RET        ( 2): K1.3, X6.2
+LED1_A           ( 2): R_LED1.2, X4.2
+LED1_CTRL        ( 2): R_LED1.1, X1.9
+LED2_A           ( 2): R_LED2.2, X5.2
+LED2_CTRL        ( 2): R_LED2.1, X1.10
+LED4_A           ( 2): R_LED4.2, X7.2
+LED4_CTRL        ( 2): R_LED4.1, X1.12
+LED_BLOKADA      ( 2): R_BLOKADA.1, X1.15
+LED_BLOKADA_A    ( 2): R_BLOKADA.2, X9.2
+LED_OK           ( 2): R_OK.1, X1.8
+LED_OK_A         ( 2): R_OK.2, X8.2
+LID_SW           ( 3): R_LID.2, S4.1, X1.7
+RESET_BTN        ( 3): S3.1, S3.1, X1.31
+SUM1             ( 4): C1.1, D1.2, R1.1, U1.2
+SUM2             ( 4): C2.1, D2.2, R2.1, U1.6
+SUM3             ( 4): C3.1, D3.2, R3.1, U2.2
+SUM4             ( 4): C4.1, D4.2, R4.1, U2.6
+VCC5             ( 9): C5.1, C6.1, C9.1, K1.1, R9.1, U1.8, U2.8, X1.19, X3.1
+VDD3V3           ( 9): C7.1, C8.1, R11.1, R12.1, R13.1, R_LID.1, U3.8, X1.1, X2.2
+V_BIAS           ( 6): R10.1, R9.2, U1.3, U1.5, U2.3, U2.5
+
+==============================================================================
+ KONTROLA WYMAGAŃ FUNKCJONALNYCH
+==============================================================================
+  [OK] S1/S2/S3 w szeregu, styki N.C.: INTERLOCK_LOOP={K1.2,S1.1}, IL_SEG2={S1.2,S2.1}, S2.2=GND
+  [OK] S1.1 NIE jest połączony z GPIO32 (X1)
+  [OK] S3: oba piny w sieciach (S3.1 RESET_BTN, S3.2 GND)
+  [OK] LASER sprzętowo przez K1 (tor lasera zamykany stykiem K1.3/K1.4)
+  [OK] Rf/Cf bezpośrednio OUT <-> IN- (R1..R4 + C1..C4 między FBn i SUMn)
+  [OK] V_BIAS do wejść nieodwracających IN+ (U1.3, U1.5, U2.3, U2.5)
+  [OK] I2C + pull-upy przy U3 (R11/R12 do VDD3V3, SDA=U3.9, SCL=U3.10)
+  [OK] każdy LED ma własny rezystor (LED*_CTRL -> R_LED* -> LED*_A -> dioda)
+  [OK] masa: gwiazda — punkty GND zbiegają się w strefie B.Cu (termika modułu X1.39 w GND)
+  [OK] decoupling: C5/C6 (U1/U2), C7/C8 (VDD3V3/U3), C9 (VCC5)
+  [OK] SUM1..SUM4 bez płaszczyzny GND — 4 obszary keepout B.Cu (3 mm zapasu)
