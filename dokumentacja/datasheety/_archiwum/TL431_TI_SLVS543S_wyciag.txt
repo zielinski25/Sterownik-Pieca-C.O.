@@ -1,0 +1,129 @@
+TL431, TL432 — Precision Programmable Reference
+TI, SLVS543S — AUGUST 2004 — REVISED MAY 2024
+85 stron. Zrodlo: wgrane przez uzytkownika jako tl431.pdf
+md5 86668ac6b8cb4870c119e5db147432dd
+Wyciag tekstowy — brak rysunkow i wykresow (rastrowe).
+======================================================================
+
+### 6.5 Electrical Characteristics, TL431C, TL432C (str. 6)
+
+6.5 Electrical Characteristics, TL431C, TL432C
+over recommended operating conditions, TA = 25°C (unless otherwise noted)
+PARAMETER
+TEST CIRCUIT
+TEST CONDITIONS
+MIN
+TYP MAX
+UNIT
+Vref
+Reference Voltage
+See Figure 7-1
+VKA = Vref, IKA = 10mA
+2440 2495 2550
+mV
+VI(dev)
+Deviation of reference 
+input voltage over full 
+temperature range (1)
+See Figure 7-1
+VKA = Vref, IKA = 10mA
+SOT23-3 and TL432 
+devices
+6
+16
+mV
+All other devices
+4
+25
+mV
+ΔVref / 
+ΔVKA
+Ratio of change in 
+reference voltage to 
+the change in cathode 
+voltage
+See Figure 7-2
+IKA = 10mA
+ΔVKA = 10V- Vref
+–1.4
+–2.7
+mV/V
+ΔVKA = 36V- 10V
+–1
+–2
+mV/V
+Iref
+Reference Input Current
+See Figure 7-2
+IKA = 10mA, R1 = 10kΩ, R2 = ∞
+2
+4
+µA
+II(dev)
+Deviation of reference 
+input current over full 
+temperature range (1)
+See Figure 7-2
+IKA = 10mA, R1 = 10kΩ, R2 = ∞
+0.4
+1.2
+µA
+Imin
+Minimum cathode 
+current for regulation
+See Figure 7-1
+VKA = Vref
+0.4
+1
+mA
+Ioff
+Off-state cathode current See Figure 7-3
+VKA = 36V, Vref = 0
+0.1
+1
+µA
+|ZKA|
+Dynamic Impedance (2)
+See Figure 7-1
+VKA = Vref,  f ≤ 1kHz,
+IKA = 1mA to 100mA
+0.2
+0.5
+Ω
+(1)
+The deviation parameters VI(dev) and II(dev) are defined as the differences between the maximum and minimum values obtained over 
+the rated temperature range. For more details on VI(dev) and how it relates to the average temperature coefficient, see Temperature 
+Coefficient.
+(2)
+The dynamic impedance is defined by |ZKA| = ΔVKA/ΔIKA.  For more details on |ZKA| and how it relates to VKA, see Dynamic 
+Impedance.
+TL431, TL432
+SLVS543S – AUGUST 2004 – REVISED MAY 2024
+www.ti.com
+6
+Submit Document Feedback
+Copyright © 2024 Texas Instruments Incorporated
+Product Folder Links: TL431 TL432
+
+
+### 5.3 Device Comparison Table (str. 3)
+
+4 Device Comparison Table
+DEVICE PINOUT
+INITIAL ACCURACY
+OPERATING FREE-AIR TEMPERATURE (TA)
+TL431
+TL432
+B: 0.5%
+A: 1%
+(Blank): 2%
+C: 0°C to 70°C
+I: -40°C to 85°C
+Q: -40°C to 125°C
+www.ti.com
+TL431, TL432
+SLVS543S – AUGUST 2004 – REVISED MAY 2024
+Copyright © 2024 Texas Instruments Incorporated
+Submit Document Feedback
+3
+Product Folder Links: TL431 TL432
