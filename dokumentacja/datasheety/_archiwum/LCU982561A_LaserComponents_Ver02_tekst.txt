@@ -1,0 +1,72 @@
+LCU982561A — Laser Components, LCU98xx SERIES LASER DIODE, Ver. 02
+Źródło: TME, https://www.tme.eu/Document/105ab120321df155c55089fb75f910ae/LCU982561A.pdf
+Pobrane przez fetch_page 13.12.2026 — PEŁNY TEKST NOTY, nie streszczenie.
+UWAGA: to wyciąg tekstowy. Oryginalny PDF nie da się pobrać (sandbox blokuje
+bezpośrednie HTTP do tme.eu: SSL_ERROR_SYSCALL). Brakuje rysunków i wykresów.
+
+=====================================================================
+1. OPIS / FEATURES
+=====================================================================
+1. Peak wavelength at 25 C: 975 nm (typical)
+2. Standard light output: 25 mW (CW)
+3. TO-18 (psi 5.6 mm) Packaged, cap window with flat Pb-free lens,
+   MONITOR PD INSIDE.
+
+Obudowa: TO-18, 3 wyprowadzenia, srednica 5,6 mm, wysokosc 3,57 mm (TME).
+Wymiary z rysunku: 3-psi 0.45 +-0.05 ; psi 2.0 +-0.15 P.C.D ; 6.5 +-0.5
+(dlugosc wyprowadzen); emitting point 0.25+-0.03 nad plaszczyzna odniesienia.
+
+=====================================================================
+2. ABSOLUTE MAXIMUM RATINGS (Tc = 25 C)
+=====================================================================
+| Parametr              | Symbol | Wartosc      | Jedn. |
+|-----------------------|--------|--------------|-------|
+| Optical Output        | Po     | 25           | mW    |
+| REVERSE VOLTAGE       | Vr     | 2            | V     |
+| Operating Temp (Case) | Top    | -10 do +60   | C     |
+| Storage Temp          | Tstg   | -40 do +85   | C     |
+
+=====================================================================
+3. ELECTRICAL AND OPTICAL CHARACTERISTICS (Tc = 25 C)
+=====================================================================
+| Parametr            | Sym | Warunek       | Min | Typ | Max | Jedn  |
+|---------------------|-----|---------------|-----|-----|-----|-------|
+| Threshold Current   | Ith | Po=25mW       | -   | 12  | 20  | mA    |
+| Operating Current   | Iop | Po=25mW       | -   | 44  | 55  | mA    |
+| Operating Voltage   | Vop | Po=10mW       | -   | 1.5 | 2.0 | V     |
+| Slope Efficiency    | eta | Po=6.25-18.75 | 0.5 | 0.8 | -   | mW/mA |
+| MONITOR CURRENT     | Im  | Po=25mW       | -   | 0.1 | 0.2 | mA    |
+| Beam Div (FWHM) par | t// | Po=25mW       | 8   | 13  | 18  | deg   |
+| Beam Div (FWHM) per | t_| | Po=25mW       | 30  | 35  | 40  | deg   |
+| Lasing Wavelength   | lam | Po=25mW       | 965 | 975 | 990 | nm    |
+
+Przypis: t// i t_| sa definiowane jako kat, w ktorym intensywnosc wynosi
+50 % wartosci szczytowej (FWHM).
+
+=====================================================================
+4. KRZYWE (dane z wykresow noty)
+=====================================================================
+Po vs I_F @ 25 C: 15mA->2.5mW, 20->6.5, 25->10.5, 30->14.5, 35->18.5,
+                  40->22.5, 45->25.5 mW
+Vf vs I_F @ 25 C: 20mA->1.43V, 30->1.48, 40->1.52 V
+Monitor Current vs Po: 10mW->0.04mA, 20->0.08, 25->0.10 mA (liniowo)
+Slope efficiency vs Tc: 25C->0.82, 85C->0.78 mW/mA
+Threshold vs Tc: 25C->12.5mA, 60C->16.5, 85C->21.0 mA
+Peak wavelength vs Tc: 25C->974.5nm, 60C->988.5, 85C->994.5 nm
+  -> dryf ok. +0,33 nm/K. Przy +60 C maks. eksploatacji: 988,5 nm.
+Far-field: prostopadle 50 % przy +-10 st. (0.80 @10 st.), rownolegle
+  0.20-0.25 @ +-10 st.
+
+=====================================================================
+5. WNIOSKI DLA PROJEKTU (do audytu, nie czesc noty)
+=====================================================================
+a) MONITOR PD JEST W SRODCE. Nota podaje Im = 0,1 mA typ / 0,2 mA max
+   przy Po = 25 mW. To jest fotodioda do petli APC (automatic power control).
+b) Ith rozrzut 12-20 mA, eta 0,5-0,8 mW/mA. Przy STALYM pradzie 41,7 mA:
+   Po = eta*(I-Ith) => 0,8*(41,7-12)=23,8 mW (best) do 0,5*(41,7-20)=10,9 mW (worst)
+   Czyli moc optyczna przy stalym pradzie moze sie roznic PONAD 2x.
+   Bez APC kalibracja wilgotnosci jest obarczona tym bledem.
+c) Vr max = 2 V. Bardzo niska odpornosc na napiecie wsteczne.
+d) Wspolna elektroda wg TME: LDA = PDK (anoda LD = katoda PD).
+e) Pinout z rysunku (tekst czesciowo nieczytelny): (1), (2), (3)=Case.
+   Dokladne przypisanie pin->wezel WYMAGA rysunku - do potwierdzenia omomierzem.

@@ -1,0 +1,138 @@
+======================================================================
+ LISTA TME — PŁYTKA TIA (NIR_TIA_DRAFT.kicad_pcb) — DO WKLEJENIA
+ Wygenerowano 2026-12-07 na podstawie netlist_TIA.kicad_net (49 komp.)
+ Rozmiary i obudowy = footprinty z netlistu, NIE ze starej listy.
+======================================================================
+
+>>> JEDNA LINIA DO POLA "SZUKAJ WIELU POZYCJI" <<<
+
+LMC6482AIMX/NOPB, ADS1115IDGSR, ESP32-WROOM-32E-N4, BPW34
+4k7 0805 1%, 49R9 0603 1%, 220R 0805 1%, 47k 0805 1%, 1k 0805 1%
+220p C0G 0603, 100n 0603, 10u 0805
+SRD-05VDC-SL-C, SS-5GL, 3mm LED zielona, 3mm LED czerwona
+PinHeader 2x01, goldpin 1x3
+
+======================================================================
+ CZĘŚĆ A — SYMBOLE PRAWDZIWE (wklej bez zmian, TME znajdzie od razu)
+======================================================================
+
+ 1. LMC6482AIMX/NOPB          x2   SOIC-8, wzmacniacz TIA U1+U2
+                                 (NIE "LMC6482IN" DIP-8 — ta obudowa
+                                  nie pasuje do płytki!)
+ 2. ADS1115IDGSR              x1   VSSOP-10, goły układ ADC U3
+                                 (NIE moduł breakout — na płytce jest
+                                  TSSOP/VSSOP-10 do lutowania)
+ 3. ESP32-WROOM-32E-N4        x1   moduł SMD 18x25,5 mm, X1
+                                 (NIE DevKit — na płytce jest WROOM)
+ 4. BPW34                     x4   fotodiody D1-D4 (stara lista miała x1!)
+ 5. SRD-05VDC-SL-C            x1   przekaźnik 5 V, K1
+                                 (na płytce footprint "Shrl-05VDC-SL-C"
+                                  = to samo, Songle SRD)
+ 6. SS-5GL                    x3   mikroprzełącznik N.C. — S1 (klapka),
+                                 S2 (E-stop), S4 (odczyt klapki)
+
+======================================================================
+ CZĘŚĆ B — OPISY WARTOŚCI (TME ma wiele wariantów, wybierz konkretny)
+======================================================================
+
+Rezystory SMD 1% 0,125 W (chyba że podano inaczej):
+
+ 7. 4k7  0805  x8   R1,R2,R3,R4 (Rf TIA)
+                     R11,R12 (pull-up I2C)
+                     R13 (pull-up DS18B20)
+                     R_LID (pull-up klapki)
+ 8. 49R9 0603  x4   R5,R6,R7,R8 — rezystory szeregowe przed AINx
+                     (49,9 Ω 1% — NIE 49 Ω, NIE 51 Ω)
+ 9. 220R 0805  x5   R_LED1, R_LED2, R_LED4, R_OK, R_BLOKADA
+10. 47k  0805  x1   R9 — górna gałąź dzielnika V_BIAS
+11. 1k   0805  x1   R10 — dolna gałąź dzielnika V_BIAS
+
+Kondensatory:
+
+12. 220p C0G/NP0 0603  x4   C1-C4 — kompensacja TIA
+                            C0G OBOWIĄZKOWO, nie X7R (dryft!)
+13. 100n X7R 0603      x4   C5-C8 — odsprzęganie U1,U2,U3,ESP32
+14. 10u  X5R/X7R 0805  x1   C9 — wejście 5 V
+
+Złącza i LED:
+
+15. Goldpin 1x3 2,54 mm    x1   X2 — sonda DS18B20
+16. PinHeader 2x01 2,54 mm x2   X3 (zasilanie 5 V), X6 (laser)
+17. LED 3 mm zielona       x1   X8 — LED_OK
+18. LED 3 mm czerwona      x1   X9 — LED_BLOKADA
+19. LED 3 mm IR 880 nm     x1   X4  (opcjonalnie — patrz OSTRZEŻENIE 4)
+20. LED 3 mm IR 940 nm     x1   X5  (opcjonalnie)
+21. LED 3 mm IR 1050 nm    x1   X7  (opcjonalnie — trudno dostać w TME)
+
+======================================================================
+ CZEGO BRAKUJE NA LIŚCIE (wykryte weryfikacją netlisty) — DOKUPIĆ
+======================================================================
+
+ A. Stabilizator 3,3 V — KONIECZNY
+    Sieć VDD3V3 zasila U3.8, X1.3, X2.2, C8, R13, R_LID
+    (6 węzłów), ale w netliście NIE MA żadnego elementu, który
+    tę sieć wytwarza. ESP32-WROOM potrzebuje 3,3 V / ~500 mA.
+    Propozycja: AMS1117-3.3 (SOT-223) + 2x 10u ceramiczne
+    --> dopisać do zamówienia i do netlisty przed produkcją PCB.
+
+ B. Klucz lasera — KONIECZNY
+    LASER_EN to X1.8 -> X6.1, czyli GPIO prosto na złącze lasera.
+    GPIO ESP32 daje max 12 mA; laser 25 mW na 975 nm potrzebuje
+    impulsów 100-200 mA przez LM317 (osobna płytka drivera).
+    --> potrzebny MOSFET/BC337 na płytce lub na driverze,
+        GPIO tylko jako sygnał EN.
+
+ C. Śruby M3 + dystanse   x4 kpl
+ D. Złącze zasilania 5 V (jeśli nie goldpin) — gniazdo DC lub ARK2
+
+======================================================================
+ OSTRZEŻENIA — PRZECZYTAĆ PRZED ZAMÓWIENIEM
+======================================================================
+
+ 1. TA PŁYTKA TO INNY UKŁAD NIŻ STARA LISTA.
+    Stara LISTA_TME_do_wklejenia.txt (32 poz.) dotyczy CAŁEGO
+    systemu: drivera LED/lasera (BC337, IRLZ44N, PR01-36R,
+    PR02-15R, LM317, TSHF5410, TSAL6400, LCU982561A).
+    Ta lista dotyczy WYŁĄCZNIE płytki TIA z pliku .kicad_pcb.
+    Jeżeli budujesz cały system — potrzebne są OBIE listy.
+
+ 2. NETLISTA MA 7 ZWARTYCH REZYSTORÓW (blokuje produkcję):
+    R11 (I2C_SDA), R12 (I2C_SCL),
+    R_LED1, R_LED2, R_LED4, R_OK, R_BLOKADA
+    Oba piny w tej samej sieci => rezystor nic nie robi.
+    Skutki: I2C bez pull-upów, diody bez ograniczenia prądu,
+    a X4/X5/X7 (IR) byłyby podłączone wprost do GPIO.
+    --> MUSI być poprawione w netliście i w .kicad_pcb
+        PRZED wysłaniem plików do fabryki.
+
+ 3. R10.2 występuje w dwóch sieciach: GND i ADDR_GND.
+    Elektrycznie to ten sam węzeł (ADDR=0 => adres 0x48), ale
+    formalnie duplikat węzła — DRC w KiCad to zgłosi.
+
+ 4. Gniazda X4/X5/X7 opisane jako LED 880/940/1050 nm są
+    wyprowadzone na 3 mm LED THT. Diody IR 53 mW nie mogą być
+    zasilane z GPIO — to miejsce na diody sygnalizacyjne albo
+    na wyprowadzenie sygnału do płytki drivera. Zdecydować
+    przed zamówieniem diod.
+
+ 5. Ceny i stany magazynowe sprawdzone 2026-12-07 przez wyszukiwarkę
+    (LMC6482AIMX/NOPB 1357 szt., ADS1115IDGSR 557 szt.,
+    ESP32-WROOM-32E-N4 10196 szt.). Przed zamówieniem potwierdzić
+    w koszyku — stany się zmieniają.
+
+ 6. LMC6482AIM/NOPB (tubowy) jest WYCOFANY z oferty TME.
+    Bierz LMC6482AIMX/NOPB (taśma, MOQ 1). To ten sam układ.
+
+======================================================================
+ NIE ZAMAWIAĆ
+======================================================================
+
+  NIE  LMC6482IN/NOPB (DIP-8)   — nie pasuje do footprintu SOIC-8
+  NIE  moduł ADS1115 breakout   — na płytce jest VSSOP-10
+  NIE  ESP32 DevKit / NodeMCU   — na płytce jest WROOM-32 SMD
+  NIE  rezystory 10M/20M        — Rf = 4,7k, 10M zatyka TIA
+  NIE  220p X7R                 — tylko C0G/NP0
+  NIE  PR02-27R                 — MOQ 1000, zamiennik 2x PR02-15R
+  NIE  soczewka + oprawka       — ray tracing: pogarsza (0,86x)
+  NIE  drugi laser 980 nm       — 25 mW żyje >10 000 h
+======================================================================

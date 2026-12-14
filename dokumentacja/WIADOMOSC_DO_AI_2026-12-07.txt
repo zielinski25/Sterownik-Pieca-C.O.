@@ -1,0 +1,191 @@
+================================================================================
+ WIADOMOŚĆ DO AI — WERYFIKACJA OPARTA NA DATASHEETACH (2026-12-07)
+================================================================================
+
+A. STAN PROJEKTU
+
+Mam TYLKO moduł ESP32 DevKit 38-pin z AliExpress. Nic więcej nie kupione,
+płytka nie zamówiona, nic nie wydrukowane. Wszystko w fazie projektu —
+masz pełną swobodę zmian. Rozstaw X1 nadal czeka na mój pomiar suwmiarką.
+
+================================================================================
+B. WYCOFUJĘ ZARZUT O D1–D4 (BPW34S). NIE RUSZAJ TEGO FOOTPRINTU.
+================================================================================
+
+Mój poprzedni zarzut — że rozstaw padów 6,10 mm jest błędny i powinien być
+5,08 mm — był FAŁSZYWY. Sprawdziłem datsheet producenta i wycofuję go.
+
+Dowód: nota ams OSRAM BPW 34 S, wersja 1.7 (2021-05-26), sekcja
+"4) Recommended Solder Pad". Rysunek podaje:
+
+    foot print (Cu)  : 4.7  |  1.4  |  1.4  |  2
+    solder mask      : 4.6  |  1.5  |  1.5  |  2.1
+    solder stencil   : 4.8  |  1.3  |  1.3  |  1.1
+
+Footprint w płytce ma środki padów w ±3,05 mm, czyli rozstaw 6,10 mm.
+Sprawdzenie odstępu wewnętrznego (rozstaw minus szerokość):
+
+    6,10 - 1,4 = 4,70  vs datsheet 4.7   ZGADZA SIĘ
+    6,10 - 1,5 = 4,60  vs datsheet 4.6   ZGADZA SIĘ
+    6,10 - 1,3 = 4,80  vs datsheet 4.8   ZGADZA SIĘ
+
+Trzy niezależne trafienia. 6,10 mm to wartość ZALECANA przez Osrama.
+
+Asymetria padów też jest zamierzona, nie błędna: datsheet podaje maski
+2,1 i 1,3, z czego wynika miedź 2,0 i 1,2 — dokładnie tak, jak w płytce
+(pad 1 = 1,4x2,0, pad 2 = 1,4x1,2).
+
+Skąd wziąłem 5,08: to rysunek BPW 34 w wersji THT, nie wersji SMD.
+Wziąłem wymiar z niewłaściwego wariantu produktu. Dodatkowo footprint
+KiCad Osram_SMD-DIL2_4.5x4.0mm NIE jest dla BPW 34 S — jego opis nie
+wspomina tej noty. Dopasowałem go po wyglądzie, nie po źródle. Mój błąd.
+
+Sprawdziłem też niezależnie: rozstaw 6,10 mm dla BPW34S występuje w
+projektach timbk/BetaBoard i Viva-la-Insomnia/OSHW-Smartwatch oraz w
+forkach biblioteki kicad-footprints (wersja 20241229).
+
+WNIOSEK: footprint D1–D4 jest POPRAWNY. Nie zmieniaj go. Nie ma tu błędu.
+
+================================================================================
+C. POTWIERDZONE DATASHEETAMI — NIE RUSZAJ
+================================================================================
+
+C1. K1 — Songle SRD-05VDC-SL-C
+    Footprint płytki jest identyczny z oficjalnym KiCad
+    Relay_SPDT_SANYOU_SRD_Series_Form_C co do 0,01 mm.
+    Wszystkie 5 padów, rozmiary i wiertła zgodne:
+
+      pad 1 (0;0)            3,0x3,0  drill 1,3   COM
+      pad 2 (1,95;6,05)      2,5x2,5  drill 1,0   cewka
+      pad 3 (14,15;6,05)     3,0x3,0  drill 1,3   styk
+      pad 4 (14,2;-6,0)      3,0x3,0  drill 1,3   styk
+      pad 5 (1,95;-5,95)     2,5x2,5  drill 1,0   cewka
+
+    Reguła rozpoznawania cewki potwierdzona: pady 2 i 5 cienkie (2,5 mm),
+    pady 1/3/4 grube (3,0 mm). Cewka 5 V, 71,4 mA, 70 omów — zgodne z D5.
+
+C2. S3 — ALPS SKHHALA010
+    Footprint płytki identyczny z oficjalnym KiCad SW_PUSH_6mm co do 0,01 mm:
+    pad 1 w (0;0) i (6,5;0), pad 2 w (0;4,5) i (6,5;4,5), drill 1,1.
+    Nota ALPS (specyfikacja KHH-702) podaje zalecane otwory "6.5 / 4.5 /
+    4-o1 hole" — dokładnie ten rozstaw. Wchodzi bez zmian.
+
+C3. TSHF5410 i TSAL6400 — Vishay, T-1¾ (średnica 5 mm), raster 2,54 mm.
+    Zgodne z footprintem LED_D5.0mm.
+
+C4. LMC6482AIMX/NOPB — SOIC-8, 4,9 x 3,9 mm, raster 1,27 mm.
+    Zgodne z footprintem SOIC-8_3.9x4.9mm_P1.27mm.
+
+C5. Rezystory i kondensatory SMD — wszystkie footprinty to standardy KiCad
+    (0603 / 0805), zgodne z nazwami obudów w BOM.
+
+================================================================================
+D. DO POPRAWY W BOM v6
+================================================================================
+
+D1. X4 opisany jako "880 nm", a TSHF5410 ma 890 nm (datsheet Vishay
+    Doc. 81303, Rev. 1.8). Popraw opis na 890 nm. Kosmetyka, ale niech
+    będzie prawda.
+
+D2. X9 — sprawdź, czy zmiana jest zamierzona.
+    Lista v5 miała L-934SRD-J4 (super czerwona, wyższa jasność),
+    BOM v6 ma L-934ID (zwykła czerwona). To inne diody.
+    Powiedz, która ma być, i czy L-934GD / L-934ID istnieją w TME
+    pod tymi symbolami. Te dwa symbole są w BOM oznaczone "?".
+
+D3. TSAL6400 w wersji bulk ma MOQ 4000 szt. Sprawdź dostępność sztukową
+    w TME. Jeśli brak — zamienniki tej samej rodziny 940 nm: TSAL6200
+    (kąt ±17°) lub TSAL6100 (±10°). Wszystkie T-1¾, raster 2,54.
+
+D4. K1 — dopisz do BOM uwagę montażową o NO/NC.
+    Nie potwierdziłem z noty Songle, czy pin 3 to NO czy NC — rysunek
+    WIRING DIAGRAM jest grafiką i nie odczytałem go wiarygodnie.
+    W płytce K1.3 = GND jest traktowany jako NO.
+    Jeśli w rzeczywistości 3 = NC, to po zadziałaniu cewki styk 1-3 się
+    rozewrze i laser ZGAŚNIE zamiast się zaświecić. Odwrócona logika,
+    funkcjonalnie złe, ale nadal bezpieczne (laser nie świeci w żadnym
+    wariancie bez interlocku).
+    Dopisz: "przy montażu sprawdzić multimetrem przejście 1-3 i 1-4
+    przed i po podaniu 5 V na cewkę".
+
+D5. X7 — wpisz do BOM: "nieobsadzone (rezerwa)". Decyzja (c) przyjęta.
+    Emiter 1050 nm w obudowie 5 mm nie istnieje. R_LED4 nie montować,
+    220R schodzi z 5 na 4 szt.
+    Dobre uzasadnienie, które znalazłem w datsheecie: BPW34S ma 55 %
+    czułości względnej przy 1050 nm, więc kanał 4 z laserem na X6 ma sens.
+
+================================================================================
+E. ZALEGŁOŚCI W REPOZYTORIUM
+================================================================================
+
+E1. reports/DRC_report.txt w gałęzi arena/variant-25.4mm to KOPIA z głównej
+    płytki, nie raport z wariantu. Dowód:
+      - nagłówek brzmi "Drc report for NIR_TIA_DRAFT.kicad_pcb" (bez _25.4mm)
+      - timestamp "2026-12-11T12:54:38" jest taki sam we wszystkich commitach
+        od 6d1762e do 69fd64a
+      - commit wariantu fe0ca64 powstał 13:41:18, czyli 47 minut PO raporcie
+      - git diff 6d1762e fe0ca64 -- nir_tia_pcb/reports/DRC_report.txt jest pusty
+    Twój cytat DRC 0/0 w WARIANT_25.4mm.md sekcja 4 jest prawdopodobnie
+    prawdziwy, ale nie ma pliku dowodowego. Uruchom DRC na
+    NIR_TIA_DRAFT_25.4mm.kicad_pcb i zapisz jako reports/DRC_report_25.4mm.txt.
+
+E2. BOM: nagłówek Sekcji A mówi "SYMBOLE DO WKLEJENIA (16 pozycji)", a lista
+    ma 23 pozycje (i na końcu Sekcji A sam piszesz "pozycji do wklejenia: 23").
+    Popraw nagłówek na 23.
+
+E3. BOM: zawyżenie w kolumnie "OK". W pliku BOM_v6_zrodla.md jest 10 wyników,
+    z czego 2 to nie-trafienia (K1, TS-1088). Realnie sprawdzone i istniejące
+    jest 7 symboli: BPW34S, LMC6482AIMX/NOPB, 1N4148W-7-F, SMD0805-10K-1%,
+    SMD0603-49R9-1%, CC0603KRX7R9BB104, SKHHALA010.
+    TSHF5410 i TSAL6400 są w tabeli oznaczone "OK", ale nie ma ich ani razu
+    w pliku źródeł. Sprawdź je na tme.eu albo zmień na "?".
+
+E4. Płytka: pole Value dla U1/U2 brzmi "LMC6482AIN" (to wariant PDIP-8),
+    a footprint jest SOIC-8. Popraw Value na "LMC6482AIMX".
+    BOM jest tu poprawny — to tylko tekst na płytce, warstwa F.Fab.
+    Zrób to przy okazji następnej edycji, osobnym commitem kosmetycznym.
+
+E5. Klucz 2N7002 (jeśli kiedyś wejdzie) — DOPRECYZUJ, gdzie.
+    Napisałeś w DECYZJE_AB.md "2N7002 + 100 omów przy X6", co jest
+    niejednoznaczne. Topologia z płytki:
+      X1.27 --LASER_EN--> X6.1 --[driver lasera]-- X6.2 --LASER_RET--> K1.1 (COM)
+      K1.3 (NO) --> GND
+    Przekaźnik siedzi w obwodzie POWROTU, nie w obwodzie EN.
+      - klucz między GPIO19 a X6.1   -> OK, to wzmacniacz sygnału
+      - klucz między X6.2 a K1       -> OMIJA PRZEKAŹNIK, likwiduje sprzętowy
+                                        interlock
+    Dopisz zdanie: "Klucz wyłącznie w torze EN (bramka od GPIO19, dren do X6.1).
+    NIGDY w torze powrotu X6.2 -> K1."
+
+================================================================================
+F. BLOKADA — CZEKAM NA POMIAR
+================================================================================
+
+Rozstaw rzędów X1: 22,86 mm w płytce. Pomiar suwmiarką jeszcze przede mną.
+Nie ruszaj tego do mojego wyniku.
+  - 22,86 mm -> zostaje 6d1762e
+  - 25,40 mm -> bierzemy gałąź arena/variant-25.4mm
+  - inny wynik -> stop, poprawiamy footprint i generujemy wariant ponownie
+
+Wariant 25,4 mm sprawdziłem i jest realnie zbudowany: plik wiercenia
+gerbers_25.4mm/NIR_TIA_DRAFT.drl ma 19 otworów w y=108,0 i 19 w y=133,4,
+czyli dokładnie 25,40 mm. Data pliku 13:41:03, commit 13:41:18. Dobra robota.
+Brakuje tylko własnego pliku DRC (punkt E1).
+
+================================================================================
+G. CO MASZ ZROBIĆ TERAZ — W TEJ KOLEJNOŚCI
+================================================================================
+
+1. NIC NIE ZMIENIAJ w footprincie D1-D4. Jest poprawny (punkt B).
+2. Popraw BOM: D1 (890 nm), D5 (X7 nieobsadzone), E2 (16 -> 23),
+   E3 (oznaczenia "OK"), D4 (uwaga o NO/NC przy K1).
+3. Wyjaśnij D2 (L-934ID czy L-934SRD-J4) i sprawdź oba symbole w TME.
+4. Wygeneruj reports/DRC_report_25.4mm.txt dla wariantu (punkt E1).
+5. Dopisz do DECYZJE_AB.md precyzację o 2N7002 (punkt E5).
+6. Popraw Value LMC6482AIN -> LMC6482AIMX na płytce (punkt E4), osobnym
+   commitem kosmetycznym.
+7. Czekaj na mój pomiar suwmiarką. Nie ruszaj rozstawu X1.
+
+Nie zaczynaj nowych rzeczy, dopóki te punkty nie są zamknięte.
+Płytka jeszcze nie idzie do produkcji.
+================================================================================

@@ -1,0 +1,61 @@
+LMC6482AIN/NOPB — dane z karty produktu TME (nie z noty TI)
+Źródło: https://www.tme.eu/pl/details/lmc6482ain_nopb/wzmacniacze-operacyjne-tht/texas-instruments/
+Pobrane przez fetch_page 13.12.2026.
+
+UWAGA: nota TI (SNOS674, ti.com/lit/ds/symlink/lmc6482.pdf) JEST NIEDOSTĘPNA —
+sandbox blokuje ti.com (SSL_ERROR_SYSCALL) i fetch_page też tam nie przechodzi.
+TME linkuje DOKŁADNIE ten sam URL ti.com, więc TME też nie hostuje kopii.
+Poniżej tylko parametry z karty katalogowej TME.
+
+=====================================================================
+DANE Z TME
+=====================================================================
+| Parametr                          | Wartość        |
+|-----------------------------------|----------------|
+| Producent                         | Texas Instruments |
+| Oznaczenie producenta             | LMC6482AIN/NOPB |
+| Typ                               | wzmacniacz operacyjny |
+| PASMO PRZENOSZENIA (GBW)          | 1,5 MHz        |
+| Liczba kanałów                    | 2              |
+| Montaż                            | THT            |
+| Obudowa                           | DIP8           |
+| Zakres napięć zasilania           | 3 ... 15,5 V DC |
+| Temperatura pracy                 | -40 ... 85 C   |
+| Szybkość narastania (SR)          | 0,7 V/us       |
+| Wejściowe napięcie niezrównoważenia | 1,35 mV      |
+| Właściwości                       | precyzyjny, rail-to-rail |
+| Opakowanie                        | tuba (40 szt.) |
+| Cena 1+                           | 22,80 PLN netto |
+| Stan magazynowy TME               | 240 szt.       |
+| Status TME                        | "Produkt trudno dostępny" |
+
+Dla porównania wersja SMD (LMC6482AIM/NOPB) — 6 pozycji w TME, nie sprawdzane.
+
+=====================================================================
+ZNACZENIE DLA AUDYTU — NIEZALEŻNE POTWIERDZENIE
+=====================================================================
+Audyt AUDYT_DATASHEETOW_BOM_2026-12-13.md sekcja 2 wykazał, że
+SCHEMAT_TIA_C_O.md:136,249,258 fałszywie twierdzi:
+  "GBW nie ma w tabeli noty TI"
+
+TME podaje "Pasmo przenoszenia: 1,5 MHz" jako parametr katalogowy.
+To jest WARTOŚĆ TYPOWA GBW z tabeli noty TI (1,5 MHz typ / 1,0 MHz min).
+Niezależne źródło (dystrybutor) potwierdza, że ten parametr JEST
+w notie i wynosi 1,5 MHz.
+
+Wniosek: zarzut z sekcji 2 audytu się utrzymuje. GBW JEST w tabeli.
+SR 0,7 V/us — dodatkowy parametr do sprawdzenia przy szybkości TIA
+(nie było wcześniej weryfikowane).
+
+=====================================================================
+NIE POTWIERDZONE (bo nota niedostępna)
+=====================================================================
+- GBW min 1,0 MHz (to twierdzenie z wcześniejszego odczytu noty)
+- Vos max 0,75 mV (grade A) / 3 mV
+- fi_m 50 st.
+- Iq 0,5 mA
+- Pinout DIP8 (1=OUT A, 2=-IN A, 3=+IN A, 4=V-, 5=+IN B, 6=-IN B, 7=OUT B, 8=V+)
+  -- pinout to standard DIP8 dla dwukanałowego WO, ale NIE sprawdzony w nocie.
+
+Aby domknąć: potrzebny PDF SNOS674. Do pobrania ręcznie z
+https://www.ti.com/lit/ds/symlink/lmc6482.pdf

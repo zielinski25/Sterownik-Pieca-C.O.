@@ -1,0 +1,245 @@
+======================================================================
+ QUICK BUY TME — PŁYTKA TIA — LISTA FINALNA (v4)
+ 2026-12-07
+ ADS1115 = MODUŁ z Allegro (NIE z TME)
+======================================================================
+
+>>> KROK 1: WKLEJ DO QUICK BUY (jeden symbol na linię, bez przecinków) <<<
+
+LMC6482AIMX/NOPB
+ESP32-WROOM-32E
+BPW34-V
+RC0805FR-074K7
+CRCW060349R9FKEA
+RC0805FR-07220R
+RC0805FR-0747K
+RC0805FR-071K
+CL10C221JB8NNNC
+GRM188R71H104KA93D
+CL21A106KAYNNNG
+SS-5GL
+L-934GD
+L-934SRD-J4
+ZL201-40G
+LD1117S33CTR
+
+======================================================================
+>>> KROK 2: WPISZ ILOŚCI (Quick Buy domyślnie daje 1 !) <<<
+======================================================================
+
+| # | Symbol TME           | ILOŚĆ | Co to jest                    | Ref                    |
+|---|----------------------|-------|-------------------------------|------------------------|
+| 1 | LMC6482AIMX/NOPB     |   2   | wzmacniacz SOIC-8             | U1, U2                 |
+| 2 | ESP32-WROOM-32E      |   1   | moduł ESP32 SMD 18x25,5       | X1                     |
+| 3 | BPW34-V              |   4   | fotodioda PIN THT             | D1, D2, D3, D4         |
+| 4 | RC0805FR-074K7       |   8   | 4,7k 0805 1%                  | R1-R4, R11-R13, R_LID  |
+| 5 | CRCW060349R9FKEA     |   4   | 49,9R 0603 1%                 | R5, R6, R7, R8         |
+| 6 | RC0805FR-07220R      |   5   | 220R 0805 1%                  | R_LED1/2/4, R_OK, R_BLOKADA |
+| 7 | RC0805FR-0747K       |   1   | 47k 0805 1%                   | R9                     |
+| 8 | RC0805FR-071K        |   1   | 1k 0805 1%                    | R10                    |
+| 9 | CL10C221JB8NNNC      |   4   | 220pF C0G 0603 (Samsung)      | C1, C2, C3, C4         |
+|10 | GRM188R71H104KA93D   |  10   | 100nF 0603 X7R  (MOQ=10)      | C5-C8 + zapas          |
+|11 | CL21A106KAYNNNG      |   2   | 10uF 0805 X5R                 | C9                     |
+|12 | SS-5GL               |   3   | mikroprzełącznik N.C. z dźwignią | S1, S2, S4          |
+|13 | L-934GD              |   1   | LED 3mm zielona               | X8 (OK)                |
+|14 | L-934SRD-J4          |   1   | LED 3mm czerwona              | X9 (BLOKADA)           |
+|15 | ZL201-40G            |  10   | goldpin męski 1x40 (MOQ=10)   | łamiesz na 10+3+2+2    |
+|16 | LD1117S33CTR         |   1   | LDO 3,3V 0,8A SOT-223 (ST)    | BRAK w netliście       |
+
+----------------------------------------------------------------------
+ UWAGI DO POSZCZEGÓLNYCH POZYCJI
+----------------------------------------------------------------------
+
+Poz. 4 (4k7 x8):
+  Montujesz TYLKO 6 szt.: R1-R4, R13, R_LID.
+  R11 i R12 — NIE MONTOWAĆ (pady puste).
+  Powód: moduł ADS1115 ma wbudowane pull-upy 10k na SDA/SCL.
+         Z R11/R12 (4,7k) byłoby 3,2k — za mało dla I2C.
+
+Poz. 9 (220pF):
+  CL10C221JB8NNNC — Samsung, 88 825 szt. w TME (najlepsza dostępność).
+  Alternatywa: C0603C221J5GAC (KEMET, 840 szt.).
+  NIE bierz CC0603JRNPO9BN221 — trudno dostępny, TME narzuca 100 szt.
+  C0G/NP0 OBOWIĄZKOWO — nie X7R (dryft termiczny zabije TIA).
+
+Poz. 11 (10uF x2):
+  Jeden na C9 (wejście 5V).
+  Drugi — patrz UWAGA O ZASILANIU niżej.
+
+Poz. 15 (goldpin 1x40):
+  Złam na: 10 pinów (moduł ADS1115) + 3 (X2 DS18B20)
+  + 2 (X3 zasilanie) + 2 (X6 laser) = 17 pinów z 40.
+
+Poz. 16 (LD1117S33CTR):
+  To stabilizator 3,3V — brakuje go w netliście, ale BEZ NIEGO
+  PŁYTKA NIE DZIAŁA (sieć VDD3V3 nie ma źródła).
+  LD1117S33CTR = STMicroelectronics, SOT-223, 7 347 szt. w TME, ~1,5 zł.
+  Zamiennik: LD1117S33TR (54 599 szt.).
+
+----------------------------------------------------------------------
+ ⚠ UWAGA O ZASILANIU 3,3V — KONIECZNE PRZED LUTOWANIEM
+----------------------------------------------------------------------
+
+LD1117S33 wymaga kondensatora na WYJŚCIU, ale NIE ceramicznego.
+Karta katalogowa: 10uF tantalowy lub elektrolit (na wejściu też).
+
+DOKUP (nie ma pewnego symbolu w TME — wybierz sam):
+  2x kondensator elektrolityczny 10uF / 16V lub 25V, THT, raster 2,5 mm
+  (albo tantalowy 10uF/16V)
+
+Ceramiczny 10uF (CL21A106KAYNNNG) NIE nadaje się na wyjście LD1117
+— może powodować oscylacje. Na wejście 5V ceramiczny jest OK.
+
+----------------------------------------------------------------------
+ POZA TME — KUP OSOBNO
+----------------------------------------------------------------------
+
+1) ADS1115 — MODUŁ z Allegro                       ~15-25 zł
+   HW-198 / ADS1115-M, 27,5 x 17 mm, goldpin 1x10, raster 2,54
+   Pinout modułu: VDD, GND, SCL, SDA, ADDR, ALRT, A0, A1, A2, A3
+   Ma wbudowane pull-upy 10k (SDA/SCL) i pull-down ADDR (0x48).
+
+2) K1 — przekaźnik SRD-05VDC-SL-C (Songle)          ~3-10 zł
+   Allegro / ABC-RC / Maritex / Gotronik
+   5 V cewka, 5 pinów THT, SPDT (1 styk przełączny), ~19x15,5x15,5 mm
+   UWAGA: NIE bierz RS-5 z TME — to DPDT o innej obudowie.
+
+3) X4, X5, X7 — diody IR 880 / 940 / 1050 nm       ~15-25 zł
+   TME ma konkretne symbole (TSHA/TSHF/TSAL) ale trzeba wybrać model.
+   ALBO: jeśli X4/X5/X7 mają być tylko sygnalizacyjne — użyj zwykłych LED.
+
+4) Śruby M3 + dystanse (4 kpl)                      ~5 zł
+
+----------------------------------------------------------------------
+ CZEGO NIE ZAMAWIAĆ
+----------------------------------------------------------------------
+
+  NIE  ADS1115IDGSR            -> kupujesz moduł z Allegro
+  NIE  LMS6482IN/NOPB (DIP-8)  -> na płytce jest SOIC-8
+  NIE  ESP32 DevKit / NodeMCU  -> na płytce jest WROOM-32 SMD
+  NIE  CC0603JRNPO9BN221       -> trudno dostępny, narzuca 100 szt.
+  NIE  LM1117MP-3.3/NO         -> brak artykułu, używaj LD1117S33CTR
+  NIE  AMS1117-3.3             -> nie ma w TME
+  NIE  RS-5 (Rayex)            -> DPDT, nie pasuje do footprintu K1
+  NIE  220p X7R                -> tylko C0G/NP0
+  NIE  rezystory 10M / 20M     -> Rf = 4,7k
+  NIE  PR02-27R                -> MOQ 1000
+  NIE  drugi laser 980 nm      -> 25 mW żyje >10 000 h
+  NIE  soczewka + oprawka      -> ray tracing: pogarsza (0,86x)
+
+======================================================================
+ SZACOWANY KOSZT
+   TME (16 pozycji):              ~90-110 zł brutto
+   ADS1115 moduł (Allegro):       ~15-25 zł
+   Przekaźnik K1:                 ~3-10 zł
+   Diody IR / LED:                ~15-25 zł
+   Elektrolity 10uF x2:           ~2 zł
+   Śruby M3:                      ~5 zł
+   ------------------------------------------
+   RAZEM:                         ~130-180 zł
+
+ UWAGA: ceny TME widziane w Twoim koszyku były brutto z VAT.
+======================================================================
+
+======================================================================
+ AKTUALIZACJA v5 — 2026-12-07 (po zmianie ESP32 na DevKit 38-pin)
+======================================================================
+
+>>> ZMIANY WOBEC LISTY v4 <<<
+
+USUŃ Z KOSZYKA:
+  - ESP32-WROOM-32E      (masz DevKit z AliExpress)
+  - LD1117S33CTR         (DevKit ma wbudowany AMS1117-3.3)
+
+DODAJ DO KOSZYKA:
+  + ZL262-20SG   x2      gniazdo żeńskie 1x20, 2,54 mm, THT
+
+----------------------------------------------------------------------
+ DLACZEGO ZL262-20SG (a nie 1x19)
+----------------------------------------------------------------------
+
+TME NIE MA gniazda 1x19 w standardowej ofercie:
+  - Fischer BLLP.1.19.Z (1x19 THT) — 0 szt. w magazynie
+  - Fischer MK.LP.19.19.Z (1x19)   — 0 szt. w magazynie
+  - CONNFLY ZL262 ma tylko 1x2, 1x3, 1x4, 1x5, 1x6, 1x7, 1x20, 1x40
+
+ROZWIĄZANIE: kup 2x ZL262-20SG i obetnij po jednym pinie.
+  2 x 20 = 40 pinów -> potrzebne 2 x 19 = 38 pinów (2 w zapasie)
+
+DANE TECHNICZNE ZL262-20SG:
+  Producent:      CONNFLY (DS1023-1*20S21)
+  Typ:            gniazdo żeńskie (socket), proste
+  Piny:           1x20
+  Raster:         2,54 mm
+  Montaż:         THT
+  Prąd max:       3 A
+  Pokrycie:       złocone
+  Wysokość:       8,5 mm
+  Długość wyprowadzeń: 3,2 mm
+  Stan w TME:     22 878 szt.
+  MOQ:            2 szt.
+  Cena brutto:    ~2,05 zł/szt (od 2 szt.)
+  RAZEM:          ~4,10 zł
+
+ALTERNATYWA (jeśli wolisz mniej cięcia):
+  ZL262-40SG x2 -> 2 x 40 pinów, MOQ 2, ~2,25 zł/szt (od 2 szt.)
+  Można uciąć na 2 x 19 + 2 zostały. Koszt ~4,50 zł.
+  Ale i tak musisz kupić 2 szt. (MOQ), więc lepiej 20SG.
+
+----------------------------------------------------------------------
+ GDZIE TO WCHODZI NA PŁYTCE
+----------------------------------------------------------------------
+
+DevKit 38-pin ma 2 rzędy po 19 pinów, rozstaw rzędów 25,4 mm (1 cal).
+
+  Gniazdo 1: 1x19 -> wchodzi pod lewy rząd DevKitu (piny 1-19)
+  Gniazdo 2: 1x19 -> wchodzi pod prawy rząd DevKitu (piny 20-38)
+
+Rozstaw między gniazdami na PCB: 25,4 mm
+Footprint KiCad: Connector_PinSocket_2.54mm:PinSocket_1x19_P2.54mm_Vertical
+  (dla 1x20 przed obcięciem: PinSocket_1x20_P2.54mm_Vertical)
+
+UWAGA: DevKit ma WYSOKIE elementy (USB, przyciski) — zostaw
+       min. 10 mm wolnej przestrzeni nad gniazdami i dostęp do USB.
+
+----------------------------------------------------------------------
+ PEŁNA LISTA v5 DO WKLEJENIA W QUICK BUY
+----------------------------------------------------------------------
+
+LMC6482AIMX/NOPB
+BPW34-V
+RC0805FR-074K7
+CRCW060349R9FKEA
+RC0805FR-07220R
+RC0805FR-0747K
+RC0805FR-071K
+CL10C221JB8NNNC
+GRM188R71H104KA93D
+CL21A106KAYNNNG
+SS-5GL
+L-934GD
+L-934SRD-J4
+ZL201-40G
+ZL262-20SG
+
+ILOŚCI:
+  LMC6482AIMX/NOPB      2
+  BPW34-V               4
+  RC0805FR-074K7        8
+  CRCW060349R9FKEA      4
+  RC0805FR-07220R       5
+  RC0805FR-0747K        1
+  RC0805FR-071K         1
+  CL10C221JB8NNNC       4
+  GRM188R71H104KA93D   10
+  CL21A106KAYNNNG       2
+  SS-5GL                3
+  L-934GD               1
+  L-934SRD-J4           1
+  ZL201-40G            10   (goldpin MĘSKI - do modułu ADS, X2, X3, X6)
+  ZL262-20SG            2   (gniazdo ŻEŃSKIE - pod DevKit)
+
+UWAGA: ZL201-40G to MĘSKI goldpin, ZL262-20SG to ŻEŃSKIE gniazdo.
+       Nie pomyl — DevKit ma piny męskie, więc na płytce musi być gniazdo.
+
+======================================================================
