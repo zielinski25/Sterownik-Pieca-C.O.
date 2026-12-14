@@ -31,12 +31,12 @@ Usunięte (2): `LASER_DRV` (dren klucza EN nie steruje już X6.1), `LASER_RET`
 (ta sama para pinów, nowa nazwa `LASER_K`).
 38 + 11 − 2 = **47**.
 
-Pięć nazw, których plan nie przewidywał, i powód każdej:
+Sześć nazw, których plan nie przewidywał, i powód każdej:
 
 | sieć | piny | dlaczego musi istnieć |
 |---|---|---|
 | `REF_SUP` | `Q4.3`, `R_FEED.1` | dren klucza high-side i rezystor zasilania TL431 to dwa piny — muszą mieć nazwę |
-| `REF_2V5` | `R_FEED.2`, `D6.3`, `R_REF1.1` | katoda TL431 (2,495 V) to węzeł odniesienia — nie da się jej „przypisać” do 1,2475 V |
+| `REF_2V5` | `R_FEED.2`, `D6.1`, `R_REF1.1` | katoda TL431 (2,495 V) to węzeł odniesienia — nie da się jej „przypisać” do 1,2475 V |
 | `SENSE_MID` | `R_SENSE1.2`, `R_SENSE2.1` | 2 × 15 Ω **szeregowo** = 30 Ω; połączenie dwóch oporników to węzeł |
 | `U4_OUT` | `U4.1`, `R_G2.1` | wyjście wzmacniacza i rezystor bramki |
 | `GATE2` | `R_G2.2`, `Q2.1` | druga strona `R_G2` — bramka `Q2` |
@@ -57,13 +57,13 @@ U4_OUT     U4.1, R_G2.1
 GATE2      R_G2.2, Q2.1
 REF_GATE   Q3.3, Q4.1, R_PU_Q4.2
 REF_SUP    Q4.3, R_FEED.1
-REF_2V5    R_FEED.2, D6.3, R_REF1.1
-REF_1V25   D6.1, R_REF1.2, R_REF2.1, U4.3, C_REF.1
+REF_2V5    R_FEED.2, D6.1, R_REF1.1
+REF_1V25   D6.2, R_REF1.2, R_REF2.1, U4.3, C_REF.1
 PD_MON     X6.3, R_PD.1, X1.13
 ```
 
 Zmienione istniejące: `LASER_G` (`Q1.1`→`Q3.1`), `GND` (`Q1.2`→`Q3.2`; **`K1.3`
-wychodzi** do `LASER_SW`; dochodzą `U4.4`, `U4.5`, `U4.6`, `D6.2`, `R_REF2.2`,
+wychodzi** do `LASER_SW`; dochodzą `U4.4`, `U4.5`, `U4.6`, `D6.3`, `R_REF2.2`,
 `C_REF.2`, `R_SENSE2.2`, `R_PD.2`, `X6.4`), `VCC5` (dochodzą `Q4.2`, `R_PU_Q4.1`,
 `U4.8`, `X6.1`).
 
@@ -75,8 +75,9 @@ wpisać jawnie, inaczej DRC zgłosi go jako niepodłączony.
 
 ## 5. Co jest PROWIZORYCZNE i wymaga decyzji przy routingu
 
-13 nowych pozycji stoi w wolnym pasie `x 104–131, y 161–168` — czyli **45–55 mm
-od `X6`**. To nie jest rozmieszczenie docelowe: prawy dolny obszar (przy `X6`, `K1`)
+13 nowych pozycji stoi w dwóch rzędach: `y = 162` (U4, R_G2, Q2, R_PD, D6, R_FEED)
+i `y = 167` (R_SENSE1, R_SENSE2, Q4, R_REF1, R_REF2, R_PU_Q4, C_REF); środki
+`x 106–136`, czyli **27,0–57,1 mm od `X6`**. To nie jest rozmieszczenie docelowe: prawy dolny obszar (przy `X6`, `K1`)
 ma tylko 27 wolnych komórek 5 × 5 mm (`ANALIZA_MIEJSCA.md`). Przy routingu trzeba
 przenieść `U4` + `Q2` + `R_SENSE1/2` blisko `X6` i skrócić pętlę `SENSE_TOP`
 (kelvin) — inaczej pętla prądowa zbiera zakłócenia z toru lasera.
@@ -102,7 +103,7 @@ Poprawka: trzy podmiany numerów (`REF_2V5`: `D6.3`→`D6.1`; `REF_1V25`: `D6.1`
 `GND`: `D6.2`→`D6.3`). Liczby po poprawce: **67 / 67 / 47 / 15** bez zmian.
 
 Zabezpieczenie przed nawrotem: w `design.py` jest teraz słownik
-`PINOUT_OCZEKWANY` (pin → oczekiwana sieć + źródło) sprawdzany w `validate()`
+`PINOUT_OCZEKIWANY` (pin → oczekiwana sieć + źródło) sprawdzany w `validate()`
 dla `D6`, `Q2`, `Q3`, `Q4`, `U4`. Podmiana pinu „po cichu" wywali `validate()`.
 
 Pozycje prowizoryczne też poprawione: były nachodzące obrysy (`R_SENSE1` ×
