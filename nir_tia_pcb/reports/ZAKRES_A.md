@@ -20,7 +20,7 @@ roku nie trzeba było szukać „dlaczego 2512" w mailach.
 | 10 | `C_REF` | 100 nF | 0805 | filtracja węzła odniesienia |
 | 11 | `R_G2` | 100 Ω | 0805 | bramka Q2 |
 | 12 | `R_PD` | 10 kΩ | 0805 | fotodioda PD → GND; węzeł `PD_MON` 1,0 V → `X1.13` (opcjonalny pad `TP1` — decyzja D-1) |
-| — | `X6` | `PinHeader_1x02` → **`PinHeader_1x04`** | THT 2,54 | 1 = LASER_AN, 2 = LASER_K, 3 = PD_AN, 4 = GND |
+| — | `X6` | `PinHeader_1x02` → **`PinHeader_1x04`** | THT 2,54 | 1 = anoda lasera (= `VCC5`), 2 = katoda (`LASER_K`), 3 = fotodioda (`PD_MON`), 4 = `GND` |
 
 Uwaga o liczeniu: wierszy tabeli jest **12**, ale nowych refdes **14** — wiersze 8 i 9
 zawierają po dwa elementy (`R_REF1`+`R_REF2`). `X6` to istniejący
@@ -31,28 +31,47 @@ refdes (zmiana symbolu 1x02 → 1x04, liczba się nie zmienia), a `Q3` to zmiana
 łańcuch powrotu dopisany wprost: **`X6.2 → K1.1 (COM) → K1.3 (NO) → Q2.drain →
 Q2.source → R_SENSE → GND`**.
 
-## 2. Nowe i zmienione sieci
+## 2. Nowe i zmienione sieci — stan ZMIERZONY (nie plan)
 
-`REF_1V25`, `SENSE_TOP`, `PD_AN`, `PD_MON`, `REF_GATE`, `LASER_AN`, `LASER_K` — **7 nowych**,
-czyli NETS 38 + 7 = **45** (szacunek; wynik z importu).
+**NETS 38 → 47: +11 dodanych, −2 usunięte.** To jest liczba z importu, nie szacunek.
 
-KOREKTA PODWÓJNA (moja własna, runda v18): w v17 listowałem tu **8 nazw, w tym `TP1`**,
-i w tym samym akapicie pisałem „7 nowych / 45". Lista była niespójna z liczbą — słusznie
-wychwycone. Ale rozstrzygnięcie jest inne niż „46": **`TP1` nie jest siecią.**
-`git grep -n "TP1" -- tools/design.py` → exit 1; `grep -n "TestPoint"` → exit 1; w płytce
-0 wystąpień. `TP1` to albo etykieta węzła `PD_MON`, albo lutowany pad — i to jest
-decyzja użytkownika (§6, decyzja D-1). Siecią pozostaje `PD_MON`, więc **45**, a nie 46.
+Dodane (11), z pełną listą pinów:
 
-`LASER_DRV` i `LASER_RET` **już istnieją** i nie dochodzą — zmienia się tylko lista węzłów:
+| sieć | piny | rola |
+|---|---|---|
+| `LASER_K` | `X6.2`, `K1.1` | katoda lasera do styku COM przekaźnika |
+| `LASER_SW` | `K1.3`, `Q2.3` | styk NO → dren `Q2` (tego węzła plan nie nazywał) |
+| `SENSE_TOP` | `Q2.2`, `R_SENSE1.1`, `U4.2` | źródło `Q2` + wejście odejmujące pętli |
+| `SENSE_MID` | `R_SENSE1.2`, `R_SENSE2.1` | środek 2 × 15 Ω (30 Ω szeregowo) |
+| `U4_OUT` | `U4.1`, `R_G2.1` | wyjście wzmacniacza błędu |
+| `GATE2` | `R_G2.2`, `Q2.1` | druga strona `R_G2` = bramka `Q2` |
+| `REF_GATE` | `Q3.3`, `Q4.1`, `R_PU_Q4.2` | dren klucza EN + bramka `Q4` + pull-up |
+| `REF_SUP` | `Q4.3`, `R_FEED.1` | dren klucza high-side → `R_FEED` |
+| `REF_2V5` | `R_FEED.2`, `D6.1`, `R_REF1.1` | katoda TL431 = 2,495 V |
+| `REF_1V25` | `D6.2`, `R_REF1.2`, `R_REF2.1`, `U4.3`, `C_REF.1` | 1,2475 V do wejścia nieodwracającego |
+| `PD_MON` | `X6.3`, `R_PD.1`, `X1.13` | fotodioda monitorująca → ADC1 (VN, GPIO39) |
 
-```
-$ git grep -n "LASER_DRV\|LASER_RET" -- tools/design.py
-151:    "LASER_DRV": ["Q1.3", "X6.1"],
-152:    "LASER_RET": ["X6.2", "K1.1"],
-```
+Usunięte (2): `LASER_DRV` (dren klucza EN nie steruje już `X6.1`), `LASER_RET`
+(ta sama para pinów, nowa nazwa `LASER_K`). 38 + 11 − 2 = **47**.
 
-W A ich przypisania się zmieniają (łańcuch przez K1 i Q2), ale nazwy zostają → 45, nie 46.
-`X1.13` dotąd w `NC_PINS` — **wychodzi z listy NC** i wchodzi do `PD_MON`.
+**Dwie nazwy z wcześniejszego planu nie są osobnymi sieciami** — są tym samym węzłem:
+
+- `PD_AN` = `PD_MON` — fotodioda, `R_PD` i `X1.13` leżą na jednym węźle; dwie nazwy
+  dla jednego połączenia to duplikat, nie sieć.
+- `LASER_AN` = `VCC5` — anoda lasera siedzi na szynie +5 V (`X6.1`), a interlock
+  jest w powrocie (`LASER_K` → `K1`), więc osobnej nazwy nie ma.
+
+Zmienione istniejące (bez zmiany liczby sieci): `LASER_G` (`Q1.1`→`Q3.1`),
+`GND` (`Q1.2`→`Q3.2`; **`K1.3` wychodzi** do `LASER_SW`; dochodzą `U4.4`, `U4.5`,
+`U4.6`, `D6.3`, `R_REF2.2`, `C_REF.2`, `R_SENSE2.2`, `R_PD.2`, `X6.4`),
+`VCC5` (dochodzą `Q4.2`, `R_PU_Q4.1`, `U4.8`, `X6.1`).
+
+**Dlaczego 47, a nie 45 — rozliczenie różnicy wobec planu z v19:** plan liczył 7 nazw
+i nie przewidział `REF_SUP` (dren `Q4` + `R_FEED`), `REF_2V5` (katoda TL431 to inny
+węzeł niż 1,2475 V), `SENSE_MID` (środek dwóch rezystorów), `U4_OUT`, `GATE2`
+(dwie strony `R_G2`) i `LASER_SW`. Decyzja użytkownika (v20): **47 zostaje** —
+redukcja przez jeden rezystor 30 Ω skasowałaby `SENSE_MID`, ale zamieniła 36 %
+zapasu mocy w awarii na 72 %. Liczymy zapas, nie sieci.
 
 ## 3. Uzasadnienia, które MUSZĄ być komentarzami w `design.py`
 
@@ -82,7 +101,8 @@ Najtańszy w TME jest onsemi — dlatego ten komentarz jest obowiązkowy.
    NETS 47 · NC_PINS 15.** Szczegóły i rozliczenie różnicy wobec planu:
    `reports/WYNIK_A.md`. Kolizji nazw brak — żaden z 13 refdes nie występował
    w dawnych 54 pozycjach.
-2. `X6` = `PinHeader_1x04_P2.54mm_Vertical`; `X1.13` poza `NC_PINS` (15 → 14).
+2. `X6` = `PinHeader_1x04_P2.54mm_Vertical`; `X1.13` poza `NC_PINS`, a **`U4.7`
+   (nieużywane wyjście `U4B`) w `NC_PINS`** → NC_PINS **15** (15 − 1 + 1).
 3. Każdy z **13 nowych refdes** ma pozycję w `COMPONENTS` **i** w `PLACEMENT`:
    `U4, Q2, Q4, D6, R_FEED, R_SENSE1, R_SENSE2, R_REF1, R_REF2, R_PU_Q4, C_REF,
    R_G2, R_PD`. **`Q3` NIE jest na tej liście** — to zmiana nazwy `Q1`, nie nowy
