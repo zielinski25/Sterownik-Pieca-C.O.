@@ -19,7 +19,7 @@ roku nie trzeba było szukać „dlaczego 2512" w mailach.
 | 9 | `R_PU_Q4`, `R_PD_EN` | 2 × 100 kΩ | 0805 | pull-up bramki Q4, pull-down bramki Q3 |
 | 10 | `C_REF` | 100 nF | 0805 | filtracja węzła odniesienia |
 | 11 | `R_G2` | 100 Ω | 0805 | bramka Q2 |
-| 12 | `R_PD` | 10 kΩ | 0805 | fotodioda PD → GND; węzeł 1,0 V → `TP1` (`X1.13`) |
+| 12 | `R_PD` | 10 kΩ | 0805 | fotodioda PD → GND; węzeł `PD_MON` 1,0 V → `X1.13` (opcjonalny pad `TP1` — decyzja D-1) |
 | — | `X6` | `PinHeader_1x02` → **`PinHeader_1x04`** | THT 2,54 | 1 = LASER_AN, 2 = LASER_K, 3 = PD_AN, 4 = GND |
 
 Uwaga o liczeniu: wierszy tabeli jest **12**, ale nowych refdes **14** — wiersze 8 i 9
@@ -33,11 +33,17 @@ Q2.source → R_SENSE → GND`**.
 
 ## 2. Nowe i zmienione sieci
 
-`REF_1V25`, `SENSE_TOP`, `PD_AN`, `TP1`, `PD_MON` (`TP1 → X1.13`), `REF_GATE`,
-`LASER_AN`, `LASER_K` — **7 nowych**, czyli NETS 38 + 7 = **45** (szacunek; wynik z importu).
+`REF_1V25`, `SENSE_TOP`, `PD_AN`, `PD_MON`, `REF_GATE`, `LASER_AN`, `LASER_K` — **7 nowych**,
+czyli NETS 38 + 7 = **45** (szacunek; wynik z importu).
 
-KOREKTA mojej wcześniejszej liczby: pisałem „8 nowych / 46". `LASER_DRV` i `LASER_RET`
-**już istnieją** i nie dochodzą — zmienia się tylko lista węzłów:
+KOREKTA PODWÓJNA (moja własna, runda v18): w v17 listowałem tu **8 nazw, w tym `TP1`**,
+i w tym samym akapicie pisałem „7 nowych / 45". Lista była niespójna z liczbą — słusznie
+wychwycone. Ale rozstrzygnięcie jest inne niż „46": **`TP1` nie jest siecią.**
+`git grep -n "TP1" -- tools/design.py` → exit 1; `grep -n "TestPoint"` → exit 1; w płytce
+0 wystąpień. `TP1` to albo etykieta węzła `PD_MON`, albo lutowany pad — i to jest
+decyzja użytkownika (§6, decyzja D-1). Siecią pozostaje `PD_MON`, więc **45**, a nie 46.
+
+`LASER_DRV` i `LASER_RET` **już istnieją** i nie dochodzą — zmienia się tylko lista węzłów:
 
 ```
 $ git grep -n "LASER_DRV\|LASER_RET" -- tools/design.py
@@ -88,3 +94,19 @@ Najtańszy w TME jest onsemi — dlatego ten komentarz jest obowiązkowy.
 
 Nie rysuje płytki, nie rusza `NIR_TIA_DRAFT_30PIN.kicad_pcb`, nie generuje
 Gerberów, nie zmienia PDF-u poza ewentualnym aneksem, nie kupuje nic.
+
+## 6. Decyzje użytkownika — nie rozstrzygam ich sam (3.3)
+
+**D-1. `TP1`: etykieta węzła czy lutowany pad?**
+- (a) **etykieta** — `TP1` nie jest refdes, węzeł nazywa się `PD_MON`, pomiar przez `X1.13`
+  na złączu. COMPONENTS **68**, PLACEMENT **68**, BOM bez zmian, płytka bez zmian.
+- (b) **pad pomiarowy** — `TP1` = 15. refdes, obudowa `TestPoint:TestPoint_Pad_D1.0mm`,
+  wpis w `COMPONENTS` i `PLACEMENT`. COMPONENTS **69**, BOM +1 pozycja, potrzeba miejsca
+  na płytce (do ustalenia przy routingu).
+
+Konsekwencja dla tekstu: przy (a) zdanie „TP1 to punkt testowy" w
+`PROPOZYCJA_sterownik.md:309` trzeba zmienić na „węzeł `PD_MON`, dostępny na `X1.13`";
+przy (b) zostaje i dochodzi refdes. Dziś w `design.py` nie ma ani jednego, ani drugiego —
+stan jest niespójny z oboma wariantami i tak czy tak wymaga zapisu.
+
+**D-2. „robimy A"** — od użytkownika. Do tego czasu `design.py` nietknięty.

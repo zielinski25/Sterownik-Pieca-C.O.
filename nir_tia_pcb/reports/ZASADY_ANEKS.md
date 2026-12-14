@@ -8,8 +8,10 @@ w praktyce**, także przed formalnym zapisem.
 ## 6.4 (nowa)
 
 > 6.4. Zanim zaproponujesz transport (bundle, delta, gałąź), sprawdź, czy prerequisite
-> istnieje u odbiorcy. Jeśli nie istnieje — transport jest nieważny, niezależnie od
-> tego, jak dobrze wygląda.
+> istnieje u odbiorcy, ORAZ czy nowy commit ma go jako przodka. Istniejący prerequisite
+> przy commicie zbudowanym na jego rodzicu to rozwidlenie, nie linia — taki transport
+> wymaga force, nie fast-forward. Sprawdzenie:
+> `git merge-base --is-ancestor <prereq> <nowy-commit>` (exit 0 = linia).
 
 Sprawdzenie osiągalne jedną komendą: `git branch -r --contains <sha>` u nadawcy oraz
 `git cat-file -t <sha>` u odbiorcy. Wniosek z rundy v15 (delta `610bff1..` — nieważna).
@@ -28,7 +30,10 @@ to jest łamanie 8.1, niezależnie od tego, że powstało przed zapisem zasady.
 > 1.10. Liczbę plików w drzewie liczy się `git ls-tree -r -z` + `tr '\0' '\n'`, nigdy
 > `grep -c` po wyjściu cytowanym. Git domyślnie ucieka znaki spoza ASCII
 > (`klucz_lasera_zbli\305\274enie.png`), przez co `grep -c "^nir_tia_pcb/"`
-> gubi plik z polską nazwą.
+> gubi plik z polską nazwą. Druga pułapka, ta sama klasa błędu: parsowanie listy nazw
+> przez `tr`/`sed` po linii z backtickami — `sed -n '3,4p' | tr '`' '\n' | grep -E '^[A-Z]'`
+> zwraca 0 trafień, bo backticki biorą całą linię. Nazwy liczy się z `design.py`
+> (`len(m.NETS)`), nie z tekstu dokumentu.
 
 Powód, dla którego to nie jest kosmetyka: ten błąd zjadł Ci 127 → 126, a gdyby nie
 Twoje złapanie — moje 138 → 137 weszłoby do wiadomości commitа. U mnie liczby
