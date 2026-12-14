@@ -4,7 +4,7 @@ Ten plik **nie zmienia `design.py`**. To lista zmian do wykonania w rundzie A,
 z uzasadnieniami, które mają wejść do `design.py` jako komentarze — żeby za pół
 roku nie trzeba było szukać „dlaczego 2512" w mailach.
 
-## 1. Elementy dołożone (12 pozycji tabeli = 14 nowych refdes + zmiana obudowy X6)
+## 1. Elementy dołożone (11 pozycji tabeli = 13 nowych refdes + zmiana obudowy X6)
 
 | # | Ref | Wartość / typ | Obudowa | Funkcja |
 |---|---|---|---|---|
@@ -16,14 +16,14 @@ roku nie trzeba było szukać „dlaczego 2512" w mailach.
 | 6 | `R_SENSE1` | 15 Ω | **2512** | połówka 30 Ω; patrz §3 |
 | 7 | `R_SENSE2` | 15 Ω | **2512** | druga połówka |
 | 8 | `R_REF1`, `R_REF2` | 2 × 1 kΩ | 0805 | dzielnik 2,495 V → 1,2475 V |
-| 9 | `R_PU_Q4`, `R_PD_EN` | 2 × 100 kΩ | 0805 | pull-up bramki Q4, pull-down bramki Q3 |
+| 9 | `R_PU_Q4` | 100 kΩ | 0805 | **jedyny** rezystor bramki Q4 (pull-up do +5 V) |
 | 10 | `C_REF` | 100 nF | 0805 | filtracja węzła odniesienia |
 | 11 | `R_G2` | 100 Ω | 0805 | bramka Q2 |
 | 12 | `R_PD` | 10 kΩ | 0805 | fotodioda PD → GND; węzeł `PD_MON` 1,0 V → `X1.13` (opcjonalny pad `TP1` — decyzja D-1) |
 | — | `X6` | `PinHeader_1x02` → **`PinHeader_1x04`** | THT 2,54 | 1 = LASER_AN, 2 = LASER_K, 3 = PD_AN, 4 = GND |
 
 Uwaga o liczeniu: wierszy tabeli jest **12**, ale nowych refdes **14** — wiersze 8 i 9
-zawierają po dwa elementy (`R_REF1`+`R_REF2`, `R_PU_Q4`+`R_PD_EN`). `X6` to istniejący
+zawierają po dwa elementy (`R_REF1`+`R_REF2`). `X6` to istniejący
 refdes (zmiana symbolu 1x02 → 1x04, liczba się nie zmienia), a `Q3` to zmiana nazwy
 `Q1`, nie nowy element.
 
@@ -78,13 +78,18 @@ Najtańszy w TME jest onsemi — dlatego ten komentarz jest obowiązkowy.
 1. `import design` → **dokładne** COMPONENTS / PLACEMENT / NETS / NC_PINS
    (bez „~65 / ~46" — szacunek nie jest wynikiem). Stan obecny zmierzony:
    COMPONENTS **54**, PLACEMENT **54**, NETS **38**, NC_PINS **15**.
-   Cel po A: COMPONENTS **68** = 54 + 14, PLACEMENT **68**, NETS **45** = 38 + 7,
-   NC_PINS **14** (`X1.13` wychodzi z listy).
+   **WYNIK ZMIERZONY po A (14.12, runda v19): COMPONENTS 67 · PLACEMENT 67 ·
+   NETS 47 · NC_PINS 15.** Szczegóły i rozliczenie różnicy wobec planu:
+   `reports/WYNIK_A.md`. Kolizji nazw brak — żaden z 13 refdes nie występował
+   w dawnych 54 pozycjach.
 2. `X6` = `PinHeader_1x04_P2.54mm_Vertical`; `X1.13` poza `NC_PINS` (15 → 14).
-3. Każdy z 14 nowych refdes z §1 — **w tym `R_PD`** — ma pozycję w `COMPONENTS`
-   **i** w `PLACEMENT`; kolizji nazw brak (sprawdzone: `U4`, `Q2`, `Q3`, `Q4`, `D6`,
-   `C_REF`, `R_FEED`, `R_SENSE1/2`, `R_REF1/2`, `R_PU_Q4`, `R_PD_EN`, `R_G2`, `R_PD`
-   nie występują w obecnych 54 pozycjach).
+3. Każdy z **13 nowych refdes** ma pozycję w `COMPONENTS` **i** w `PLACEMENT`:
+   `U4, Q2, Q4, D6, R_FEED, R_SENSE1, R_SENSE2, R_REF1, R_REF2, R_PU_Q4, C_REF,
+   R_G2, R_PD`. **`Q3` NIE jest na tej liście** — to zmiana nazwy `Q1`, nie nowy
+   element (`Q1` znika z modelu, `Q3` wchodzi na jego miejsce). **`R_PD_EN` skreślony**
+   decyzją użytkownika (v19): bramka `Q3` ma już pull-down `R16` 100 kΩ, a dwa
+   rezystory 100 kΩ dałyby dzielnik 100k/100k → `Vg` = 2,5 V → `Vgs` = −2,5 V →
+   AO3401A (Vth max −1,3 V) **otwarty przy LOW** — błąd projektowy, nie wybór.
 4. `kicad_pcb` nietknięty do zatwierdzenia schematu: md5
    `2d12ac47b8e2094cfcd63983ffb554cc`.
 5. DRC 0/0 i reroute — **dopiero po** zatwierdzeniu schematu, nie w tej rundzie.

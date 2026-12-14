@@ -3,9 +3,14 @@
 Model projektu NIR-TIA — wspólne źródło prawdy dla netlisty i płytki PCB.
 
 Zawiera:
-  * COMPONENTS  — 49 komponentów (ref, wartość, footprint z oficjalnej biblioteki KiCad 9)
+  * COMPONENTS  — 67 komponentów (ref, wartość, footprint z oficjalnej biblioteki KiCad 9)
   * NETS        — topologia połączeń (naprawiona, patrz SEKCJA 0 zlecenia)
-  * PLACEMENT   — rozmieszczenie na płytce 80 x 60 mm
+  * PLACEMENT   — rozmieszczenie na płytce 100 x 70 mm (13 pozycji z A = PROWIZORYCZNE)
+
+RUNDA A (14.12.2026; decyzje użytkownika: „robimy A” + D-1(a) TP1 = etykieta węzła):
+  sterownik prądu lasera wg reports/PROPOZYCJA_sterownik.md, wariant 2.
+  Q1 (klucz EN) -> Q3 (ta sama rola, nowa nazwa): Q2 = wykonawczy pętli, Q3 = klucz
+  wejścia, Q4 = klucz sieci odniesienia. X6 2 -> 4 piny. X1.13 wychodzi z NC_PINS.
 
 Zmiany względem netlisty wejściowej (dokumentacja/netlist_TIA.kicad_net) opisuje
 plik nir_tia_pcb/reports/NETLIST_CHANGELOG.md.
@@ -64,19 +69,40 @@ COMPONENTS = [
     ("X3", "Zasilanie_5V", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", "wejście 5 V"),
     ("X4", "LED_880nm", "LED_THT:LED_D5.0mm", "emiter IR 880 nm"),
     ("X5", "LED_940nm", "LED_THT:LED_D5.0mm", "emiter IR 940 nm"),
-    ("X6", "Sterownik_lasera", "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical", "wyjście lasera 980 nm"),
+    ("X6", "Sterownik_lasera", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+     "laser 980 nm: 1=LASER_AN 2=LASER_K 3=PD_AN 4=GND"),
     ("X7", "LED_1050nm", "LED_THT:LED_D5.0mm", "emiter IR 1050 nm"),
     ("X8", "LED_OK", "LED_THT:LED_D3.0mm", "sygnalizacja OK"),
     ("X9", "LED_BLOKADA", "LED_THT:LED_D3.0mm", "sygnalizacja BLOKADA"),
     # --- klucz lasera (decyzja użytkownika 2026-12-13: wariant B, 2N7002) ---
-    ("Q1", "2N7002", "Package_TO_SOT_SMD:SOT-23", "klucz NMOS toru EN lasera"),
-    ("R15", "100R", "Resistor_SMD:R_0603_1608Metric", "rezystor bramki Q1"),
-    ("R16", "100k", "Resistor_SMD:R_0603_1608Metric", "pull-down bramki Q1"),
+    ("Q3", "2N7002", "Package_TO_SOT_SMD:SOT-23", "klucz NMOS toru EN lasera (dawne Q1)"),
+    ("R15", "100R", "Resistor_SMD:R_0603_1608Metric", "rezystor bramki Q3"),
+    ("R16", "100k", "Resistor_SMD:R_0603_1608Metric", "pull-down bramki Q3"),
     ("R_LED1", "220R", "Resistor_SMD:R_0805_2012Metric", "ogranicznik LED 880"),
     ("R_LED2", "220R", "Resistor_SMD:R_0805_2012Metric", "ogranicznik LED 940"),
     ("R_LED4", "220R", "Resistor_SMD:R_0805_2012Metric", "ogranicznik LED 1050"),
     ("R_OK", "220R", "Resistor_SMD:R_0805_2012Metric", "ogranicznik LED OK"),
     ("R_BLOKADA", "220R", "Resistor_SMD:R_0805_2012Metric", "ogranicznik LED BLOKADA"),
+    # === RUNDA A: sterownik prądu lasera (PROPOZYCJA_sterownik.md, wariant 2) ===
+    ("U4", "LMC6482AIN", "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+     "wzmacniacz błędu pętli prądowej (U4A); U4B nieużywany, wejścia do GND"),
+    ("Q2", "2N7002", "Package_TO_SOT_SMD:SOT-23",
+     "wykonawczy pętli prądowej — Nexperia 300 mA (onsemi 115 mA = 95 % przy 109,7 mA)"),
+    ("Q4", "AO3401A", "Package_TO_SOT_SMD:SOT-23",
+     "klucz high-side sieci odniesienia; 85 mΩ max @125 °C -> 3,5 mV, 0,15 mW"),
+    ("D6", "TL431BIDBZR", "Package_TO_SOT_SMD:SOT-23", "odniesienie 2,495 V, gradacja B (±0,5 %)"),
+    ("R_FEED", "680R", "Resistor_SMD:R_0805_2012Metric",
+     "zasilanie TL431: Ika 2,44 mA przy Imin max 1 mA (+144 %); 1 kΩ daje +26 % — za mało"),
+    ("R_SENSE1", "15R", "Resistor_SMD:R_2512_6332Metric",
+     "nastawa 30 R = R_SENSE1+R_SENSE2; 2512 bo AWARIA (zwarcie Q2): 181 mW/szt vs 500 mW"),
+    ("R_SENSE2", "15R", "Resistor_SMD:R_2512_6332Metric", "druga połowa 30 R"),
+    ("R_REF1", "1k", "Resistor_SMD:R_0805_2012Metric", "dzielnik odniesienia (góra)"),
+    ("R_REF2", "1k", "Resistor_SMD:R_0805_2012Metric", "dzielnik odniesienia (dół) -> 1,2475 V"),
+    ("R_PU_Q4", "100k", "Resistor_SMD:R_0805_2012Metric",
+     "JEDYNY rezystor bramki Q4; dwa 100k dalyby dzielnik -> Vgs -2,5 V -> Q4 OTWARTY przy LOW"),
+    ("C_REF", "100n", "Capacitor_SMD:C_0805_2012Metric", "filtracja węzła odniesienia 1,2475 V"),
+    ("R_G2", "100R", "Resistor_SMD:R_0805_2012Metric", "bramka Q2 od wyjścia U4A"),
+    ("R_PD", "10k", "Resistor_SMD:R_0805_2012Metric", "fotodioda monitorująca: 0,10 mA -> 1,0 V"),
 ]
 
 # ---------------------------------------------------------------------------
@@ -102,15 +128,19 @@ NETS = {
         "R10.2",
         "C5.2", "C6.2", "C7.2", "C8.2", "C9.2",
         "S2.2", "S3.2", "S4.2",
-        "K1.3",
         "X1.2", "X1.17",          # GND: rząd L (2) + rząd R (17)
         "X2.1", "X3.2",
         "X4.1", "X5.1", "X7.1", "X8.1", "X9.1",
-        "Q1.2", "R16.2",        # źródło klucza + pull-down bramki
+        "Q3.2", "R16.2",        # źródło klucza EN + pull-down bramki
+        # RUNDA A: masy sterownika
+        "U4.4", "U4.5", "U4.6", "D6.2", "R_REF2.2", "C_REF.2", "R_SENSE2.2",
+        "R_PD.2", "X6.4",
     ],
     "VCC5": [
         "U1.8", "U2.8", "R9.1", "K1.2", "D5.1", "C9.1", "C5.1", "C6.1",
         "X1.1", "X3.1",           # VIN modułu (pad 1, koniec USB)
+        # RUNDA A: Q4 źródło, pull-up bramki Q4, zasilanie U4, anoda lasera
+        "Q4.2", "R_PU_Q4.1", "U4.8", "X6.1",
     ],
     "VDD3V3": [
         "U3.1", "X1.16", "X2.2", "C8.1", "C7.1",   # 3V3 modułu
@@ -142,14 +172,28 @@ NETS = {
     "LED_OK_A": ["R_OK.2", "X8.2"],
     "LED_BLOKADA": ["X1.5", "R_BLOKADA.1"],
     "LED_BLOKADA_A": ["R_BLOKADA.2", "X9.2"],
-    # TOR EN LASERA przez klucz (2N7002) — decyzja 2026-12-13:
-    #   X1.25 (GPIO19) -> R15 (100R) -> bramka Q1 (1); pull-down R16 100k bramka-GND
-    #   Q1.3 (dren) -> X6.1 (LASER_DRV); Q1.2 (źródło) -> GND
-    # Powrót X6.2 -> K1.1 (COM) -> K1.3 (NO) -> GND ZOSTAJE NIETKNIĘTY (interlock!).
+    # TOR EN LASERA — klucz EN (dawne Q1, dziś Q3), decyzja 2026-12-13:
+    #   X1.25 (GPIO19) -> R15 (100R) -> bramka Q3 (1); pull-down R16 100k bramka-GND
+    #   Q3.3 (dren) -> bramka Q4 (REF_GATE); Q3.2 (źródło) -> GND
+    # RUNDA A — łańcuch mocy (PROPOZYCJA_sterownik.md §4):
+    #   VCC5 -> X6.1 (LASER_AN) -> laser -> X6.2 (LASER_K) -> K1.1 [COM]
+    #   -> K1.3 [NO] (LASER_SW) -> Q2.3 [dren] -> Q2.2 [źródło] -> SENSE_TOP
+    #   -> R_SENSE1 -> SENSE_MID -> R_SENSE2 -> GND
+    #   Interlock ZOSTAJE: powrót lasera ma masę tylko przy zasilonej cewce K1.
     "LASER_EN": ["X1.25", "R15.1"],
-    "LASER_G": ["R15.2", "Q1.1", "R16.1"],
-    "LASER_DRV": ["Q1.3", "X6.1"],
-    "LASER_RET": ["X6.2", "K1.1"],
+    "LASER_G": ["R15.2", "Q3.1", "R16.1"],
+    "LASER_K": ["X6.2", "K1.1"],
+    "LASER_SW": ["K1.3", "Q2.3"],
+    # PĘTLA PRĄDOWA: U4A porównuje SENSE_TOP z REF_1V25 i steruje bramką Q2.
+    "SENSE_TOP": ["Q2.2", "R_SENSE1.1", "U4.2"],
+    "SENSE_MID": ["R_SENSE1.2", "R_SENSE2.1"],
+    "REF_GATE": ["Q3.3", "Q4.1", "R_PU_Q4.2"],
+    "REF_SUP": ["Q4.3", "R_FEED.1"],
+    "REF_2V5": ["R_FEED.2", "D6.3", "R_REF1.1"],
+    "REF_1V25": ["D6.1", "R_REF1.2", "R_REF2.1", "U4.3", "C_REF.1"],
+    "U4_OUT": ["U4.1", "R_G2.1"],
+    "GATE2": ["R_G2.2", "Q2.1"],
+    "PD_MON": ["X6.3", "R_PD.1", "X1.13"],
     "INTERLOCK_LOOP": ["K1.5", "S1.1", "D5.2"],
     "IL_SEG2": ["S1.2", "S2.1"],
     "DS18B20_DATA": ["X1.20", "X2.3", "R13.2"],
@@ -163,8 +207,9 @@ NC_PINS = {
     # ESP32 30-pin — pady nieużywane (VN, D12/D13, D32/D33/D34, VP, EN,
     # D15, D2, D16, D17, RX0, TX0) — żaden z nich nie jest GPIO6-11 (flash)
     # UWAGA: pad 1 = VIN (VCC5), pad 13 = VN (nieużywany) — kanon DevKit V1
-    "X1.3", "X1.4", "X1.9", "X1.10", "X1.12", "X1.13", "X1.14", "X1.15",
+    "X1.3", "X1.4", "X1.9", "X1.10", "X1.12", "X1.14", "X1.15",
     "X1.18", "X1.19", "X1.21", "X1.22", "X1.27", "X1.28",
+    "U4.7",    # wyjście U4B — wzmacniacz nieużywany, wejścia U4.5/U4.6 do GND
 }
 
 # ---------------------------------------------------------------------------
@@ -220,7 +265,7 @@ PLACEMENT = {
     "R13": (147.0, 158.0, 0),
     "S3": (130.0, 140.0, 0),
     "X6": (163.0, 165.8, 90),
-    "Q1": (158.6, 166.0, 0),      # klucz tuż przy X6 (dren -> X6.1)
+    "Q3": (158.6, 166.0, 0),      # klucz EN (dawne Q1) — dren -> bramka Q4
     "R15": (153.9, 166.0, 0),     # 100R w szereg z bramką
     "R16": (158.6, 168.8, 0),     # 100k bramka-GND (1,2 mm od krawędzi)
     # ============ zasilanie / czujnik ======================================
@@ -238,6 +283,23 @@ PLACEMENT = {
     "R_LED4": (120.5, 150.0, 0),
     "R_OK": (127.5, 150.0, 0),
     "R_BLOKADA": (133.5, 150.0, 0),
+    # === RUNDA A — pozycje PROWIZORYCZNE (wolny pas y 161-168, x 104-131) ===
+    # UWAGA: to NIE jest rozmieszczenie docelowe. Prawy dolny obszar (przy X6, K1)
+    # jest zatloczony (27 wolnych komorek 5x5 mm), wiec sterownik lezy tu 45-55 mm
+    # od X6. Przy routingu trzeba go przeniesc blizej — patrz ANALIZA_MIEJSCA.md.
+    "U4": (108.0, 163.5, 0),
+    "R_G2": (112.5, 163.5, 0),
+    "Q2": (116.0, 166.5, 0),
+    "Q4": (130.0, 166.5, 0),
+    "R_SENSE1": (112.5, 166.5, 0),
+    "R_SENSE2": (109.0, 166.5, 0),
+    "R_PD": (116.0, 163.5, 0),
+    "D6": (119.5, 166.5, 0),
+    "R_FEED": (119.5, 163.5, 0),
+    "R_REF1": (123.0, 166.5, 0),
+    "R_REF2": (123.0, 163.5, 0),
+    "R_PU_Q4": (126.5, 166.5, 0),
+    "C_REF": (126.5, 163.5, 0),
 }
 
 
@@ -256,9 +318,40 @@ def net_of(pin):
     return None
 
 
+def pins_of(ref):
+    """Numery pinów elementu — z listy PIN_COUNT (routing ich nie potrzebuje)."""
+    return PIN_COUNT.get(ref, 0)
+
+
+# Liczba pinów obudów użytych w projekcie (KiCad: numeracja jak w symbolu)
+PIN_COUNT = {
+    "R": 2, "C": 2, "D": 2, "Q": 3, "U4": 8, "U1": 8, "U2": 8, "U3": 10,
+    "K1": 5, "S": 2, "X1": 30, "X2": 3, "X3": 2, "X6": 4, "X4": 2, "X5": 2,
+    "X7": 2, "X8": 2, "X9": 2, "D6": 3,
+}
+
+
+def niepodlaczone():
+    """Piny, które nie są ani w NETS, ani w NC_PINS — powinno być puste."""
+    w_sieci = {p for pins in NETS.values() for p in pins}
+    brak = []
+    for c in COMPONENTS:
+        ref = c[0]
+        n = PIN_COUNT.get(ref)
+        if n is None:
+            n = PIN_COUNT.get(ref[0], 0)
+        for i in range(1, n + 1):
+            pin = "%s.%d" % (ref, i)
+            if pin not in w_sieci and pin not in NC_PINS:
+                brak.append(pin)
+    return brak
+
+
 def validate():
     """Spójność modelu — twarde warunki ze zlecenia."""
     errs = []
+    for pin in niepodlaczone():
+        errs.append(f"pin bez sieci i bez NC_PINS: {pin}")
     refs = {c[0] for c in COMPONENTS}
     seen = {}
     for name, pins in NETS.items():
