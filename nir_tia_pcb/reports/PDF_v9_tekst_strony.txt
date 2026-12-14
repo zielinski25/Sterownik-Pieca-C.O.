@@ -1,0 +1,429 @@
+=== STRONA 1 / 11 ===
+Sterownik lasera — dlaczego musi być, zanim narysujemy płytkę
+Podstawa: nota LCU982561A Ver.02 (dane podane przez Ciebie) i dokumenty projektu.
+1. Parametry lasera (nota) i co z nich wynika
+Parametr Wartość (nota) Znaczenie dla projektu
+Ith (próg akcji) 12 typ. / 20 max mA poniżej progu laser nie świeci, powyżej — prąd rośnie wykładniczo
+Iop przy 25 mW 44 typ. / 55 max mA punkt pracy ustawiony na 41,7 mA — poniżej typowego, świadomie
+Vop 1,5–2,0 V @ 10 mW nota; przy 41,7 mA Vf ≈ 1,49 V z krzywej Vf(I), nota str. 3 — ekstrapolacja 1,8–2,3 V WYCOFANA
+Sprawność (slope) η 0,5 min / 0,8 typ mW/mA nota, str. 2 — Slope Efficiency (Po = 6,25–18,75 mW); maksimum nie podane
+Obudowa TO-18, okienko z soczewką dioda, nie moduł — nie ma w środku żadnej elektroniki zasilającej
+Monitor PD 0,10 mA @ 25 mW w środku jest fotodioda monitorująca — do regulacji prądu
+2. Dlaczego to nie jest „goła dioda, którą wystarczy włączyć”
+Fotodioda monitorująca w środku obudowy istnieje po to, żeby sterownik porównywał światło
+z zadaniem i korygował prąd. Bez sterownika jest nieużyteczna. A sama dioda bez ograniczenia
+prądu przekracza próg 12–20 mA i ulega zniszczeniu — w milisekundach, nie w minutach.
+3. Rachunek, który to potwierdza (i który sam podałeś)
+Rezystor nastawy 30 Ω, prąd zadany 41,7 mA
+41,7 mA × 30 Ω = 1,251 V
+Czyli 30 Ω jest rezystorem NASTAWY źródła prądowego o napięciu odniesienia 1,25 V —
+a nie ogranicznikiem w szereg. Gdyby był ogranicznikiem: (5 V − 2 V) / 30 Ω = 100 mA.
+100 mA to prawie dwa razy więcej niż Iop max (55 mA) — dioda padłaby od razu.
+4. Gdzie w projekcie jest ta sprzeczność
+Miejsce Co mówi
+dokumentacja/PLAN_BUDOWY.md „386 mW na LM317, laser 23 mW — zimny” → plan zakładał LM317 jako źródło prądowe
+dokumentacja/ETAP1_URUCHOMIENIE.md „prąd lasera 41,7 mA ±2 mA, rezystor nastawy 2 × 15 Ω = 30 Ω” → nastawa, nie ogranicznik
+dokumentacja/PROWENIENCJA_LICZB.md monitor PD 0,10 mA @ 25 mW; Ith 12/20 mA; Iop typ. 44 mA — nota przeczytana
+tools/design.py (BOM, netlista) ŻADNEGO sterownika — jest tylko X6: sygnał + powrót
+schemat str.1, sek. 4 „X6 samo nie podaje zasilania laserowi” — prawda, ale to znaczy, że sterownik jest POZA płytką
+K1 SRD-05VDC (interlock) przyciąganie 75 % max (3,75 V), Operation 10 ms max, Release 5 ms max — Songle
+5. Wniosek
+Płytka w wersji af67f82 ma klucz 2N7002 w torze EN, ale nie ma sterownika prądowego.
+X6 bez zdefiniowanego sterownika jest złączem donikąd — dokładnie jak napisałeś.
+Twoje zdanie „goła dioda (41,7 mA)” było moim błędem. W tym samym repo jest zapis,
+że fotodioda monitorująca jest w laserze (JAK_POPRAWIĆ_BŁĄD_POMIARU.md). Nie sprawdziłem tego
+przed dodaniem Q1 — dlatego pytanie o sterownik jest teraz pytaniem pierwszym, nie ostatnim.
+6. Architektura, którą trzeba wybrać (3 drogi)
+Wariant Co to znaczy dla płytki
+1 LM317 na płytce zgodne z PLAN_BUDOWY; 30 Ω daje 41,7 mA; zapas napięcia cienki — patrz str. 3
+2 wzmacniacz + MOSFET lepszy zapas, można domknąć pętlę na monitor PD; +1 wzmacniacz, +TL431 — patrz str. 4
+3 gotowy moduł zewnętrzny płytka tylko steruje; trzeba znać polaryzację EN — patrz str. 7
+Do dróg 1 i 2 dochodzi klucz włączający na GPIO19 (Q3, str. 2) — bez niego laser świeci od 5 V.
+Dopóki nie wiadomo, która droga — nie rysuję płytki i nie robię Gerberów.
+
+=== STRONA 2 / 11 ===
+Wejście włączające (klucz): Q3 wysterowuje Q4, a nie odniesienie
+Bez klucza warianty 1 i 2 włączały laser po samym podaniu 5 V. Poniżej: dlaczego wersja z v3
+(Q3 szeregowo w torze odniesienia) nie mogła zostać i co jest zamiast niej.
+1. Dwie uwagi z Twojego audytu — obie trafione
+Vgs Q3 w v3: źródło na 1,2475 V, bramka 3,3 V → Vgs = 3,3 − 1,2475 = 2,05 V. Nexperia Rev.06
+podaje Rds(on) tylko dla Vgs 4,5 V i 10 V, a Vgs(th) = 1,0–2,5 V — przy 2,05 V to obszar
+podprogowy: prąd 12,5 µA prawdopodobnie popłynie, ale nic nie jest gwarantowane.
+Wycofuję to rozwiązanie.
+Twoja poprawka — Q3 low-side na katodzie TL431 — też nie przechodzi, z gorszym skutkiem:
+przy wyłączonym TL431 dzielnik nie ma masy, więc węzeł NIE schodzi do 0 V. Przy R_feed 680 Ω:
+I = 5 V / (0,68 kΩ + 1 kΩ + 1 kΩ) = 1,87 mA  →  węzeł = 5 − 2 × 1,87 = 1,26 V, nie 0 V
+→  1,26 V / 30 Ω = 42,0 mA: przy EN = LOW laser świeci pełnym prądem. Odpada.
+Czyli „wyłączony” dawałby pełne wysterowanie — dokładnie to, czego chcemy uniknąć.
+2. Rozwiązanie: Q3 przy masie wysterowuje Q4 (P-MOSFET) na zasilaniu odniesienia
+Q3 zostaje przy masie: Vgs = 3,3 V, Rds(on) gwarantowany przez producenta. Kluczem jest Q4.
+AO3401A: 60 mΩ max gwarantowane dla Vgs −4,5 V (AOSMD Rev.6.1). U nas Vgs = −5 V, czyli
+między 60 mΩ (−4,5 V) i 50 mΩ (−10 V) — liczę 60 mΩ jako granicę górną, nie lepszy punkt.
+Q4: źródło → +5 V, bramka → 100 kΩ → +5 V (domyślnie zamknięty), dren → R_feed → sieć.
+X1.25 (GPIO19)
+R15  100 Ω
+GND
+R16  100 kΩ   (pull-down przy resecie)
+GND
+Q3  2N7002
+(Vgs 3,3 V — pełne wysterowanie)
+Q4  AO3401
+(P-MOSFET)
+źródło → +5 V, dren → R_feed
++5 V
+100 kΩ
+→ R_feed 680 Ω → sieć odniesienia (str. 4)
+3. Stany
+GPIO19 Q3 Q4 / sieć odniesienia Laser
+HIGH (komenda) otwarty Q4 otwarty → 1,2475 V świeci 41,7 mA
+LOW zamknięty Q4 zamknięty → 0 V wyłączony
+Z (reset, rozruch) zamknięty (R16) Q4 zamknięty → 0 V wyłączony
+4. Wariant 1 (LM317) — ten sam klucz high-side na +5 V
+LM317 nie ma wyprowadzenia EN, więc Q3 + Q4 siedzą między +5 V a IN LM317.
+Q4: źródło → +5 V, bramka → 100 kΩ → +5 V, dren → IN LM317; dren Q3 ściąga bramkę do masy.
+Spadek na Q4 to 60 mΩ × 41,7 mA = 2,5 mV, ale to dodatkowy element w torze, który i tak
+jest poza zalecanymi warunkami pracy LM317 (str. 3).
+5. Co to zmienia w netliście i BOM
+• Q3 zajmuje miejsce i footprint dotychczasowego Q1 (bez nowego pola), R15 i R16 bez zmian,
+• zmienia się sieć drenu: dziś Q1.3 → X6.1 (LASER_DRV), po zmianie Q1.3 → bramka Q4,
+• nowe: Q4 AO3401A + 100 kΩ (pull-up bramki) + R_feed 680 Ω w wariancie 2,
+• X6.1 przestaje być wejściem EN, a staje się wyjściem prądu lasera — X6 2 → 4 piny,
+• wariant 3 (moduł): bez zmian — EN obsługuje Q1 dokładnie jak dotąd (przypadek 3b).
+
+=== STRONA 3 / 11 ===
+Wariant 1 — LM317 (ODRZUCONY 14.12: poza warunkami pracy)
+I = 1,25 V / R_set. Dla R = 30 Ω → 41,7 mA. Dokładnie ten punkt pracy jest w dokumentacji.
+Klucz włączający: LM317 nie ma EN — potrzebny P-MOSFET w torze +5 V (patrz str. 2, pkt 2).
+K1 pracuje w POWROCIE (X6.2 → K1.1 → K1.3 → GND), nie w zasilaniu.
++5 V  (VCC5 → Q4) LM317L
+IN OUT
+R_set 30 Ω
+(2 × 15 Ω)
+laser
+LCU982561A
+GND
+anoda (góra) → ADJ
+katoda (dół) → GND
+Obliczenia
+Wielkość Wartość Uwaga
+Prąd lasera 41,7 mA 1,25 V / 30 Ω; poniżej Iop typ. 44 mA — dobrze
+Moc w R_set 52 mW 2 × 15 Ω 0805 0,25 W wystarczy (PR02 2 W to przesada)
+Napięcie na laserze 1,49 V (typ.) krzywa Vf(I), nota str. 3 przy 41,7 mA; ekstrapolacja 1,8–2,3 V wycofana
+Napięcie na R_set 1,25 V odniesienie LM317
+Napięcie na OUT 2,74 V = ADJ 1,49 V + 1,25 V; ADJ to napięcie na laserze
+Zapas do 5 V 2,26 V wymagane V_I − V_O MIN 2,5 V → brakuje 0,24 V (TI LM317L Rev.G)
+Moc w LM317 94 mW 2,26 V × 41,7 mA — bez radiatora, TO-92 / SOT-223 wystarczy
+Ryzyko tego wariantu
+Nie „na granicy”: TI LM317L Rev.G podaje w zalecanych warunkach pracy V_I − V_O MIN 2,5 V
+(dropout typ 2000 mV). Nasz zapas to 2,26 V — 0,24 V PONIŻEJ wymagania, nie 1,05 V; przy Vf 2,0 V jest 1,75 V.
+a) zasilać laser z 6–9 V (osobne wejście albo przetwornica) — wtedy LM317 pracuje wg noty;
+b) wariant 2: nadmiar nie znika — odkłada go Q2 (Vds 2,26 V, 94 mW); to spadek roboczy, nie dropout.
+Co by doszło do płytki i BOM
+LM317L (SOT-223 lub TO-92), R_set 2 × 15 Ω 0805, C 100 nF na IN i 1 µF na ADJ,
+dioda 1N4148 ANTYRÓWNOLEGLE do lasera: anoda do GND, katoda do węzła ADJ.
+(Wersja „katodą do +5 V” jest zawsze zaporowa i niczego nie chroni.)
+Złącze X6 trzeba rozszerzyć z 2 na 3–4 piny (zasilanie, powrót, monitor PD) — zmiana obudowy
+mechanicznej złącza, nie tylko miedzi.
+386 mW w PLAN_BUDOWY odpowiada ok. 12 V zasilania (przy 5 V jest 94 mW). VCC5 nie da się
+podnieść — cewka K1 jest na 5 V, ADS1115 na 5 V. 6–9 V dla lasera MUSI być osobnym wejściem
+→ nowe złącze i nowa płytka, nie zmiana „przy okazji”.
+
+=== STRONA 4 / 11 ===
+Wariant 2 — wzmacniacz + MOSFET: schemat i liczby
+Q4 (AO3401) zasila sieć odniesienia; Q3 z GPIO19 nim steruje. Pętla trzyma 41,7 mA na R_sense.
+Liczby ze źródłem — zestawienie na str. 9. Interlock K1 pracuje w POWROCIE (X6.2 → K1), nie w zasilaniu.
++5 V  (VCC5 → Q4)
+laser
+LCU982561A
+anoda LD = wspólny pin
+Q2  2N7002
+węzeł pomiarowy (góra R_sense)
+GND
+R_sense  30 Ω
+(2 × 15 Ω)
+U4A
+LMC6482
+−
++
+100 Ω
++5 V (dren Q4) R_feed 680 Ω
+TL431
+2,495 V
+GND
+1 kΩ 1,2475 V
+GND
+1 kΩ
+Liczby (z zaznaczonym źródłem)
+Wielkość Wartość Skąd
+Prąd lasera 41,7 mA 1,25 V / 30 Ω — rachunek (1,251 V)
+Spadek na R_sense 1,251 V 41,7 mA × 30 Ω; porównywane z 1,2475 V → różnica 3,5 mV
+Ika TL431 2,44 mA R_feed 680 Ω; Imin 1 mA max → zapas +144 % (TI SLVS543S)
+Węzeł odniesienia 1,2475 V 2,495 V × 1 kΩ/(1 kΩ+1 kΩ) — dzielnik bez obciążenia
+Vds Q2 przy 41,7 mA 2,26 V Kirchhoff: 5 − Vf 1,49 − 1,2475; pętla wytraca nadmiar na Q2
+Spadek na Q4 ≤ 3,5 mV 85 mΩ max (125 °C) × 41,7 mA; AO3401A, AOSMD Rev.6.1 — 60 mΩ tylko w 25 °C
+Moc w Q2 94 mW 2,26 V × 41,7 mA — SOT-23 (~350 mW) OK
+Nadmiar napięcia nie znika — pętla prądowa odkłada go na Q2. Q2 NIE pracuje w nasyceniu:
+0,221 V (5,3 Ω × 41,7 mA) to wartość przy pełnym otwarciu, czyli przypadek awarii, nie punkt pracy.
+Przy Vf 2,0 V zostaje 1,75 V; przy 1,49 V (krzywa, nota str. 3) — 2,26 V. Poprawka z audytu v11.
+Czego wariant 2 wymaga od płytki
+• U4 = TRZECI układ LMC6482AIN/NOPB (U4A = pętla; U4B nieużywany, wejścia do GND) — U1 i U2
+  zajęte wszystkie 4 kanały TIA. Koszt: ~17 zł (TME), ~30 mm² płytki, 6 ścieżek,
+• Q4 AO3401A + 100 kΩ (pull-up) + R_feed 680 Ω + TL431BIDBZR + 2 × 1 kΩ + 100 nF,
+• R_sense 30 Ω (2 × 15 Ω) i Q2 2N7002 — ten sam typ, co w BOM; bramka przez 100 Ω,
+• wejście „−” U4 to tor czuły (3,5 mV różnicy na 41,7 mA) — krótko i z ekranem masy,
+• stabilność pętli liczyć na GBW min 1,0 MHz (nie 1,5 MHz typ.) z Ciss bramki Q2.
+
+=== STRONA 5 / 11 ===
+Udar przy zamykaniu klapki — 85–100 mA, nie jedna liczba
+W v4 tego tematu nie było wcale. Teraz jest — i od razu z poprawką: stosunek „6,8 × Po max”
+był błędny (moc elektryczna dzielona przez moc optyczną). Poniżej wersja policzona poprawnie.
+1. Skąd bierze się udar
+Przy otwartej klapce pętla nie ma sprzężenia (K1 rozwarty, prądu nie ma), więc U4 nasyca się
+i podaje na bramkę Q2 pełne 5 V — Q2 całkowicie otwarty. W chwili zamknięcia klapki styk K1
+zwiera obwód i pełne 5 V idzie przez Q2 i R_sense na laser, ZANIM pętla zdąży zareagować.
+To nie jest awaria — to każde normalne zamknięcie klapki.
+2. Prąd udaru: 85–100 mA, bo Vf MIN nie istnieje w nocie
+W pętli: Rds Q2 (5,3 Ω max, Nexperia Rev.06 @ Vgs 4,5 V) + R_sense 30 Ω = 35,3 Ω.
+Nota podaje Vr i Vop, ale w wierszu „Min” jest kreska — Vf minimalnego nie ma, więc jedna
+liczba jest niemożliwa. Kierunek: Vf max daje NAJNIŻSZY prąd — 85 mA to dolna granica.
+Założenie Prąd udaru Do Iop max (55 mA)
+Vf = 2,0 V (nota, gwarantowane MAX) 85,0 mA 1,55 ×
+Vf ≈ 1,55 V (krzywa, typowa) 97,7 mA 1,78 ×
+Vf ≈ 1,45 V (krzywa, typowa) 100,6 mA 1,83 ×
+(5 − 2,0)/35,3 = 85,0 mA; (5 − 1,55)/35,3 = 97,7 mA; (5 − 1,45)/35,3 = 100,6 mA.
+Do dokumentu wchodzi ZAKRES: 85–100 mA = 1,55–1,83 × Iop max.
+Zastrzeżenie (moje): Vf rośnie z prądem, więc przy 100 mA jest wyższy niż 1,45 V. Podstawiając
+nawet 2,2 V dostajemy (5 − 2,2)/35,3 = 79 mA — czyli zakres 85–100 mA jest zachowawczy.
+Dla zabezpieczenia to dobrze: liczba jest górnym oszacowaniem, nie dolnym.
+3. Z czym to porównać — poprawnie
+Prąd: 1,55–1,83 × Iop max (55 mA, nota). To jest twarde porównanie — prąd z prądem.
+55 mA to Iop max przy Po = 25 mW, NIE absolute maximum: w Absolute Maximum Ratings nota nie ma
+prądu (tylko Po 25 mW, Vr 2 V, temperatury). Uszkodzenie wynika z Po > 25 mW → COD, nie z prądu.
+Moc elektryczna w diodzie (85 mA × 2,0 V = 170 mW) to nie to samo, co Po max = 25 mW — nie dzielę ich.
+Emisja: η z noty, str. 2 (0,5 min / 0,8 typ mW/mA); model Po = (I − Ith) × η, dwie granice:
+85 mA → 32,5–58,4 mW (1,3–2,3×); 101 mA → 40,5–71,2 mW (1,6–2,8×) → zakres 1,3–2,8 × Po max.
+4. Poprawka — bez nowych elementów
+Warunek pracy: EN (GPIO19) podawane DOPIERO po potwierdzeniu zamknięcia K1.
+Firmware czyta LID_SW (X1.23); po zamknięciu klapki czeka ≥ 15 ms (K1: Operation 10 ms max,
+Songle) i dopiero wtedy ustawia GPIO19 = HIGH. Zero nowych elementów, płytka bez zmian.
+Alternatywa sprzętowa (niezależna od firmware): 100 nF bramka Q2 – GND i/lub 100 kΩ bramka Q2 –
+GND — wydłuża załączanie, kosztuje 2 elementy, ale to zmiana płytki. Nie proponuję teraz.
+5. Wariant 1 tego problemu nie ma
+LM317 w trybie źródła prądowego od pierwszego momentu ogranicza prąd do 1,25 V / 30 Ω = 41,7 mA.
+Udar w zasadzie nie występuje (o ile LM317 pracuje w zalecanych warunkach — patrz str. 3).
+To jedyny argument, który wariant 1 ma po swojej stronie — i dlatego go zapisuję.
+Czas: U4A wychodzi z nasycenia i z ograniczenia prądowego wyjścia (5 V / 100 Ω = 50 mA, LMC6482 daje
+~20–30 mA typ.) — rząd µs–dziesiątków µs. Termicznie nieistotne. Przypadek obliczeniowy: str. 11.
+
+=== STRONA 6 / 11 ===
+Wariant 2 — monitor PD, ADC i dioda zabezpieczająca
+Pinout: wspólny pin (3) = anoda LD = katoda PD — odczyt symboli z noty, str. 1 (1800 dpi) + karta TME „LDA = PDK”.
+Wyprowadzenia: 1 = anoda PD, 2 = katoda LD, 3 = wspólny (anoda LD = katoda PD). Katoda PD jest na +5 V.
++5 V  (wspólny pin: anoda LD = katoda PD)
+laser
+LCU982561A
+katoda LD → dren Q2
+PD (w laserze)
+0,10 mA @ 25 mW
+GND
+10 kΩ
+anoda PD: 1,0 V → TP1 (bez bufora — decyzja 14.12)
+Fotodioda pracuje zaporowo: katoda 5 V, anoda 1,0 V → 4,0 V zaporowo. 0,10 mA × 10 kΩ = 1,0 V.
+W wariancie 1 wspólny pin siedzi na ADJ (= napięcie na laserze 1,8–2,3 V, NIE na OUT): katoda PD
+1,8–2,3 V, anoda 1,0 V → zaporowo 0,8–1,3 V. Działa; punkt pracy PD przeliczyć osobno.
+Vr 2 V z noty dotyczy LASERA, nie fotodiody (u porównywalnego Thorlabs L980P010: LD 2 V, PD 30 V).
+Kontrola przed montażem: omomierzem anoda LD ↔ katoda PD ≈ 0 Ω w jedną stronę, złącze w drugą.
+Monitor PD a ADC — „wolnego wejścia” nie ma
+ADS1115 ma 4 kanały i wszystkie są zajęte: AIN1 = U3.7, AIN2 = U3.8, AIN3 = U3.9, AIN4 = U3.10.
+Opcje: (a) TP1 i multimetr przy uruchomieniu, (b) zrezygnować z kanału TIA, (c) multiplekser
+przed ADS1115, (d) osobny ADC na I²C. Przełączanie „tylko gdy laser zgaszony” też wymaga (b)
+albo (c) — ADS1115 nie ma dodatkowego wejścia. Decyzja projektowa, nie detal.
+Złącze X6 (wariant 2)
+Pin Nazwa Co to jest
+1 LASER_AN anoda LD = katoda PD (wspólny pin, +5 V przez Q4)
+2 LASER_K katoda LD → dren Q2 (powrót przez K1 do GND)
+3 PD_AN anoda PD → 10 kΩ → GND, węzeł 1,0 V → TP1
+4 GND masa pomiarowa PD
+Dioda zabezpieczająca
+1N4148 ANTYRÓWNOLEGLE do lasera: anoda do katody LD (dół), katoda do wspólnego pinu (góra).
+Wersja „katodą do +5 V” jest przy normalnej pracy zawsze zaporowa — niczego nie chroni.
+
+=== STRONA 7 / 11 ===
+Wariant 3 — gotowy moduł zewnętrzny: co zrobić z Q1
+Zależy od polaryzacji wejścia EN w sterowniku. To nie jest szczegół — od tego zależy, czy laser w ogóle świeci.
+Przypadek Stan na płytce Skutek
+3a. EN aktywne WYSOKIM nie da się usunięciem Q1 trzeba przełożyć sieć — niżej
+3b. EN aktywne NISKIM Q1 zostaje, jak jest poprawnie: GPIO19 = HIGH → X6.1 do masy
+3c. nie wiadomo / różne zwora 3-pad: „prosto” / „przez Q1” jedna płytka obsłuży oba; koszt: 1 zwora, 2 miedzie
+3a — jak to naprawdę musi wyglądać
+Dziś w netliście: LASER_EN = X1.25 + R15.1 (to jest prąd BRAMKI), a X6.1 wisi na Q1.3.
+Usunięcie Q1 nie podaje więc nic na X6.1 — zostaje gołe pole. Poprawnie:
+X1.25 (GPIO19) → R15 100 Ω → X6.1,   oraz   R16 100 kΩ z X6.1 do GND (pull-down,
+żeby przy resecie EN był niski),   Q1 usunięty.
+To jest NOWA NETLISTA i nowy reroute dwóch odcinków — nie zwora i nie „mała zmiana”.
+Uwaga o prądzie przy pull-upie
+Jeśli wejście EN modułu ma pull-up 1 kΩ do 5 V, to przy otwartym Q1 płynie 5 mA
+przez dren do masy. 2N7002 to wytrzyma, ale 5 mA × 8 kanałów to nie jest „za darmo”.
+Przy pull-upie 10 kΩ — 0,5 mA, bez znaczenia. Trzeba znać wartość z noty modułu.
+Czego wymagam od Ciebie, żeby skończyć temat
+# Pytanie
+1 Sterownik: gotowy moduł (jaki dokładnie, link/nota) czy budowany na płytce?
+2 Jeśli moduł: wejście EN aktywne wysokim czy niskim? Jaki pull-up na wejściu?
+3 Jeśli na płytce: wariant 1 (LM317, zgodny z PLAN_BUDOWY, ale cienki zapas) czy 2 (wzmacniacz + MOSFET)?
+4 Zasilanie lasera: tylko 5 V z płytki, czy osobne 6–9 V?
+5 Monitor PD: (a) jak jest wyprowadzony — 3 czy 4 końcówki, wspólna katoda? (b) na TP1, na ADC czy niepodłączony?
+Co się wtedy stanie z płytką
+Wybór Zmiana
+3a nowa netlista: GPIO19 → R15 → X6.1 + R16 pull-down; Q1 out; reroute; DRC
+3b nic — płytka af67f82 zostaje bez zmian
+3c zwora 3-pad przy X6, nowe DRC — mała zmiana
+1 LM317 + Q4 + R_set + kondensatory + dioda; X6 2→4 piny; spory reroute
+2 TRZECI LMC6482 + TL431B + 2 × 1 kΩ + 100 nF + Q2 + Q4 + 2 × 100 kΩ + R_feed 680 Ω; X6 2→4 piny
+Wniosek: każdy wariant poza 3b to nowa rewizja płytki. 3b jest jedynym, który nie rusza projektu.
+
+=== STRONA 8 / 11 ===
+Decyzja z 14.12.2026: wariant 2
+Twoje odpowiedzi na pytania 1–5 i to, co z nich wynika dla płytki. Od tego miejsca przestaję
+opisywać alternatywy, a zaczynam jedną konfigurację.
+Pytanie Twoja odpowiedź Skutek
+1. Sterownik na płytce moduły odpadają — nie mają not producenta
+2. EN modułu nie dotyczy wariant 3 zamknięty (iC-WK: EOL)
+3. Wariant 2 (LMC6482 + MOSFET + TL431B) wariant 1 odrzucony — poza warunkami pracy LM317
+4. Zasilanie lasera 5 V z płytki bez nowego wejścia; nadmiar odkłada Q2 (Vds 2,26 V, 94 mW)
+5. Monitor PD TP1, nie ADC 4/4 kanały ADS1115 zostają dla TIA
+X6 4 piny LASER_AN, LASER_K, PD_AN, GND
+Konfiguracja, która z tego wychodzi
+• prąd lasera 41,7 mA: R_sense 30 Ω (2 × 15 Ω), odniesienie 1,2475 V z TL431BIDBZR + 1 kΩ/1 kΩ,
+• R_feed 680 Ω → Ika 2,44 mA (próg 1 mA max, TI SLVS543S) — NIE zwiększać dzielnika,
+• wykonawczy Q2 = 2N7002 (bramka przez 100 Ω), klucz Q3 = 2N7002 w miejscu dotychczasowego Q1,
+• Q4 = AO3401A (klucz high-side na zasilaniu sieci odniesienia; 60 mΩ max @ −4,5 V),
+• U4 = TRZECI LMC6482AIN/NOPB: U4A pętla, U4B nieużywany (wejścia do GND),
+• monitor PD → TP1 bez bufora (10 kΩ, 1,0 V; multimetr 10 MΩ obciąża ~0,1 %),
+• interlock w POWROCIE: X6.2 → K1.1 (COM) → K1.3 (NO) → dren Q2 → R_sense 30 Ω → GND;
+• U4 zasilany z VCC5 bezwarunkowo (K1 go nie odcina); EN ≥ 15 ms po zamknięciu K1.
+Czego już nie robimy
+• wariant 1 (LM317): odrzucony — przy 5 V zapas 1,45–1,95 V jest poniżej V_I − V_O MIN 2,5 V (TI Rev.G),
+• wariant 3 (moduł): odrzucony — brak noty producenta, a iC-WK jest wycofywany (EOL),
+• PD na ADC: odrzucone — 4/4 kanały ADS1115 zajęte przez TIA; ewentualny MUX to osobna decyzja.
+Co jeszcze musi być potwierdzone przed Gerberami
+1. Vop przy 25 mW — zmierzyć na egzemplarzu przy 41,7 mA (nota ma tylko 1,5–2,0 V @ 10 mW).
+   Do pomiaru punkt pracy zostaje 41,7 mA; Vop 2,0 V (max z noty) przyjęty jako projektowy.
+2. Pinout: 1 = anoda PD, 2 = katoda LD, 3 = wspólny — potwierdzić omomierzem na egzemplarzu.
+3. R_feed — bilans zamknięty: R_feed 3,684² × 680 = 9,23 mW + TL431 2,495 × 2,436 = 6,08 mW +
+   dzielnik 2,495 × 1,2475 = 3,11 mW, suma 18,42 mW = 5 V × 3,684 mA (kontrola z szyny). OK.
+4. Twoje „tak” na Gerbery. Bez tego nie puszczam produkcji — zgodnie z Twoim „nie daję tak”.
+Następny krok z mojej strony
+Schemat wariantu 2 z wartościami i numerami pinów (na bazie tej konfiguracji), potem rewizja płytki
+af67f82 → nowa wersja 30-pin: Q3 na miejscu Q1, Q4 + R_feed + TL431B + U4 + R_sense w rejonie X6,
+X6 2 → 4 piny, DRC 0/0, reroute. Gerbery dopiero po Twoim „tak” na ten schemat.
+BOM płytki af67f82: design.py ma COMPONENTS = 54, PLACEMENT = 54, NETS = 38, NC_PINS = 15
+(16 R + 9 C + 9 X + 5 D + 4 S + 3 U + 6 R_LED/R_LID/R_OK/R_BLOKADA + K1 + Q1 = 54). Tej liczby nie zmieniam.
+Płytka af67f82 pozostaje nietknięta: md5 2d12ac47b8e2094cfcd63983ffb554cc.
+
+=== STRONA 9 / 11 ===
+Załącznik — źródło każdej liczby
+Zasada: żadna liczba bez źródła. Poniżej wszystkie, które są w tym dokumencie.
+Liczba Wartość Źródło
+Ith / Iop lasera 12/20 mA; 44 typ. / 55 max nota LCU982561A Ver.02 (dane użytkownika)
+Vop lasera 1,5–2,0 V @ 10 mW nota LCU982561A Ver.02
+Vop @ 25 mW 1,8–2,3 V EKSTRAPOLACJA — nie ma jej w nocie; zmierzyć
+Monitor PD 0,10 mA @ 25 mW nota LCU982561A Ver.02
+Pinout PD wspólny pin: LDA = PDK karta TME (dystrybutor) — potwierdzić omomierzem
+Rezystor nastawy 30 Ω → 41,7 mA rachunek 1,25 V / 30 Ω = 1,251 V (własny)
+TL431 Vref / Ika 2,495 V; 1–100 mA zalecane TI SLVS543S (typ. 0,4 / max 1 mA)
+2N7002 Rds(on) 3,8 typ. / 5,3 max @ 4,5 V Nexperia Rev.06 (2,8/5,0 @ 10 V)
+2N7002 Rds(on) 3,2 typ. / 7,5 max @ 5 V Diodes DS11303 Rev.40 (13,5 max @ 125 °C)
+2N7002 Vgs(th) 1,0–2,5 V Nexperia Rev.06
+AO3401 Rds(on) 60 mΩ @ −4,5 V; 85 mΩ @ −2,5 V AOSMD Rev.6.1
+LMC6482 GBW 1,5 typ. / 1,0 MHz MIN TI — stabilność liczyć na 1,0 MHz
+LMC6482 Vos 0,75 mV max (grade A) TI — /30 Ω = 0,06 %, nieistotne
+LM317L zapas V_I − V_O min 2,5 V; dropout 2,0 V typ. TI LM317L Rev.G (Recommended Operating)
+K1 SRD-05VDC 10 ms / 5 ms; przyciąganie 75 % Songle: Operation 10 ms max, Release 5 ms max
+Po max lasera 25 mW (moc OPTYCZNA) nota LCU982561A Ver.02 — nie porównywać z mocą elektryczną
+Sprawność (slope) η 0,5 min / 0,8 typ mW/mA nota LCU982561A Ver.02, str. 2 — Slope Efficiency (Po = 6,25–18,75 mW)
+Po przy udarze 32,5–71,2 mW = 1,3–2,8 × Po max (I − Ith) × η; Ith 12/20 mA, η 0,5/0,8 mW/mA — nota str. 2
+TL431 gradacja B = 0,5 %; A = 1 %; blank = 2 % TI SLVS543S, Device Comparison Table
+TL431 Imin 0,4 typ. / 1 max mA TI SLVS543S — dlatego R_feed = 680 Ω
+R_feed 680 Ω → Ika 2,44 mA 3,68 mA − 1,25 mA; zapas nad Imin +144 %
+Wycofane po audycie (były bez pokrycia)
+• „2N7002 Rds(on) 1,6 Ω @ 5 V” — nie istnieje w żadnej z dwóch not. Udar liczony na 5,3 Ω
+  daje 87,6 mA (2,1 × Iop), na 13,5 Ω — 71,1 mA; wcześniejsze 97,8 mA było zawyżone.
+• „upływ Q3 1 µA × 100 kΩ = 0,1 V = 8 %” — Idss max 1 µA dotyczy Vds = 48 V; u nas Vds ≈ 1,25 V.
+• „LM317 na granicy dropoutu” — 2,5 V to warunek pracy z noty, nie granica: wariant 1 jest POZA nim.
+• „sprawność 0,50–0,57 mW/mA” (moja) — to Po/I, inna wielkość; nota podaje η = 0,5 min / 0,8 typ, str. 2.
+Czego nadal nie ma w żadnym źródle
+Vop przy 25 mW (ekstrapolacja z 10 mW) oraz pinout monitora PD (dane dystrybutora).
+Pierwsze mierzy się na egzemplarzu przy 41,7 mA, drugie omomierzem przed projektem płytki.
+
+=== STRONA 10 / 11 ===
+Dostępność i ceny — TME, stan na 14.12.2026 (dane Twoje, nie przeze mnie sprawdzane)
+Internetu używam tylko tam, gdzie potwierdza notę — ceny i dostępność są Twoje. Zapisuję je,
+bo zmieniają rekomendację: wariant 2 jest w całości w jednym koszyku.
+Element Symbol do zamówienia Cena netto Stan
+TL431 ±0,5 % TL431BIDBZR 1,36 zł 733 szt.
+LMC6482 (3. układ) LMC6482AIN/NOPB ≈ 17 zł 259 szt.
+P-MOSFET Q4 AO3401A 1,32 zł 71 886 szt.
+N-MOSFET Q2/Q3 2N7002 (onsemi) 0,93 zł 750 szt.
+Uwaga do Q4: AO3401 BEZ litery „A” ma 0 szt. i minimum 3000 — zamawiać AO3401A.
+Reszta BOM (BPW34S, TSHF5410, TSAL6400, SRD-05VDC, SKHHALA010, ADS1115, pasywne) — też w TME.
+Sterownik scalony iC-WK
+W TME nie ma. W Polsce: Semicon Warszawa (iC-WKM M-type, 12 szt., 23,60 zł) i RS (IC-WKL SO8, 16,67 zł).
+iC-WK jest wycofywany (EOL) — to dodatkowy argument za wariantem 2, niezależny od elektroniki.
+Zastrzeżenie: pinout WKM jest inny niż WK (1 CI, 2 GND, 3 AGND, 4 MDK, 5 MDA, 6 VCCA, 7 VCC, 8 LDA)
+i WKM NIE MA wyprowadzenia LDK — zgodnie z Twoją uwagą, bez noty WKM tego nie rekomenduję.
+Dwie poprawki do koszyka po audycie v11 (awaria, nie praca normalna)
+• 2N7002: brać Nexperia (ID 300 mA), NIE onsemi (115 mA) — przy zwarcie Q2 płynie 109,7 mA = 95 % limitu,
+  czyli bez zapasu. Najtańszy w TME (0,93 zł, onsemi) jest tu złym wyborem. Q3 może być onsemi.
+• R_sense 2 × 15 Ω: 2512 (0,5 W) jako zapas; w awarii „zwarcie Q2” wychodzi 181 mW na rezystor,
+  więc 0805 (125 mW) nie wystarcza, a 1206 (250 mW) daje 72 % — wystarcza, ale bez zapasu.
+Wniosek zakupowy (jeśli wariant 2)
+Pozycja Szt. Uwaga
+LMC6482AIN/NOPB 1 trzeci układ — U4A + U4B
+TL431BIDBZR 1 gradacja B, ±0,5 % — jawnie, nie „TL431”
+AO3401A 1 klucz Q4; bez „A” nie zamawiać
+2N7002 1 Q2 wykonawczy (Q3 = dotychczasowy Q1 z BOM)
+R_feed 680 Ω 1 NIE zwiększać dzielnika 1 kΩ/1 kΩ
+
+=== STRONA 11 / 11 ===
+Audyt v11 — zwarcie lasera, prąd przejściowy i temperatura
+Piąty przebieg (v12): Ty zamykasz punkt B, ja poprawiam Vf, spadek na Q4 i przypadek awarii.
+Poniżej tylko to, co zmieniło się w projekcie — bez powtarzania tego, co się zgadza.
+1. Punkt pracy, udar i przypadek obliczeniowy — trzy różne rzeczy
+Punkt pracy: 41,58 mA = 1,2475 V / 30 Ω; Po = (41,58 − 12) × 0,8 = 23,7 mW = 0,95 × 25 mW.
+η 0,8 i Ith 12 mA to wartości TYP z noty str. 2 (η: 0,5 min / 0,8 typ; Ith: 12 typ / 20 max).
+Przepięcie przy zamknięciu K1: 99,4 mA = (5 − 1,49) / 35,3 Ω — trwa µs, bo U4A wychodzi z nasycenia
+i z ograniczenia prądowego wyjścia (~20–30 mA typ.; 5 V / 100 Ω = 50 mA). Die ma stałą ms → termicznie nic.
+Przypadek obliczeniowy — JEDNA awaria: zwarcie Q2 → 109,7 mA. Zwarcie lasera przy zdrowej pętli daje 41,58 mA.
+2. Zwarcie Q2 — jedyna awaria, która grzeje rezystory
+Element Obciążenie w awarii Limit Werdykt
+R_sense 2 × 15 Ω 0805 181 mW na szt. 125 mW 145 % — przerwany
+R_sense 2 × 15 Ω 1206 181 mW na szt. 250 mW 72 % — wystarcza
+R_sense 2 × 15 Ω 2512 181 mW na szt. 500 mW 36 % — zapas (wybrane)
+ID Q2 — Nexperia 109,7 mA 300 mA OK
+ID Q2 — onsemi 109,7 mA 115 mA 95 % — bez zapasu
+Po lasera w tej awarii 78 mW = 3,1 × 25 mW 25 mW COD — ginie laser
+Samouzgadnianie: I = (5 − Vf)/30, Vf = 1,491 + 0,0033 × (I − 44 mA) → I = 109,7 mA, Vf = 1,708 V;
+R_sense: I² × 30 Ω = 361 mW razem, 181 mW na rezystor. Twój rachunek sprawdzony — zgadza się.
+3. Monitor PD nie jest w pętli — i ten dokument tego nie twierdzi
+W pętli mierzony jest spadek na R_sense (prąd), nie światło. Na str. 2 tabela wariantów mówi
+„można domknąć pętlę na monitor PD” — to możliwość, nie stan obecny. Nie ma zdania, które by to
+twierdziło o konfiguracji, którą wybrałeś. Koszt tego jest policzalny: przy 85 °C Ith 17,2 mA i η 0,778
+(Twoje odczyty z wykresów noty str. 4) Po = (41,58 − 17,2) × 0,778 = 18,9 mW, czyli −20 % wobec 23,7 mW.
+Pętla na R_sense tego nie skoryguje; pętla na PD tak. Nadzór wymaga komparatora — ADS1115 ma 4/4 zajęte.
+4. Gdzie siedzi K1 i co zasila U4 (Twoje pytanie 8)
+K1 jest w POWROCIE: X6.2 → K1.1 (COM) → K1.3 (NO) → dren Q2 → R_sense 30 Ω → GND.
+design.py:152 LASER_RET = [X6.2, K1.1]; GND zawiera K1.3 — styk NC (K1.4) nieużywany.
+U4 zasilany z VCC5 BEZWARUNKOWO — K1 go nie odcina (design.py:111: VCC5 → U1.8, U2.8, K1.2 cewki…).
+Skutek: przy otwartym K1 pętla nie ma prądu → U4A nasycony → Q2 otwarty. Po zamknięciu K1 prąd
+skacze do 99,4 mA i w µs spada do 41,58 mA. Kondensator na bramce Q2 tego nie skróci — spowolniłby
+pętlę: dodatkowy biegun na bramce zmniejsza zapas fazy. Nie dodaję — powód to zapas fazy, nie GBW.
+5. Co poprawiłem w tym wydaniu
+• str. 1 i 3: Vf = 1,49 V z krzywej (nota str. 3) także w wariancie 1 — ekstrapolacja 1,8–2,3 V wycofana.
+• str. 3: zapas LM317 2,26 V wobec 2,5 V wymaganych — brakuje 0,24 V, nie 1,05 V; odrzucenie zostaje.
+• str. 4: spadek na Q4 ≤ 3,5 mV (85 mΩ w 125 °C), nie 2,5 mV — 60 mΩ obowiązuje tylko w 25 °C.
+• str. 5 i 11: czas przepięcia od wyjścia U4A z nasycenia/limitu prądowego, nie od GBW wzmacniacza.
+• str. 10 i 11: przypadek obliczeniowy = zwarcie Q2 (109,7 mA, 181 mW); 2512 to zapas, 1206 by wystarczył.
+6. Do Twojej decyzji (nic nie wpisuję bez Twojego słowa)
+R_sense 2512 (zapas) i 2N7002 Nexperia w BOM? Nadzór PD — komparator LM393 wg Twojej odpowiedzi 3?
+Proveniencja: PDF powstaje z nir_tia_pcb/tools/make_driver_proposal.py — plik jest w gicie (134 pliki);
+commit + md5 generatora: reports/WERYFIKACJA_GENERATORA.md; odtworzenie: tools/build_pdf.sh.
