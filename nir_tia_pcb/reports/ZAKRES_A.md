@@ -22,8 +22,8 @@ roku nie trzeba było szukać „dlaczego 2512" w mailach.
 | 12 | `R_PD` | 10 kΩ | 0805 | fotodioda PD → GND; węzeł `PD_MON` 1,0 V → `X1.13` (opcjonalny pad `TP1` — decyzja D-1) |
 | — | `X6` | `PinHeader_1x02` → **`PinHeader_1x04`** | THT 2,54 | 1 = anoda lasera (= `VCC5`), 2 = katoda (`LASER_K`), 3 = fotodioda (`PD_MON`), 4 = `GND` |
 
-Uwaga o liczeniu: wierszy tabeli jest **12**, ale nowych refdes **13** — wiersz 8
-zawiera dwa elementy (`R_REF1`+`R_REF2`). `X6` to istniejący
+Uwaga o liczeniu: wierszy tabeli jest **12**, ale nowych refdes **13** — wiersz 8 zawiera
+dwa elementy (`R_REF1`+`R_REF2`). `X6` to istniejący
 refdes (zmiana symbolu 1x02 → 1x04, liczba się nie zmienia), a `Q3` to zmiana nazwy
 `Q1`, nie nowy element.
 

@@ -70,7 +70,7 @@ COMPONENTS = [
     ("X4", "LED_880nm", "LED_THT:LED_D5.0mm", "emiter IR 880 nm"),
     ("X5", "LED_940nm", "LED_THT:LED_D5.0mm", "emiter IR 940 nm"),
     ("X6", "Sterownik_lasera", "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
-     "laser 980 nm: 1=LASER_AN 2=LASER_K 3=PD_AN 4=GND"),
+     "laser 980 nm: 1=anoda (=VCC5) 2=katoda (LASER_K) 3=fotodioda (PD_MON) 4=GND"),
     ("X7", "LED_1050nm", "LED_THT:LED_D5.0mm", "emiter IR 1050 nm"),
     ("X8", "LED_OK", "LED_THT:LED_D3.0mm", "sygnalizacja OK"),
     ("X9", "LED_BLOKADA", "LED_THT:LED_D3.0mm", "sygnalizacja BLOKADA"),
@@ -176,7 +176,7 @@ NETS = {
     #   X1.25 (GPIO19) -> R15 (100R) -> bramka Q3 (1); pull-down R16 100k bramka-GND
     #   Q3.3 (dren) -> bramka Q4 (REF_GATE); Q3.2 (źródło) -> GND
     # RUNDA A — łańcuch mocy (PROPOZYCJA_sterownik.md §4):
-    #   VCC5 -> X6.1 (LASER_AN) -> laser -> X6.2 (LASER_K) -> K1.1 [COM]
+    #   VCC5 -> X6.1 (anoda) -> laser -> X6.2 (katoda, LASER_K) -> K1.1 [COM]
     #   -> K1.3 [NO] (LASER_SW) -> Q2.3 [dren] -> Q2.2 [źródło] -> SENSE_TOP
     #   -> R_SENSE1 -> SENSE_MID -> R_SENSE2 -> GND
     #   Interlock ZOSTAJE: powrót lasera ma masę tylko przy zasilonej cewce K1.
@@ -284,8 +284,8 @@ PLACEMENT = {
     "R_OK": (127.5, 150.0, 0),
     "R_BLOKADA": (133.5, 150.0, 0),
     # === RUNDA A — pozycje PROWIZORYCZNE (dwa rzędy w wolnym pasie y 159-169) ===
-    # UWAGA: to NIE jest rozmieszczenie docelowe. Sterownik lezy 33-55 mm od X6
-    # (najblizej Q4 32,6 mm), bo prawy dolny obszar przy X6/K1 ma tylko 27 wolnych
+    # UWAGA: to NIE jest rozmieszczenie docelowe. Sterownik lezy 27,0-57,1 mm od X6
+    # (najblizej C_REF 27,0 mm, najdalej U4 57,1 mm), bo prawy dolny obszar przy X6/K1 ma tylko 27 wolnych
     # komorek 5x5 mm (ANALIZA_MIEJSCA.md). Przy routingu: przeniesc U4+Q2+R_SENSE1/2
     # blisko X6 i skrocic SENSE_TOP (kelvin). Rozstawy ponizej: 2512 co 8 mm,
     # 0805 co 4 mm, SOIC-8 6 mm od sasiada — obrysy sie nie nachodza.

@@ -75,9 +75,9 @@ wpisać jawnie, inaczej DRC zgłosi go jako niepodłączony.
 
 ## 5. Co jest PROWIZORYCZNE i wymaga decyzji przy routingu
 
-13 nowych pozycji stoi w dwóch rzędach: `y = 162` (U4, R_G2, Q2, R_PD, D6, R_FEED)
-i `y = 167` (R_SENSE1, R_SENSE2, Q4, R_REF1, R_REF2, R_PU_Q4, C_REF); środki
-`x 106–136`, czyli **27,0–57,1 mm od `X6`**. To nie jest rozmieszczenie docelowe: prawy dolny obszar (przy `X6`, `K1`)
+13 nowych pozycji stoi w dwóch rzędach: `y = 162` (`U4`, `R_G2`, `Q2`, `R_PD`, `D6`,
+`R_FEED`) i `y = 167` (`R_SENSE1/2`, `Q4`, `R_REF1/2`, `R_PU_Q4`, `C_REF`), `x 106–136`
+— czyli **27,0–57,1 mm od `X6`** (najbliżej `C_REF`, najdalej `U4`). To nie jest rozmieszczenie docelowe: prawy dolny obszar (przy `X6`, `K1`)
 ma tylko 27 wolnych komórek 5 × 5 mm (`ANALIZA_MIEJSCA.md`). Przy routingu trzeba
 przenieść `U4` + `Q2` + `R_SENSE1/2` blisko `X6` i skrócić pętlę `SENSE_TOP`
 (kelvin) — inaczej pętla prądowa zbiera zakłócenia z toru lasera.
