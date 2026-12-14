@@ -1,29 +1,9 @@
-==============================================================
-  KARTA STANU PROJEKTU
-==============================================================
-
-  LICZBY (z importu design.py — nie z dokumentu, nie z pamięci)
-    COMPONENTS   54
-    PLACEMENT    54
-    NETS         38
-    NC_PINS      15
-
-  CZTERY ZAMROŻONE PLIKI (zmiana wymaga ogłoszenia)
-    359dae737eb99877b3444f4d25c291cc  design.py
-                                      źródło BOM i netlisty
-    2272a03ddf41f5ba327e8525dcad6968  make_driver_proposal.py
-                                      generator PDF
-    2d12ac47b8e2094cfcd63983ffb554cc  ../NIR_TIA_DRAFT_30PIN.kicad_pcb
-                                      płytka
-    3cc11ac2bc0c4bd6ec0053707d38f760  ../reports/STEROWNIK_LASERA_propozycja.pdf
-                                      PDF propozycji
-
-  ODCISK PALCA STANU
-    2ba680e41eb9dbe875bd798e49311f0a11f309dc5feb20208255d949d730b110
-
-  Jak używać: druga strona uruchamia to samo polecenie u siebie.
-  Odcisk równy = stan identyczny = nie ma o czym dyskutować.
-  Odcisk różny = różnica jest w liczbach albo w czterech plikach.
-==============================================================
-
-  (nie zapisano karty: [Errno 2] No such file or directory: '/home/user/Sterownik-Pieca-C.O./reports/KARTA_STANU.txt')
+ODCISK 3a9f344c7fc5af5aace243f4d17a8d81d843f15bd1fd036f459dbeff70b39ade
+COMPONENTS 67
+PLACEMENT 67
+NETS 47
+NC_PINS 15
+MD5 design.py cba7e8e71743622ec5432b72f339f4ed
+MD5 make_driver_proposal.py 2272a03ddf41f5ba327e8525dcad6968
+MD5 ../NIR_TIA_DRAFT_30PIN.kicad_pcb 2d12ac47b8e2094cfcd63983ffb554cc
+MD5 ../reports/STEROWNIK_LASERA_propozycja.pdf 3cc11ac2bc0c4bd6ec0053707d38f760
