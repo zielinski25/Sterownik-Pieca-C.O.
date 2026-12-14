@@ -4,7 +4,7 @@ Ten plik **nie zmienia `design.py`**. To lista zmian do wykonania w rundzie A,
 z uzasadnieniami, które mają wejść do `design.py` jako komentarze — żeby za pół
 roku nie trzeba było szukać „dlaczego 2512" w mailach.
 
-## 1. Elementy dołożone (11 pozycji tabeli = 13 nowych refdes + zmiana obudowy X6)
+## 1. Elementy dołożone (**12 pozycji tabeli = 13 nowych refdes** + zmiana obudowy X6)
 
 | # | Ref | Wartość / typ | Obudowa | Funkcja |
 |---|---|---|---|---|
@@ -104,9 +104,9 @@ Gerberów, nie zmienia PDF-u poza ewentualnym aneksem, nie kupuje nic.
 
 **D-1. `TP1`: etykieta węzła czy lutowany pad?**
 - (a) **etykieta** — `TP1` nie jest refdes, węzeł nazywa się `PD_MON`, pomiar przez `X1.13`
-  na złączu. COMPONENTS **68**, PLACEMENT **68**, BOM bez zmian, płytka bez zmian.
+  na złączu. COMPONENTS **67**, PLACEMENT **67**, BOM bez zmian, płytka bez zmian.
 - (b) **pad pomiarowy** — `TP1` = 15. refdes, obudowa `TestPoint:TestPoint_Pad_D1.0mm`,
-  wpis w `COMPONENTS` i `PLACEMENT`. COMPONENTS **69**, BOM +1 pozycja, potrzeba miejsca
+  wpis w `COMPONENTS` i `PLACEMENT`. COMPONENTS **68**, BOM +1 pozycja, potrzeba miejsca
   na płytce (do ustalenia przy routingu).
 
 Konsekwencja dla tekstu: przy (a) zdanie „TP1 to punkt testowy" w

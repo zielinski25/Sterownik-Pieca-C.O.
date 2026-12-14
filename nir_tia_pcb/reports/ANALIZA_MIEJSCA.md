@@ -1,4 +1,4 @@
-# Czy 14 nowych elementów zmieści się na płytce 100 × 70 mm?
+# Czy 13 nowych elementów zmieści się na płytce 100 × 70 mm?
 
 Odpowiedź na pytanie z v19 §7. **Metoda: szacunek pól courtyardów + mapa zajętości
 5 × 5 mm. To nie jest pomiar z KiCad — to rachunek własny, jawnie oznaczony.**
@@ -17,7 +17,7 @@ bbox rozmieszczenia: x 102,3..172,0   y 103,4..168,8
 | | mm² | % płytki |
 |---|---|---|
 | 54 elementy dziś | ≈ 1 040 | 14,9 % |
-| 14 nowych refdes z A | ≈ 107 | 1,5 % |
+| 13 nowych refdes z A | ≈ 107 | 1,5 % |
 | razem po A | ≈ 1 147 | **16,4 %** |
 
 Największe z nowych: `U4` SOIC-8 ≈ 19 mm², `R_SENSE1/2` 2512 ≈ 20 mm² każdy,
@@ -61,3 +61,13 @@ użytkownika, nie moja.
 Nie twierdzi, że „się zmieści" w sensie DRC — to pokaże dopiero rozmieszczenie i
 routing. Nie mierzy realnych courtyardów z biblioteki KiCad, tylko prostokąty
 zastępcze. Nie uwzględnia szerokości ścieżek, przelotek ani stref lutowania.
+
+## 6. Pomiar po ustawieniu prowizorycznym (runda v20)
+
+Rozstawy nowej grupy: 2512 co 8 mm, 0805 co 4 mm, SOIC-8 6 mm od sąsiada.
+Kontrola obrysów (prostokąty zastępcze, nie courtyardy): **0 nachodzeń** wewnątrz
+grupy i **0 kolizji** z istniejącymi 54 pozycjami; wszystkie pozycje w obrysie płytki.
+
+**Odległość od `X6` (163,0 / 165,8): 27,0–57,1 mm** — nie „45–55", jak napisałem
+wcześniej; dolny koniec to `C_REF` 27,0 mm, górny `U4` 57,1 mm. To nadal za daleko
+dla pętli prądowej i nadal jest to pozycja prowizoryczna.

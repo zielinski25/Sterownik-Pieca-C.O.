@@ -86,3 +86,25 @@ przenieść `U4` + `Q2` + `R_SENSE1/2` blisko `X6` i skrócić pętlę `SENSE_TO
 Nie ruszyła `NIR_TIA_DRAFT_30PIN.kicad_pcb` (md5 `2d12ac47…`), nie wygenerowała
 Gerberów, nie przeliczyła PDF-a (md5 `3cc11ac2…`), nie zmieniła BOM-u cenowego.
 Schemat do zatwierdzenia przez użytkownika — dopiero potem DRC i routing (4.2).
+
+## 7. ERRATA (runda v20) — błąd w pinoucie D6, poprawiony
+
+Model miał `D6.1` na `REF_1V25`, `D6.2` na `GND`, `D6.3` na `REF_2V5` — czyli
+numerację **TL432x** w DBZ, nie TL431x. Nota TI SLVS543S (Rev. S, V 2024),
+Tab. 5-1, kolumna „PIN TL431x DBZ": **CATHODE 1, REF 2, ANODE 3**
+(TL432x DBZ ma odwrotnie: REF 1, CATHODE 2, ANODE 3).
+
+Skutek, gdyby zostało: `REF` na masie, `ANODE` na węźle 2,495 V, `CATHODE` na
+1,2475 V → dzielnik zasila węzeł z pełnych 5 V → nastawa 62–85 mA zamiast
+41,58 mA, czyli 1,5–2 × Iop max i Po 40–59 mW przy Po max 25 mW.
+
+Poprawka: trzy podmiany numerów (`REF_2V5`: `D6.3`→`D6.1`; `REF_1V25`: `D6.1`→`D6.2`;
+`GND`: `D6.2`→`D6.3`). Liczby po poprawce: **67 / 67 / 47 / 15** bez zmian.
+
+Zabezpieczenie przed nawrotem: w `design.py` jest teraz słownik
+`PINOUT_OCZEKWANY` (pin → oczekiwana sieć + źródło) sprawdzany w `validate()`
+dla `D6`, `Q2`, `Q3`, `Q4`, `U4`. Podmiana pinu „po cichu" wywali `validate()`.
+
+Pozycje prowizoryczne też poprawione: były nachodzące obrysy (`R_SENSE1` ×
+`R_SENSE2` 2,8 mm, `Q2` × `R_SENSE1` 1,1 mm, `U4` × `X4`). Teraz 0 nachodzeń,
+minimalny odstęp środków 4,0 mm, odległość od `X6` 27,0–57,1 mm.

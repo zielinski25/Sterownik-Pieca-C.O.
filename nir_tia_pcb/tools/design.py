@@ -133,7 +133,7 @@ NETS = {
         "X4.1", "X5.1", "X7.1", "X8.1", "X9.1",
         "Q3.2", "R16.2",        # źródło klucza EN + pull-down bramki
         # RUNDA A: masy sterownika
-        "U4.4", "U4.5", "U4.6", "D6.2", "R_REF2.2", "C_REF.2", "R_SENSE2.2",
+        "U4.4", "U4.5", "U4.6", "D6.3", "R_REF2.2", "C_REF.2", "R_SENSE2.2",   # D6.3 = ANODE
         "R_PD.2", "X6.4",
     ],
     "VCC5": [
@@ -189,8 +189,8 @@ NETS = {
     "SENSE_MID": ["R_SENSE1.2", "R_SENSE2.1"],
     "REF_GATE": ["Q3.3", "Q4.1", "R_PU_Q4.2"],
     "REF_SUP": ["Q4.3", "R_FEED.1"],
-    "REF_2V5": ["R_FEED.2", "D6.3", "R_REF1.1"],
-    "REF_1V25": ["D6.1", "R_REF1.2", "R_REF2.1", "U4.3", "C_REF.1"],
+    "REF_2V5": ["R_FEED.2", "D6.1", "R_REF1.1"],   # D6.1 = CATHODE (TI SLVS543S, Tab. 5-1)
+    "REF_1V25": ["D6.2", "R_REF1.2", "R_REF2.1", "U4.3", "C_REF.1"],   # D6.2 = REF
     "U4_OUT": ["U4.1", "R_G2.1"],
     "GATE2": ["R_G2.2", "Q2.1"],
     "PD_MON": ["X6.3", "R_PD.1", "X1.13"],
@@ -283,23 +283,25 @@ PLACEMENT = {
     "R_LED4": (120.5, 150.0, 0),
     "R_OK": (127.5, 150.0, 0),
     "R_BLOKADA": (133.5, 150.0, 0),
-    # === RUNDA A — pozycje PROWIZORYCZNE (wolny pas y 161-168, x 104-131) ===
-    # UWAGA: to NIE jest rozmieszczenie docelowe. Prawy dolny obszar (przy X6, K1)
-    # jest zatloczony (27 wolnych komorek 5x5 mm), wiec sterownik lezy tu 45-55 mm
-    # od X6. Przy routingu trzeba go przeniesc blizej — patrz ANALIZA_MIEJSCA.md.
-    "U4": (108.0, 163.5, 0),
-    "R_G2": (112.5, 163.5, 0),
-    "Q2": (116.0, 166.5, 0),
-    "Q4": (130.0, 166.5, 0),
-    "R_SENSE1": (112.5, 166.5, 0),
-    "R_SENSE2": (109.0, 166.5, 0),
-    "R_PD": (116.0, 163.5, 0),
-    "D6": (119.5, 166.5, 0),
-    "R_FEED": (119.5, 163.5, 0),
-    "R_REF1": (123.0, 166.5, 0),
-    "R_REF2": (123.0, 163.5, 0),
-    "R_PU_Q4": (126.5, 166.5, 0),
-    "C_REF": (126.5, 163.5, 0),
+    # === RUNDA A — pozycje PROWIZORYCZNE (dwa rzędy w wolnym pasie y 159-169) ===
+    # UWAGA: to NIE jest rozmieszczenie docelowe. Sterownik lezy 33-55 mm od X6
+    # (najblizej Q4 32,6 mm), bo prawy dolny obszar przy X6/K1 ma tylko 27 wolnych
+    # komorek 5x5 mm (ANALIZA_MIEJSCA.md). Przy routingu: przeniesc U4+Q2+R_SENSE1/2
+    # blisko X6 i skrocic SENSE_TOP (kelvin). Rozstawy ponizej: 2512 co 8 mm,
+    # 0805 co 4 mm, SOIC-8 6 mm od sasiada — obrysy sie nie nachodza.
+    "U4": (106.0, 162.0, 0),
+    "R_G2": (112.0, 162.0, 0),
+    "Q2": (116.0, 162.0, 0),
+    "R_PD": (120.0, 162.0, 0),
+    "D6": (124.0, 162.0, 0),
+    "R_FEED": (128.0, 162.0, 0),
+    "R_SENSE1": (106.0, 167.0, 0),
+    "R_SENSE2": (114.0, 167.0, 0),
+    "Q4": (120.0, 167.0, 0),
+    "R_REF1": (124.0, 167.0, 0),
+    "R_REF2": (128.0, 167.0, 0),
+    "R_PU_Q4": (132.0, 167.0, 0),
+    "C_REF": (136.0, 167.0, 0),
 }
 
 
@@ -347,9 +349,39 @@ def niepodlaczone():
     return brak
 
 
+# Oczekiwane przypisania pinów wynikające z NOT, nie z przyzwyczajenia.
+# Każdy wpis: pin -> (sieć, źródło). Kontrola ma łapać regresję po cichu.
+PINOUT_OCZEKIWANY = {
+    # TI SLVS543S Rev. S, Tab. 5-1, kolumna "PIN TL431x DBZ" (SOT-23-3):
+    #   CATHODE 1 | REF 2 | ANODE 3   — TL432x DBZ ma ODWROTNIE, nie używać.
+    "D6.1": ("REF_2V5", "TI SLVS543S Tab.5-1: CATHODE=1"),
+    "D6.2": ("REF_1V25", "TI SLVS543S Tab.5-1: REF=2"),
+    "D6.3": ("GND", "TI SLVS543S Tab.5-1: ANODE=3"),
+    # 2N7002 / AO3401A w SOT-23: 1=G, 2=S, 3=D (Nexperia 2N7002 Rev.06; AOSMD AO3401A Rev.3.1)
+    "Q2.1": ("GATE2", "SOT-23: G=1"),
+    "Q2.2": ("SENSE_TOP", "SOT-23: S=2"),
+    "Q2.3": ("LASER_SW", "SOT-23: D=3"),
+    "Q3.1": ("LASER_G", "SOT-23: G=1"),
+    "Q3.2": ("GND", "SOT-23: S=2"),
+    "Q3.3": ("REF_GATE", "SOT-23: D=3"),
+    "Q4.1": ("REF_GATE", "SOT-23: G=1"),
+    "Q4.2": ("VCC5", "SOT-23: S=2"),
+    "Q4.3": ("REF_SUP", "SOT-23: D=3"),
+    # LMC6482 SOIC-8: 1=OUTA 2=INA- 3=INA+ 4=V- 5=INB+ 6=INB- 7=OUTB 8=V+
+    "U4.1": ("U4_OUT", "LMC6482: OUTA=1"),
+    "U4.2": ("SENSE_TOP", "LMC6482: INA-=2"),
+    "U4.3": ("REF_1V25", "LMC6482: INA+=3"),
+    "U4.4": ("GND", "LMC6482: V-=4"),
+    "U4.8": ("VCC5", "LMC6482: V+=8"),
+}
+
+
 def validate():
     """Spójność modelu — twarde warunki ze zlecenia."""
     errs = []
+    for pin, (net, zrodlo) in PINOUT_OCZEKIWANY.items():
+        if net_of(pin) != net:
+            errs.append(f"pinout: {pin} ma być w {net} ({zrodlo}), jest {net_of(pin)}")
     for pin in niepodlaczone():
         errs.append(f"pin bez sieci i bez NC_PINS: {pin}")
     refs = {c[0] for c in COMPONENTS}
