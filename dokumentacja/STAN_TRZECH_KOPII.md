@@ -401,3 +401,42 @@ Starych plików **nie usuwałem** (E1).
 
 **Uwaga:** manifest opisuje commit `5f380de`. Następny commit zmienia tylko
 `dokumentacja/STAN_TRZECH_KOPII.md` (ten §10) — pozostałe 838 plików = manifest.
+
+---
+
+## 11. DOKOŃCZENIE (14.12, po „Kontynuacja") — §10f WYKONANE
+
+Wszystko z listy §10f wgrane i potwierdzone hashem.
+
+**Google Drive — folder główny** (`11X4qOgFSswfAxH2a5Q-F0RmHgYxPty8l`):
+
+| Plik | ID | md5 na Drive |
+|---|---|---|
+| `MIRROR_MD5_2026-12-14_5f380de.txt` | `1GtttStmz_KFtsw2njvE7IlRMF9WX7aGt` | `136b9732…` ✅ |
+| `PELNE_REPO_2026-12-14_5f380de.zip` | `1tYXsw5LITRJTx0WOadbRFS9A4lyEv99n` | `b6a74fa1…` ✅ |
+| `dokumentacja_MIRROR_2026-12-14_5f380de.zip` | `1EdTQEgH8zsqKllPKepFfaDvDeLKluiFg` | `15992834…` ✅ |
+| `nir_tia_pcb_MIRROR_2026-12-14_5f380de.zip` | `1nb3Ir-qtwqiHufC4UmxFRhsORHtSHuwg` | `00b46b3f…` ✅ |
+| `CZYTAJ_LUSTRO_2026-12-14.md` | `1San2hVlZSialMn6GcsU_bAiQ_Beo5k8v` | `52320c0f…` ✅ |
+| `STAN_TRZECH_KOPII_2026-12-14.md` | `1YfIbJUafffoAsyu3QRzi04uCq29u5omt` | `8033a861…` ✅ |
+
+**Google Drive — `01 - NOTY PDF producentow (datasheets)`**:
+`2N7002_2026-12-14.pdf` (`1SyoAiWCVt7eSdtHkbjVTlFxAqsNVJ51S`, md5 `2c8f6035…`,
+1 488 811 B). Stary `2N7002.pdf` (871 278 B, `235a1903…`) **zostawiony** (E1).
+
+**Dropbox — `/Czujnik NIR - dokumentacja (wer. 8)`** (wszystkie `content_hash` = lokalne):
+
+| Plik | content_hash |
+|---|---|
+| `MIRROR_MD5_2026-12-14_5f380de.txt` | `f7fc4df7…` |
+| `PELNE_REPO_2026-12-14_5f380de.zip` | `02f863c2…` |
+| `dokumentacja_MIRROR_2026-12-14_5f380de.zip` | `a6c6b1da…` |
+| `nir_tia_pcb_MIRROR_2026-12-14_5f380de.zip` | `1a8da3a4…` |
+| `CZYTAJ_LUSTRO_2026-12-14.md` | `936f8b90…` |
+| `STAN_TRZECH_KOPII_2026-12-14.md` | `ddbfff8b…` |
+
+**Dropbox — `01 - NOTY PDF producentow (datasheets)`**:
+`2N7002_2026-12-14.pdf` (`ed61941b…`, 1 488 811 B). Stary `2N7002.pdf`
+(871 278 B, `4e50a3bd…`) **zostawiony** (E1).
+
+Starych wersji w chmurach nie usunięto (E1) — czekają na decyzję użytkownika.
+Obie chmury mają teraz komplet z 14.12: 3 ZIP-y + manifest + 2 dokumenty + nowy 2N7002.
