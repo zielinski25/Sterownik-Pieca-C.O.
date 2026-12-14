@@ -1,0 +1,51 @@
+TEST PORÓWNAWCZY: starved_thermal (2026-12-11)
+Plik testowy: NIR_TIA_DRAFT.kicad_pcb z commita 6d1762e (md5 99213f324d5b583a9e9bf03764e4409c)
+Metoda: ten sam board.ses, dwa przebiegi finalizacji różniące się tylko sposobem
+        łączenia padów GND ze strefą B.Cu (GND_SOLID=0 → termika, GND_SOLID=1 → na stałe).
+        Przebieg wykonany w osobnym katalogu /tmp/pcbwork_thermal, aby nie zmienić
+        pliku w repozytorium (md5 po teście bez zmian).
+
+=== A) GND_SOLID=0 (termika) ===
+$ kicad-cli pcb drc --severity-all -o drc_thermals.txt NIR_TIA_DRAFT.kicad_pcb
+$ grep -c starved_thermal drc_thermals.txt
+2
+
+** Drc report for NIR_TIA_DRAFT.kicad_pcb **
+** Created on 2026-12-11T13:19:35+0000 **
+
+** Found 2 DRC violations **
+[starved_thermal]: Thermal relief connection to zone incomplete (layer B.Cu; zone min spoke count 2; actual 1)
+    Local override; error
+    @(100.4500 mm, 100.4500 mm): Zone [GND] on B.Cu
+    @(140.0000 mm, 130.8600 mm): PTH pad 20 [GND] of X1
+[starved_thermal]: Thermal relief connection to zone incomplete (layer B.Cu; 1 spokes connected to isolated island)
+    Local override; error
+    @(100.4500 mm, 100.4500 mm): Zone [GND] on B.Cu
+    @(165.5000 mm, 157.0000 mm): PTH pad 1 [GND] of X2
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **
+
+=== B) GND_SOLID=1 (pady GND na stałe — wersja w repozytorium) ===
+$ kicad-cli pcb drc --severity-all --exit-code-violations -o drc_solid.txt NIR_TIA_DRAFT.kicad_pcb
+EXIT=0
+$ grep -c starved_thermal drc_solid.txt
+0
+
+** Drc report for NIR_TIA_DRAFT.kicad_pcb **
+** Created on 2026-12-11T13:19:42+0000 **
+
+** Found 0 DRC violations **
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** End of Report **
+
+=== WNIOSEK ===
+Termika daje 2 błędy (pady w wąskich gardłach między wycięciami SUM i przy krawędzi).
+Połączenie na stałe wszystkich 29 padów GND: 0 błędów, 0 naruszeń, kod wyjścia 0.
