@@ -318,3 +318,86 @@ Dropbox (trwale usunięte) i Drive (do kosza — odwracalne):
 `dokumentacja_MIRROR_..._1447e44.zip`, `nir_tia_pcb_MIRROR_..._1447e44.zip`.
 
 **Stan po tej turze: git 796 plików, `5c67153`, czysty.**
+
+---
+
+## 10. CZWARTA TURA (14.12) — „ZAKTUALIZUJ MIRRORY": stan `5f380de`, 839 plików
+
+**Polecenie:** „ZAKTUALIZUJ MIRRORY". **Data:** 2026-12-14.
+
+### 10a. Co było w chmurach przed tą turą
+
+Ostatni manifest w chmurach: `MIRROR_MD5_2026-12-13_e8ad224.txt` = commit `e8ad224`,
+**796 plików**. Od tego commita repo zmieniło się o **43 nowe + 11 zmienionych** plików
+(0 usuniętych).
+
+### 10b. Rozjazd gałęzi — znaleziony przy tej okazji
+
+Między 13.12 a 14.12 repo rozjechało się na dwie gałęzie:
+
+| Gałąź | HEAD | pliki | czego brak |
+|---|---|---|---|
+| `arena/b6b60e59-…` | `1e7524b` | 678 | `nir_tia_pcb/` (127), `_fwstub/` (5), `generuj_raport_punkt1.py`, 10 patchy — zgubione w scaleniu `28d49bb` (drzewo z `6af9ce9`, nie z `bb565b7`) |
+| `restore-v9-2598258` | `f825de9` | 820 | 3 pliki z v16: `WIADOMOSC_DO_AI_v16…`, `narzedzia/stan_projektu.py`, `reports/KARTA_STANU.txt` |
+
+Naprawa (dwa commity na gałęzi `arena`, wypchnięte na origin):
+
+1. `6643184` — przywrócone **16 plików** z `e8ad224` (md5 wszystkie = manifest 13.12):
+   `.gitignore` (1 469 B, `4e86204e…`), `_fwstub/*.h` (5), `dokumentacja/_archiwum_patchy/patch*.py` (10),
+   `generuj_raport_punkt1.py`.
+2. `5f380de` — scalenie `restore-v9-2598258` (`f825de9`): `nir_tia_pcb/` = **145 plików**
+   (`design.py` `cba7e8e7…`, 21 409 B; generator `2272a03d…`).
+
+**Stan po scaleniu: 839 plików** = 796 (manifest 13.12) + 43 nowych. Nic nie zniknęło.
+`git ls-remote origin arena/b6b60e59-sterownik-pieca-c-o` = `5f380de230bc…` ✅
+
+### 10c. Nowe artefakty (commit `5f380de230bc9209844dfc137c5311411e18bf39`)
+
+| Plik | Rozmiar | md5 | Dropbox content_hash |
+|---|---|---|---|
+| `MIRROR_MD5_2026-12-14_5f380de.txt` (839 linii) | 73 147 B | `136b9732…` | `f7fc4df7…` |
+| `PELNE_REPO_2026-12-14_5f380de.zip` | 36 949 893 B | `b6a74fa1…` | `02f863c2…` |
+| `dokumentacja_MIRROR_2026-12-14_5f380de.zip` (165 plików) | 11 524 484 B | `15992834…` | `a6c6b1da…` |
+| `nir_tia_pcb_MIRROR_2026-12-14_5f380de.zip` (145 plików) | 11 840 148 B | `00b46b3f…` | `1a8da3a4…` |
+
+Pełne hashe: md5/sha256 lokalnie, dropbox content_hash = sha256(concat(sha256(blok 4 MB))).
+
+### 10d. Dwie poprawki procedury (wykryte przy budowie)
+
+1. **Stary manifest nie działał z `md5sum -c`.** Format `md5  rozmiar  ścieżka`
+   (rozmiar jako 2. pole) `md5sum -c` bierze za nazwę pliku →
+   `md5sum: '    1469  .gitignore': No such file or directory`. Komenda z §5 i z
+   `CZYTAJ_LUSTRO` **nie mogła zadziałać**. Poprawione: manifest w formacie
+   `md5<2 spacje>ścieżka` → po rozpakowaniu ZIP **839/839 OK**.
+2. **`git archive --format=zip` psuje polskie nazwy.** 3 pliki
+   (`KROK1_ROZWIĄZANIE_ONLINE.md`, `WIADOMOSC_DO_AI_v5_KRÓTKA_2026-12-14.md`,
+   `klucz_lasera_zbliżenie.png`) mają w ZIP z `git archive` nazwy `#U0104…` →
+   `md5sum -c` FAILED. ZIP-y zbudowane w Pythonie (`zipfile`, UTF-8) →
+   `unzip && md5sum -c` = **839/839 OK**.
+
+### 10e. Wgrane w tej turze (potwierdzone hashem)
+
+Google Drive (folder `11X4qOgFSswfAxH2a5Q-F0RmHgYxPty8l`):
+
+| Plik | ID | md5 na Drive |
+|---|---|---|
+| `MIRROR_MD5_2026-12-14_5f380de.txt` | `1GtttStmz_KFtsw2njvE7IlRMF9WX7aGt` | `136b9732b376ec2bf006064d75d230c4` ✅ |
+| `PELNE_REPO_2026-12-14_5f380de.zip` | `1tYXsw5LITRJTx0WOadbRFS9A4lyEv99n` | `b6a74fa17f9a9dec516a7785b36edf3d` ✅ |
+
+Po tych 2 wgraniach platforma zablokowała dalsze wysyłanie („Merge is rate-limiting
+file uploads") — **utrzymało się do końca tury**, także dla Dropboxa.
+Starych plików **nie usuwałem** (E1).
+
+### 10f. Zostało na następną turę (limit tempa)
+
+1. **Drive:** `dokumentacja_MIRROR_2026-12-14_5f380de.zip`,
+   `nir_tia_pcb_MIRROR_2026-12-14_5f380de.zip`, `CZYTAJ_LUSTRO_2026-12-14.md`,
+   nowy `STAN_TRZECH_KOPII.md`, `2N7002.pdf` (nowa wersja) do `01 - NOTY…`.
+2. **Dropbox:** wszystkie 4 artefakty z 10c + `CZYTAJ_LUSTRO_2026-12-14.md` +
+   `STAN_TRZECH_KOPII.md` + `2N7002.pdf` do `01 - NOTY…`.
+3. `2N7002.pdf`: repo ma nową wersję 1 488 811 B (md5 `2c8f6035…`, dbx `ed61941b…`),
+   chmury mają starą 871 278 B (md5 `235a1903…`, dbx `4e50a3bd…`).
+4. 54 pliki zmienione od `e8ad224` (43 A + 11 M) — lista: `git diff --name-status e8ad224 5f380de`.
+
+**Uwaga:** manifest opisuje commit `5f380de`. Następny commit zmienia tylko
+`dokumentacja/STAN_TRZECH_KOPII.md` (ten §10) — pozostałe 838 plików = manifest.
