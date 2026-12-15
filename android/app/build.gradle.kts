@@ -12,8 +12,8 @@ android {
         applicationId = "com.sterownikco.pro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31150
-        versionName = "0.31.150" // animowany kanał i wspólne plakietki temperatur
+        versionCode = 31151
+        versionName = "0.31.151" // płynniejsze przewijanie przy animacjach SVG
         vectorDrawables { useSupportLibrary = true }
     }
 
