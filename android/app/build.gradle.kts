@@ -12,8 +12,8 @@ android {
         applicationId = "com.sterownikco.pro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31151
-        versionName = "0.31.151" // płynniejsze przewijanie przy animacjach SVG
+        versionCode = 31152
+        versionName = "0.31.152" // wykresy bez wypełnienia pod linią
         vectorDrawables { useSupportLibrary = true }
     }
 

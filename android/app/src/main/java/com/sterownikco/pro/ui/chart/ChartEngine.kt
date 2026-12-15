@@ -10,7 +10,6 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.PointerInputScope
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -273,7 +272,6 @@ private suspend fun PointerInputScope.chartGestures(
 fun ChartCanvas(
     view: ChartView,
     modifier: Modifier = Modifier,
-    areaBand: Boolean = true,
     alarmLines: Boolean = false,
     alarmLevels: Map<String, Double> = emptyMap(),
     /** [0.31.120] Pasmo „zadana ± histereza” regulatora serw (°C, dolna..górna) na wspólnej osi temperatur; null = nie rysuj. */
@@ -658,29 +656,11 @@ fun ChartCanvas(
                 }
             }
             zamknijOdcinek()
-            // [0.31.49 WYDajnosc] Wszystko, co nie zalezy od pojedynczego odcinka,
-            // liczone RAZ na serie: kolor, pedzel gradientu, PathEffect kreskowania
-            // i obiekt Stroke. Wczesniej kazdy z nich powstawal dla KAZDEGO odcinka
-            // i przy KAZDYM odrysowaniu — przy 6 seriach i kilkudziesieciu odcinkach
-            // to setki alokacji shaderow i obiektow Paint na klatke.
+            // Kolor serii liczony raz; pod wykresem celowo nie rysujemy wypełnienia.
+            // Zostaje tylko czytelna kreska wykresu.
             val accent = hexColor(s.accent)
-            val fillBrush = if (areaBand && s.group != "pump" && s.dash.isEmpty() && mode != "NORMALIZED")
-                Brush.verticalGradient(
-                    listOf(accent.copy(alpha = .22f), accent.copy(alpha = 0f)),
-                    startY = padTop, endY = padTop + plotH
-                ) else null
             segs.forEach { seg ->
                 if (seg.isEmpty()) return@forEach
-                if (fillBrush != null && seg.size >= 2) {
-                    val path = Path()
-                    path.moveTo(seg.first().x, padTop + plotH)
-                    seg.forEach { path.lineTo(it.x, it.y) }
-                    path.lineTo(seg.last().x, padTop + plotH)
-                    path.close()
-                    clipRect(padLeft, padTop, w - padRight, padTop + plotH) {
-                        drawPath(path, fillBrush)
-                    }
-                }
                 fun drawStrokeRun(run: List<SegPoint>, isSimulated: Boolean) {
                     if (run.isEmpty()) return
                     val line = Path()
