@@ -12,8 +12,8 @@ android {
         applicationId = "com.sterownikco.pro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31157
-        versionName = "0.31.157" // płomienie w szybie, żar na ruszcie, lżejszy render SVG
+        versionCode = 31158
+        versionName = "0.31.158" // pulpit bez sekcji „Analiza i system”
         vectorDrawables { useSupportLibrary = true }
     }
 
