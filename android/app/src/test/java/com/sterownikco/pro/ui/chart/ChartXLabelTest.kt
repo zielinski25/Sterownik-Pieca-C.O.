@@ -15,6 +15,15 @@ class ChartXLabelTest {
     }
 
     @Test
+    fun veryShortRangeUsesCompactTimeLabelsWithoutSecondsOrDate() {
+        val first = timestamp(day = 15, month = 12, hour = 14, minute = 30)
+        val next = timestamp(day = 15, month = 12, hour = 15, minute = 16)
+
+        assertEquals("14:30", fmtXLabel(first, 90 * 60 * 1000L))
+        assertEquals("15:16", fmtXLabel(next, 90 * 60 * 1000L, first))
+    }
+
+    @Test
     fun dayBoundaryShowsDayWithoutRepeatingMonth() {
         val previous = timestamp(day = 11, month = 10, hour = 23, minute = 50)
         val current = timestamp(day = 12, month = 10, hour = 0, minute = 12)

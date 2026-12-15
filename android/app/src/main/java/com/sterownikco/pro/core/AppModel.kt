@@ -115,7 +115,8 @@ private const val TERMINAL_DLOG_IDLE_STOP_MS = 5L * 60_000L
 private const val CHART_GROUP_TEMPERATURE = 1
 private const val CHART_GROUP_SERVO = 2
 private const val CHART_GROUP_PUMP = 4
-private const val CHART_GROUP_ALL = 7
+private const val CHART_GROUP_WEATHER = 8
+private const val CHART_GROUP_ALL = 15
 
 val DLOG_CATEGORIES = listOf(
     "SYSTEM", "BOOT", "SENSOR", "WIFI", "FIREBASE", "TELEMETRY", "HISTORIA",
@@ -267,6 +268,17 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
     var weatherDays by mutableStateOf(7)
     var weatherBusy by mutableStateOf(false)
     var weatherRefreshFailed by mutableStateOf(false)
+
+    // Godzinowe wartości meteo z przeszłości, pobierane osobno do osi wykresu.
+    var chartWeatherHistory by mutableStateOf<List<WHour>>(emptyList())
+        private set
+    var chartWeatherHistoryLoading by mutableStateOf(false)
+        private set
+    var chartWeatherHistoryFailed by mutableStateOf(false)
+        private set
+    private var chartWeatherHistoryRequestKey: String? = null
+    private var chartWeatherHistorySuccessKey: String? = null
+    private var chartWeatherHistoryJob: Job? = null
 
     // ── wykresy ─────────────────────────────────────────────────────────────
     var telemetry by mutableStateOf<List<TelemPoint>>(emptyList())
@@ -1850,7 +1862,14 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
         val on = cat.associate { it.id to (seriesOn[it.id] ?: it.on) }
         val now = !(on[id] ?: false)
         val next = on.toMutableMap().apply { this[id] = now }
-        if (next.values.none { it }) return          // „Przynajmniej jedna seria musi pozostać aktywna.”
+        if (next.values.none { it }) return
+        val selected = cat.firstOrNull { it.id == id }
+        if (now && selected?.id?.startsWith("meteo_") == true) {
+            // Meteorological curves use different units; keep one unit family per graph
+            // so the axes stay truthful (e.g. wind/gusts together, cloud/humidity together).
+            cat.filter { it.id.startsWith("meteo_") && it.group != selected.group }
+                .forEach { seriesOn[it.id] = false }
+        }
         seriesOn[id] = now
         saveChartPrefs()
     }
@@ -1862,7 +1881,10 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
     }
 
     fun seriesAllOn() {
-        activeCatalog().forEach { seriesOn[it.id] = true }
+        val cat = activeCatalog()
+        val weatherFamily = cat.firstOrNull { it.id.startsWith("meteo_") && (seriesOn[it.id] ?: it.on) }?.group
+            ?: cat.firstOrNull { it.id.startsWith("meteo_") }?.group
+        cat.forEach { seriesOn[it.id] = !it.id.startsWith("meteo_") || it.group == weatherFamily }
         saveChartPrefs()
     }
 
@@ -1872,18 +1894,90 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
         .filter { it.on }
 
     // ── UI wykresów: etykiety i sterowanie (port funkcji renderujących) ─────
+    /** Pobiera godzinowe dane Open-Meteo wstecz; zakres API kończy się na bieżącym dniu. */
+    fun refreshChartWeatherHistory(force: Boolean = false): Job? {
+        if (!chartGroupSelected("weather")) return null
+        val lat = prefs.get(Prefs.K_LAT) ?: "51.066389"
+        val lon = prefs.get(Prefs.K_LON) ?: "21.509167"
+        val days = ((rangeSec + 86_399) / 86_400 + 1).coerceIn(1, 31)
+        val key = "$lat|$lon|$days"
+        if (!force && (chartWeatherHistorySuccessKey == key || chartWeatherHistoryRequestKey == key)) {
+            return chartWeatherHistoryJob
+        }
+        chartWeatherHistoryJob?.cancel()
+        chartWeatherHistoryRequestKey = key
+        chartWeatherHistoryLoading = true
+        chartWeatherHistoryFailed = false
+        val job = scope.launch {
+            try {
+                val hours = Weather.fetchChartHistory(http, lat, lon, days)
+                if (chartWeatherHistoryRequestKey != key) return@launch
+                if (hours.isNullOrEmpty()) {
+                    chartWeatherHistoryFailed = true
+                } else {
+                    chartWeatherHistory = hours
+                    chartWeatherHistorySuccessKey = key
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                if (chartWeatherHistoryRequestKey == key) chartWeatherHistoryFailed = true
+            } finally {
+                if (chartWeatherHistoryRequestKey == key) {
+                    chartWeatherHistoryRequestKey = null
+                    chartWeatherHistoryLoading = false
+                    chartWeatherHistoryJob = null
+                }
+            }
+        }
+        chartWeatherHistoryJob = job
+        return job
+    }
+
     /** Historia + próbki live w kolejności czasu, jak w wykresie WWW. */
     fun chartDataset(): List<TelemPoint> {
-        // [0.31.123] % serw na wykresie = % zakresu roboczego (katMaxKlapy / katMinSyberka), jak w Dashboardzie.
+        // % serw na wykresie = % zakresu roboczego, jak na Dashboardzie.
         ChartSeries.klapaMaxDeg = S.klapaMaxDeg()
         ChartSeries.syberekMinDeg = S.syberekMinDeg()
-        return mergeChartPoints(telemetry, chartLive)
+        val allBase = mergeChartPoints(telemetry, chartLive)
+        if (!chartGroupSelected("weather")) return allBase
+        val now = System.currentTimeMillis()
+        val start = now - rangeSec * 1000L
+        val base = allBase.filter { it.ts in start..now }
+        val weatherRows = Weather.chartHistoryWindow(chartWeatherHistory, start, now)
+            .asSequence()
+            .map { h ->
+                TelemPoint(
+                    ts = h.time, seq = 0L,
+                    t_zewn = null, t_bojler = null, t_ogrz = null, t_ogrz_sr = null,
+                    t_powrot = null, t_panel = null, t_pokoj = null, t_trociny = null,
+                    wilgotnosc = null, cisnienie = null, dym = null, klapa = null, syberka = null,
+                    meteoTemp = h.temp, meteoHumidity = h.humidity,
+                    meteoWind = h.wind, meteoGust = h.windGusts,
+                    meteoCloud = h.cloud, meteoPrecip = h.precip,
+                    meteoPrecipProb = h.precipProb, meteoPressure = h.pressure, meteoUv = h.uv
+                )
+            }.toList()
+        if (chartGroupMask == CHART_GROUP_WEATHER) return weatherRows
+        if (weatherRows.isEmpty()) return base
+        val merged = base.associateBy { it.ts }.toMutableMap()
+        weatherRows.forEach { wx ->
+            val old = merged[wx.ts]
+            merged[wx.ts] = if (old == null) wx else old.copy(
+                meteoTemp = wx.meteoTemp, meteoHumidity = wx.meteoHumidity,
+                meteoWind = wx.meteoWind, meteoGust = wx.meteoGust,
+                meteoCloud = wx.meteoCloud, meteoPrecip = wx.meteoPrecip,
+                meteoPrecipProb = wx.meteoPrecipProb, meteoPressure = wx.meteoPressure, meteoUv = wx.meteoUv
+            )
+        }
+        return merged.values.sortedWith(compareBy<TelemPoint> { it.ts }.thenBy { if (it.isLive) 1 else 0 }.thenBy { it.seq })
     }
 
     private fun chartGroupBit(group: String): Int = when (group) {
         "temp" -> CHART_GROUP_TEMPERATURE
         "servo" -> CHART_GROUP_SERVO
         "pump" -> CHART_GROUP_PUMP
+        "weather" -> CHART_GROUP_WEATHER
         else -> 0
     }
 
@@ -1892,6 +1986,8 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
         return bit != 0 && (chartGroupMask and bit) != 0
     }
 
+    fun chartWeatherOnly(): Boolean = chartGroupMask == CHART_GROUP_WEATHER
+
     /** Grupy są niezależnymi filtrami; zostawiamy przynajmniej jedną zaznaczoną. */
     fun toggleChartGroup(group: String) {
         val bit = chartGroupBit(group)
@@ -1899,6 +1995,7 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
         val next = chartGroupMask xor bit
         if (next == 0) return
         chartGroupMask = next
+        if (group == "weather" && (next and CHART_GROUP_WEATHER) != 0) refreshChartWeatherHistory()
         saveChartPrefs()
     }
 
@@ -1906,6 +2003,7 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
         rangeSec = sec
         saveChartPrefs()
         loadRange(sec, force = true)
+        if (chartGroupSelected("weather")) refreshChartWeatherHistory()
     }
 
     // Wlasciwosc o tej samej nazwie generuje JVM-owy setChartMode — stqd "Platform declaration clash".
@@ -1959,8 +2057,8 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
     fun zoomChart(f: Float) { chartZoom = (chartZoom * f).coerceIn(1f, 16f) }
     fun resetChartView() { chartZoom = 1f; chartOffset = 1f }
 
-    /** Rozmiar datasetu bez kosztownej konkatenacji list (gesty wywoluja to co klatke). */
-    fun chartTotal(): Int = telemetry.size + chartLive.size
+    /** Rozmiar kompletnego datasetu, łącznie z godzinami prognozy pogody. */
+    fun chartTotal(): Int = chartDataset().size
 
     private fun windowGeom(total: Int, zoom: Float): Pair<Int, Int> {
         val vis = maxOf(4, Math.round(total / maxOf(zoom, 0.01f)))
@@ -2026,6 +2124,7 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
         if (chartGroupSelected("temp")) groups += "TEMPERATURY"
         if (chartGroupSelected("servo")) groups += "SERWA"
         if (chartGroupSelected("pump")) groups += "POMPA / MIESZADŁO"
+        if (chartGroupSelected("weather")) groups += "POGODA"
         return groups.joinToString(" + ").ifBlank { "WYKRES" }
     }
 
@@ -2045,7 +2144,11 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
     }
 
     fun fsTitle(): String = chartTitle() + " — PEŁNY EKRAN"
-    fun fsSubtitle(): String = if (rangeSec <= 24 * 3600) "Podgląd dobowy telemetryczny" else "Analiza wielodniowa"
+    fun fsSubtitle(): String = when {
+        chartWeatherOnly() -> "Godzinowe wartości modelu Open-Meteo · do bieżącej godziny"
+        rangeSec <= 24 * 3600 -> "Podgląd dobowy telemetryczny"
+        else -> "Analiza wielodniowa"
+    }
 
     /** Bieżący odczyt odpowiada grupie pompy, jeśli jest włączona; brak danych to stan nieznany. */
     fun chartNowStat(): String = when {
@@ -2071,6 +2174,7 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
         if (chartGroupSelected("temp")) addAll(ChartSeries.TEMP)
         if (chartGroupSelected("servo")) addAll(ChartSeries.SERVO)
         if (chartGroupSelected("pump")) addAll(ChartSeries.PUMP)
+        if (chartGroupSelected("weather")) addAll(ChartSeries.WEATHER)
     }
 
     fun saveChartPrefs() {
@@ -2080,7 +2184,8 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
             val t = JSONObject(); ChartSeries.TEMP.forEach { t.put(it.id, seriesOn[it.id] ?: it.on) }
             val s = JSONObject(); ChartSeries.SERVO.forEach { s.put(it.id, seriesOn[it.id] ?: it.on) }
             val p = JSONObject(); ChartSeries.PUMP.forEach { p.put(it.id, seriesOn[it.id] ?: it.on) }
-            o.put("tempOn", t).put("servoOn", s).put("pumpOn", p).put("regBand", chartRegBand)
+            val w = JSONObject(); ChartSeries.WEATHER.forEach { w.put(it.id, seriesOn[it.id] ?: it.on) }
+            o.put("tempOn", t).put("servoOn", s).put("pumpOn", p).put("weatherOn", w).put("regBand", chartRegBand)
             o.put("regAim", chartRegAim).put("pumpTicks", chartPumpTicks).put("predShift", chartPredShift)
             prefs.set(Prefs.K_CHART_PREFS, o.toString())
         } catch (e: Exception) { /* ignore */ }
@@ -2106,6 +2211,7 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
             p.optJSONObject("tempOn")?.let { o -> for (k in o.keys()) seriesOn[k] = o.getBoolean(k) }
             p.optJSONObject("servoOn")?.let { o -> for (k in o.keys()) seriesOn[k] = o.getBoolean(k) }
             p.optJSONObject("pumpOn")?.let { o -> for (k in o.keys()) seriesOn[k] = o.getBoolean(k) }
+            p.optJSONObject("weatherOn")?.let { o -> for (k in o.keys()) seriesOn[k] = o.getBoolean(k) }
             chartRegBand = p.optBoolean("regBand", true)
             chartRegAim = p.optBoolean("regAim", true)
             chartPumpTicks = p.optBoolean("pumpTicks", true)

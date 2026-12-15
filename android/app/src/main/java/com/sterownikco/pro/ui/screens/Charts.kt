@@ -78,13 +78,13 @@ import com.sterownikco.pro.ui.theme.Txt
 @Composable
 private fun RowScope.ChartChip(label: String, on: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
-        modifier.weight(1f).heightIn(min = 36.dp).background(
+        modifier.weight(1f).heightIn(min = 46.dp).background(
             if (on) Pal.rgba(0, 212, 245, .16f) else Pal.Surface2, RoundedCornerShape(8.dp)
         ).border(BorderStroke(1.dp, if (on) Pal.Cyan else Pal.Border), RoundedCornerShape(8.dp))
             .clickable { onClick() }.padding(horizontal = 4.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(label, fontSize = 9.sp, fontWeight = FontWeight.Bold,
+        Text(label, fontSize = 10.5.sp, fontWeight = FontWeight.Bold,
             color = if (on) Color.White else Pal.TextDim, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
@@ -112,9 +112,12 @@ fun ChartsPage(m: AppModel) {
     // Używaj samych niezmiennych migawek list, nie tylko ich rozmiarów. chartLive
     // jest ograniczane do 240 wpisów, więc klucz oparty na size zamrażałby wykres
     // po dojściu do limitu, mimo że kolejne próbki nadal napływają.
-    val dataset = remember(m.telemetry, m.chartLive, rev) { m.chartDataset() }
+    LaunchedEffect(m.chartGroupMask, m.rangeSec) {
+        if (m.chartGroupSelected("weather")) m.refreshChartWeatherHistory()
+    }
+    val dataset = remember(m.telemetry, m.chartLive, m.chartWeatherHistory, m.chartGroupMask, m.rangeSec, rev) { m.chartDataset() }
     val cat = m.catalogOn()
-    val hasTemperatureSeries = cat.any { it.group == "temp" }
+    val hasTemperatureSeries = cat.any { it.group == "temp" && !it.id.startsWith("meteo_") }
     val view = remember(dataset, cat, m.chartZoom, m.chartOffset, m.chartGroupMask, m.chartMode, m.chartGlitch) {
         buildChartView(dataset, cat, m.chartZoom, m.chartOffset, m.chartMode, m.chartGlitch)
     }
@@ -126,21 +129,24 @@ fun ChartsPage(m: AppModel) {
             .padding(start = Dimens.pagePadH, end = Dimens.pagePadH, top = Dimens.pagePad, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(Dimens.gap)
     ) {
-        PageHead("WYKRESY TELEMETRII", "historia pomiarów · temperatury · serwa · pompa",
-            action = { IconBtn("refresh", "Odśwież historię", onClick = { m.loadRange(m.rangeSec, force = true) }) })
+        PageHead("WYKRESY", "historia pomiarów · temperatury · serwa · pompa · pogoda",
+            action = {
+                IconBtn("refresh", "Odśwież historię i pogodę", onClick = {
+                    m.loadRange(m.rangeSec, force = true)
+                    if (m.chartGroupSelected("weather")) m.refreshChartWeatherHistory(force = true)
+                })
+            })
 
-        // [0.31.42] Na prosbe uzytkownika (zrzut 02:54) zdjete z nad wykresu:
-        //   - pasek statusu "Załadowano 9944 próbek z RTDB ... · odcinki
-        //     symulowane są kreskowane" razem z plakietka "FIREBASE RTDB",
-        //   - trzy kafelki W CHMURZE / KOLEJKA / WYSYŁKA.
-        // Po pobraniu nad wykresem nie ma ZADNEGO tekstu — od razu karta DANE.
-        // Zostaje tylko cienka linijka na czas pobierania: bez niej nie widac,
-        // czy przycisk "Odśwież" cokolwiek robi (7 dni to kilka sekund).
         if (m.chartLoading) {
+            Text(m.chartStatus, fontSize = 8.5.sp, color = Pal.TextDim,
+                modifier = Modifier.fillMaxWidth().padding(start = 2.dp))
+        }
+        if (m.chartGroupSelected("weather") && (m.chartWeatherHistoryLoading || m.chartWeatherHistoryFailed)) {
             Text(
-                m.chartStatus,
+                if (m.chartWeatherHistoryLoading) "Pobieram godzinowe dane Open-Meteo do bieżącej godziny…"
+                else "Nie udało się pobrać godzinowej historii pogody. Dotknij odświeżania.",
                 fontSize = 8.5.sp,
-                color = Pal.TextDim,
+                color = if (m.chartWeatherHistoryFailed) Pal.Err else Pal.TextDim,
                 modifier = Modifier.fillMaxWidth().padding(start = 2.dp)
             )
         }
@@ -150,17 +156,12 @@ fun ChartsPage(m: AppModel) {
                 .border(BorderStroke(1.dp, Pal.Border), RoundedCornerShape(Dimens.radiusCard)).padding(10.dp, 12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            ChartRow("DANE") {
-                ChartChip("TEMPERATURY", m.chartGroupSelected("temp")) { m.toggleChartGroup("temp") }
+            ChartRow("GRUPY") {
+                ChartChip("TEMP", m.chartGroupSelected("temp")) { m.toggleChartGroup("temp") }
                 ChartChip("SERWA", m.chartGroupSelected("servo")) { m.toggleChartGroup("servo") }
                 ChartChip("POMPA", m.chartGroupSelected("pump")) { m.toggleChartGroup("pump") }
+                ChartChip("POGODA", m.chartGroupSelected("weather")) { m.toggleChartGroup("weather") }
             }
-            Text(
-                "Zaznacz jedną, kilka albo wszystkie grupy.",
-                fontSize = 8.sp,
-                color = Pal.TextDim,
-                modifier = Modifier.fillMaxWidth().padding(start = 58.dp)
-            )
             ChartRow("ZAKRES") {
                 ChartChip("6 H", m.rangeSec == 6 * 3600) { m.setRange(6 * 3600) }
                 ChartChip("24 H", m.rangeSec == 24 * 3600) { m.setRange(24 * 3600) }
@@ -175,15 +176,7 @@ fun ChartsPage(m: AppModel) {
                 .border(BorderStroke(1.dp, Pal.Border), RoundedCornerShape(Dimens.radiusTile)).padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Text(m.chartTitle(), style = Txt.cardTitle)
-                    Text(m.chartMeta(), style = Txt.cardDesc)
-                }
-                Text(m.chartNowStat(), fontSize = 8.5.sp, fontWeight = FontWeight.ExtraBold, color = Pal.Cyan,
-                    modifier = Modifier.background(Pal.rgba(0, 212, 245, .12f), RoundedCornerShape(10.dp))
-                        .border(BorderStroke(1.dp, Pal.rgba(0, 212, 245, .25f)), RoundedCornerShape(10.dp))
-                        .padding(horizontal = 9.dp, vertical = 4.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 IconBtn("reset", "Resetuj widok (1×)", onClick = { m.resetChartView() })
                 IconBtn("expand", "Pełny ekran", onClick = { expand = true })
             }
@@ -230,13 +223,7 @@ fun ChartsPage(m: AppModel) {
             }
 
             ChartScrollbar(m)
-            SimulatedChartLegend()
-
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Kpi("ZAKRES", view.span, Pal.Accent)
-                Kpi("PUNKTY", dataset.size.toString(), Color(0xFF4ADE80))
-                Kpi("ZOOM", m.chartZoomStat(), Color(0xFF00D4F5))
-            }
+            ChartLegend(m.chartWeatherOnly(), m.chartGroupSelected("weather"))
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ActBtn(Pal.Cyan, "chart", "SERIE", "wybór") { m.openSheet("chartSeries") }
@@ -293,7 +280,7 @@ fun ChartsPage(m: AppModel) {
                         }
                     }
                     ChartScrollbar(m)
-                    SimulatedChartLegend()
+                    ChartLegend(m.chartWeatherOnly(), m.chartGroupSelected("weather"))
                 }
             }
         }
@@ -355,22 +342,10 @@ private fun winTime(m: AppModel, idx: Int): String {
 
 @Composable
 private fun ChartRow(label: String, chips: @Composable RowScope.() -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(label, fontSize = 9.sp, fontWeight = FontWeight.ExtraBold, color = Pal.TextDim, letterSpacing = 0.5.sp,
-            modifier = Modifier.width(48.dp))
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp), content = chips)
-    }
-}
-
-@Composable
-private fun RowScope.Kpi(t: String, v: String, c: Color) {
-    Column(
-        Modifier.weight(1f).background(Pal.Surface2, RoundedCornerShape(10.dp))
-            .border(BorderStroke(1.dp, Pal.Border), RoundedCornerShape(10.dp)).padding(6.dp, 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(t, fontSize = 7.5.sp, fontWeight = FontWeight.Bold, color = Pal.TextDim)
-        Text(v, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = c, modifier = Modifier.padding(top = 2.dp))
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(label, fontSize = 8.5.sp, fontWeight = FontWeight.ExtraBold, color = Pal.TextDim, letterSpacing = 0.4.sp,
+            modifier = Modifier.width(42.dp))
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp), content = chips)
     }
 }
 
@@ -395,7 +370,7 @@ private fun RowScope.ActBtn(tint: Color, icon: String, title: String, desc: Stri
 /** `showSeriesSheet()` — wybór widocznych przebiegów. */
 @Composable
 fun ChartSeriesSheet(m: AppModel) {
-    Note("Wybierz widoczne przebiegi na wykresie. Przynajmniej jedna seria musi pozostać aktywna.")
+    Note("Wybierz przebiegi. Serie pogodowe o różnych jednostkach przełączają się rodzinami, aby osie wykresu pozostały czytelne.")
     m.activeCatalog().forEach { s ->
         val on = m.seriesOn[s.id] ?: s.on
         Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -410,6 +385,7 @@ fun ChartSeriesSheet(m: AppModel) {
                         s.ch == "zd_tf" -> "Regulator (Trend / Ciągły PI): temperatura po filtrze — z niej liczony trend (kropkowana; centrala ≥ 3.58.33)"
                         s.ch == "zd_pred" -> "Regulator (Trend / Ciągły PI): oczekiwana temperatura za „wyprzedzenie” min (kropkowana; centrala ≥ 3.58.33)"
                         s.ch == "reg_ruch" -> "Regulator (Trend / Ciągły PI): pionowa kreska = ruch serw w tej minucie (centrala ≥ 3.58.33); w Ciągłym PI rzadziej, ale większe kroki"
+                        s.id.startsWith("meteo_") -> "Godzinowe wartości modelu Open-Meteo do teraz (${s.unit})"
                         s.group == "pump" -> "Stan pompy: PRACA / STOP"
                         else -> "Kanał telemetryczny (${s.unit})"
                     },
@@ -633,17 +609,25 @@ private fun chartTimeLabel(m: AppModel, ts: Long): String {
 
 /** Oznaczenie stylu odcinków: symulacja zmienia wyłącznie fragmenty dotknięte maską kanału. */
 @Composable
-private fun SimulatedChartLegend() {
+private fun ChartLegend(weatherOnly: Boolean, includesWeather: Boolean) {
     Row(
         Modifier.fillMaxWidth().padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center
     ) {
-        ChartLegendStroke(dashed = false)
-        Text("odcinek rzeczywisty", fontSize = 7.5.sp, color = Pal.TextDim2)
-        Spacer(Modifier.width(9.dp))
-        ChartLegendStroke(dashed = true)
-        Text("odcinek symulowany", fontSize = 7.5.sp, color = Pal.TextDim2)
+        if (weatherOnly) {
+            Text("Open-Meteo · godziny do teraz", fontSize = 8.sp, color = Pal.TextDim2)
+        } else {
+            ChartLegendStroke(dashed = false)
+            Text("odcinek rzeczywisty", fontSize = 7.5.sp, color = Pal.TextDim2)
+            Spacer(Modifier.width(9.dp))
+            ChartLegendStroke(dashed = true)
+            Text("odcinek symulowany", fontSize = 7.5.sp, color = Pal.TextDim2)
+            if (includesWeather) {
+                Spacer(Modifier.width(9.dp))
+                Text("+ pogoda do teraz", fontSize = 7.5.sp, color = Pal.Cyan)
+            }
+        }
     }
 }
 

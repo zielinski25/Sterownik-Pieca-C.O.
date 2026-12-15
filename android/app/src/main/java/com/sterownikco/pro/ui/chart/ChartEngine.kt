@@ -107,10 +107,16 @@ fun buildChartView(
     val hasRh = cat.any { it.group == "rh" }
     val hasPress = cat.any { it.group == "pressure" }
     val hasSmoke = cat.any { it.group == "smoke" }
+    val hasWind = cat.any { it.group == "wind" }
+    val hasRain = cat.any { it.group == "rain" }
+    val hasUv = cat.any { it.group == "uv" }
     var dual = false; var secGroup: String? = null; var secUnit = "%"; var secMin = 0.0; var secMax = 100.0; var secColor = "#ff6fc7"
     when {
         (hasTemp || hasRh) && hasServo -> { dual = true; secGroup = "position"; secUnit = "%"; secMin = 0.0; secMax = 100.0; secColor = "#ff6fc7" }
         hasTemp && hasRh -> { dual = true; secGroup = "rh"; secUnit = "%"; secMin = 0.0; secMax = 100.0; secColor = "#00d4f5" }
+        (hasTemp || hasRh || hasPress || hasServo) && hasWind -> { dual = true; secGroup = "wind"; secUnit = "km/h"; secColor = "#38bdf8" }
+        (hasTemp || hasRh || hasPress || hasServo || hasWind) && hasRain -> { dual = true; secGroup = "rain"; secUnit = "mm"; secColor = "#3b82f6" }
+        (hasTemp || hasRh || hasPress || hasServo || hasWind || hasRain) && hasUv -> { dual = true; secGroup = "uv"; secUnit = "UV"; secColor = "#fbbf24" }
         (hasTemp || hasRh) && hasPress -> { dual = true; secGroup = "pressure"; secUnit = "hPa"; secColor = "#45d98b" }
         (hasTemp || hasRh || hasPress || hasServo) && hasSmoke -> { dual = true; secGroup = "smoke"; secUnit = "ADC"; secColor = "#f06292" }
         hasPress && hasServo -> { dual = true; secGroup = "position"; secUnit = "%"; secMin = 0.0; secMax = 100.0; secColor = "#ff6fc7" }
@@ -162,22 +168,49 @@ fun buildChartView(
                 minVal = max(0.0, floor(lo - spanV * 0.08)); maxVal = ceil(hi + spanV * 0.12)
             }
             primCat.any { it.group == "position" } -> { minVal = 0.0; maxVal = 100.0; axisUnit = "%" }
+            primCat.any { it.group == "wind" } -> {
+                val hi = rangeFor("wind")?.second ?: 30.0
+                minVal = 0.0; maxVal = max(10.0, ceil(hi * 1.12)); axisUnit = "km/h"
+            }
+            primCat.any { it.group == "rain" } -> {
+                val hi = rangeFor("rain")?.second ?: 1.0
+                minVal = 0.0; maxVal = max(.5, ceil(hi * 1.2 * 2.0) / 2.0); axisUnit = "mm"
+            }
+            primCat.any { it.group == "uv" } -> {
+                val hi = rangeFor("uv")?.second ?: 1.0
+                minVal = 0.0; maxVal = max(1.0, ceil(hi)); axisUnit = "UV"
+            }
             else -> { minVal = 0.0; maxVal = 100.0; axisUnit = "" }
         }
     }
     if (dual) {
         when (secGroup) {
-            "pressure", "smoke" -> {
+            "pressure", "smoke", "wind", "rain", "uv" -> {
                 var lo = Double.POSITIVE_INFINITY; var hi = Double.NEGATIVE_INFINITY
                 cat.filter { it.group == secGroup }.forEach { s ->
                     (values[s.id] ?: emptyList()).forEach { v ->
                         if (v != null && v.isFinite()) { lo = min(lo, v); hi = max(hi, v) }
                     }
                 }
-                if (lo == Double.POSITIVE_INFINITY) { lo = if (secGroup == "pressure") 990.0 else 0.0; hi = if (secGroup == "pressure") 1030.0 else 500.0 }
-                val sp = if (secGroup == "pressure") max(4.0, hi - lo) else max(50.0, hi - lo)
-                secMin = if (secGroup == "pressure") floor(lo - sp * 0.1) else max(0.0, floor(lo - sp * 0.08))
-                secMax = ceil(hi + if (secGroup == "pressure") sp * 0.1 else sp * 0.12)
+                if (lo == Double.POSITIVE_INFINITY) {
+                    when (secGroup) {
+                        "pressure" -> { lo = 990.0; hi = 1030.0 }
+                        "wind" -> { lo = 0.0; hi = 30.0 }
+                        "rain" -> { lo = 0.0; hi = 1.0 }
+                        "uv" -> { lo = 0.0; hi = 1.0 }
+                        else -> { lo = 0.0; hi = 500.0 }
+                    }
+                }
+                when (secGroup) {
+                    "wind" -> { secMin = 0.0; secMax = max(10.0, ceil(hi * 1.12)) }
+                    "rain" -> { secMin = 0.0; secMax = max(.5, ceil(hi * 1.2 * 2.0) / 2.0) }
+                    "uv" -> { secMin = 0.0; secMax = max(1.0, ceil(hi)) }
+                    else -> {
+                        val sp = if (secGroup == "pressure") max(4.0, hi - lo) else max(50.0, hi - lo)
+                        secMin = if (secGroup == "pressure") floor(lo - sp * 0.1) else max(0.0, floor(lo - sp * 0.08))
+                        secMax = ceil(hi + if (secGroup == "pressure") sp * 0.1 else sp * 0.12)
+                    }
+                }
             }
             else -> { secMin = 0.0; secMax = 100.0 }
         }
@@ -351,6 +384,7 @@ fun ChartCanvas(
         fun xForTimestamp(timestampMs: Long): Float =
             padLeft + chartTimestampFraction(timestampMs, xDomainStartMs, xDomainEndMs) * plotW
         val axis = TextStyle(fontSize = 8.5.sp, color = Pal.AxisText)
+        val axisX = TextStyle(fontSize = 9.sp, color = Pal.AxisText)
         fun measure(txt: String, st: TextStyle) = measurer.measure(AnnotatedString(txt), st, density = this, fontFamilyResolver = famRes)
         val axisSec = TextStyle(fontSize = 8.5.sp, color = hexColor(view.secColor))
         val pumpOnly = view.cat.isNotEmpty() && view.cat.all { it.group == "pump" }
@@ -436,14 +470,14 @@ fun ChartCanvas(
         // przerwa w danych jest widoczna jako odstęp, a nie znika.
         val lastDataTs = view.rows.last().ts
         val timeAxis = ChartTimeAxis(view.rows.first().ts, lastDataTs + extendMs, padLeft, plotW)
-        val axisFuture = TextStyle(fontSize = 8.5.sp, color = Pal.AxisText.copy(alpha = .45f))
+        val axisFuture = TextStyle(fontSize = 9.sp, color = Pal.AxisText.copy(alpha = .45f))
         val xSteps = 4
         var previousLabelTs: Long? = null
         for (i in 0..xSteps) {
             val ts = timeAxis.tsAtFraction(i.toDouble() / xSteps)
             val xPos = timeAxis.xOfFraction(i.toDouble() / xSteps)
             val lbl = fmtXLabel(ts, timeAxis.spanMs, previousLabelTs)
-            val tp = measure(lbl, if (ts > lastDataTs) axisFuture else axis)
+            val tp = measure(lbl, if (ts > lastDataTs) axisFuture else axisX)
             // Etykieta skrajna nie może wyjechać poza pole wykresu (wcześniej
             // pierwsza i ostatnia były ucinane przy krawędzi).
             val labelX = (xPos - tp.size.width / 2f)
@@ -637,8 +671,11 @@ fun ChartCanvas(
                         else -> padTop + plotH * (1 - ((v - view.min) / max(1e-9, view.max - view.min)).toFloat())
                     }
                     val sim = r.isSimulated(s.ch)
+                    // Prognoza pogody jest godzinowa, telemetryczne serie są gęstsze.
+                    // Nie rozrywaj linii meteo przy każdej kolejnej godzinie.
+                    val maxGapMs = if (s.ch.startsWith("meteo_")) 3 * 3_600_000L else 360_000L
                     // Przerwa w danych zamyka odcinek (bez tego linia przecialaby luke).
-                    if (lastTs != 0L && r.ts - lastTs > 360_000L) zamknijOdcinek()
+                    if (lastTs != 0L && r.ts - lastTs > maxGapMs) zamknijOdcinek()
                     // Zmiana fizyczna/symulacja tez zamyka odcinek — inaczej kreskowanie
                     // zamalowaloby sie na calej dlugosci.
                     if (bCount > 0 && sim != bSim) zamknijOdcinek()
@@ -650,7 +687,9 @@ fun ChartCanvas(
                     bCount++
                     lastTs = r.ts
                     if (bCount >= stride) zamknijKoszyk()
-                } else {
+                } else if (!s.ch.startsWith("meteo_")) {
+                    // W wykresie łączonym prognoza ma osobny wiersz godzinowy;
+                    // pomiń wiersze telemetrii bez wartości meteo, nie przerywając linii.
                     zamknijOdcinek()
                     lastTs = 0L
                 }
@@ -916,7 +955,6 @@ fun fmtXLabel(ts: Long, spanMs: Long, previousTs: Long? = null): String {
     val year = calendar.get(java.util.Calendar.YEAR)
     val hour = p(calendar.get(java.util.Calendar.HOUR_OF_DAY))
     val minute = p(calendar.get(java.util.Calendar.MINUTE))
-    val second = p(calendar.get(java.util.Calendar.SECOND))
 
     val datePrefix = when {
         previous == null -> "$day.$month"
@@ -927,7 +965,9 @@ fun fmtXLabel(ts: Long, spanMs: Long, previousTs: Long? = null): String {
     }
 
     return when {
-        spanMs < 2 * 3_600_000L -> listOfNotNull(datePrefix, "$hour:$minute:$second").joinToString(" ")
+        // Przy krótkim, gęstym zakresie data jest już podana na etykietach
+        // suwaka; na osi zostawiamy same godziny, bez sekund i ścisku.
+        spanMs < 2 * 3_600_000L -> "$hour:$minute"
         spanMs < 48 * 3_600_000L -> listOfNotNull(datePrefix, "$hour:$minute").joinToString(" ")
         datePrefix != null -> datePrefix
         else -> "$hour:$minute"

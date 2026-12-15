@@ -101,6 +101,33 @@ class TelemetryChartTest {
     }
 
     @Test
+    fun forecastSeriesExposeWeatherValuesAndUseUnitAwareAxes() {
+        val first = point(1_000, 0.0).copy(
+            meteoTemp = 8.0, meteoWind = 12.0, meteoGust = 18.0,
+            meteoCloud = 35.0, meteoPrecipProb = 20.0, meteoPressure = 1008.0, meteoUv = 1.0
+        )
+        val second = point(3_601_000, 0.0).copy(
+            meteoTemp = 12.0, meteoWind = 24.0, meteoGust = 31.0,
+            meteoCloud = 70.0, meteoPrecipProb = 65.0, meteoPressure = 1002.0, meteoUv = 4.0
+        )
+
+        assertEquals(24.0, ChartSeries.value(second, "meteo_wind")!!, 0.001)
+        assertEquals(70.0, ChartSeries.value(second, "meteo_cloud")!!, 0.001)
+        assertEquals(18.0, ChartSeries.value(first, "meteo_gust")!!, 0.001)
+        val view = buildChartView(
+            dataset = listOf(first, second),
+            catalog = ChartSeries.WEATHER.filter { it.id in setOf("meteo_temp", "meteo_wind", "meteo_gust") },
+            zoom = 1f, offset = 1f, mode = "COMMON", glitch = false
+        )
+        assertTrue(view.dual)
+        assertEquals("wind", view.secGroup)
+        assertEquals("°C", view.axisUnit)
+        assertEquals("km/h", view.secUnit)
+        assertEquals(0.0, view.secMin, 0.001)
+        assertTrue(view.secMax >= 31.0)
+    }
+
+    @Test
     fun pumpTransitionsRemainBinaryAndAreNotSmoothedAway() {
         val rows = listOf(
             point(1_000, 20.0).copy(pumpOn = false),
