@@ -116,7 +116,9 @@ class TelemetryChartTest {
         assertEquals(18.0, ChartSeries.value(first, "meteo_gust")!!, 0.001)
         val view = buildChartView(
             dataset = listOf(first, second),
-            catalog = ChartSeries.WEATHER.filter { it.id in setOf("meteo_temp", "meteo_wind", "meteo_gust") },
+            catalog = ChartSeries.WEATHER
+                .filter { it.id in setOf("meteo_temp", "meteo_wind", "meteo_gust") }
+                .map { it.copy(on = true) },
             zoom = 1f, offset = 1f, mode = "COMMON", glitch = false
         )
         assertTrue(view.dual)

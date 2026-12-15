@@ -12,8 +12,8 @@ android {
         applicationId = "com.sterownikco.pro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31158
-        versionName = "0.31.158" // pulpit bez sekcji „Analiza i system”
+        versionCode = 31159
+        versionName = "0.31.159" // poprawka testu osi wiatru/porywów + zapis APK na Pulpit i do Pobranych
         vectorDrawables { useSupportLibrary = true }
     }
 

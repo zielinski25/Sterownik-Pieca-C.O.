@@ -25,6 +25,13 @@ if ($LASTEXITCODE -ne 0) { throw "Gradle zakonczyl sie bledem (kod $LASTEXITCODE
 
 $apk = "$env:USERPROFILE\Downloads\SterownikCO-$ver-debug.apk"
 Copy-Item "$d\app\build\outputs\apk\debug\app-debug.apk" $apk -Force
+$desk = [Environment]::GetFolderPath('Desktop')
+$apkDesk = $null
+if ($desk -and (Test-Path $desk)) {
+  $apkDesk = Join-Path $desk "SterownikCO-$ver-debug.apk"
+  Copy-Item "$d\app\build\outputs\apk\debug\app-debug.apk" $apkDesk -Force
+}
 ""
-"=== GOTOWE: $apk ==="
+"=== GOTOWE (Pobrane): $apk ==="
+if ($apkDesk) { "=== GOTOWE (Pulpit):  $apkDesk ===" }
 Get-FileHash $apk -Algorithm SHA256 | Format-List Hash
