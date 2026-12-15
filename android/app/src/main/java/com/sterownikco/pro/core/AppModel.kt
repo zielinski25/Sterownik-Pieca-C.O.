@@ -275,7 +275,6 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
     var chartGroupMask by mutableIntStateOf(CHART_GROUP_TEMPERATURE)
     var chartMode by mutableStateOf("COMMON")
     var chartStyle by mutableStateOf("SMOOTH")
-    var chartAreaBand by mutableStateOf(true)
     var chartAlarmLines by mutableStateOf(false)
     /** [0.31.120] Pasmo zadana ± histereza regulatora serw (tempZadServo/histerServo ze statusu) na wykresie temperatur. */
     var chartRegBand by mutableStateOf(true)
@@ -1918,9 +1917,6 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
     // Wlasciwosc o tej samej nazwie generuje JVM-owy setChartGlitch — stqd "Platform declaration clash".
     @JvmName("hmiSetChartGlitch")
     fun setChartGlitch(v: Boolean) { chartGlitch = v; saveChartPrefs() }
-    // Wlasciwosc o tej samej nazwie generuje JVM-owy setChartAreaBand — stqd "Platform declaration clash".
-    @JvmName("hmiSetChartAreaBand")
-    fun setChartAreaBand(v: Boolean) { chartAreaBand = v; saveChartPrefs() }
     // Wlasciwosc o tej samej nazwie generuje JVM-owy setChartAlarmLines — stqd "Platform declaration clash".
     @JvmName("hmiSetChartAlarmLines")
     fun setChartAlarmLines(v: Boolean) { chartAlarmLines = v; saveChartPrefs() }
