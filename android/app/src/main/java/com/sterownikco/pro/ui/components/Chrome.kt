@@ -183,17 +183,25 @@ fun Hero(
         modifier = Modifier.fillMaxWidth()
             .background(Brush.linearGradient(listOf(Pal.HeroA, Pal.HeroB)), RoundedCornerShape(20.dp))
             .border(1.dp, Pal.BorderStrong, RoundedCornerShape(20.dp))
-            .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 10.dp)
+            .padding(start = 12.dp, end = 12.dp, top = 9.dp, bottom = 8.dp)
     ) {
         if (showTrociniak) {
             Column(Modifier.fillMaxWidth()) {
-                HeroReading(m, alarm, heroSub)
-                Spacer(Modifier.height(10.dp))
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val illustrationWidth = maxWidth.coerceAtMost(420.dp) * .75f // o 1/4 mniejsza od szerokości dostępnej
-                    val illustrationHeight = illustrationWidth * (270f / 420f)
-                    Box(Modifier.fillMaxWidth().height(illustrationHeight), contentAlignment = Alignment.Center) {
-                        Box(Modifier.width(illustrationWidth).height(illustrationHeight)) {
+                Text("GŁÓWNY OBIEG KOTŁA", style = Txt.heroK)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(.4f)) {
+                        Text(
+                            (if (m.S.symAktywna("ogrz")) "~" else "") + m.S.fmt1(m.S.valOf("ogrz", "t_ogrz")) + " °C",
+                            style = Txt.heroTemp.copy(fontSize = 32.sp, lineHeight = 34.sp),
+                            color = if (alarm) Pal.Err else Pal.White,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                        Text(heroSub, style = Txt.heroD, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                    BoxWithConstraints(Modifier.weight(.6f)) {
+                        val illustrationHeight = maxWidth * (270f / 420f)
+                        Box(Modifier.fillMaxWidth().height(illustrationHeight)) {
                             SvgView(
                                 src = remember(art) { Ilu.heroKotlowia(art) },
                                 modifier = Modifier.fillMaxSize(),

@@ -12,8 +12,8 @@ android {
         applicationId = "com.sterownikco.pro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31146
-        versionName = "0.31.146" // scena Trociniaka uwzględnia temperaturę otoczenia
+        versionCode = 31147
+        versionName = "0.31.147" // zwarta scena Trociniaka w hero
         vectorDrawables { useSupportLibrary = true }
     }
 
