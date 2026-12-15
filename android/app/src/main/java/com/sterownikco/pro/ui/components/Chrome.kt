@@ -178,7 +178,7 @@ fun Hero(
     onSetpointClick: () -> Unit
 ) {
     val servoMode = m.servoModePresentation().mode
-    val showTrociniak = Ilu.shouldShowTrociniak(art.tTrociny)
+    val showTrociniak = Ilu.shouldShowTrociniak(art.tTrociny, art.tZewn)
     Column(
         modifier = Modifier.fillMaxWidth()
             .background(Brush.linearGradient(listOf(Pal.HeroA, Pal.HeroB)), RoundedCornerShape(20.dp))

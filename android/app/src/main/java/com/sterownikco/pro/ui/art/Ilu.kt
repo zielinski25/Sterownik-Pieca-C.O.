@@ -73,8 +73,16 @@ object Ilu {
     private fun n2(v: Double): String = if (v.isFinite()) String.format(Locale.US, "%.2f", v) else "—"
     private fun tempLabel(v: Float): String = if (v.isFinite()) String.format(Locale.US, "%.1f", v) else "—"
 
-    /** The add-on only appears while the measured Trociniak is above its idle threshold. */
-    fun shouldShowTrociniak(tempC: Float): Boolean = tempC.isFinite() && tempC > 30f
+    /**
+     * Show the Trociniak scene only when the hopper sensor is meaningfully warm:
+     * above 35°C and at least 5°C warmer than outdoor air when that reading exists.
+     * This avoids interpreting summer ambient heat as a fire. Visual presentation only.
+     */
+    fun shouldShowTrociniak(tempC: Float, outdoorC: Float = Float.NaN): Boolean {
+        if (!tempC.isFinite()) return false
+        val threshold = if (outdoorC.isFinite()) maxOf(35f, outdoorC + 5f) else 35f
+        return tempC > threshold
+    }
 
     // ── 1. ZEWNĘTRZNA (dynamiczna pogoda meteo w kafelku) ──────────────────
     // [0.31.107] klasy zw-sun/zw-rays: oś obrotu 12,12 (sun-spin/sun-pulse mają oś kolektora 19.5,4.5 — słońce „tańczyło")

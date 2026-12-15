@@ -6,10 +6,14 @@ import org.junit.Test
 
 class HeroAnimationTest {
     @Test
-    fun addOnDisappearsAtOrBelowIdleThresholdAndReturnsAboveIt() {
+    fun addOnRequiresMeaningfulHeatAboveAmbient() {
         assertFalse(Ilu.shouldShowTrociniak(30f))
         assertFalse(Ilu.shouldShowTrociniak(Float.NaN))
-        assertTrue(Ilu.shouldShowTrociniak(30.1f))
+        assertFalse(Ilu.shouldShowTrociniak(32f, 32f)) // summer ambient is not evidence of fire
+        assertFalse(Ilu.shouldShowTrociniak(37f, 32f)) // must exceed ambient by more than 5°C
+        assertTrue(Ilu.shouldShowTrociniak(37.1f, 32f))
+        assertFalse(Ilu.shouldShowTrociniak(35f))
+        assertTrue(Ilu.shouldShowTrociniak(35.1f)) // fallback if outdoor sensor is unavailable
     }
 
     @Test
