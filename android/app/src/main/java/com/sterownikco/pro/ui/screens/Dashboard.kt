@@ -47,13 +47,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sterownikco.pro.core.AppModel
 import com.sterownikco.pro.core.ServoPositionAxis
+import com.sterownikco.pro.core.WygasanieNotify
 import com.sterownikco.pro.core.buildTiles
 import com.sterownikco.pro.ui.components.Banner
 import com.sterownikco.pro.ui.components.Hero
 import com.sterownikco.pro.ui.components.QCard
 import com.sterownikco.pro.ui.components.Sect
 import com.sterownikco.pro.ui.components.SysStrip
-import com.sterownikco.pro.ui.components.Trend
 import com.sterownikco.pro.ui.components.NumPickerDialog
 import com.sterownikco.pro.ui.components.UstBtn
 import com.sterownikco.pro.ui.components.anyAlarm
@@ -134,8 +134,12 @@ fun Dashboard(m: AppModel) {
         }
         // [0.31.131] Ostrzeżenie informacyjne jest osobne od alarmów dymu/przegrzania.
         if (S.hasData("wygasanie") && S.wygasanie && S.online && m.isFbFresh) {
+            // [0.31.134] Konkret zamiast ogólnika: deficyt, powietrze, trend.
+            val warunek = WygasanieNotify.podsumowanieWarunku(S)
             Banner(
-                text = "MOŻLIWE WYGASANIE — sprawdź palenisko i dołóż, jeśli potrzeba. To ostrzeżenie, nie potwierdzenie zgaśnięcia.",
+                text = "MOŻLIWE WYGASANIE — sprawdź palenisko i dołóż, jeśli potrzeba." +
+                    (if (warunek.isNotEmpty()) "\n$warunek" else "") +
+                    "\nTo ostrzeżenie, nie potwierdzenie zgaśnięcia.",
                 kind = "warn",
                 onAction = null
             )
@@ -145,6 +149,7 @@ fun Dashboard(m: AppModel) {
             art,
             alarm = S.hasData("alarm_ogrzewanie") && S.alarm_ogrzewanie,
             heroSub = when {
+                m.lastFetchTs == 0L && !S.hasData("t_ogrz") -> "łączenie ze sterownikiem · pobieram pierwszy status"
                 !m.isFbFresh -> "ostatni status sterownika — dane nieaktualne"
                 S.symAktywna("ogrz") -> "WARTOŚĆ SYMULOWANA PRZEZ STEROWNIK · używana przez jego logikę"
                 !S.hasData("t_ogrz") -> "oczekiwanie na rzeczywisty odczyt pieca C.O."
@@ -185,10 +190,10 @@ fun Dashboard(m: AppModel) {
             // TRYB (AUTO / RĘCZNY / BEZPIECZNY) i DWIE niezależne pozycje: klapę
             // (0..180°) i syberek (0..90°). Duża wartość pokazuje więc sam tryb,
             // a pod nią stoją obie pozycje — wiadomo, czego dotyczy każdy procent.
-            // Kąt z centrali → procent, bo tylko procent jest porównywalny między
-            // dwoma serwami o różnym zakresie.
-            val flapLabel = if (flapKnown) "${Math.round(S.klapa * 100.0 / 180.0)}%" else "—"
-            val syberkaLabel = if (syberkaKnown) "${Math.round(S.syberka * 100.0 / 90.0)}%" else "—"
+            // Procent zakresu roboczego — ta sama skala co szczegółowa karta Serwo,
+            // arkusz nastaw i wykresy (katMaxKlapy / katMinSyberka).
+            val flapLabel = if (flapKnown) "${S.klapaPercent(S.klapa)}%" else "—"
+            val syberkaLabel = if (syberkaKnown) "${S.syberekPercent(S.syberka)}%" else "—"
             val servoStan = when (servoMode) { 1 -> "AUTO"; 2 -> "RĘCZNY"; 3 -> "BEZPIECZNY"; else -> "" }
             QCard(
                 title = "SERWO", icon = "servo",
@@ -257,7 +262,6 @@ fun Dashboard(m: AppModel) {
             onClick = { m.openSheet("czas") }
         )
 
-        Trend(S.hist.toList())
     }
 }
 

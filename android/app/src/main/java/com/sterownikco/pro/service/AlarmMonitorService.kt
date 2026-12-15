@@ -408,7 +408,8 @@ class AlarmMonitorService : Service() {
                     val sequence = (d.opt("wygasanie_seq") as? Number)?.toLong()
                     WygasanieNotify.onStatus(
                         applicationContext, wygasanie,
-                        alarmFlag(d, "wygasanie_wyciszone") == true, sequence
+                        alarmFlag(d, "wygasanie_wyciszone") == true, sequence,
+                        WygasanieNotify.podsumowanieWarunku(d)   // [0.31.134]
                     )
                 }
 

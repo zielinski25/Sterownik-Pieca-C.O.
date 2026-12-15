@@ -24,6 +24,7 @@ class WygasanieActivity : Activity() {
     private lateinit var muteButton: Button
     private lateinit var status: TextView
     private var waitingForController = false
+    private var warunek: String = ""   // [0.31.134] „kocioł 57,4 °C … deficyt 7,6 °C (próg 7 °C)"
 
     private val closeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -33,6 +34,9 @@ class WygasanieActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // [0.31.134] Podsumowanie warunku przychodzi z powiadomienia (extra), żeby ekran
+        // pokazywał TE SAME liczby, na których centrala uzbroiła ostrzeżenie.
+        warunek = intent?.getStringExtra(EXTRA_WARUNEK).orEmpty()
         if (Build.VERSION.SDK_INT >= 27) {
             setShowWhenLocked(true)
             setTurnScreenOn(true)
@@ -91,6 +95,17 @@ class WygasanieActivity : Activity() {
             setLineSpacing(dp(5).toFloat(), 1f)
         }
         root.addView(message, matchWrap())
+        if (warunek.isNotEmpty()) {
+            val szczegol = TextView(this).apply {
+                text = warunek
+                textSize = 14f
+                setTextColor(Color.rgb(246, 210, 138))
+                gravity = Gravity.CENTER
+                setPadding(dp(14), dp(16), dp(14), dp(16))
+                setBackgroundColor(Color.rgb(16, 28, 44))
+            }
+            root.addView(szczegol, matchWrap())
+        }
         status = TextView(this).apply {
             text = "Powiadomienie powtórzy się za 15 min, jeśli nikt go nie wyłączy."
             textSize = 13f
@@ -134,6 +149,11 @@ class WygasanieActivity : Activity() {
                 status.text = "Nie otrzymałem jeszcze potwierdzenia. Sprawdź połączenie i spróbuj ponownie."
             }
         }, 15_000L)
+    }
+
+    companion object {
+        /** [0.31.134] Klucz extra z podsumowaniem warunku ostrzeżenia. */
+        const val EXTRA_WARUNEK = "com.sterownikco.pro.WARUNEK"
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density + .5f).toInt()

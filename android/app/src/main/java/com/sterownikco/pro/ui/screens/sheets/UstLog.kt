@@ -84,7 +84,9 @@ private fun UstLogRow(w: AppModel.UstLogWpis) {
         Text(w.godzina, style = Txt.note.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold), color = Pal.Text, modifier = Modifier.width(58.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                ustLogNazwaPola(w.pole) + " = " + ustLogWartosc(w),
+                ustLogNazwaPola(w.pole) + " = " + if (w.poprzednia != Long.MIN_VALUE)
+                    ustLogWartosc(w.copy(wartosc = w.poprzednia)) + " → " + ustLogWartosc(w)
+                else ustLogWartosc(w),
                 style = Txt.note.copy(fontSize = 11.5.sp, fontWeight = FontWeight.Bold),
                 color = if (wylRegulatora) Pal.Err else Pal.White
             )
@@ -112,6 +114,9 @@ internal fun ustLogNazwaPola(pole: String): String = when (pole) {
     "piTi" -> "Czas całkowania Ti"
     "dolozU" -> "Próg powietrza ostrzeżenia Dołóż"
     "dolozMin" -> "Czas warunku ostrzeżenia Dołóż" // [0.31.131]
+    "dolozDeficyt" -> "Deficyt temperatury ostrzeżenia" // [0.31.134]
+    "dolozPrzyp" -> "Przypomnienie ostrzeżenia" // [0.31.134]
+    "dolozTrend" -> "Próg trendu ostrzeżenia" // [0.31.134]
     "odchylTemp" -> "Odchylenie przyspieszające"
     "mnoznik" -> "Mnożnik korekty"
     "katMaxKlapy" -> "Kąt klapy max"

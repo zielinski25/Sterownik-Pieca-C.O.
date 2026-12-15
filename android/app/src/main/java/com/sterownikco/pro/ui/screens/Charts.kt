@@ -209,7 +209,6 @@ fun ChartsPage(m: AppModel) {
                 ChartCanvas(
                     view = view,
                     modifier = Modifier.fillMaxWidth().height(Dimens.chartH),
-                    areaBand = m.chartAreaBand,
                     alarmLines = m.chartAlarmLines && hasTemperatureSeries,
                     alarmLevels = m.alarmLevels,
                     regBand = if (hasTemperatureSeries) m.regulatorBand() else null,
@@ -279,7 +278,7 @@ fun ChartsPage(m: AppModel) {
                         .border(BorderStroke(1.dp, Color(0x0FFFFFFF)), RoundedCornerShape(12.dp))) {
                         ChartCanvas(
                             view = view, modifier = Modifier.fillMaxSize(),
-                            areaBand = m.chartAreaBand, alarmLines = m.chartAlarmLines && hasTemperatureSeries, alarmLevels = m.alarmLevels,
+                            alarmLines = m.chartAlarmLines && hasTemperatureSeries, alarmLevels = m.alarmLevels,
                             regBand = if (hasTemperatureSeries) m.regulatorBand() else null,
                             regAimW = if (hasTemperatureSeries && m.chartRegAim) m.regulatorAheadMin() else 0,
                             regRoom = m.regulatorRoom(),
@@ -448,7 +447,7 @@ fun ChartAxisSheet(m: AppModel) {
     Seg(listOf("SMOOTH" to "Gładkie (Bezier)", "STEPPED" to "Schodkowe"), current = m.chartStyle) { v -> m.setChartStyle(v) }
 }
 
-/** `showChartToolsSheet()` — filtry anomalii, area band, styl linii i poziomy odniesienia. */
+/** `showChartToolsSheet()` — filtry anomalii, styl linii i poziomy odniesienia. */
 @Composable
 fun ChartToolsSheet(m: AppModel) {
     Note(
@@ -456,7 +455,6 @@ fun ChartToolsSheet(m: AppModel) {
         else "Filtry zmieniają wygląd wykresu; dane w Firebase pozostają bez zmian."
     )
     CheckRow("Filtr anomalii i szpilek (Hampel / Glitch)", null, m.chartGlitch) { v -> m.setChartGlitch(v) }
-    CheckRow("Wypełnienie gradientowe (Area Band)", null, m.chartAreaBand) { v -> m.setChartAreaBand(v) }
     CheckRow("Gładkie linie Bezier (odznacz: schodkowe)", null, m.chartStyle == "SMOOTH") { v -> m.setChartStyle(if (v) "SMOOTH" else "STEPPED") }
     CheckRow("Poziome linie progów temperatury", null, m.chartAlarmLines) { v -> m.setChartAlarmLines(v) }
     CheckRow("Pasmo regulatora: zadana ± histereza (ze statusu centrali)", null, m.chartRegBand) { v -> m.setChartRegBand(v) }

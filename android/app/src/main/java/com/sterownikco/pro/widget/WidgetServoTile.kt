@@ -1,5 +1,7 @@
 package com.sterownikco.pro.widget
 
+import com.sterownikco.pro.core.servoPercent
+
 /* ══════════════════════════════════════════════════════════════════════════
    [0.31.129] Kafelek KLAPA · SYBEREK w widżecie.
 
@@ -10,8 +12,8 @@ package com.sterownikco.pro.widget
         KLAPA · SYBEREK
          28%↑ 100%
 
-   • procent jak w aplikacji i Telegramie: klapa = kąt/1,8 (0–180° → 0–100 %),
-     syberek = kąt/0,9 (0–90° → 0–100 %);
+   • procent zakresu roboczego jak w arkuszu Serwo i na wykresach: klapa 0..katMaxKlapy,
+     syberek katMinSyberka..90°. Dla starszych central bez tych pól zachowujemy zakres 0..180° / 0..90°.
    • strzałka przy tej pozycji, która ostatnio się zmieniła: ↑ otwieranie,
      ↓ zamykanie. Serwo pokonuje pełny zakres w ~3,6 s, więc „w ruchu” nigdy
      nie trafi w migawkę — kierunek liczymy z porównania kolejnych migawek
@@ -41,12 +43,19 @@ internal object WidgetServoTile {
     fun klapaDeg(raw: Any?): Int? = asInt(raw)?.takeIf { it in 0..180 }
     fun syberekDeg(raw: Any?): Int? = asInt(raw)?.takeIf { it in 0..90 }
 
+    /** Błędna/brakująca nastawa zakresu oznacza starą centralę: 180° klapy i 0° syberka. */
+    fun klapaMaxDeg(raw: Any?): Int = asInt(raw)?.takeIf { it in 10..180 } ?: 180
+    fun syberekMinDeg(raw: Any?): Int = asInt(raw)?.takeIf { it in 0..80 } ?: 0
+
     /** Kafelek zastępuje panel tylko w trybie trociniaka i tylko, gdy obie pozycje są sensowne. */
     fun active(wybor: Any?, klapa: Any?, syberek: Any?): Boolean =
         asInt(wybor) == 1 && klapaDeg(klapa) != null && syberekDeg(syberek) != null
 
-    fun klapaPct(deg: Int): Int = Math.round(deg / 1.8).toInt()
-    fun syberekPct(deg: Int): Int = Math.round(deg / 0.9).toInt()
+    fun klapaPct(deg: Int, maxDeg: Int = 180): Int =
+        servoPercent(deg, 0, maxDeg.coerceIn(10, 180))
+
+    fun syberekPct(deg: Int, minDeg: Int = 0): Int =
+        servoPercent(deg, minDeg.coerceIn(0, 80), 90)
 
     /** Nowa migawka: zapamiętaj pozycje; jeśli któraś się zmieniła — kierunek i czas. */
     fun update(prev: Motion?, klapa: Int?, syberek: Int?, now: Long): Motion {
@@ -64,10 +73,17 @@ internal object WidgetServoTile {
     fun label(short: Boolean): String = if (short) "KLAPA · SYB." else "KLAPA · SYBEREK"
 
     /** „28%↑ 100%” — pierwsza klapa, druga syberek (krótko: kafelek ma ~70 dp szerokości). */
-    fun valueText(klapaDeg: Int, syberekDeg: Int, m: Motion?, now: Long): String {
+    fun valueText(
+        klapaDeg: Int,
+        syberekDeg: Int,
+        m: Motion?,
+        now: Long,
+        klapaMaxDeg: Int = 180,
+        syberekMinDeg: Int = 0
+    ): String {
         val aK = if (m == null) "" else arrow(m.dirK, m.tsK, now)
         val aS = if (m == null) "" else arrow(m.dirS, m.tsS, now)
-        return "${klapaPct(klapaDeg)}%$aK ${syberekPct(syberekDeg)}%$aS"
+        return "${klapaPct(klapaDeg, klapaMaxDeg)}%$aK ${syberekPct(syberekDeg, syberekMinDeg)}%$aS"
     }
 
     /** „ruch 3 min temu” / „ruch <1 min temu”; null gdy brak danych lub > 99 min. */
