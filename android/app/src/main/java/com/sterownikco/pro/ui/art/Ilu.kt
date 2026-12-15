@@ -6,6 +6,7 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.sin
 
 /* ══════════════════════════════════════════════════════════════════════════
    ILUSTRACJE KAFELKÓW — przeniesione 1:1 z obiektu `ILU` w Piec.html
@@ -522,6 +523,7 @@ object Ilu {
           <linearGradient id="chips" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fbbf24"/><stop offset="1" stop-color="#a64b12"/></linearGradient>
           <radialGradient id="glow"><stop offset="0%" stop-color="#f97316" stop-opacity=".24"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
           <clipPath id="hopper"><path d="M23 49H115V81L99 104H39L23 81Z"/></clipPath>
+          <clipPath id="tunnel-inner"><rect x="121" y="141" width="150" height="26" rx="7"/></clipPath>
         </defs>
         <!-- Trociniak: lej bezpośrednio nad własnym paleniskiem -->
         <ellipse class="heat-trociniak-glow" cx="83" cy="166" rx="56" ry="48" fill="url(#glow)" opacity="$glowOpacity"/>
@@ -531,19 +533,30 @@ object Ilu {
         <rect x="18" y="113" width="104" height="90" rx="12" fill="#091321" stroke="#52677d" stroke-width="3"/>
         <rect x="31" y="126" width="78" height="53" rx="9" fill="#030812" stroke="#f97316" stroke-width="2.4"/>
         <path class="heat-trociniak-outer" d="M70 171c-12 0-18-9-15-20 2-7 7-11 9-18 5 5 5 9 5 9 1-10 8-17 14-21-2 11 6 14 9 23 5 14-5 27-22 27Z" fill="url(#hot)" opacity="$trociniakFlame"/>
+        <path class="troc-lick-a" d="M61 169c-5-4-4-9 1-15 0 5 4 6 4 10l-2 5Z" fill="#fb923c" opacity="$trociniakFlame"/>
+        <path class="troc-lick-b" d="M78 169c-4-5-1-10 4-16-1 6 4 8 2 13l-2 3Z" fill="#f97316" opacity="$trociniakFlame"/>
         <path class="heat-trociniak-inner" d="M70 168c-6 0-10-5-8-11 1-4 4-7 5-11 3 3 3 6 3 6 1-5 5-9 8-11-1 6 3 8 5 12 2 7-3 15-13 15Z" fill="#fff1a6" opacity="$trociniakFlame"/>
-        <text font-family="sans-serif" x="70" y="232" text-anchor="middle" fill="#a6b8cb" font-size="10" font-weight="800" letter-spacing=".7">TROCINIAK</text>
-        <text font-family="sans-serif" x="70" y="249" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">${tempTrociny}°C</text>
+        <circle class="troc-ember-a" cx="61" cy="142" r="1.2" fill="#fde68a" opacity="$trociniakFlame"/>
+        <circle class="troc-ember-b" cx="80" cy="139" r="1" fill="#fdba74" opacity="$trociniakFlame"/>
+        <rect x="24" y="213" width="92" height="24" rx="6" fill="#091321" stroke="#f97316" stroke-width="1.5"/>
+        <text font-family="sans-serif" x="70" y="223" text-anchor="middle" fill="#ffc88e" font-size="7.5" font-weight="900" letter-spacing=".4">TROCINIAK</text>
+        <text font-family="sans-serif" x="70" y="233" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">${tempTrociny}°C</text>
 
-        <!-- Ciągły murowany tunel: widoczne cegły dookoła i płomień biegnący do paleniska C.O. -->
-        <path d="M117 135H263Q278 135 278 149V159Q278 173 263 173H117Z" fill="#8d4935" stroke="#d08a68" stroke-width="2.5"/>
-        <path d="M119 145H263Q268 145 268 150V158Q268 163 263 163H119Z" fill="#080d15" stroke="#422a27" stroke-width="2"/>
-        <g fill="none" stroke="#e0a184" stroke-width="1.7" opacity=".78">
-          <path d="M119 140H271M119 168H271"/>
-          <path d="M143 136V145M180 136V145M218 136V145M254 136V145M132 163V172M168 163V172M205 163V172M242 163V172M271 143V151M271 161V169"/>
+        <!-- Metalowy kanał z animowanym przepływem ciepła — bez statycznego wzoru cegieł. -->
+        <path d="M117 135H263Q278 135 278 149V159Q278 173 263 173H117Z" fill="#111c2a" stroke="#64788d" stroke-width="2.5"/>
+        <path d="M121 141H263Q271 141 271 149V159Q271 167 263 167H121Z" fill="#030912" stroke="#25374a" stroke-width="2"/>
+        <path d="M124 145H264M124 163H264" fill="none" stroke="#7b4a37" stroke-width="1.2" opacity=".72"/>
+        <g clip-path="url(#tunnel-inner)">
+          <path class="heat-tunnel-flame" d="M120 158C129 155 134 149 141 151C148 153 147 160 154 159C161 158 162 147 170 148C178 149 177 158 185 159C193 160 195 151 203 151C211 151 212 159 220 159C228 159 232 151 240 152C248 153 251 158 274 154L274 164H120Z" fill="url(#hot)" opacity="$tunnelFlame"/>
+          <path class="heat-tunnel-core" d="M121 160C132 157 139 154 146 156C153 158 157 162 164 160C171 158 176 153 183 155C190 157 194 162 201 160C208 158 213 154 220 156C227 158 233 162 240 160C247 158 252 155 274 158V163H121Z" fill="#fff1a6" opacity="$tunnelFlame"/>
+          <path class="tunnel-flow-dash" d="M120 154H273" fill="none" stroke="#ffb45e" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 12" opacity="$tunnelFlame"/>
+          <ellipse class="tunnel-ember-glow-1" cx="124" cy="151" rx="5" ry="3" fill="#fb923c"/>
+          <circle class="tunnel-ember-core-1" cx="124" cy="151" r="1.4" fill="#fff4bb"/>
+          <ellipse class="tunnel-ember-glow-2" cx="124" cy="160" rx="4" ry="2.5" fill="#fb923c"/>
+          <circle class="tunnel-ember-core-2" cx="124" cy="160" r="1.2" fill="#fff4bb"/>
+          <ellipse class="tunnel-ember-glow-3" cx="124" cy="155" rx="3.5" ry="2.2" fill="#f97316"/>
+          <circle class="tunnel-ember-core-3" cx="124" cy="155" r="1.1" fill="#fff4bb"/>
         </g>
-        <path class="heat-tunnel-flame" d="M124 159C132 154 134 149 139 150C144 151 142 157 147 157C152 157 153 146 159 146C165 146 164 156 170 157C176 158 178 151 183 151C189 151 189 158 195 158C201 158 202 147 208 147C214 147 213 157 220 158C227 159 228 151 234 151C240 151 241 158 248 158C254 158 257 154 266 151L266 161H124Z" fill="url(#hot)" opacity="$tunnelFlame"/>
-        <path class="heat-tunnel-core" d="M130 160C139 157 142 153 147 154C152 155 153 160 159 160C165 160 168 154 174 154C180 154 181 160 188 160C195 160 197 154 203 154C209 154 211 160 218 160C225 160 228 155 234 155C240 155 243 160 250 160L262 157V162H130Z" fill="#fff1a6" opacity="$tunnelFlame"/>
 
         <!-- Główna grafika zostaje: bojler nad zwykłym piecem C.O. -->
         <path d="M302 45v13m49-13v13" stroke="#52677d" stroke-width="4" stroke-linecap="round"/>
@@ -555,7 +568,11 @@ object Ilu {
         <rect x="262" y="114" width="126" height="85" rx="10" fill="#030812" stroke="#26394d" stroke-width="2"/>
         <rect x="278" y="123" width="95" height="63" rx="9" fill="#050a12" stroke="#f97316" stroke-width="2.4"/>
         <path class="heat-boiler-outer" d="M326 176c-13 0-20-9-16-21 2-7 7-12 10-20 5 6 5 10 5 10 1-11 8-18 15-23-2 12 6 15 10 25 5 15-6 29-24 29Z" fill="url(#hot)" opacity="$boilerFlame"/>
+        <path class="boiler-lick-a" d="M316 172c-5-5-3-11 2-17 0 6 4 7 4 12l-2 5Z" fill="#fb923c" opacity="$boilerFlame"/>
+        <path class="boiler-lick-b" d="M337 173c-4-5-1-12 4-18-1 7 4 9 2 14l-2 4Z" fill="#f97316" opacity="$boilerFlame"/>
         <path class="heat-boiler-inner" d="M326 172c-7 0-11-5-9-12 1-4 4-7 5-12 3 3 3 6 3 6 1-6 6-9 9-12-1 7 4 9 6 13 2 8-4 17-14 17Z" fill="#fff1a6" opacity="$boilerFlame"/>
+        <circle class="boiler-ember-a" cx="318" cy="144" r="1.3" fill="#fde68a" opacity="$boilerFlame"/>
+        <circle class="boiler-ember-b" cx="338" cy="140" r="1" fill="#fdba74" opacity="$boilerFlame"/>
         <rect x="281" y="185" width="91" height="23" rx="6" fill="#091321" stroke="#f97316" stroke-width="1.5"/>
         <text font-family="sans-serif" x="326.5" y="195" text-anchor="middle" fill="#ffc88e" font-size="7.5" font-weight="900" letter-spacing=".4">PIEC C.O.</text>
         <text font-family="sans-serif" x="326.5" y="204" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">${tempOgrz}°C</text>
@@ -671,27 +688,81 @@ object Ilu {
         m["hp2"] = Anim(sy = 1f + .18f * pulse(cyc(t, 1.1, .1)), sx = 1f - .08f * pulse(cyc(t, 1.1, .1)), rotDeg = lerp(2f, -3f, pulse(cyc(t, 1.1, .1))), pivotX = 56.3f, pivotY = 97f)
         m["hp3"] = Anim(sy = 1f + .22f * pulse(cyc(t, .75, .2)), rotDeg = 4f * pulse(cyc(t, .75, .2)), pivotX = 56.4f, pivotY = 93f)
 
-        // Hero kotłowni: temperatura reguluje widoczność, szybkość i amplitudę płomieni.
+        // Warstwy ognia niezależne od siebie: wolna fala + szybki, nieregularny crackle.
         fun heatPulse(key: String, temp: Float, px: Float, py: Float, delay: Double = 0.0) {
             val heat = if (temp.isFinite()) ((temp - 25f) / 45f).coerceIn(0f, 1f) else 0f
-            val period = lerp(1.9f, .58f, heat).toDouble()
-            val k = pulse(cyc(t, period, delay))
+            val period = lerp(1.8f, .62f, heat).toDouble()
+            val body = pulse(cyc(t, period, delay))
+            val crackle = pulse(cyc(t, period * .31, delay * 1.7 + .11))
+            val lean = sin((t * 3.1f + delay.toFloat()).toDouble()).toFloat()
+            val motion = .62f * body + .38f * crackle
             m[key] = Anim(
-                sx = 1f + .02f + .06f * heat * k,
-                sy = 1f + .04f + .22f * heat * k,
-                rotDeg = (k - .5f) * (.5f + 3.5f * heat),
-                alpha = if (temp.isFinite()) lerp(.18f, 1f, heat) else .05f,
+                sx = 1f + .02f + .11f * heat * motion,
+                sy = 1f + .03f + .34f * heat * motion,
+                rotDeg = lean * (1f + 4.5f * heat) + (body - .5f) * 1.5f,
+                alpha = if (temp.isFinite()) lerp(.3f, 1f, heat) * (.84f + .16f * crackle) else .04f,
+                pivotX = px, pivotY = py
+            )
+        }
+        fun lick(key: String, temp: Float, px: Float, py: Float, period: Double, delay: Double) {
+            val heat = if (temp.isFinite()) ((temp - 30f) / 45f).coerceIn(0f, 1f) else 0f
+            val lift = pulse(cyc(t, period, delay))
+            val snap = pulse(cyc(t, period * .29, delay + .17))
+            val sway = sin((t * 4.2f + delay.toFloat()).toDouble()).toFloat()
+            m[key] = Anim(
+                sx = .82f + .24f * lift,
+                sy = .62f + .48f * lift,
+                dx = sway * 1.1f * heat,
+                dy = -3.2f * heat * lift,
+                rotDeg = sway * (2f + 4f * heat),
+                alpha = heat * (.24f + .76f * snap),
                 pivotX = px, pivotY = py
             )
         }
         heatPulse("heat-trociniak-glow", s.tTrociny, 83f, 166f)
         heatPulse("heat-trociniak-outer", s.tTrociny, 70f, 153f)
         heatPulse("heat-trociniak-inner", s.tTrociny, 70f, 158f, .18)
+        lick("troc-lick-a", s.tTrociny, 62f, 169f, .71, .08)
+        lick("troc-lick-b", s.tTrociny, 80f, 169f, .93, .39)
         val tunnelTemp = if (s.tTrociny.isFinite() && s.tOgrz.isFinite()) min(s.tTrociny, s.tOgrz) else Float.NaN
         heatPulse("heat-tunnel-flame", tunnelTemp, 195f, 155f, .12)
         heatPulse("heat-tunnel-core", tunnelTemp, 195f, 158f, .38)
+        val flowHeat = if (tunnelTemp.isFinite()) ((tunnelTemp - 30f) / 50f).coerceIn(0f, 1f) else 0f
+        val flowPeriod = lerp(1.45f, .62f, flowHeat).toDouble()
+        for (i in 1..3) {
+            val phase = (i - 1) * .31
+            val p = cyc(t, flowPeriod, phase)
+            val envelope = when {
+                p < .12f -> p / .12f
+                p > .88f -> (1f - p) / .12f
+                else -> 1f
+            }
+            val wobble = sin((t * 8f + i * 1.9f).toDouble()).toFloat()
+            val travel = 142f * p
+            val particle = Anim(dx = travel, dy = wobble * .8f, alpha = flowHeat * envelope, pivotX = 124f, pivotY = 155f)
+            m["tunnel-ember-glow-$i"] = particle.copy(sx = 1.1f, sy = 1.1f)
+            m["tunnel-ember-core-$i"] = particle
+        }
+        m["tunnel-flow-dash"] = Anim(dashOffset = -t * (18f + 46f * flowHeat), alpha = flowHeat)
         heatPulse("heat-boiler-outer", s.tOgrz, 326f, 154f, .08)
         heatPulse("heat-boiler-inner", s.tOgrz, 326f, 159f, .26)
+        lick("boiler-lick-a", s.tOgrz, 316f, 172f, .68, .2)
+        lick("boiler-lick-b", s.tOgrz, 339f, 173f, .87, .51)
+        fun ember(key: String, temp: Float, x: Float, y: Float, period: Double, delay: Double) {
+            val heat = if (temp.isFinite()) ((temp - 30f) / 45f).coerceIn(0f, 1f) else 0f
+            val p = cyc(t, period, delay)
+            val alpha = when {
+                p < .16f -> p / .16f
+                p < .76f -> .92f
+                else -> lerp(.92f, 0f, (p - .76f) / .24f)
+            } * heat
+            val dx = 2.4f * sin((t * 2.3f + delay).toDouble()).toFloat()
+            m[key] = Anim(dx = dx, dy = -13f * p, sx = .75f + .35f * p, sy = .75f + .35f * p, alpha = alpha, pivotX = x, pivotY = y)
+        }
+        ember("troc-ember-a", s.tTrociny, 61f, 142f, 1.17, .0)
+        ember("troc-ember-b", s.tTrociny, 80f, 139f, 1.43, .53)
+        ember("boiler-ember-a", s.tOgrz, 318f, 144f, 1.21, .24)
+        ember("boiler-ember-b", s.tOgrz, 338f, 140f, 1.39, .71)
 
         // Iskrzenie
         fun iskra(key: String, dur: Double, delay: Double) {

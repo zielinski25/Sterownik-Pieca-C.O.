@@ -48,14 +48,30 @@ class HeroAnimationTest {
     }
 
     @Test
-    fun heroUsesLiveTemperaturesAndAnimationLayers() {
+    fun heroUsesLiveTemperaturesAndMatchingOrangeTemperatureBadges() {
         val svg = Ilu.heroKotlowia(ArtState(tTrociny = 69.5f, tBojler = 45.8f, tOgrz = 49.7f))
 
         assertTrue(svg.contains("69.5°C"))
         assertTrue(svg.contains("45.8°C"))
         assertTrue(svg.contains("49.7°C"))
+        assertTrue(svg.contains(">TROCINIAK</text>"))
+        assertTrue(svg.contains(">PIEC C.O.</text>"))
+        assertTrue(svg.contains("stroke=\"#f97316\""))
         assertTrue(svg.contains("heat-trociniak-outer"))
         assertTrue(svg.contains("heat-tunnel-core"))
         assertTrue(svg.contains("heat-boiler-outer"))
+    }
+
+    @Test
+    fun fireLicksAndHeatFlowMoveIndependentlyBetweenFrames() {
+        val art = ArtState(tTrociny = 73.5f, tOgrz = 55f)
+        val first = Ilu.anim(0f, art)
+        val later = Ilu.anim(.2f, art)
+
+        assertTrue(kotlin.math.abs(first.getValue("troc-lick-a").sy - later.getValue("troc-lick-a").sy) > .01f)
+        assertTrue(kotlin.math.abs(first.getValue("boiler-lick-b").rotDeg - later.getValue("boiler-lick-b").rotDeg) > .01f)
+        assertTrue(kotlin.math.abs(first.getValue("tunnel-ember-core-1").dx - later.getValue("tunnel-ember-core-1").dx) > .01f)
+        assertTrue(later.getValue("tunnel-ember-core-1").alpha > 0f)
+        assertTrue(later.getValue("tunnel-flow-dash").dashOffset != first.getValue("tunnel-flow-dash").dashOffset)
     }
 }

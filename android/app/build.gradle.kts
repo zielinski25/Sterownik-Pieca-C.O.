@@ -12,8 +12,8 @@ android {
         applicationId = "com.sterownikco.pro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31149
-        versionName = "0.31.149" // poprawny hero przy zimnym starcie
+        versionCode = 31150
+        versionName = "0.31.150" // animowany kanał i wspólne plakietki temperatur
         vectorDrawables { useSupportLibrary = true }
     }
 
