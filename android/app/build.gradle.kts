@@ -12,8 +12,8 @@ android {
         applicationId = "com.sterownikco.pro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31153
-        versionName = "0.31.153" // wykresy tylko jako linie, poprawka kompilacji
+        versionCode = 31154
+        versionName = "0.31.154" // spokojniejszy, zsynchronizowany płomień
         vectorDrawables { useSupportLibrary = true }
     }
 
