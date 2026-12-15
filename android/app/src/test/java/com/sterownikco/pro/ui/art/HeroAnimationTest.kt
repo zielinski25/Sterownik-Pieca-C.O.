@@ -63,6 +63,39 @@ class HeroAnimationTest {
     }
 
     @Test
+    fun heroFlamesStayInsideFireboxWindows() {
+        val svg = Ilu.heroKotlowia(ArtState(tTrociny = 73.5f, tBojler = 45.8f, tOgrz = 55.8f))
+
+        // Szyby są maskami płomienia — czubek nie wychodzi już na ramkę drzwiczek.
+        assertTrue(svg.contains("id=\"fire-trociniak\""))
+        assertTrue(svg.contains("id=\"fire-boiler\""))
+        assertTrue(svg.contains("clip-path=\"url(#fire-trociniak)\""))
+        assertTrue(svg.contains("clip-path=\"url(#fire-boiler)\""))
+        assertTrue(svg.contains("transform=\"translate(0 6)\""))
+        assertTrue(svg.contains("transform=\"translate(0 4)\""))
+        // Żar na ruszcie i rdzeń płomienia są osobnymi warstwami, nie płaskimi plamami.
+        assertTrue(svg.contains("heat-trociniak-ember"))
+        assertTrue(svg.contains("heat-boiler-ember"))
+        assertTrue(svg.contains("fill=\"url(#core)\""))
+    }
+
+    @Test
+    fun heroEmberBreathesAndFadesWithHeat() {
+        val hot = ArtState(tTrociny = 73.5f, tOgrz = 55.8f)
+        val cold = ArtState(tTrociny = 24f, tOgrz = 24f)
+        val first = Ilu.anim(0f, hot)
+        val later = Ilu.anim(1.2f, hot)
+
+        assertTrue(first.getValue("heat-trociniak-ember").alpha in 0f..1f)
+        assertTrue(first.getValue("heat-trociniak-ember").alpha > 0f)
+        assertTrue(first.getValue("heat-trociniak-ember").alpha != later.getValue("heat-trociniak-ember").alpha)
+        assertTrue(first.getValue("heat-boiler-ember").alpha != later.getValue("heat-boiler-ember").alpha)
+        // Zimny piec nie świeci żarem w pustym palenisku.
+        assertTrue(Ilu.anim(0f, cold).getValue("heat-trociniak-ember").alpha < .01f)
+        assertTrue(Ilu.anim(0f, cold).getValue("heat-boiler-ember").alpha < .01f)
+    }
+
+    @Test
     fun flameLayersStayInSyncWithoutLooseFlickerShapes() {
         val art = ArtState(tTrociny = 73.5f, tOgrz = 55f)
         val frame = Ilu.anim(.2f, art)
