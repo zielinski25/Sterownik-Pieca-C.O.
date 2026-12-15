@@ -520,6 +520,24 @@ fun SerwoSheet(m: AppModel) {
     if (uzywana("dolozMin")) NumRow("Czas utrzymania progu", "min — powietrze musi być ≥ progu, kocioł poniżej zadanej i trend nie rosnąć", S.dolozMin, 5, 240, unit = "min", known = S.hasData("dolozMin")) { v ->
         m.commitNum("Czas warunku ostrzeżenia", "dolozMin", 5, 240, v)
     }
+    // [0.31.134] Nastawy z centrali 3.60 (deficyt, przypomnienia) i 3.61 (próg trendu).
+    // Starsza centrala tych pól nie wysyła -> wiersz w ogóle się nie pokazuje, zamiast
+    // pokazywać zero i udawać, że to nastawa.
+    if (uzywana("dolozDeficyt") && S.maDeficyt()) NumRow(
+        "Deficyt temperatury",
+        "°C — o ile kocioł musi być POD zadaną, żeby ostrzeżenie się uzbroiło (3.61.0: 7). Wyżej = mniej fałszywych, ale później",
+        S.dolozDeficyt, 1, 20, unit = "°C", known = true
+    ) { v -> m.commitNum("Deficyt temperatury ostrzeżenia", "dolozDeficyt", 1, 20, v) }
+    if (uzywana("dolozPrzyp") && S.maPrzypomnienia()) NumRow(
+        "Przypomnienie ostrzeżenia",
+        "min — co ile powtarzać, gdy warunek nadal trwa; 0 = tylko pierwszy komunikat",
+        S.dolozPrzyp, 0, 240, unit = "min", known = true
+    ) { v -> m.commitNum("Przypomnienie ostrzeżenia", "dolozPrzyp", 0, 240, v) }
+    if (uzywana("dolozTrend") && S.maProgTrendu()) NumRow(
+        "Próg trendu",
+        "°C/h — ostrzeżenie uzbraja się, gdy kocioł rośnie nie szybciej niż tyle. 0 = tylko gdy nie rośnie (jak 3.58–3.60); 1 = dopuszcza lekki wzrost",
+        S.dolozTrend, 0, 10, unit = "°C/h", known = true
+    ) { v -> m.commitNum("Próg trendu ostrzeżenia", "dolozTrend", 0, 10, v) }
     // [0.31.118] zakres roboczy serw (centrala 3.58.29); starsza centrala nie zgłasza pól -> wiersze "brak odczytu"
     NumRow("Kąt klapy = 100 %", "° serwa — koniec zakresu roboczego klapy (180 = jak dawniej). Klapa 16×7 cm na sznurku: 36 ≈ połowa powietrza, 72 ≈ 90 %, 81 = pełny otwór — pilnuj luzu sznurka", S.katMaxKlapy, 10, 180, unit = "°", known = S.hasData("katMaxKlapy")) { v ->
         m.commitNum("Kąt klapy = 100 %", "katMaxKlapy", 10, 180, v)
@@ -734,7 +752,7 @@ internal fun regNastawaUzywana(pole: String, tryb: Int): Boolean {
     return when (pole) {
         "wyprzedzenieServo" -> tryb >= 1
         "minOdstepServo" -> tryb == 1
-        "piKp", "piTi", "dolozU", "dolozMin" -> tryb == 2 // [0.31.130] [0.31.131] tylko PI
+        "piKp", "piTi", "dolozU", "dolozMin", "dolozDeficyt", "dolozPrzyp", "dolozTrend" -> tryb == 2 // [0.31.130] [0.31.131] [0.31.134] tylko PI
         "histerServo", "skokKlapy", "skokSyberka", "odchylTemp", "mnoznik" -> tryb <= 1
         else -> true
     }
@@ -789,5 +807,7 @@ private val REG_NASTAWY_OPIS = listOf(
     "histerServo" to "histereza", "wyprzedzenieServo" to "wyprzedzenie", "minOdstepServo" to "minimalny odstęp ruchów",
     "piKp" to "wzmocnienie Kp", "piTi" to "czas całkowania Ti",
     "dolozU" to "próg powietrza ostrzeżenia", "dolozMin" to "czas ostrzeżenia Dołóż", // [0.31.131]
+    "dolozDeficyt" to "deficyt temperatury ostrzeżenia", "dolozPrzyp" to "przypomnienie ostrzeżenia", // [0.31.134]
+    "dolozTrend" to "próg trendu ostrzeżenia", // [0.31.134]
     "skokKlapy" to "skok klapy", "skokSyberka" to "skok syberka", "odchylTemp" to "odchylenie przyspieszające", "mnoznik" to "mnożnik korekty"
 )

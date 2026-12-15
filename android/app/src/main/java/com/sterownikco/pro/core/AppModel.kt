@@ -677,7 +677,8 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
             if (S.hasData("wygasanie")) {
                 WygasanieNotify.onStatus(
                     ctx, S.wygasanie, S.wygasanieWyciszone,
-                    S.wygasanieSeq.toLong().takeIf { S.hasData("wygasanie_seq") }
+                    S.wygasanieSeq.toLong().takeIf { S.hasData("wygasanie_seq") },
+                    WygasanieNotify.podsumowanieWarunku(S)   // [0.31.134] co konkretnie przekroczyło próg
                 )
             }
             AlarmSoundSync.applyStatus(prefs, d, SystemClock.elapsedRealtime())
@@ -1224,6 +1225,175 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
     /** Usuwa oba pliki historii — centrala robi to przy najbliższym restarcie. */
     fun clearHistFiles() {
         send("histfs_czysc")
+    }
+
+    // ── [0.31.135] Logi panelu LCD (centrala 3.59.0+) ───────────────────────
+    // Treść wysyłana przez panel pokojowy. Podgląd i przełącznik przez LAN —
+    // to ten sam stan NVS, co przycisk w Telegramie (`/panel_log_wlacz`).
+    var panelLogLoading by mutableStateOf(false)
+    var panelLogInfo by mutableStateOf<PanelLogInfo?>(null)   // null = brak łączności / starsza centrala
+    var panelLogText by mutableStateOf<String?>(null)         // null = podgląd nie był jeszcze pobierany
+    var panelLogNote by mutableStateOf<String?>(null)          // komunikat błędu / wskazówka dla UI
+
+    fun refreshPanelLog() = scope.launch {
+        panelLogLoading = true
+        val ip = S.ip.trim()
+        try {
+            val base = if (ip.isEmpty()) null else Rtdb.localControllerUrl(ip, "/api/panel-log-status")
+            if (base == null) {
+                panelLogInfo = null
+                panelLogNote = if (ip.isEmpty())
+                    "Centrala nie zgłosiła jeszcze adresu IP — poczekaj na pierwszy odczyt statusu."
+                else
+                    "Nieprawidłowy adres centrali (dozwolone tylko prywatne IPv4 10/8, 172.16/12, 192.168/16)."
+            } else {
+                val raw = try { Rtdb.panelLogStatus(ip) } catch (e: Exception) { null }
+                val info = parsePanelLogStatus(raw)
+                panelLogInfo = info
+                panelLogText = try { Rtdb.panelLogLines(ip, 100) } catch (e: Exception) { null }
+                panelLogNote = when {
+                    raw == null -> "Nie udało się połączyć z centralą po LAN ($ip). Telefon musi być w tej samej sieci co centrala — albo centrala jest starsza niż 3.59.0."
+                    info == null -> "Centrala odpowiedziała, ale nie rozumiem jej odpowiedzi (/api/panel-log-status)."
+                    else -> null
+                }
+            }
+        } finally {
+            panelLogLoading = false
+        }
+    }
+
+    fun setPanelLogSaving(on: Boolean) = scope.launch {
+        panelLogLoading = true
+        val ip = S.ip.trim()
+        try {
+            val base = if (ip.isEmpty()) null else Rtdb.localControllerUrl(ip, "/api/panel-log-toggle")
+            if (base == null) {
+                panelLogNote = "Brak prawidłowego adresu IP centrali — nie zmienię zapisu."
+            } else {
+                val raw = try { Rtdb.panelLogSetSaving(ip, on) } catch (e: Exception) { null }
+                val applied = parsePanelLogToggle(raw)
+                if (applied == null) {
+                    panelLogNote = "Nie udało się zmienić ustawienia — sprawdź sieć LAN. Ten przełącznik jest ten sam, co w Telegramie."
+                } else {
+                    panelLogNote = null
+                    showToast("Logi panelu", if (applied) "Zapis włączony" else "Zapis wyłączony", if (applied) "ok" else "warn")
+                    addLog("PANEL_LOG", if (applied) "Włączono zapis logów panelu (apka)" else "Wyłączono zapis logów panelu (apka)", "info")
+                }
+                val fresh = try { Rtdb.panelLogStatus(ip) } catch (e: Exception) { null }
+                fresh?.let { parsePanelLogStatus(it) }?.let { panelLogInfo = it }
+            }
+        } finally {
+            panelLogLoading = false
+        }
+    }
+
+    // ── [0.31.136] Zarządzanie plikami (centrala + panel) ───────────────────
+    var filesOpBusy by mutableStateOf(false)
+    var filesOpNote by mutableStateOf<String?>(null)   // błąd / wskazówka dla arkusza "Zarządzanie plikami"
+
+    /** [0.31.136] Wyczyść logi centrali (RAM + log_a/log_b) — to samo, co Telegram „Wyczyść logi Flash". */
+    fun clearCentralLogs() = scope.launch {
+        filesOpBusy = true
+        val ip = S.ip.trim()
+        try {
+            if (Rtdb.localControllerUrl(ip, "/api/log-clear") == null) {
+                filesOpNote = "Brak prawidłowego adresu IP centrali (wymagane prywatne IPv4)."
+                return@launch
+            }
+            val r = try { Rtdb.centralLogClear(ip) } catch (e: Exception) { null }
+            if (parsePanelLogClear(r)) {
+                filesOpNote = null
+                showToast("Logi centrali", "Logi centrali wyczyszczone", "ok")
+                addLog("LOGS", "Wyczyszczono logi centrali (apka)", "warn")
+            } else {
+                filesOpNote = "Nie udało się wyczyścić logów centrali (brak potwierdzenia)."
+            }
+        } finally {
+            filesOpBusy = false
+        }
+    }
+
+    /** [0.31.136] Usuń pojedynczy plik z LittleFS centrali (np. /log_krytyczny.txt). */
+    fun deleteCentralFile(path: String) = scope.launch {
+        filesOpBusy = true
+        val ip = S.ip.trim()
+        try {
+            if (Rtdb.localControllerUrl(ip, "/api/fs-delete") == null) {
+                filesOpNote = "Brak prawidłowego adresu IP centrali."
+                return@launch
+            }
+            val (code, body) = try { Rtdb.fsDeleteFile(ip, path) } catch (e: Exception) { -1 to "" }
+            filesOpNote = when (code) {
+                200 -> {
+                    showToast("Pliki", "Usunięto $path", "ok")
+                    addLog("FILES", "Usunięto plik centrali $path (apka)", "warn")
+                    null
+                }
+                404 -> "Plik $path nie istnieje (może już został usunięty)."
+                409 -> "$path jest chroniony (aktywna historia / plik przejścia) — go nie ruszam."
+                503 -> "Historia zablokowana po kontroli startu centrali — pliki celowo zachowane."
+                else -> "Nie udało się usunąć $path (HTTP $code)."
+            }
+        } finally {
+            filesOpBusy = false
+        }
+    }
+
+    /** [0.31.136] PELNE kasowanie logów panelu: pliki + licznik odebranych porcji i sesja. */
+    fun resetPanelLogs() = scope.launch {
+        filesOpBusy = true
+        val ip = S.ip.trim()
+        try {
+            if (Rtdb.localControllerUrl(ip, "/api/panel-log-reset") == null) {
+                filesOpNote = "Brak prawidłowego adresu IP centrali."
+                return@launch
+            }
+            val r = try { Rtdb.panelLogReset(ip) } catch (e: Exception) { null }
+            if (parsePanelLogClear(r)) {
+                filesOpNote = null
+                showToast("Logi panelu", "Logi panelu wyczyszczone + licznik wyzerowany", "ok")
+                addLog("PANEL_LOG", "Pełne kasowanie logów panelu (apka)", "warn")
+                panelLogText = try { Rtdb.panelLogLines(ip, 100) } catch (e: Exception) { null }
+                val fresh = try { Rtdb.panelLogStatus(ip) } catch (e: Exception) { null }
+                fresh?.let { parsePanelLogStatus(it) }?.let { panelLogInfo = it }
+            } else {
+                filesOpNote = "Nie udało się skasować (pliki mogły zostać; pamięć wyzerowana)."
+            }
+        } finally {
+            filesOpBusy = false
+        }
+    }
+
+    fun clearPanelLogs() = scope.launch {
+        panelLogLoading = true
+        val ip = S.ip.trim()
+        try {
+            val base = if (ip.isEmpty()) null else Rtdb.localControllerUrl(ip, "/api/panel-log-clear")
+            if (base == null) {
+                panelLogNote = "Brak prawidłowego adresu IP centrali — nie wyczyszczę logów."
+            } else {
+                val raw = try { Rtdb.panelLogClear(ip) } catch (e: Exception) { null }
+                if (!parsePanelLogClear(raw)) {
+                    panelLogNote = "Nie udało się wyczyścić logów panelu (brak potwierdzenia)."
+                } else {
+                    panelLogNote = null
+                    showToast("Logi panelu", "Logi panelu wyczyszczone", "ok")
+                    addLog("PANEL_LOG", "Wyczyszczono logi panelu (apka)", "warn")
+                    panelLogText = try { Rtdb.panelLogLines(ip, 100) } catch (e: Exception) { null }
+                    val fresh = try { Rtdb.panelLogStatus(ip) } catch (e: Exception) { null }
+                fresh?.let { parsePanelLogStatus(it) }?.let { panelLogInfo = it }
+                }
+            }
+        } finally {
+            panelLogLoading = false
+        }
+    }
+
+    /** [0.31.135] Pełne logi panelu (bieżący + poprzedni) z centrali — do skopiowania do schowka. */
+    suspend fun panelLogsFull(): String? {
+        val ip = S.ip.trim()
+        if (ip.isEmpty()) return null
+        return try { Rtdb.panelLogDownload(ip) } catch (e: Exception) { null }
     }
 
     /**
@@ -1893,7 +2063,7 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
         }
         chartGroupSelected("temp") -> if (S.symAktywna("ogrz")) "piec ~${fmt1(S.t_ogrz)}°C · SYM"
             else if (S.hasData("t_ogrz")) "piec " + fmt1(S.t_ogrz) + "°C" else "piec —"
-        else -> if (S.hasData("klapa")) "klapa " + Math.round(S.klapa / 1.8) + "%" else "klapa —"
+        else -> if (S.hasData("klapa")) "klapa ${S.klapaPercent(S.klapa)}%" else "klapa —"
     }
 
     fun activeCatalog(): List<SeriesDef> = buildList {
@@ -2039,7 +2209,7 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
         }
         val servoMode = if (S.hasData("tryb_serwa")) PiecState.TRYB_NAZWA[S.tryb_serwa] ?: "—" else "—"
         val servo = if (S.hasAllData("tryb_serwa", "klapa", "syberka"))
-            "Klapa ${Math.round(S.klapa / 1.8)}% | Syberek ${Math.round(S.syberka / 0.9)}% (Tryb: $servoMode)" else "—"
+            "Klapa ${S.klapaPercent(S.klapa)}% | Syberek ${S.syberekPercent(S.syberka)}% (Tryb: $servoMode)" else "—"
         val alarm = if (!S.hasAllData("dym_alarm", "alarm_ogrzewanie", "alarm_panel")) "BRAK DANYCH"
         else when {
             S.dym_alarm -> "🚨 ALARM DYMU"
@@ -2969,9 +3139,9 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
         send("ustaw $key ${if (v) 1 else 0}")
     }
 
-    // ── [0.31.126] Dziennik nastaw z Firebase (centrala 3.58.36: /piec/ustawienia_log/<RRRR-MM-DD>/<GG-MM-SS>-<pole>) ──
-    /** Jeden wpis dziennika: data (klucz dnia), godzina z klucza, pole, wartość, źródło (app/tg/www/lan), firmware. */
-    data class UstLogWpis(val data: String, val godzina: String, val pole: String, val wartosc: Long, val zrodlo: String, val fw: String, val ts: Long)
+    // ── Dziennik nastaw: zgodność ze starymi kluczami oraz v3.61.1 event_id. ──
+    /** Zdarzenie zmiany; snapshoty startowe są używane przez eksport, nie wyświetlane jako zmiany. */
+    data class UstLogWpis(val data: String, val godzina: String, val pole: String, val wartosc: Long, val zrodlo: String, val fw: String, val ts: Long, val poprzednia: Long = Long.MIN_VALUE)
 
     val ustLog = mutableStateListOf<UstLogWpis>()
     var ustLogStatus by mutableStateOf("")
@@ -2992,22 +3162,32 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
             }
             val root = if (r.body.isBlank() || r.body == "null") JSONObject() else JSONObject(r.body)
             val lista = ArrayList<UstLogWpis>()
+            val hourFmt = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US)
             for (dzien in root.keys()) {
                 val wpisy = root.optJSONObject(dzien) ?: continue
                 for (klucz in wpisy.keys()) {
                     val o = wpisy.optJSONObject(klucz) ?: continue
-                    // klucz "GG-MM-SS-pole" albo "<millis>-pole" (dzien "bez-czasu")
-                    val godz = if (klucz.length >= 8 && klucz[2] == '-' && klucz[5] == '-') klucz.substring(0, 8).replace('-', ':') else klucz.substringBefore('-')
+                    if (o.optString("kind", "change") == "snapshot") continue
+                    val ts = o.optLong("ts", 0)
+                    // Stare klucze miały godzinę w nazwie; nowe mają unikalne ID,
+                    // więc czas lokalny wyświetlamy z UTC epoch w rekordzie.
+                    val legacyHour = klucz.length >= 8 && klucz[2] == '-' && klucz[5] == '-'
+                    val godz = when {
+                        legacyHour -> klucz.substring(0, 8).replace('-', ':')
+                        ts > 0 -> hourFmt.format(java.util.Date(ts * 1000L))
+                        else -> "bez czasu"
+                    }
                     lista += UstLogWpis(
                         data = dzien, godzina = godz,
                         pole = o.optString("pole", klucz.substringAfterLast('-')),
                         wartosc = o.optLong("wartosc", Long.MIN_VALUE),
-                        zrodlo = o.optString("zrodlo", "?"), fw = o.optString("fw", ""), ts = o.optLong("ts", 0)
+                        zrodlo = o.optString("zrodlo", "?"), fw = o.optString("fw", ""), ts = ts,
+                        poprzednia = o.optLong("poprzednia", Long.MIN_VALUE)
                     )
                 }
             }
-            // najnowsze na górze: dzień malejąco, potem godzina/klucz malejąco
-            lista.sortWith(compareByDescending<UstLogWpis> { it.data }.thenByDescending { it.godzina })
+            // Najnowsze na górze po epoch; starsze wpisy bez ts sortujemy po kluczu dnia.
+            lista.sortWith(compareByDescending<UstLogWpis> { it.ts }.thenByDescending { it.data }.thenByDescending { it.godzina })
             ustLog.clear(); ustLog.addAll(lista)
             ustLogStatus = if (lista.isEmpty()) "Brak wpisów. Dziennik zapisuje centrala od wersji 3.58.36 — pojawi się po pierwszej zmianie nastawy."
                 else "Wpisów: ${lista.size} (ostatnie $dni dni z zapisami)."

@@ -35,6 +35,9 @@ internal object CommandRedactor {
         "tempzadservo" to SettingLabel("Temperatura zadana pieca", " °C"),
         "dolozu" to SettingLabel("Próg powietrza ostrzeżenia Dołóż", "%"),
         "dolozmin" to SettingLabel("Czas warunku ostrzeżenia Dołóż", " min"), // [0.31.131]
+        "dolozdeficyt" to SettingLabel("Deficyt temperatury ostrzeżenia", " °C"), // [0.31.134]
+        "dolozprzyp" to SettingLabel("Przypomnienie ostrzeżenia", " min"), // [0.31.134]
+        "doloztrend" to SettingLabel("Próg trendu ostrzeżenia", " °C/h"), // [0.31.134]
         "histerservo" to SettingLabel("Histereza serwa", " °C"),
         "skokklapy" to SettingLabel("Skok klapy", "%"),
         "skoksyberka" to SettingLabel("Skok syberka", "%"),

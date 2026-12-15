@@ -84,6 +84,10 @@ fun SettingsPage(m: AppModel) {
             "Zapis próbek w pamięci centrali, gdy nie ma internetu · stan i liczniki")
         MenuCard(m, "histfs", "logs", Pal.Warn, "Zapis historii na flash",
             "hist_short.csv i hist_long.csv · włączanie, wyłączanie i czyszczenie plików")
+        MenuCard(m, "panelLog", "logs", Pal.Warn, "Logi panelu LCD",
+            "Zapis logów panelu włącz/wyłącz (ten sam co Telegram) · podgląd i kasowanie · centrala 3.59.0+")
+        MenuCard(m, "pliki", "logs", Pal.Warn, "Zarządzanie plikami",
+            "Usuwanie logów centrali (log_a/log_b) i plików panelu · log_krytyczny · log_ustawien · LAN")
     }
 }
 

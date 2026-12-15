@@ -23,13 +23,34 @@ class WidgetServoTileTest {
         assertFalse(WidgetServoTile.active(1, -1, 90))
     }
 
-    @Test fun percentLikeAppAndTelegram() {
+    @Test fun percentagesUseConfiguredWorkingRangeAndLegacyDefaults() {
+        // Nowa centrala: katMaxKlapy=81 oznacza, że 81° to 100% zakresu roboczego.
+        assertEquals(100, WidgetServoTile.klapaPct(81, 81))
+        assertEquals(49, WidgetServoTile.klapaPct(40, 81))
+        assertEquals(0, WidgetServoTile.klapaPct(0, 81))
+        assertEquals(0, WidgetServoTile.syberekPct(45, 45))
+        assertEquals(49, WidgetServoTile.syberekPct(67, 45))
+        assertEquals(100, WidgetServoTile.syberekPct(90, 45))
+
+        // Stara centrala bez nastaw zakresu zachowuje dotychczasowe 0..180 / 0..90.
+        assertEquals(180, WidgetServoTile.klapaMaxDeg(null))
+        assertEquals(180, WidgetServoTile.klapaMaxDeg(9))
+        assertEquals(81, WidgetServoTile.klapaMaxDeg("81"))
+        assertEquals(0, WidgetServoTile.syberekMinDeg(null))
+        assertEquals(0, WidgetServoTile.syberekMinDeg(81))
+        assertEquals(45, WidgetServoTile.syberekMinDeg("45"))
         assertEquals(0, WidgetServoTile.klapaPct(0))
         assertEquals(28, WidgetServoTile.klapaPct(50))
         assertEquals(100, WidgetServoTile.klapaPct(180))
         assertEquals(0, WidgetServoTile.syberekPct(0))
         assertEquals(50, WidgetServoTile.syberekPct(45))
         assertEquals(100, WidgetServoTile.syberekPct(90))
+    }
+
+    @Test fun displayedPercentMatchesSerwoSheetScale() {
+        val motion = WidgetServoTile.Motion(81, 90)
+        assertEquals("100% 100%", WidgetServoTile.valueText(81, 90, motion, now, 81, 0))
+        assertEquals("45% 100%", WidgetServoTile.valueText(81, 90, motion, now))
     }
 
     @Test fun directionFromConsecutiveSnapshots() {

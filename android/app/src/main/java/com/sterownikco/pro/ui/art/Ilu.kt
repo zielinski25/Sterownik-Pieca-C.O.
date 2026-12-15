@@ -478,6 +478,78 @@ object Ilu {
             "</g></svg>"
     }
 
+    /** Pełnoszeroka scena zgodna z ilustracją z propozycja-trociniak.html; odczyty są z telemetrii. */
+    fun heroKotlowia(s: ArtState): String {
+        val tempTrociny = tempLabel(s.tTrociny)
+        val tempBojler = tempLabel(s.tBojler)
+        val tempOgrz = tempLabel(s.tOgrz)
+        val trociniakFlame = when {
+            !s.tTrociny.isFinite() -> ".08"
+            s.tTrociny <= 30f -> ".25"
+            s.tTrociny <= 35f -> ".6"
+            else -> "1"
+        }
+        val boilerFlame = when {
+            !s.tOgrz.isFinite() -> ".08"
+            s.tOgrz <= 30f -> ".25"
+            else -> "1"
+        }
+        val tunnelFlame = if (s.tTrociny.isFinite() && s.tOgrz.isFinite()) {
+            if (min(s.tTrociny, s.tOgrz) > 35f) "1" else ".45"
+        } else ".08"
+        val glowOpacity = if (s.tTrociny.isFinite())
+            String.format(Locale.US, "%.2f", (.04f + ((s.tTrociny - 25f) / 60f).coerceIn(0f, 1f) * .25f)) else ".02"
+        return """
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 270" fill="none">
+        <defs>
+          <linearGradient id="hot" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#e45417"/><stop offset=".56" stop-color="#fb923c"/><stop offset="1" stop-color="#fde047"/></linearGradient>
+          <linearGradient id="tank" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffb04a"/><stop offset="1" stop-color="#e45c17"/></linearGradient>
+          <linearGradient id="chips" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fbbf24"/><stop offset="1" stop-color="#a64b12"/></linearGradient>
+          <radialGradient id="glow"><stop offset="0%" stop-color="#f97316" stop-opacity=".24"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
+          <clipPath id="hopper"><path d="M23 49H115V81L99 104H39L23 81Z"/></clipPath>
+        </defs>
+        <!-- Trociniak: lej bezpośrednio nad własnym paleniskiem -->
+        <ellipse class="heat-trociniak-glow" cx="83" cy="166" rx="56" ry="48" fill="url(#glow)" opacity="$glowOpacity"/>
+        <path d="M20 48Q20 43 26 43H112Q118 43 118 49V81L99 105H39L20 81Z" fill="#172638" stroke="#52677d" stroke-width="3"/>
+        <g clip-path="url(#hopper)"><path d="M22 66Q44 55 65 66T117 64V108H22Z" fill="url(#chips)"/><path d="M25 72q10-8 20 0t20 0q10-8 20 0t20 0" fill="none" stroke="#ffda72" stroke-width="3"/><path d="M39 87l6-5 8 4-5 5zm29-4 6-5 8 4-5 5zm21 9 6-5 8 4-5 5z" fill="#82401b" opacity=".7"/></g>
+        <path d="M39 105v10m60-10v10" stroke="#62788e" stroke-width="4"/>
+        <rect x="18" y="113" width="104" height="90" rx="12" fill="#091321" stroke="#52677d" stroke-width="3"/>
+        <rect x="31" y="126" width="78" height="53" rx="9" fill="#030812" stroke="#f97316" stroke-width="2.4"/>
+        <path class="heat-trociniak-outer" d="M70 171c-12 0-18-9-15-20 2-7 7-11 9-18 5 5 5 9 5 9 1-10 8-17 14-21-2 11 6 14 9 23 5 14-5 27-22 27Z" fill="url(#hot)" opacity="$trociniakFlame"/>
+        <path class="heat-trociniak-inner" d="M70 168c-6 0-10-5-8-11 1-4 4-7 5-11 3 3 3 6 3 6 1-5 5-9 8-11-1 6 3 8 5 12 2 7-3 15-13 15Z" fill="#fff1a6" opacity="$trociniakFlame"/>
+        <text font-family="sans-serif" x="70" y="232" text-anchor="middle" fill="#a6b8cb" font-size="10" font-weight="800" letter-spacing=".7">TROCINIAK</text>
+        <text font-family="sans-serif" x="70" y="249" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">${tempTrociny}°C</text>
+
+        <!-- Ciągły murowany tunel: widoczne cegły dookoła i płomień biegnący do paleniska C.O. -->
+        <path d="M117 135H263Q278 135 278 149V159Q278 173 263 173H117Z" fill="#8d4935" stroke="#d08a68" stroke-width="2.5"/>
+        <path d="M119 145H263Q268 145 268 150V158Q268 163 263 163H119Z" fill="#080d15" stroke="#422a27" stroke-width="2"/>
+        <g fill="none" stroke="#e0a184" stroke-width="1.7" opacity=".78">
+          <path d="M119 140H271M119 168H271"/>
+          <path d="M143 136V145M180 136V145M218 136V145M254 136V145M132 163V172M168 163V172M205 163V172M242 163V172M271 143V151M271 161V169"/>
+        </g>
+        <path class="heat-tunnel-flame" d="M124 159C132 154 134 149 139 150C144 151 142 157 147 157C152 157 153 146 159 146C165 146 164 156 170 157C176 158 178 151 183 151C189 151 189 158 195 158C201 158 202 147 208 147C214 147 213 157 220 158C227 159 228 151 234 151C240 151 241 158 248 158C254 158 257 154 266 151L266 161H124Z" fill="url(#hot)" opacity="$tunnelFlame"/>
+        <path class="heat-tunnel-core" d="M130 160C139 157 142 153 147 154C152 155 153 160 159 160C165 160 168 154 174 154C180 154 181 160 188 160C195 160 197 154 203 154C209 154 211 160 218 160C225 160 228 155 234 155C240 155 243 160 250 160L262 157V162H130Z" fill="#fff1a6" opacity="$tunnelFlame"/>
+
+        <!-- Główna grafika zostaje: bojler nad zwykłym piecem C.O. -->
+        <path d="M302 45v13m49-13v13" stroke="#52677d" stroke-width="4" stroke-linecap="round"/>
+        <rect x="283" y="20" width="88" height="73" rx="16" fill="#111e2d" stroke="#53677d" stroke-width="3"/>
+        <path d="M287 58h80v22q0 9-10 9h-60q-10 0-10-9Z" fill="url(#tank)"/>
+        <text font-family="sans-serif" x="327" y="47" text-anchor="middle" fill="#a6b8cb" font-size="9" font-weight="800" letter-spacing=".8">BOJLER</text>
+        <text font-family="sans-serif" x="327" y="76" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">${tempBojler}°C</text>
+        <rect x="250" y="103" width="150" height="111" rx="15" fill="#080f1b" stroke="#52677d" stroke-width="4"/>
+        <rect x="262" y="114" width="126" height="85" rx="10" fill="#030812" stroke="#26394d" stroke-width="2"/>
+        <rect x="278" y="123" width="95" height="63" rx="9" fill="#050a12" stroke="#f97316" stroke-width="2.4"/>
+        <path class="heat-boiler-outer" d="M326 176c-13 0-20-9-16-21 2-7 7-12 10-20 5 6 5 10 5 10 1-11 8-18 15-23-2 12 6 15 10 25 5 15-6 29-24 29Z" fill="url(#hot)" opacity="$boilerFlame"/>
+        <path class="heat-boiler-inner" d="M326 172c-7 0-11-5-9-12 1-4 4-7 5-12 3 3 3 6 3 6 1-6 6-9 9-12-1 7 4 9 6 13 2 8-4 17-14 17Z" fill="#fff1a6" opacity="$boilerFlame"/>
+        <rect x="281" y="185" width="91" height="23" rx="6" fill="#091321" stroke="#f97316" stroke-width="1.5"/>
+        <text font-family="sans-serif" x="326.5" y="195" text-anchor="middle" fill="#ffc88e" font-size="7.5" font-weight="900" letter-spacing=".4">PIEC C.O.</text>
+        <text font-family="sans-serif" x="326.5" y="204" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">${tempOgrz}°C</text>
+        <path d="M267 214v9m116-9v9" stroke="#52677d" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+        """.trimIndent()
+    }
+
+
     // ── HERO POGODY (96×96) ─────────────────────────────────────────────────
     private const val SUN96 = "<circle cx=\"34\" cy=\"34\" r=\"14\" fill=\"#ffd94d\" class=\"w-sun\"/>" +
         "<g class=\"w-rays\" stroke=\"#ffd94d\" stroke-width=\"2.2\" stroke-linecap=\"round\">" +
@@ -583,6 +655,28 @@ object Ilu {
         m["hp1"] = Anim(sy = 1f + .12f * pulse(cyc(t, 1.6)), sx = 1f - .04f * pulse(cyc(t, 1.6)), rotDeg = lerp(-2f, 3f, pulse(cyc(t, 1.6))), pivotX = 56f, pivotY = 100f)
         m["hp2"] = Anim(sy = 1f + .18f * pulse(cyc(t, 1.1, .1)), sx = 1f - .08f * pulse(cyc(t, 1.1, .1)), rotDeg = lerp(2f, -3f, pulse(cyc(t, 1.1, .1))), pivotX = 56.3f, pivotY = 97f)
         m["hp3"] = Anim(sy = 1f + .22f * pulse(cyc(t, .75, .2)), rotDeg = 4f * pulse(cyc(t, .75, .2)), pivotX = 56.4f, pivotY = 93f)
+
+        // Hero kotłowni: temperatura reguluje widoczność, szybkość i amplitudę płomieni.
+        fun heatPulse(key: String, temp: Float, px: Float, py: Float, delay: Double = 0.0) {
+            val heat = if (temp.isFinite()) ((temp - 25f) / 45f).coerceIn(0f, 1f) else 0f
+            val period = lerp(1.9f, .58f, heat).toDouble()
+            val k = pulse(cyc(t, period, delay))
+            m[key] = Anim(
+                sx = 1f + .02f + .06f * heat * k,
+                sy = 1f + .04f + .22f * heat * k,
+                rotDeg = (k - .5f) * (.5f + 3.5f * heat),
+                alpha = if (temp.isFinite()) lerp(.18f, 1f, heat) else .05f,
+                pivotX = px, pivotY = py
+            )
+        }
+        heatPulse("heat-trociniak-glow", s.tTrociny, 83f, 166f)
+        heatPulse("heat-trociniak-outer", s.tTrociny, 70f, 153f)
+        heatPulse("heat-trociniak-inner", s.tTrociny, 70f, 158f, .18)
+        val tunnelTemp = if (s.tTrociny.isFinite() && s.tOgrz.isFinite()) min(s.tTrociny, s.tOgrz) else Float.NaN
+        heatPulse("heat-tunnel-flame", tunnelTemp, 195f, 155f, .12)
+        heatPulse("heat-tunnel-core", tunnelTemp, 195f, 158f, .38)
+        heatPulse("heat-boiler-outer", s.tOgrz, 326f, 154f, .08)
+        heatPulse("heat-boiler-inner", s.tOgrz, 326f, 159f, .26)
 
         // Iskrzenie
         fun iskra(key: String, dur: Double, delay: Double) {

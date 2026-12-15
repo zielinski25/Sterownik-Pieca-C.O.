@@ -416,6 +416,12 @@ object Rtdb {
         if (code in 200..299) try { JSONObject(text) } catch (e: Exception) { null } else null
     }
 
+    /** [0.31.135] POST z pustym ciałem — dla endpointów, które nie czytają treści (parametr w query). */
+    private suspend fun espPostText(ip: String, path: String): String? = espUrl(ip, path)?.let { u ->
+        val (code, text) = executeEsp(Request.Builder().url(u).post("".toRequestBody(null)).build())
+        if (code in 200..299) text else null
+    }
+
     suspend fun wifiList(ip: String): JSONArray? = espGet(ip, "/api/wifi/list")?.optJSONArray("networks")
     suspend fun wifiAdd(ip: String, ssid: String, pass: String): JSONObject? =
         espPost(ip, "/api/wifi/add", JSONObject().put("ssid", ssid).put("pass", pass))
@@ -452,6 +458,48 @@ object Rtdb {
 
     suspend fun terminalSend(ip: String, line: String): JSONObject? =
         espPost(ip, "/api/terminal", JSONObject().put("cmd", line))
+
+    // ── Logi panelu LCD (centrala 3.59.0+) ────────────────────────────────────
+    // [v0.31.135] Ten sam przełącznik w NVS centrali, co w Telegramie
+    // (`/panel_log_wlacz` / `/panel_log_wylacz`). Nic po stronie firmware nie
+    // trzeba zmieniać. Wymaga: telefon w tej samej sieci co centrala (albo jej AP).
+    suspend fun panelLogStatus(ip: String): String? = espGetText(ip, "/api/panel-log-status")
+
+    /** `POST /api/panel-log-toggle?wlacz=1|0` — jawne ustawienie (nie przełącz w ciemno). */
+    suspend fun panelLogSetSaving(ip: String, enable: Boolean): String? =
+        espPostText(ip, "/api/panel-log-toggle?wlacz=" + (if (enable) "1" else "0"))
+
+    /** `GET /api/panel-log-lines?lines=N` (1–500) — surowy tekst ostatnich linii `panel_log_a.txt`. */
+    suspend fun panelLogLines(ip: String, lines: Int = 100): String? {
+        val n = lines.coerceIn(1, 500)
+        return espGetText(ip, "/api/panel-log-lines?lines=" + n)
+    }
+
+    /** `GET /api/panel-log-download` — cały `panel_log_a.txt` + `panel_log_b.txt` jako jeden tekst. */
+    suspend fun panelLogDownload(ip: String): String? = espGetText(ip, "/api/panel-log-download")
+
+    /** `POST /api/panel-log-clear` — usuwa oba pliki (centrala odpowiada `{"ok":true}`). */
+    suspend fun panelLogClear(ip: String): String? = espPostText(ip, "/api/panel-log-clear")
+
+    /** [v0.31.136] `POST /api/log-clear` — czyści logi centrali: RAM (bufory Core 0/1) + `log_a.txt`/`log_b.txt`. */
+    suspend fun centralLogClear(ip: String): String? = espPostText(ip, "/api/log-clear")
+
+    /**
+     * [v0.31.136] `POST /api/fs-delete?file=<ścieżka>` — usuwa plik z LittleFS centrali.
+     * Lista chroniona (historia/aktywne przejście, `panel_firmware.bin` NIE jest chroniony —
+     * celowo nie wystawiamy go w UI) zostaje po stronie firmware. Zwraca (kod HTTP, treść).
+     */
+    suspend fun fsDeleteFile(ip: String, fileName: String): Pair<Int, String> {
+        if (!fileName.startsWith("/") || fileName.contains("..") || fileName.contains("?") || fileName.length > 60) {
+            return -3 to "invalid file path"
+        }
+        val url = localControllerUrl(ip, "/api/fs-delete?file=" + fileName)
+            ?: return -2 to "invalid local controller address"
+        return executeEsp(Request.Builder().url(url).post("".toRequestBody(null)).build())
+    }
+
+    /** [v0.31.136] `POST /api/panel-log-reset` — PELNE kasowanie panelu: pliki + licznik porcji + sesja. */
+    suspend fun panelLogReset(ip: String): String? = espPostText(ip, "/api/panel-log-reset")
 
     suspend fun latestRelease(): JSONObject? = withContext(Dispatchers.IO) {
         try {

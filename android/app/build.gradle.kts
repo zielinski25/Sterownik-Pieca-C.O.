@@ -12,8 +12,8 @@ android {
         applicationId = "com.sterownikco.pro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31133
-        versionName = "0.31.133" // [0.31.133] full-screen, 4 piknięcia, wspólne wyciszenie i powtórka co 15 min
+        versionCode = 31144
+        versionName = "0.31.144" // Mniejsza ilustracja z animacją temperatury
         vectorDrawables { useSupportLibrary = true }
     }
 

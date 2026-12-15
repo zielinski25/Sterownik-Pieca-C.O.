@@ -20,8 +20,61 @@ internal object WygasanieNotify {
     const val ACTION_CLOSE = "com.sterownikco.pro.WYGASANIE_CLOSED"
     private const val PREFS = "wygasanie_notify"
 
+    /**
+     * [0.31.134] Jedno zdanie „dlaczego" — z tych samych pól, które zna aplikacja.
+     * Pokazywanie samych progów bez odczytu było bezużyteczne: nie dało się ocenić,
+     * czy ostrzeżenie jest realne. Puste pola po prostu znikają z opisu.
+     */
+    fun podsumowanieWarunku(s: PiecState): String {
+        val czesci = ArrayList<String>(3)
+        if (s.hasData("t_ogrz") && s.t_ogrz.isFinite()) {
+            val zadana = if (s.hasData("tempZadServo") && s.tempZadServo > 0) s.tempZadServo.toDouble() else Double.NaN
+            val prog = s.progDeficytuC()
+            val deficyt = if (zadana.isFinite()) zadana - s.t_ogrz else Double.NaN
+            czesci.add(
+                if (deficyt.isFinite())
+                    "kocioł ${s.fmt1(s.t_ogrz)} °C, zadana ${s.fmt1(zadana)} °C → deficyt ${s.fmt1(deficyt)} °C (próg $prog °C)"
+                else "kocioł ${s.fmt1(s.t_ogrz)} °C"
+            )
+        }
+        if (s.zdU >= 0) czesci.add("powietrze ${s.zdU} %")
+        if (s.zdV.isFinite()) czesci.add("trend ${s.fmt1(s.zdV)} °C/h")
+        return czesci.joinToString(" · ")
+    }
+
+    /**
+     * [0.31.134] To samo podsumowanie dla monitora w tle, który ma tylko JSON statusu.
+     * Wartości poza zakresem traktujemy jak brak — lepiej pokazać mniej niż nieprawdę.
+     */
+    fun podsumowanieWarunku(d: org.json.JSONObject): String {
+        fun l(v: Any?, min: Double, max: Double): Double {
+            val x = (v as? Number)?.toDouble() ?: return Double.NaN
+            return if (x.isFinite() && x >= min && x <= max) x else Double.NaN
+        }
+        fun f1(v: Double) = String.format(java.util.Locale.US, "%.1f", v)
+        val czesci = ArrayList<String>(3)
+        val kociol = l(d.opt("t_ogrz"), 0.0, 99.0)
+        val zadana = l(d.opt("tempZadServo"), 0.0, 100.0)
+        val prog = l(d.opt("dolozDeficyt"), 1.0, 20.0).let { if (it.isFinite()) it.toInt() else 4 }
+        if (kociol.isFinite()) {
+            czesci.add(
+                if (zadana.isFinite())
+                    "kocioł ${f1(kociol)} °C, zadana ${f1(zadana)} °C → deficyt ${f1(zadana - kociol)} °C (próg $prog °C)"
+                else "kocioł ${f1(kociol)} °C"
+            )
+        }
+        val zd = d.optJSONObject("zd")
+        if (zd != null) {
+            val u = l(zd.opt("u"), 0.0, 100.0)
+            if (u.isFinite()) czesci.add("powietrze ${u.toInt()} %")
+            val v = l(zd.opt("v"), -10.0, 10.0)
+            if (v.isFinite()) czesci.add("trend ${f1(v)} °C/h")
+        }
+        return czesci.joinToString(" · ")
+    }
+
     /** Dedupe foreground and background polling; one server event creates one alert per phone. */
-    fun onStatus(ctx: Context, active: Boolean, muted: Boolean, sequence: Long?) {
+    fun onStatus(ctx: Context, active: Boolean, muted: Boolean, sequence: Long?, warunek: String = "") {
         synchronized(this) {
             val prefs = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             val hadState = prefs.contains("active")
@@ -38,14 +91,14 @@ internal object WygasanieNotify {
             }
             val isNewEvent = !hadState || !wasActive || wasMuted ||
                 (sequence != null && (!hadSequence || sequence != previousSequence))
-            if (isNewEvent) post(ctx, sequence ?: 0L)
+            if (isNewEvent) post(ctx, sequence ?: 0L, warunek)
             val editor = prefs.edit().putBoolean("active", true).putBoolean("muted", false)
             if (sequence != null) editor.putLong("sequence", sequence)
             editor.commit()
         }
     }
 
-    private fun post(ctx: Context, sequence: Long) {
+    private fun post(ctx: Context, sequence: Long, warunek: String = "") {
         val manager = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val soundUri = Uri.parse("android.resource://${ctx.packageName}/${R.raw.wygasanie_4pikniecia}")
         val soundAttributes = AudioAttributes.Builder()
@@ -72,16 +125,21 @@ internal object WygasanieNotify {
             Intent(ctx, WygasanieActivity::class.java)
                 .setAction("com.sterownikco.pro.SHOW_WYGASANIE")
                 .setData(Uri.parse("sterownikco://wygasanie/$sequence"))
+                .putExtra(WygasanieActivity.EXTRA_WARUNEK, warunek)   // [0.31.134]
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(ctx, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.stat_sys_warning)
             .setContentTitle("MOŻLIWE WYGASANIE — DOŁÓŻ")
-            .setContentText("Sprawdź palenisko. To ostrzeżenie, nie alarm bezpieczeństwa.")
+            .setContentText(
+                if (warunek.isNotEmpty()) warunek
+                else "Sprawdź palenisko. To ostrzeżenie, nie alarm bezpieczeństwa."
+            )
             .setStyle(
                 NotificationCompat.BigTextStyle().bigText(
-                    "Sprawdź palenisko i dołóż paliwa, jeśli potrzeba. To ostrzeżenie, nie potwierdzenie zgaśnięcia ani alarm dymu/przegrzania."
+                    (if (warunek.isNotEmpty()) warunek + "\n\n" else "") +
+                        "Sprawdź palenisko i dołóż paliwa, jeśli potrzeba. To ostrzeżenie, nie potwierdzenie zgaśnięcia ani alarm dymu/przegrzania."
                 )
             )
             .setCategory(NotificationCompat.CATEGORY_ALARM)

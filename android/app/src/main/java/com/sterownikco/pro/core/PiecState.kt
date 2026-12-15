@@ -124,6 +124,9 @@ class PiecState {
     var piTi = 0               // [0.31.130] czas całkowania PI, min (5–240; 20 = jak dawniej) — centrala 3.58.42
     var dolozU = 0              // [0.31.131] próg powietrza ostrzeżenia PI, % (70–100; domyślnie 90)
     var dolozMin = 0            // [0.31.131] czas warunku ostrzeżenia, min (5–240; domyślnie 30)
+    var dolozDeficyt = 0        // [0.31.134] ile °C kocioł musi być pod zadaną, żeby ostrzeżenie się uzbroiło (1–20; centrala 3.60)
+    var dolozPrzyp = 0          // [0.31.134] co ile minut powtarzać ostrzeżenie, 0 = bez przypomnień (0–240; centrala 3.60)
+    var dolozTrend = 0          // [0.31.134] próg trendu °C/h — uzbraja, gdy kocioł rośnie nie szybciej (0–10; centrala 3.61)
     var wygasanie = false       // [0.31.133] wyłącznie informacyjne ostrzeżenie z firmware
     var wygasanieWyciszone = false // [0.31.133] potwierdzone centralnie; dotyczy tylko tego ostrzeżenia
     var wygasanieSeq = 0        // [0.31.133] nowy full-screen/powtórka co 15 min
@@ -167,6 +170,42 @@ class PiecState {
     fun bump() { rev.intValue = rev.intValue + 1 }
 
     fun fmt1(v: Double): String = if (v.isFinite()) String.format(java.util.Locale.US, "%.1f", v) else "—"
+
+    // ── [0.31.134] Wersja centrali i progi ostrzeżenia „Możliwe wygasanie" ──
+    // centrala 3.61.0 po raz pierwszy raportuje „dolozTrend". To najpewniejszy
+    // znacznik: pole pojawia się w /piec/status tylko od tej wersji.
+    private fun wersjaNum(w: String): IntArray? {
+        val m = Regex("v?(\\d+)\\.(\\d+)(?:\\.(\\d+))?").find(w.trim()) ?: return null
+        return intArrayOf(
+            m.groupValues[1].toIntOrNull() ?: return null,
+            m.groupValues[2].toIntOrNull() ?: return null,
+            m.groupValues[3].toIntOrNull() ?: 0
+        )
+    }
+
+    /** null = centrala nie zgłosiła wersji (`fw`), czyli nie wiadomo. */
+    fun wersjaCentrali(): IntArray? = wersjaNum(firmware)
+
+    fun centralaOd(major: Int, minor: Int, patch: Int): Boolean? {
+        val w = wersjaCentrali() ?: return null
+        if (w[0] != major) return w[0] > major
+        if (w[1] != minor) return w[1] > minor
+        return w[2] >= patch
+    }
+
+    fun maDeficyt(): Boolean = hasData("dolozDeficyt")
+    fun maPrzypomnienia(): Boolean = hasData("dolozPrzyp")
+    fun maProgTrendu(): Boolean = hasData("dolozTrend")
+
+    /** Próg deficytu w °C; centrala < 3.60 działała na 4 °C wpisanych w kod. */
+    fun progDeficytuC(): Int = if (maDeficyt()) dolozDeficyt else 4
+
+    /** Opis progu trendu do pokazania w wierszu nastawy. */
+    fun progTrenduOpis(): String = when {
+        !maProgTrendu() -> "0 (tylko gdy kocioł nie rośnie)"
+        dolozTrend == 0 -> "0 (uzbraja tylko, gdy kocioł nie rośnie)"
+        else -> "$dolozTrend (uzbraja także przy wolnym wzroście)"
+    }
 
     fun symAktywna(pole: String): Boolean = sym.containsKey(pole)
 
@@ -263,7 +302,8 @@ class PiecState {
         mieszadloCzasOn = 0; mieszadloCzasOff = 0; tempZadServo = 0; histerServo = 0
         skokKlapy = 0; skokSyberka = 0; odchylTemp = 0; mnoznik = 0; katMaxKlapy = 0; katMinSyberka = 0
         trybRegSerw = 0; wyprzedzenieServo = 0; minOdstepServo = 0; piKp = 0; piTi = 0
-        dolozU = 0; dolozMin = 0; wygasanie = false; wygasanieWyciszone = false; wygasanieSeq = 0
+        dolozU = 0; dolozMin = 0; dolozDeficyt = 0; dolozPrzyp = 0; dolozTrend = 0
+        wygasanie = false; wygasanieWyciszone = false; wygasanieSeq = 0
         zdTkor = Double.NaN; zdTf = Double.NaN; zdPred = Double.NaN; zdV = Double.NaN; zdD = Double.NaN; zdRuchy = 0; zdOstRuchMin = -1; zdU = -1
         receivedFields.remove("zd")
         progAlarmTemp = 0; progAlarmDym = 0; dymCzasOn = 0; dymCzasOff = 0
@@ -427,6 +467,9 @@ class PiecState {
         intField("piTi", 5, 240) { piTi = it }                           // [0.31.130]
         intField("dolozU", 70, 100) { dolozU = it }                        // [0.31.131]
         intField("dolozMin", 5, 240) { dolozMin = it }                      // [0.31.131]
+        intField("dolozDeficyt", 1, 20) { dolozDeficyt = it }                // [0.31.134] tylko centrala ≥ 3.60
+        intField("dolozPrzyp", 0, 240) { dolozPrzyp = it }                  // [0.31.134] tylko centrala ≥ 3.60
+        intField("dolozTrend", 0, 10) { dolozTrend = it }                   // [0.31.134] tylko centrala ≥ 3.61
         intField("wygasanie_seq", 0, Int.MAX_VALUE) { wygasanieSeq = it }          // [0.31.133]
         flag("wygasanie") { wygasanie = it }                                       // [0.31.133]
         flag("wygasanie_wyciszone") { wygasanieWyciszone = it }                    // [0.31.133] wspólne potwierdzenie

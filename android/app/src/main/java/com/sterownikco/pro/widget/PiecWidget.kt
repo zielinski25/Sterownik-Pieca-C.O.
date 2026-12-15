@@ -57,7 +57,7 @@ class PiecWidget : AppWidgetProvider() {
             val sig = (listOf(
                 "t_ogrz", "t_bojler", "t_panel", "t_zewn", "t_zewn_2", "dym_alarm", "alarm_ogrzewanie", "alarm_panel", "online",
                 "sim", "is_sim", "simulated",
-                "wybor", "klapa", "syberka"   // [0.31.129] kafelek KLAPA · SYBEREK w trybie trociniaka
+                "wybor", "klapa", "syberka", "katMaxKlapy", "katMinSyberka"   // [0.31.129 / 0.31.138] kafelek serw; zakres roboczy
             ) + simulationFields).joinToString("|") { k ->
                 val value: Any? = d.opt(k)
                 if (value == null || d.isNull(k)) "" else value.toString()
@@ -313,8 +313,10 @@ class PiecWidget : AppWidgetProvider() {
                 if (sensor != null && servoTile && sensor.key == "t_panel") {
                     val kDeg = WidgetServoTile.klapaDeg(d!!.opt("klapa"))!!
                     val sDeg = WidgetServoTile.syberekDeg(d.opt("syberka"))!!
+                    val kMax = WidgetServoTile.klapaMaxDeg(d.opt("katMaxKlapy"))
+                    val sMin = WidgetServoTile.syberekMinDeg(d.opt("katMinSyberka"))
                     v.setTextViewText(spec.slots.labelViews[index], WidgetServoTile.label(spec.useShortLabels))
-                    v.setTextViewText(spec.slots.valueViews[index], WidgetServoTile.valueText(kDeg, sDeg, servoMotion, servoNow))
+                    v.setTextViewText(spec.slots.valueViews[index], WidgetServoTile.valueText(kDeg, sDeg, servoMotion, servoNow, kMax, sMin))
                     v.setTextViewTextSize(spec.slots.valueViews[index], TypedValue.COMPLEX_UNIT_SP, spec.servoSp)
                     v.setTextColor(spec.slots.labelViews[index], Color.parseColor("#8EA6BA"))
                     v.setTextColor(spec.slots.valueViews[index], Color.parseColor("#EAF6FF"))

@@ -31,7 +31,6 @@ object Dimens {
     val tileH = 126.dp
     val quickH = 64.dp
     val analysisH = 74.dp
-    val trendH = 75.dp
     val chartH = 220.dp
     val weatherChartH = 180.dp
     val sunArcH = 68.dp
