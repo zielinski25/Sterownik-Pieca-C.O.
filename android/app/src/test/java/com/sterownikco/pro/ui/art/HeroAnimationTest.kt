@@ -6,6 +6,13 @@ import org.junit.Test
 
 class HeroAnimationTest {
     @Test
+    fun heroWaitsForFirstTrociniakStatusInsteadOfShowingMisleadingBoilerFallback() {
+        assertTrue(Ilu.shouldWaitForInitialTrociniakStatus(initialStatusReceived = false, readingKnown = false))
+        assertFalse(Ilu.shouldWaitForInitialTrociniakStatus(initialStatusReceived = false, readingKnown = true))
+        assertFalse(Ilu.shouldWaitForInitialTrociniakStatus(initialStatusReceived = true, readingKnown = false))
+    }
+
+    @Test
     fun addOnRequiresMeaningfulHeatAboveAmbient() {
         assertFalse(Ilu.shouldShowTrociniak(30f))
         assertFalse(Ilu.shouldShowTrociniak(Float.NaN))

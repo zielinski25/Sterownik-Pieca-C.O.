@@ -73,6 +73,10 @@ object Ilu {
     private fun n2(v: Double): String = if (v.isFinite()) String.format(Locale.US, "%.2f", v) else "—"
     private fun tempLabel(v: Float): String = if (v.isFinite()) String.format(Locale.US, "%.1f", v) else "—"
 
+    /** Keep the hero neutral until the first status arrives and no cached Trociniak reading exists. */
+    fun shouldWaitForInitialTrociniakStatus(initialStatusReceived: Boolean, readingKnown: Boolean): Boolean =
+        !initialStatusReceived && !readingKnown
+
     /**
      * Show the Trociniak scene only when the hopper sensor is meaningfully warm:
      * above 35°C and at least 5°C warmer than outdoor air when that reading exists.

@@ -12,8 +12,8 @@ android {
         applicationId = "com.sterownikco.pro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31148
-        versionName = "0.31.148" // stabilna kolorowa ikona launchera
+        versionCode = 31149
+        versionName = "0.31.149" // poprawny hero przy zimnym starcie
         vectorDrawables { useSupportLibrary = true }
     }
 

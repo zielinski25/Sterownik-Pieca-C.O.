@@ -179,13 +179,27 @@ fun Hero(
 ) {
     val servoMode = m.servoModePresentation().mode
     val showTrociniak = Ilu.shouldShowTrociniak(art.tTrociny, art.tZewn)
+    val waitingForInitialTrociniakStatus = Ilu.shouldWaitForInitialTrociniakStatus(
+        initialStatusReceived = m.lastFetchTs > 0L,
+        readingKnown = m.S.hasData("t_trociny")
+    )
     Column(
         modifier = Modifier.fillMaxWidth()
             .background(Brush.linearGradient(listOf(Pal.HeroA, Pal.HeroB)), RoundedCornerShape(20.dp))
             .border(1.dp, Pal.BorderStrong, RoundedCornerShape(20.dp))
             .padding(start = 12.dp, end = 12.dp, top = 9.dp, bottom = 8.dp)
     ) {
-        if (showTrociniak) {
+        if (waitingForInitialTrociniakStatus) {
+            Column(Modifier.fillMaxWidth()) {
+                HeroReading(m, alarm, heroSub)
+                Text(
+                    "OCZEKIWANIE NA STATUS STEROWNIKA",
+                    style = Txt.cardDesc,
+                    color = Pal.TextDim,
+                    modifier = Modifier.padding(top = 6.dp, bottom = 4.dp)
+                )
+            }
+        } else if (showTrociniak) {
             Column(Modifier.fillMaxWidth()) {
                 Text("GŁÓWNY OBIEG KOTŁA", style = Txt.heroK)
                 Row(verticalAlignment = Alignment.CenterVertically) {

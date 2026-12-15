@@ -46,6 +46,16 @@ class PiecWidget : AppWidgetProvider() {
         /** [0.31.129] Ostatnie pozycje serw + kierunek ruchu (WidgetServoTile.encode). */
         const val K_SERVO_MOTION = "piec_widget_servo_motion"
         private const val K_WIDGET_CONFIG_PREFIX = "piec_widget_sensors_"
+        private const val STARTUP_SNAPSHOT_MAX_AGE_MS = 2 * 60_000L
+
+        /** Świeża migawka widżetu do natychmiastowego odtworzenia hero po zimnym starcie. */
+        fun startupSnapshot(ctx: Context, nowMs: Long = System.currentTimeMillis()): JSONObject? = try {
+            val app = ctx.applicationContext
+            val prefs = Prefs(app)
+            val savedAt = prefs.getLong(K_PUSH_TS, 0L)
+            if (savedAt <= 0L || nowMs < savedAt || nowMs - savedAt > STARTUP_SNAPSHOT_MAX_AGE_MS) null
+            else readSnapshot(app)
+        } catch (e: Exception) { null }
 
         /** Wepchnięcie migawki z usługi / aplikacji (z throttlingiem). */
         fun push(ctx: Context, d: JSONObject) {

@@ -308,6 +308,11 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
         }
         val initialSession = prefs.firebaseSession()
         Rtdb.setAuthSession(initialSession.apiKey, initialSession.idToken, initialSession.refreshToken)
+        // Render the last recent widget snapshot immediately after a cold start;
+        // the live Firebase status poll below remains authoritative.
+        PiecWidget.startupSnapshot(ctx)?.let { snapshot ->
+            try { S.applyIncomingData(snapshot) } catch (e: Exception) { /* wait for live status */ }
+        }
         ChartSeries.TEMP.forEach { seriesOn[it.id] = it.on }
         ChartSeries.SERVO.forEach { seriesOn[it.id] = it.on }
         ChartSeries.PUMP.forEach { seriesOn[it.id] = it.on }
