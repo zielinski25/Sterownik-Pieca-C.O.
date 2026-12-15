@@ -12,8 +12,8 @@ android {
         applicationId = "com.sterownikco.pro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31159
-        versionName = "0.31.159" // poprawka testu osi wiatru/porywów + zapis APK na Pulpit i do Pobranych
+        versionCode = 31160
+        versionName = "0.31.160" // większa ilustracja kotłowni
         vectorDrawables { useSupportLibrary = true }
     }
 

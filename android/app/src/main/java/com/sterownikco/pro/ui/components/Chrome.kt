@@ -214,7 +214,7 @@ fun Hero(
                         Text(heroSub, style = Txt.heroD, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     BoxWithConstraints(Modifier.weight(.6f)) {
-                        val illustrationHeight = maxWidth * (270f / 420f)
+                        val illustrationHeight = maxWidth * (215f / 355f)
                         Box(Modifier.fillMaxWidth().height(illustrationHeight)) {
                             SvgView(
                                 src = remember(art) { Ilu.heroKotlowia(art) },
@@ -223,7 +223,7 @@ fun Hero(
                             )
                             // Klikalny pozostaje wyłącznie obszar pieca C.O.
                             Box(
-                                Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(.42f)
+                                Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(.44f)
                                     .clip(RoundedCornerShape(12.dp))
                                     .clickable(onClickLabel = "Ustaw temperaturę pieca") { onSetpointClick() }
                             )
