@@ -178,42 +178,51 @@ fun Hero(
     onSetpointClick: () -> Unit
 ) {
     val servoMode = m.servoModePresentation().mode
+    val showTrociniak = Ilu.shouldShowTrociniak(art.tTrociny)
     Column(
         modifier = Modifier.fillMaxWidth()
             .background(Brush.linearGradient(listOf(Pal.HeroA, Pal.HeroB)), RoundedCornerShape(20.dp))
             .border(1.dp, Pal.BorderStrong, RoundedCornerShape(20.dp))
             .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 10.dp)
     ) {
-        Column(Modifier.fillMaxWidth()) {
-            Text("GŁÓWNY OBIEG KOTŁA", style = Txt.heroK)
-            Spacer(Modifier.height(2.dp))
-            Text(
-                (if (m.S.symAktywna("ogrz")) "~" else "") + m.S.fmt1(m.S.valOf("ogrz", "t_ogrz")) + " °C",
-                style = Txt.heroTemp,
-                color = if (alarm) Pal.Err else Pal.White,
-                maxLines = 1,
-                softWrap = false
-            )
-            Text(heroSub, style = Txt.heroD, maxLines = 2, overflow = TextOverflow.Ellipsis)
-
-            Spacer(Modifier.height(10.dp))
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val illustrationWidth = maxWidth.coerceAtMost(420.dp) * .75f // mniejsze o 1/4, bez zmiany proporcji
-                val illustrationHeight = illustrationWidth * (270f / 420f)
-                Box(Modifier.fillMaxWidth().height(illustrationHeight), contentAlignment = Alignment.Center) {
-                    Box(Modifier.width(illustrationWidth).height(illustrationHeight)) {
-                        SvgView(
-                            src = remember(art) { Ilu.heroKotlowia(art) },
-                            modifier = Modifier.fillMaxSize(),
-                            animFor = { t -> Ilu.anim(t, art) }
-                        )
-                        // Klikalny pozostaje wyłącznie obszar pieca C.O.
-                        Box(
-                            Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(.42f)
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable(onClickLabel = "Ustaw temperaturę pieca") { onSetpointClick() }
-                        )
+        if (showTrociniak) {
+            Column(Modifier.fillMaxWidth()) {
+                HeroReading(m, alarm, heroSub)
+                Spacer(Modifier.height(10.dp))
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val illustrationWidth = maxWidth.coerceAtMost(420.dp) * .75f // o 1/4 mniejsza od szerokości dostępnej
+                    val illustrationHeight = illustrationWidth * (270f / 420f)
+                    Box(Modifier.fillMaxWidth().height(illustrationHeight), contentAlignment = Alignment.Center) {
+                        Box(Modifier.width(illustrationWidth).height(illustrationHeight)) {
+                            SvgView(
+                                src = remember(art) { Ilu.heroKotlowia(art) },
+                                modifier = Modifier.fillMaxSize(),
+                                animFor = { t -> Ilu.anim(t, art) }
+                            )
+                            // Klikalny pozostaje wyłącznie obszar pieca C.O.
+                            Box(
+                                Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(.42f)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable(onClickLabel = "Ustaw temperaturę pieca") { onSetpointClick() }
+                            )
+                        }
                     }
+                }
+            }
+        } else {
+            // Przy Trociniaku w spoczynku wracamy do pierwotnego układu hero:
+            // zostaje piec C.O. z bojlerem, bez dodatkowego kotła i tunelu.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                HeroReading(m, alarm, heroSub, Modifier.weight(1f))
+                Box(
+                    Modifier.size(100.dp).clip(RoundedCornerShape(14.dp))
+                        .clickable(onClickLabel = "Ustaw temperaturę pieca") { onSetpointClick() }
+                ) {
+                    SvgView(
+                        src = remember(art) { Ilu.heroBoiler(art) },
+                        modifier = Modifier.fillMaxSize(),
+                        animFor = { t -> Ilu.anim(t, art) }
+                    )
                 }
             }
         }
@@ -223,6 +232,22 @@ fun Hero(
             HStat("POMPA C.O.", if (m.S.hasData("pompa")) if (m.S.pompa) "ON" else "OFF" else "—", if (!m.S.hasData("pompa")) Pal.TextDim else if (m.S.pompa) Pal.Live else Pal.TextDim, Modifier.weight(1f))
             HStat("BEZPIECZEŃSTWO", alarmSummary(m), if (anyAlarm(m)) Pal.Err else if (m.S.hasAllData("dym_alarm", "alarm_ogrzewanie", "alarm_panel")) Pal.Live else Pal.TextDim, Modifier.weight(1f))
         }
+    }
+}
+
+@Composable
+private fun HeroReading(m: AppModel, alarm: Boolean, heroSub: String, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text("GŁÓWNY OBIEG KOTŁA", style = Txt.heroK)
+        Spacer(Modifier.height(2.dp))
+        Text(
+            (if (m.S.symAktywna("ogrz")) "~" else "") + m.S.fmt1(m.S.valOf("ogrz", "t_ogrz")) + " °C",
+            style = Txt.heroTemp,
+            color = if (alarm) Pal.Err else Pal.White,
+            maxLines = 1,
+            softWrap = false
+        )
+        Text(heroSub, style = Txt.heroD, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 

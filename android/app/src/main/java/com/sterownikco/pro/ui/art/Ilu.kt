@@ -73,6 +73,9 @@ object Ilu {
     private fun n2(v: Double): String = if (v.isFinite()) String.format(Locale.US, "%.2f", v) else "—"
     private fun tempLabel(v: Float): String = if (v.isFinite()) String.format(Locale.US, "%.1f", v) else "—"
 
+    /** The add-on only appears while the measured Trociniak is above its idle threshold. */
+    fun shouldShowTrociniak(tempC: Float): Boolean = tempC.isFinite() && tempC > 30f
+
     // ── 1. ZEWNĘTRZNA (dynamiczna pogoda meteo w kafelku) ──────────────────
     // [0.31.107] klasy zw-sun/zw-rays: oś obrotu 12,12 (sun-spin/sun-pulse mają oś kolektora 19.5,4.5 — słońce „tańczyło")
     private const val SUN24 = "<circle cx=\"12\" cy=\"12\" r=\"4.2\" fill=\"#ffd166\" class=\"zw-sun\"/>" +

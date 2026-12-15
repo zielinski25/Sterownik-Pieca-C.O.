@@ -1,9 +1,17 @@
 package com.sterownikco.pro.ui.art
 
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class HeroAnimationTest {
+    @Test
+    fun addOnDisappearsAtOrBelowIdleThresholdAndReturnsAboveIt() {
+        assertFalse(Ilu.shouldShowTrociniak(30f))
+        assertFalse(Ilu.shouldShowTrociniak(Float.NaN))
+        assertTrue(Ilu.shouldShowTrociniak(30.1f))
+    }
+
     @Test
     fun heroFireAnimationChangesWithTelemetryTemperature() {
         val cold = Ilu.anim(0f, ArtState(tTrociny = 25f, tOgrz = 25f))

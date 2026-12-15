@@ -12,8 +12,8 @@ android {
         applicationId = "com.sterownikco.pro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31144
-        versionName = "0.31.144" // Mniejsza ilustracja z animacją temperatury
+        versionCode = 31145
+        versionName = "0.31.145" // Trociniak widoczny tylko powyżej progu pracy
         vectorDrawables { useSupportLibrary = true }
     }
 
