@@ -66,12 +66,22 @@ class HeroAnimationTest {
     fun heroSceneKeepsBothBadgesBelowDevicesAndShortensTheConnector() {
         val svg = Ilu.heroKotlowia(ArtState(tTrociny = 71.2f, tBojler = 47.5f, tOgrz = 49.5f))
 
-        assertTrue(svg.contains("viewBox=\"0 15 355 240\""))
-        assertTrue(svg.contains("x=\"24\" y=\"213\" width=\"92\" height=\"24\""))
-        assertTrue(svg.contains("x=\"281\" y=\"225\" width=\"91\" height=\"23\""))
+        assertTrue(svg.contains("viewBox=\"0 15 355 250\""))
+        assertTrue(svg.contains("x=\"20\" y=\"210\" width=\"100\" height=\"35\""))
+        assertTrue(svg.contains("x=\"276.5\" y=\"224\" width=\"100\" height=\"35\""))
         assertTrue(svg.contains("transform=\"translate(40.95 0) scale(0.65 1)\""))
         assertTrue(svg.contains("transform=\"translate(-50 0)\""))
         assertTrue(svg.contains("71.2°C"))
+    }
+
+    @Test
+    fun heroBadgesUseLargerTemperatureTextAndHandleLongValues() {
+        val normal = Ilu.heroKotlowia(ArtState(tTrociny = 66f, tOgrz = 48.7f))
+        assertTrue(normal.contains("font-size=\"17\" font-weight=\"900\">66.0°C"))
+        assertTrue(normal.contains("font-size=\"17\" font-weight=\"900\">48.7°C"))
+        val long = Ilu.heroKotlowia(ArtState(tTrociny = 9999f, tOgrz = -9999f))
+        assertTrue(long.contains("font-size=\"14\" font-weight=\"900\">9999.0°C"))
+        assertTrue(long.contains("font-size=\"14\" font-weight=\"900\">-9999.0°C"))
     }
 
     @Test

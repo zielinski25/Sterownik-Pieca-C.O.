@@ -499,6 +499,14 @@ object Ilu {
         val tempTrociny = tempLabel(s.tTrociny)
         val tempBojler = tempLabel(s.tBojler)
         val tempOgrz = tempLabel(s.tOgrz)
+        // Zwykły odczyt ma duże cyfry, długie nietypowe wartości mieszczą się w ramce.
+        fun badgeTempSize(label: String): Int = when {
+            label.length <= 5 -> 17
+            label.length <= 7 -> 14
+            else -> 10
+        }
+        val trocTempSize = badgeTempSize(tempTrociny)
+        val boilerTempSize = badgeTempSize(tempOgrz)
         val trociniakFlame = when {
             !s.tTrociny.isFinite() -> ".08"
             s.tTrociny <= 30f -> ".25"
@@ -514,7 +522,7 @@ object Ilu {
             if (min(s.tTrociny, s.tOgrz) > 35f) "1" else ".45"
         } else ".08"
         return """
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 15 355 240" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 15 355 250" fill="none">
         <defs>
           <linearGradient id="hot" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#e45417"/><stop offset=".56" stop-color="#fb923c"/><stop offset="1" stop-color="#fde047"/></linearGradient>
           <linearGradient id="tank" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffb04a"/><stop offset="1" stop-color="#e45c17"/></linearGradient>
@@ -544,9 +552,9 @@ object Ilu {
             <path class="heat-trociniak-inner" d="M70 168c-6 0-10-5-8-11 1-4 4-7 5-11 3 3 3 6 3 6 1-5 5-9 8-11-1 6 3 8 5 12 2 7-3 15-13 15Z" fill="url(#core)" opacity="$trociniakFlame"/>
           </g>
         </g>
-        <rect x="24" y="213" width="92" height="24" rx="6" fill="#091321" stroke="#f97316" stroke-width="1.5"/>
-        <text font-family="sans-serif" x="70" y="223" text-anchor="middle" fill="#ffc88e" font-size="7.5" font-weight="900" letter-spacing=".4">TROCINIAK</text>
-        <text font-family="sans-serif" x="70" y="233" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">${tempTrociny}°C</text>
+        <rect x="20" y="210" width="100" height="35" rx="6" fill="#091321" stroke="#f97316" stroke-width="1.5"/>
+        <text font-family="sans-serif" x="70" y="220" text-anchor="middle" fill="#ffc88e" font-size="9" font-weight="900" letter-spacing=".4">TROCINIAK</text>
+        <text font-family="sans-serif" x="70" y="239" text-anchor="middle" fill="#fff" font-size="$trocTempSize" font-weight="900">${tempTrociny}°C</text>
 
         <!-- Metalowy kanał z animowanym przepływem ciepła — bez statycznego wzoru cegieł. -->
         <g transform="translate(40.95 0) scale(0.65 1)">
@@ -584,9 +592,9 @@ object Ilu {
             <path class="heat-boiler-inner" d="M326 172c-7 0-11-5-9-12 1-4 4-7 5-12 3 3 3 6 3 6 1-6 6-9 9-12-1 7 4 9 6 13 2 8-4 17-14 17Z" fill="url(#core)" opacity="$boilerFlame"/>
           </g>
         </g>
-        <rect x="281" y="225" width="91" height="23" rx="6" fill="#091321" stroke="#f97316" stroke-width="1.5"/>
-        <text font-family="sans-serif" x="326.5" y="235" text-anchor="middle" fill="#ffc88e" font-size="7.5" font-weight="900" letter-spacing=".4">PIEC C.O.</text>
-        <text font-family="sans-serif" x="326.5" y="244" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">${tempOgrz}°C</text>
+        <rect x="276.5" y="224" width="100" height="35" rx="6" fill="#091321" stroke="#f97316" stroke-width="1.5"/>
+        <text font-family="sans-serif" x="326.5" y="234" text-anchor="middle" fill="#ffc88e" font-size="9" font-weight="900" letter-spacing=".4">PIEC C.O.</text>
+        <text font-family="sans-serif" x="326.5" y="253" text-anchor="middle" fill="#fff" font-size="$boilerTempSize" font-weight="900">${tempOgrz}°C</text>
         <path d="M267 214v9m116-9v9" stroke="#52677d" stroke-width="4" stroke-linecap="round"/>
         </g>
       </svg>

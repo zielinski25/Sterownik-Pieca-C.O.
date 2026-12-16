@@ -214,7 +214,7 @@ fun Hero(
                         Text(heroSub, style = Txt.heroD, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                     BoxWithConstraints(Modifier.weight(.6f)) {
-                        val illustrationHeight = maxWidth * (240f / 355f)
+                        val illustrationHeight = maxWidth * (250f / 355f)
                         Box(Modifier.fillMaxWidth().height(illustrationHeight)) {
                             SvgView(
                                 src = remember(art) { Ilu.heroKotlowia(art) },

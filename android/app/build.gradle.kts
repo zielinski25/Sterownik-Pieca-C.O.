@@ -12,8 +12,8 @@ android {
         applicationId = "com.sterownikco.pro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31162
-        versionName = "0.31.162" // czytelna oś czasu wykresu
+        versionCode = 31163
+        versionName = "0.31.163" // większe temperatury pod kotłami
         vectorDrawables { useSupportLibrary = true }
     }
 
