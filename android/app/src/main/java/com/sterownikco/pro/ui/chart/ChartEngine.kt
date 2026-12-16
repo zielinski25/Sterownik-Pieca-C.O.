@@ -472,18 +472,13 @@ fun ChartCanvas(
         val timeAxis = ChartTimeAxis(view.rows.first().ts, lastDataTs + extendMs, padLeft, plotW)
         val axisFuture = TextStyle(fontSize = 9.sp, color = Pal.AxisText.copy(alpha = .45f))
         val xSteps = 4
-        var previousLabelTs: Long? = null
-        for (i in 0..xSteps) {
-            val ts = timeAxis.tsAtFraction(i.toDouble() / xSteps)
-            val xPos = timeAxis.xOfFraction(i.toDouble() / xSteps)
-            val lbl = fmtXLabel(ts, timeAxis.spanMs, previousLabelTs)
-            val tp = measure(lbl, if (ts > lastDataTs) axisFuture else axisX)
-            // Etykieta skrajna nie może wyjechać poza pole wykresu (wcześniej
-            // pierwsza i ostatnia były ucinane przy krawędzi).
-            val labelX = (xPos - tp.size.width / 2f)
-                .coerceIn(padLeft, (w - padRight - tp.size.width).coerceAtLeast(padLeft))
-            drawText(tp, topLeft = Offset(labelX, h - 8.dp.toPx() - tp.size.height / 2f))
-            previousLabelTs = ts
+        val tickTimes = (0..xSteps).map { timeAxis.tsAtFraction(it.toDouble() / xSteps) }
+        val labels = layoutChartXLabels(tickTimes, timeAxis.spanMs, padLeft, w - padRight, 6.dp.toPx()) {
+            measure(it, axisX).size.width.toFloat()
+        }
+        labels.forEach { label ->
+            val tp = measure(label.text, if (label.timestamp > lastDataTs) axisFuture else axisX)
+            drawText(tp, topLeft = Offset(label.left, h - 8.dp.toPx() - tp.size.height / 2f))
         }
 
         // [0.31.41] Cale oznaczenie luk zdjete na prosbe uzytkownika.

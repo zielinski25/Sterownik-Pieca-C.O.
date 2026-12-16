@@ -12,8 +12,8 @@ android {
         applicationId = "com.sterownikco.pro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31161
-        versionName = "0.31.161" // układ ilustracji według wzoru
+        versionCode = 31162
+        versionName = "0.31.162" // czytelna oś czasu wykresu
         vectorDrawables { useSupportLibrary = true }
     }
 

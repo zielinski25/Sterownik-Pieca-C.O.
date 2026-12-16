@@ -58,6 +58,37 @@ class ChartXLabelTest {
         assertEquals("01.01.2027 00:12", fmtXLabel(current, 24 * HOUR_MS, previous))
     }
 
+    @Test
+    fun narrowAxisKeepsEndpointsWithoutOverlappingLabels() {
+        val start = timestamp(day = 15, month = 12, hour = 19, minute = 23)
+        val ticks = (0..4).map { start + it * (137 * 60_000L) }
+        val labels = layoutChartXLabels(ticks, 548 * 60_000L, 0f, 200f, 6f) { it.length * 7f }
+
+        assertEquals(ticks.first(), labels.first().timestamp)
+        assertEquals(ticks.last(), labels.last().timestamp)
+        org.junit.Assert.assertTrue(labels.size < ticks.size)
+        labels.zipWithNext().forEach { (a, b) ->
+            org.junit.Assert.assertTrue(a.left + a.width + 6f <= b.left)
+        }
+    }
+
+    @Test
+    fun skippedTicksStillShowDateChangeOnNextVisibleLabel() {
+        val ticks = listOf(
+            timestamp(day = 31, month = 12, hour = 23, minute = 0),
+            timestamp(day = 31, month = 12, hour = 23, minute = 30),
+            timestamp(day = 1, month = 1, hour = 0, minute = 0, year = 2027),
+            timestamp(day = 1, month = 1, hour = 0, minute = 30, year = 2027),
+            timestamp(day = 1, month = 1, hour = 1, minute = 0, year = 2027)
+        )
+        val labels = layoutChartXLabels(ticks, 3 * HOUR_MS, 0f, 220f, 6f) { it.length * 7f }
+        assertEquals(ticks.last(), labels.last().timestamp)
+        assertEquals("01.01.2027 01:00", labels.last().text)
+        labels.zipWithNext().forEach { (a, b) ->
+            org.junit.Assert.assertTrue(a.left + a.width + 6f <= b.left)
+        }
+    }
+
     private fun timestamp(
         day: Int,
         month: Int,
