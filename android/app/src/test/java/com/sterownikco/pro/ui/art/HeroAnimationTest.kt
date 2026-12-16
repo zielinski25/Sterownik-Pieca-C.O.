@@ -63,11 +63,12 @@ class HeroAnimationTest {
     }
 
     @Test
-    fun heroSceneKeepsTheTrociniakBadgeInsideAndShortensTheConnector() {
+    fun heroSceneKeepsBothBadgesBelowDevicesAndShortensTheConnector() {
         val svg = Ilu.heroKotlowia(ArtState(tTrociny = 71.2f, tBojler = 47.5f, tOgrz = 49.5f))
 
-        assertTrue(svg.contains("viewBox=\"0 15 355 215\""))
-        assertTrue(svg.contains("x=\"24\" y=\"179\" width=\"92\" height=\"20\""))
+        assertTrue(svg.contains("viewBox=\"0 15 355 240\""))
+        assertTrue(svg.contains("x=\"24\" y=\"213\" width=\"92\" height=\"24\""))
+        assertTrue(svg.contains("x=\"281\" y=\"225\" width=\"91\" height=\"23\""))
         assertTrue(svg.contains("transform=\"translate(40.95 0) scale(0.65 1)\""))
         assertTrue(svg.contains("transform=\"translate(-50 0)\""))
         assertTrue(svg.contains("71.2°C"))

@@ -12,8 +12,8 @@ android {
         applicationId = "com.sterownikco.pro"
         minSdk = 26
         targetSdk = 35
-        versionCode = 31160
-        versionName = "0.31.160" // większa ilustracja kotłowni
+        versionCode = 31161
+        versionName = "0.31.161" // układ ilustracji według wzoru
         vectorDrawables { useSupportLibrary = true }
     }
 

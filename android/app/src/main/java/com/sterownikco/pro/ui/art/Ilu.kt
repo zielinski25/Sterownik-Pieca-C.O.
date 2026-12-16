@@ -513,15 +513,12 @@ object Ilu {
         val tunnelFlame = if (s.tTrociny.isFinite() && s.tOgrz.isFinite()) {
             if (min(s.tTrociny, s.tOgrz) > 35f) "1" else ".45"
         } else ".08"
-        val glowOpacity = if (s.tTrociny.isFinite())
-            String.format(Locale.US, "%.2f", (.04f + ((s.tTrociny - 25f) / 60f).coerceIn(0f, 1f) * .25f)) else ".02"
         return """
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 15 355 215" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 15 355 240" fill="none">
         <defs>
           <linearGradient id="hot" x1="0" y1="1" x2="0" y2="0"><stop stop-color="#e45417"/><stop offset=".56" stop-color="#fb923c"/><stop offset="1" stop-color="#fde047"/></linearGradient>
           <linearGradient id="tank" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffb04a"/><stop offset="1" stop-color="#e45c17"/></linearGradient>
           <linearGradient id="chips" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fbbf24"/><stop offset="1" stop-color="#a64b12"/></linearGradient>
-          <radialGradient id="glow"><stop offset="0%" stop-color="#f97316" stop-opacity=".24"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
           <!-- [0.31.157] Miękkie światło paleniska: jasne przy ruszcie, gaśnie ku górze. -->
           <radialGradient id="ember" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffcf6b" stop-opacity=".8"/><stop offset="55%" stop-color="#f97316" stop-opacity=".32"/><stop offset="100%" stop-color="#f97316" stop-opacity="0"/></radialGradient>
           <!-- [0.31.157] Rdzeń płomienia: ciepły przy podstawie, biały na czubku. -->
@@ -533,7 +530,6 @@ object Ilu {
           <clipPath id="fire-boiler"><rect x="279" y="124" width="93" height="61" rx="8"/></clipPath>
         </defs>
         <!-- Trociniak: lej bezpośrednio nad własnym paleniskiem -->
-        <ellipse class="heat-trociniak-glow" cx="83" cy="166" rx="56" ry="48" fill="url(#glow)" opacity="$glowOpacity"/>
         <path d="M20 48Q20 43 26 43H112Q118 43 118 49V81L99 105H39L20 81Z" fill="#172638" stroke="#52677d" stroke-width="3"/>
         <g clip-path="url(#hopper)"><path d="M22 66Q44 55 65 66T117 64V108H22Z" fill="url(#chips)"/><path d="M25 72q10-8 20 0t20 0q10-8 20 0t20 0" fill="none" stroke="#ffda72" stroke-width="3"/><path d="M39 87l6-5 8 4-5 5zm29-4 6-5 8 4-5 5zm21 9 6-5 8 4-5 5z" fill="#82401b" opacity=".7"/></g>
         <path d="M39 105v10m60-10v10" stroke="#62788e" stroke-width="4"/>
@@ -548,9 +544,9 @@ object Ilu {
             <path class="heat-trociniak-inner" d="M70 168c-6 0-10-5-8-11 1-4 4-7 5-11 3 3 3 6 3 6 1-5 5-9 8-11-1 6 3 8 5 12 2 7-3 15-13 15Z" fill="url(#core)" opacity="$trociniakFlame"/>
           </g>
         </g>
-        <rect x="24" y="179" width="92" height="20" rx="6" fill="#091321" stroke="#f97316" stroke-width="1.5"/>
-        <text font-family="sans-serif" x="70" y="187" text-anchor="middle" fill="#ffc88e" font-size="7.5" font-weight="900" letter-spacing=".4">TROCINIAK</text>
-        <text font-family="sans-serif" x="70" y="196" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">${tempTrociny}°C</text>
+        <rect x="24" y="213" width="92" height="24" rx="6" fill="#091321" stroke="#f97316" stroke-width="1.5"/>
+        <text font-family="sans-serif" x="70" y="223" text-anchor="middle" fill="#ffc88e" font-size="7.5" font-weight="900" letter-spacing=".4">TROCINIAK</text>
+        <text font-family="sans-serif" x="70" y="233" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">${tempTrociny}°C</text>
 
         <!-- Metalowy kanał z animowanym przepływem ciepła — bez statycznego wzoru cegieł. -->
         <g transform="translate(40.95 0) scale(0.65 1)">
@@ -588,9 +584,9 @@ object Ilu {
             <path class="heat-boiler-inner" d="M326 172c-7 0-11-5-9-12 1-4 4-7 5-12 3 3 3 6 3 6 1-6 6-9 9-12-1 7 4 9 6 13 2 8-4 17-14 17Z" fill="url(#core)" opacity="$boilerFlame"/>
           </g>
         </g>
-        <rect x="281" y="185" width="91" height="23" rx="6" fill="#091321" stroke="#f97316" stroke-width="1.5"/>
-        <text font-family="sans-serif" x="326.5" y="195" text-anchor="middle" fill="#ffc88e" font-size="7.5" font-weight="900" letter-spacing=".4">PIEC C.O.</text>
-        <text font-family="sans-serif" x="326.5" y="204" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">${tempOgrz}°C</text>
+        <rect x="281" y="225" width="91" height="23" rx="6" fill="#091321" stroke="#f97316" stroke-width="1.5"/>
+        <text font-family="sans-serif" x="326.5" y="235" text-anchor="middle" fill="#ffc88e" font-size="7.5" font-weight="900" letter-spacing=".4">PIEC C.O.</text>
+        <text font-family="sans-serif" x="326.5" y="244" text-anchor="middle" fill="#fff" font-size="8.5" font-weight="900">${tempOgrz}°C</text>
         <path d="M267 214v9m116-9v9" stroke="#52677d" stroke-width="4" stroke-linecap="round"/>
         </g>
       </svg>
