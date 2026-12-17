@@ -1,6 +1,11 @@
 --- a/src/main_centrala.cpp
 +++ b/src/main_centrala.cpp
-@@ -6849,6 +6849,7 @@
+@@ -1,3 +1,4 @@
++// FIRMWARE_VERSION v3.61.0 -> v3.61.5 — szesc cieni diagnostycznych, bez sterowania serwami; prototyp niezweryfikowany na ESP32.
+ // FIRMWARE_VERSION v3.60.0 -> v3.61.0 (2026-12-09) — [v3.61.0] PARAMETRY OSTRZEŻENIA Z DRUGIEGO WĄTKU.
+ // Zestaw: powietrze >= 95%, warunek 45 min, deficyt 7 °C, trend <= +1 °C/h.
+ // Dlaczego deficyt 7, a nie 4: sprawdzone na eksporcie 12 191 próbek (1–9.12).
+@@ -6849,6 +6850,7 @@
  #include "MieszadloTrocinyAuto.h"
  #include "AlarmBuzzerProfiles.h"
  #include "SolarDailyArchive.h"   // [v3.51.0 SOLAR-DAILY-ARCHIVE] czysta logika dnia (testowalna hostowo)
@@ -8,7 +13,16 @@
  #include "WygasanieRule.h"       // [v3.58.43] czysta, testowalna maszyna stanów ostrzeżenia
  
  // [v3.52.4] Twarda bramka zgodnosci naglowka. Bez tego mozna bylo zbudowac
-@@ -27891,10 +27892,15 @@
+@@ -7461,7 +7463,7 @@
+ // falszywie; tutaj celowo stala kompilacyjna, zeby tego uniknac).
+ // v1.1.0: system logow FS (log_krytyczny.txt, logCircularTrimA, priorytet
+ // log_a/log_b) + interlock AUTO — pelny opis w CHANGELOG na samej gorze pliku.
+-static const char* FIRMWARE_VERSION = "v3.61.0";
++static const char* FIRMWARE_VERSION = "v3.61.5";
+ 
+ // ════════════════════════════════════════════════════════
+ // [PUNKT 6 — Telegram] Bot statusu/sterowania, wzorowany na architekturze
+@@ -27891,10 +27893,15 @@
    int16_t vX10 = INT16_MIN;    // [v3.58.41] trend [K/h] x10 (INT16_MIN = brak); razem z bit0
    int16_t dX100 = INT16_MIN;   // [v3.58.41] nauczona poprawka artefaktu D x100 — tylko z bit3
    int16_t skokX10 = INT16_MIN; // [v3.58.41] surowy skok odczytu przy tym impulsie pompy x10 — tylko z bit3
@@ -24,7 +38,7 @@
  static volatile bool g_zdRuchOdProbki = false;   // ustawiane w regulatorZdarzeniowyKrok() przy ruchu, zerowane przy probce
  static volatile bool g_zdNaukaOdProbki = false;  // [v3.58.41] nauka poprawki D od poprzedniej probki (wartosci ponizej), zerowane przy probce
  static volatile float g_zdNaukaD = 0.0f;         // [v3.58.41] D po tej nauce
-@@ -37077,6 +37083,7 @@
+@@ -37077,6 +37084,7 @@
    float wyprzEff = 0.0f;         // [v3.58.39] skuteczny horyzont przewidywania [min] z ostatniego kroku (PI: ~ powietrze; tryb 1: nastawa)
  };
  static RegulatorZdStan zd;
@@ -32,7 +46,7 @@
  
  // [v3.58.34 REGULATOR-PI] Stale PI (z eksploracji 6: kp 0,08 / ki 0,004 / W 10, progi 5°/8°, odstep 5 min).
  // [v3.58.42] Kp i Ki NIE sa juz stalymi: nastawy piKp (x1000) / piTi (min), Ki = Kp / Ti — patrz zdPiKp() / zdPiKi().
-@@ -37226,6 +37233,12 @@
+@@ -37226,6 +37234,12 @@
  
    float e = zd.Tpred - (float)temperatura_zadana_serwo;
    if (trybRegSerw == 2) {            // [v3.58.34 REGULATOR-PI] ciagle u zamiast kroku
@@ -45,7 +59,7 @@
      if (regulatorPiKrok(teraz, -e)) {
        zd.ostRuchMs = teraz; zd.ruchy++; zd.ostKierunek = (zd.celK + zd.celS > pozycjaKlapa + pozycjaSyberek) ? 1 : -1;
        g_zdRuchOdProbki = true;
-@@ -37345,6 +37358,21 @@
+@@ -37345,6 +37359,21 @@
      p.flagi |= 4;
      p.uProc = (uint8_t)lroundf(constrain(zd.u, 0.0f, 1.0f) * 100.0f);
    }
@@ -67,7 +81,7 @@
    portENTER_CRITICAL(&g_zdBocznyMux);
    g_zdBoczny[seq % ZD_BOCZNY_N] = p;
    portEXIT_CRITICAL(&g_zdBocznyMux);
-@@ -46273,6 +46301,26 @@
+@@ -46273,6 +46302,26 @@
          telemetryJsonAppend(buf, cap, used, "\"%s\":%s%u.%u,", key, v < 0 ? "-" : "", mag / 10U, mag % 10U);
        };
        if (zp.flagi & 1) { dodajX10("zd_tkor", zp.tkorX10); dodajX10("zd_tf", zp.tfX10); dodajX10("zd_pred", zp.predX10); dodajX10("zd_v", zp.vX10); }   // [v3.58.41] + zd_v (K/h)

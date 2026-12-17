@@ -1,4 +1,4 @@
-# Sześć cieni — 3.61.0, prototyp NIE DO WGRYWANIA
+# Sześć cieni — v3.61.5 na bazie 3.61.0, prototyp NIE DO WGRYWANIA
 
 ## Co zawiera paczka
 
@@ -17,7 +17,7 @@ Sześć obserwatorów wylicza prognozę, nie wydaje poleceń do serw. Kolejnoś�
 5. trend 10 min, wyprzedzenie 5 min;
 6. trend 10 min, wyprzedzenie 8 min.
 
-Limit korekty ±2°C. Oprócz predykcji obliczany jest **pojedynczy hipotetyczny krok PI** ze wspólnego rzeczywistego `u`, a nie samodzielny regulator o własnej całce i pozycji serwa. Nie dowodzi, jak zachowałby się piec po zmianie sterowania. Nie zmieniono funkcji `regulatorPiKrok` ani zamierzonych zabezpieczeń. Wersja `FIRMWARE_VERSION` nie została podniesiona — to kolejny powód, aby nie wgrywać szkicu.
+Limit korekty ±2°C. Oprócz predykcji obliczany jest **pojedynczy hipotetyczny krok PI** ze wspólnego rzeczywistego `u`, a nie samodzielny regulator o własnej całce i pozycji serwa. Nie dowodzi, jak zachowałby się piec po zmianie sterowania. Nie zmieniono funkcji `regulatorPiKrok` ani zamierzonych zabezpieczeń. Wersję `FIRMWARE_VERSION` podniesiono do `v3.61.5`; jest to wersja prototypu na bazie 3.61.0, a nie aktualizacja 3.61.4. Numer nie oznacza pomyślnej kompilacji ani sprawdzenia na urządzeniu.
 
 Próbki mają trafić do bocznego ringu w RAM i do Firebase w rekordzie `/piec/telemetry/1m/v1/...`: `cn_pred` to sześć prognoz, `cn_u` sześć hipotetycznych wartości powietrza procent, `null` oznacza brak wyniku. Przy braku internetu lub restarcie dane cieni mogą zginąć, bo **nie są zapisywane do trwałego spoola**. Przy opóźnieniu wynik może nie opisywać aktualnego alarmu. Dane nie są informacją bezpieczeństwa. Funkcjonowanie JSON i Firebase na ESP32 nie zostało zweryfikowane.
 

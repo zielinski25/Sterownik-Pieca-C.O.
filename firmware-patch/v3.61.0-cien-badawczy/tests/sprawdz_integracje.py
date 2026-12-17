@@ -11,6 +11,7 @@ def section(s): return s[s.index(start):s.index(end,s.index(start))]
 assert section(base)==section(new),'Zmieniono istniejacy krok PI!'
 for token in ('cn_pred','cn_u'):
  assert token in new and token not in base
+assert 'static const char* FIRMWARE_VERSION = "v3.61.5";' in new
 assert new.count('g_cienObserver.update(')==1
 assert new.count('if (regulatorPiKrok(teraz, -e))')==1
 header=(Path(__file__).resolve().parents[1]/'src/CienTrend.h').read_text()

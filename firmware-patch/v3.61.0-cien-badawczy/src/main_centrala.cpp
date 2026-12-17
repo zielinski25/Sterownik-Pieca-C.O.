@@ -1,3 +1,4 @@
+// FIRMWARE_VERSION v3.61.0 -> v3.61.5 — szesc cieni diagnostycznych, bez sterowania serwami; prototyp niezweryfikowany na ESP32.
 // FIRMWARE_VERSION v3.60.0 -> v3.61.0 (2026-12-09) — [v3.61.0] PARAMETRY OSTRZEŻENIA Z DRUGIEGO WĄTKU.
 // Zestaw: powietrze >= 95%, warunek 45 min, deficyt 7 °C, trend <= +1 °C/h.
 // Dlaczego deficyt 7, a nie 4: sprawdzone na eksporcie 12 191 próbek (1–9.12).
@@ -7462,7 +7463,7 @@ static const char* GITHUB_ASSET_PANEL = "firmware_panel.bin";
 // falszywie; tutaj celowo stala kompilacyjna, zeby tego uniknac).
 // v1.1.0: system logow FS (log_krytyczny.txt, logCircularTrimA, priorytet
 // log_a/log_b) + interlock AUTO — pelny opis w CHANGELOG na samej gorze pliku.
-static const char* FIRMWARE_VERSION = "v3.61.0";
+static const char* FIRMWARE_VERSION = "v3.61.5";
 
 // ════════════════════════════════════════════════════════
 // [PUNKT 6 — Telegram] Bot statusu/sterowania, wzorowany na architekturze
