@@ -1,0 +1,96 @@
+--- a/src/main_centrala.cpp
++++ b/src/main_centrala.cpp
+@@ -6849,6 +6849,7 @@
+ #include "MieszadloTrocinyAuto.h"
+ #include "AlarmBuzzerProfiles.h"
+ #include "SolarDailyArchive.h"   // [v3.51.0 SOLAR-DAILY-ARCHIVE] czysta logika dnia (testowalna hostowo)
++#include "CienTrend.h"              // TYLKO diagnostyka offline/telemetria
+ #include "WygasanieRule.h"       // [v3.58.43] czysta, testowalna maszyna stanów ostrzeżenia
+ 
+ // [v3.52.4] Twarda bramka zgodnosci naglowka. Bez tego mozna bylo zbudowac
+@@ -27891,10 +27892,15 @@
+   int16_t vX10 = INT16_MIN;    // [v3.58.41] trend [K/h] x10 (INT16_MIN = brak); razem z bit0
+   int16_t dX100 = INT16_MIN;   // [v3.58.41] nauczona poprawka artefaktu D x100 — tylko z bit3
+   int16_t skokX10 = INT16_MIN; // [v3.58.41] surowy skok odczytu przy tym impulsie pompy x10 — tylko z bit3
++  int16_t cienPredX10[cien_trend::COUNT] = {INT16_MIN,INT16_MIN,INT16_MIN,INT16_MIN,INT16_MIN,INT16_MIN};
++  uint8_t cienU[cien_trend::COUNT] = {255,255,255,255,255,255};
+ };
+ static constexpr uint8_t ZD_BOCZNY_N = 64;
+ static ZdProbkaBoczna g_zdBoczny[ZD_BOCZNY_N];
+ static portMUX_TYPE g_zdBocznyMux = portMUX_INITIALIZER_UNLOCKED;
++// Udostepniany wylacznie przez g_zdBocznyMux; nigdy nie sluzy do sterowania.
++static cien_trend::Batch g_cienPubl;
++static uint32_t g_cienPublMs = 0;
+ static volatile bool g_zdRuchOdProbki = false;   // ustawiane w regulatorZdarzeniowyKrok() przy ruchu, zerowane przy probce
+ static volatile bool g_zdNaukaOdProbki = false;  // [v3.58.41] nauka poprawki D od poprzedniej probki (wartosci ponizej), zerowane przy probce
+ static volatile float g_zdNaukaD = 0.0f;         // [v3.58.41] D po tej nauce
+@@ -37077,6 +37083,7 @@
+   float wyprzEff = 0.0f;         // [v3.58.39] skuteczny horyzont przewidywania [min] z ostatniego kroku (PI: ~ powietrze; tryb 1: nastawa)
+ };
+ static RegulatorZdStan zd;
++static cien_trend::Ensemble g_cienObserver; // jedyny zapis: zadanie regulatora
+ 
+ // [v3.58.34 REGULATOR-PI] Stale PI (z eksploracji 6: kp 0,08 / ki 0,004 / W 10, progi 5°/8°, odstep 5 min).
+ // [v3.58.42] Kp i Ki NIE sa juz stalymi: nastawy piKp (x1000) / piTi (min), Ki = Kp / Ti — patrz zdPiKp() / zdPiKi().
+@@ -37226,6 +37233,12 @@
+ 
+   float e = zd.Tpred - (float)temperatura_zadana_serwo;
+   if (trybRegSerw == 2) {            // [v3.58.34 REGULATOR-PI] ciagle u zamiast kroku
++    // DIAGNOSTYKA: pobieramy kopie przed prawdziwym krokiem, bez ingerencji w PI.
++    const cien_trend::Batch cien = g_cienObserver.update((uint32_t)teraz, zd.Tf, zd.u,
++        (float)temperatura_zadana_serwo, zdPiKp(), zdPiKi(), zdPiUmin(katMinSyberka), zdPiUmax(katMaxKlapy));
++    portENTER_CRITICAL(&g_zdBocznyMux);
++    g_cienPubl = cien; g_cienPublMs = (uint32_t)teraz;
++    portEXIT_CRITICAL(&g_zdBocznyMux);
+     if (regulatorPiKrok(teraz, -e)) {
+       zd.ostRuchMs = teraz; zd.ruchy++; zd.ostKierunek = (zd.celK + zd.celS > pozycjaKlapa + pozycjaSyberek) ? 1 : -1;
+       g_zdRuchOdProbki = true;
+@@ -37345,6 +37358,21 @@
+     p.flagi |= 4;
+     p.uProc = (uint8_t)lroundf(constrain(zd.u, 0.0f, 1.0f) * 100.0f);
+   }
++  // Kopiowanie pod blokada; obliczenia i millis poza spinlockiem.
++  cien_trend::Batch cienCopy; uint32_t cienMs;
++  portENTER_CRITICAL(&g_zdBocznyMux);
++  cienCopy = g_cienPubl; cienMs = g_cienPublMs;
++  portEXIT_CRITICAL(&g_zdBocznyMux);
++  // Ostatnia diagnostyka wygasa po 75 s; moze byc opozniona wzgledem alarmu.
++  if (trybRegSerw == 2 && TrybSerwa == 1 && (uint32_t)(millis() - cienMs) <= 75000U) {
++    for (unsigned i = 0; i < cien_trend::COUNT; ++i) {
++      const cien_trend::Result &c = cienCopy.result[i];
++      if (c.prediction) { p.cienPredX10[i] = x10(c.pred); p.flagi |= 16; }
++      if (c.step && isfinite(c.air) && c.air >= 0 && c.air <= 1) {
++        p.cienU[i] = (uint8_t)lroundf(c.air * 100.0f); p.flagi |= 32;
++      }
++    }
++  }
+   portENTER_CRITICAL(&g_zdBocznyMux);
+   g_zdBoczny[seq % ZD_BOCZNY_N] = p;
+   portEXIT_CRITICAL(&g_zdBocznyMux);
+@@ -46273,6 +46301,26 @@
+         telemetryJsonAppend(buf, cap, used, "\"%s\":%s%u.%u,", key, v < 0 ? "-" : "", mag / 10U, mag % 10U);
+       };
+       if (zp.flagi & 1) { dodajX10("zd_tkor", zp.tkorX10); dodajX10("zd_tf", zp.tfX10); dodajX10("zd_pred", zp.predX10); dodajX10("zd_v", zp.vX10); }   // [v3.58.41] + zd_v (K/h)
++      // Tablice w kolejnosci: 5min/3,5,8; 10min/3,5,8. null = brak danych.
++      if (zp.flagi & 16) {
++        telemetryJsonAppend(buf, cap, used, "\"cn_pred\":[");
++        for (unsigned i=0; i<cien_trend::COUNT; ++i) {
++          if (i) telemetryJsonAppend(buf, cap, used, ",");
++          int v=zp.cienPredX10[i];
++          if (v==INT16_MIN) telemetryJsonAppend(buf, cap, used, "null");
++          else { unsigned mag=(unsigned)(v<0?-v:v); telemetryJsonAppend(buf, cap, used, "%s%u.%u", v<0?"-":"", mag/10U, mag%10U); }
++        }
++        telemetryJsonAppend(buf, cap, used, "],");
++      }
++      if (zp.flagi & 32) {
++        telemetryJsonAppend(buf, cap, used, "\"cn_u\":[");
++        for (unsigned i=0; i<cien_trend::COUNT; ++i) {
++          if (i) telemetryJsonAppend(buf, cap, used, ",");
++          if (zp.cienU[i]<=100) telemetryJsonAppend(buf, cap, used, "%u", (unsigned)zp.cienU[i]);
++          else telemetryJsonAppend(buf, cap, used, "null");
++        }
++        telemetryJsonAppend(buf, cap, used, "],");
++      }
+       if (zp.flagi & 2) telemetryJsonAppend(buf, cap, used, "\"zd_ruch\":1,");
+       if ((zp.flagi & 4) && zp.uProc <= 100) telemetryJsonAppend(buf, cap, used, "\"zd_u\":%u,", (unsigned)zp.uProc);   // [v3.58.37] powietrze PI 0..100 %
+       if (zp.flagi & 8) {   // [v3.58.41] nauka poprawki czujnika od poprzedniej probki: D (2 miejsca, >= 0) i surowy skok odczytu
