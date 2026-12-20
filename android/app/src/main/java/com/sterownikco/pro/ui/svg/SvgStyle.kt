@@ -51,30 +51,24 @@ internal fun applyStyle(node: SvgNode, st: St) {
             else -> StrokeJoin.Miter
         }
     }
-    node.attr("stroke-dasharray")?.let { d ->
-        if (d.trim() == "none") st.dash = null
-        else {
-            val nums = d.trim().split(Regex("[\\s,]+")).mapNotNull { it.toFloatOrNull() }.filter { it > 0f }
-            if (nums.isNotEmpty()) {
-                st.dash = if (nums.size % 2 == 1) (nums + nums).toFloatArray() else nums.toFloatArray()
-            }
-        }
-    }
+    // dasharray jest stały dla węzła — gotowa tablica leży w cache'u węzła
+    node.dashArray?.let { st.dash = it }
     node.num("opacity", Float.NaN).takeIf { !it.isNaN() }?.let { st.alpha = it }
     node.attr("color")?.let { Svg.parseColor(it)?.let { c -> st.color = c } }
 
-    val style = node.attr("style")
-    if (style != null) {
-        styleValue(style, "opacity")?.toFloatOrNull()?.let { st.alpha = it }
-        styleValue(style, "stroke-width")?.toFloatOrNull()?.let { st.sw = it }
-        styleValue(style, "fill")?.let { v ->
+    // style sparsowany raz na węzeł (wcześniej dzielony łańcuch w każdej klatce)
+    val props = node.styleProps
+    if (props.isNotEmpty()) {
+        props["opacity"]?.toFloatOrNull()?.let { st.alpha = it }
+        props["stroke-width"]?.toFloatOrNull()?.let { st.sw = it }
+        props["fill"]?.let { v ->
             if (v == "none") { st.fill = null; st.fillGrad = null }
             else if (v.startsWith("url(")) {
                 st.fillGrad = v.removePrefix("url(").removeSuffix(")").trim().removePrefix("#")
                 st.fill = Color.White
             } else Svg.parseColor(v)?.let { st.fill = it }
         }
-        styleValue(style, "stroke")?.let { v ->
+        props["stroke"]?.let { v ->
             if (v == "none") st.stroke = null
             else Svg.parseColor(v)?.let { st.stroke = it }
         }
@@ -82,14 +76,6 @@ internal fun applyStyle(node: SvgNode, st: St) {
     // zamiana znacznika currentColor na realny kolor
     if (st.fill == Svg.CURRENT) st.fill = st.color
     if (st.stroke == Svg.CURRENT) st.stroke = st.color
-}
-
-internal fun styleValue(style: String, prop: String): String? {
-    for (raw in style.split(';')) {
-        val part = raw.trim()
-        if (part.startsWith("$prop:")) return part.substringAfter(':').trim()
-    }
-    return null
 }
 
 /** `transform="translate(2,0) scale(0.85) rotate(30 12 12)"` → lista operacji. */
@@ -113,9 +99,6 @@ internal fun parseTransform(raw: String?): List<Array<String>> {
     return out
 }
 
-internal fun parseStyleTransform(style: String?): List<Array<String>> =
-    style?.let { parseTransform(styleValue(it, "transform")) } ?: emptyList()
-
 internal fun parseOrigin(raw: String?): Offset {
     if (raw.isNullOrBlank()) return Offset.Zero
     val nums = raw.split(Regex("[\\s,]+")).mapNotNull { it.trim().removeSuffix("px").toFloatOrNull() }
@@ -127,7 +110,8 @@ internal fun parseOrigin(raw: String?): Offset {
 }
 
 /** Ścieżka kształtu wg tagu elementu. */
-internal fun shapePath(node: SvgNode): Path? {
+/** Buduje ścieżkę kształtu. Wołane RAZ przez [SvgNode.path] (cache węzła). */
+internal fun buildShapePath(node: SvgNode): Path? {
     val p = Path()
     when (node.tag) {
         "path" -> {

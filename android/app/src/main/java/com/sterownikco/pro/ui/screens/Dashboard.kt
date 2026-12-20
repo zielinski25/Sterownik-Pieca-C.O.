@@ -1,8 +1,5 @@
 package com.sterownikco.pro.ui.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -28,11 +24,9 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -40,24 +34,22 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sterownikco.pro.core.AppModel
 import com.sterownikco.pro.core.ServoPositionAxis
+import com.sterownikco.pro.core.WygasanieNotify
 import com.sterownikco.pro.core.buildTiles
 import com.sterownikco.pro.ui.components.Banner
 import com.sterownikco.pro.ui.components.Hero
 import com.sterownikco.pro.ui.components.QCard
 import com.sterownikco.pro.ui.components.Sect
 import com.sterownikco.pro.ui.components.SysStrip
-import com.sterownikco.pro.ui.components.Trend
 import com.sterownikco.pro.ui.components.NumPickerDialog
 import com.sterownikco.pro.ui.components.UstBtn
 import com.sterownikco.pro.ui.components.anyAlarm
-import com.sterownikco.pro.ui.icons.AppIcon
 import com.sterownikco.pro.ui.theme.Dimens
 import com.sterownikco.pro.ui.theme.Pal
 import com.sterownikco.pro.ui.theme.Txt
@@ -65,7 +57,8 @@ import com.sterownikco.pro.ui.components.Tile
 
 /* ══════════════════════════════════════════════════════════════════════════
    PULPIT — `#pg-pulpit` z Piec.html: sysstrip → banery → hero → quick →
-   POMIARY (g1) → STEROWANIE (g2) → ANALIZA I SYSTEM → TREND.
+   POMIARY (g1) → STEROWANIE (g2) → TREND.
+   [0.31.158] Bez sekcji „ANALIZA I SYSTEM”: Wykresy i Data i czas są w nawigacji/Więcej.
    ══════════════════════════════════════════════════════════════════════════ */
 
 @Composable
@@ -134,8 +127,12 @@ fun Dashboard(m: AppModel) {
         }
         // [0.31.131] Ostrzeżenie informacyjne jest osobne od alarmów dymu/przegrzania.
         if (S.hasData("wygasanie") && S.wygasanie && S.online && m.isFbFresh) {
+            // [0.31.134] Konkret zamiast ogólnika: deficyt, powietrze, trend.
+            val warunek = WygasanieNotify.podsumowanieWarunku(S)
             Banner(
-                text = "MOŻLIWE WYGASANIE — sprawdź palenisko i dołóż, jeśli potrzeba. To ostrzeżenie, nie potwierdzenie zgaśnięcia.",
+                text = "MOŻLIWE WYGASANIE — sprawdź palenisko i dołóż, jeśli potrzeba." +
+                    (if (warunek.isNotEmpty()) "\n$warunek" else "") +
+                    "\nTo ostrzeżenie, nie potwierdzenie zgaśnięcia.",
                 kind = "warn",
                 onAction = null
             )
@@ -145,6 +142,7 @@ fun Dashboard(m: AppModel) {
             art,
             alarm = S.hasData("alarm_ogrzewanie") && S.alarm_ogrzewanie,
             heroSub = when {
+                m.lastFetchTs == 0L && !S.hasData("t_ogrz") -> "łączenie ze sterownikiem · pobieram pierwszy status"
                 !m.isFbFresh -> "ostatni status sterownika — dane nieaktualne"
                 S.symAktywna("ogrz") -> "WARTOŚĆ SYMULOWANA PRZEZ STEROWNIK · używana przez jego logikę"
                 !S.hasData("t_ogrz") -> "oczekiwanie na rzeczywisty odczyt pieca C.O."
@@ -185,10 +183,10 @@ fun Dashboard(m: AppModel) {
             // TRYB (AUTO / RĘCZNY / BEZPIECZNY) i DWIE niezależne pozycje: klapę
             // (0..180°) i syberek (0..90°). Duża wartość pokazuje więc sam tryb,
             // a pod nią stoją obie pozycje — wiadomo, czego dotyczy każdy procent.
-            // Kąt z centrali → procent, bo tylko procent jest porównywalny między
-            // dwoma serwami o różnym zakresie.
-            val flapLabel = if (flapKnown) "${Math.round(S.klapa * 100.0 / 180.0)}%" else "—"
-            val syberkaLabel = if (syberkaKnown) "${Math.round(S.syberka * 100.0 / 90.0)}%" else "—"
+            // Procent zakresu roboczego — ta sama skala co szczegółowa karta Serwo,
+            // arkusz nastaw i wykresy (katMaxKlapy / katMinSyberka).
+            val flapLabel = if (flapKnown) "${S.klapaPercent(S.klapa)}%" else "—"
+            val syberkaLabel = if (syberkaKnown) "${S.syberekPercent(S.syberka)}%" else "—"
             val servoStan = when (servoMode) { 1 -> "AUTO"; 2 -> "RĘCZNY"; 3 -> "BEZPIECZNY"; else -> "" }
             QCard(
                 title = "SERWO", icon = "servo",
@@ -233,31 +231,9 @@ fun Dashboard(m: AppModel) {
             Sect("Sterowanie · bezpieczeństwo")
             TileGrid(controlTiles, m, art)
         }
-        Sect("Analiza i system")
-
-        AnalysisCard(
-            accent = Pal.Cyan, icon = "chart", title = "WYKRESY",
-            sub = "historia • 6 H / 24 H / 7 DNI / 30 DNI",
-            onClick = { m.page = 1 }
-        )
-        val rtcStatusKnown = S.hasData("rtc_ok")
-        val rtcDateKnown = S.hasAllData("dzien", "miesiac", "rok") &&
-            S.dzien in 1..31 && S.miesiac in 1..12 && S.rok in 2000..2100
-        AnalysisCard(
-            accent = Color(0xFFB7C4D4), icon = "clock",
-            title = String.format(java.util.Locale.US, "%02d:%02d",
-                java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY),
-                java.util.Calendar.getInstance().get(java.util.Calendar.MINUTE)),
-            sub = when {
-                !rtcStatusKnown -> "oczekiwanie na odczyt RTC"
-                !S.rtc_ok -> "RTC niegotowy"
-                rtcDateKnown -> "${S.dzien}.${S.miesiac}.${S.rok}"
-                else -> "RTC gotowy · brak daty"
-            },
-            onClick = { m.openSheet("czas") }
-        )
-
-        Trend(S.hist.toList())
+        // [0.31.158] Sekcja „Analiza i system” usunięta z pulpitu: Wykresy są
+        // w dolnej nawigacji, a Data i czas (RTC) w zakładce „Więcej”. Na pulpicie
+        // zostaje tylko to, czego nie da się otworzyć jednym dotknięciem gdzie indziej.
     }
 }
 
@@ -429,25 +405,3 @@ private fun Rect.distanceTo(point: Offset): Float {
     return kotlin.math.sqrt(dx * dx + dy * dy)
 }
 
-/** `.acard` — karta analizy (74 px, ikona + tytuł + opis + strzałka). */
-@Composable
-fun AnalysisCard(accent: Color, icon: String, title: String, sub: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().height(Dimens.analysisH)
-            .background(Pal.Surface, RoundedCornerShape(Dimens.radiusTile))
-            .border(1.dp, Pal.Border, RoundedCornerShape(Dimens.radiusTile))
-            .clickable { onClick() }.padding(start = 12.dp, end = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Box(
-            modifier = Modifier.size(34.dp).background(accent.copy(alpha = .12f), RoundedCornerShape(11.dp)),
-            contentAlignment = Alignment.Center
-        ) { AppIcon(icon, size = 18.dp, tint = accent) }
-        Column(Modifier.weight(1f)) {
-            Text(title, style = Txt.cardTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(sub, style = Txt.cardDesc, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        AppIcon("next", size = 16.dp, tint = Pal.TextDim2)
-    }
-}

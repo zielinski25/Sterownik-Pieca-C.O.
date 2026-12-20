@@ -46,6 +46,16 @@ class PiecWidget : AppWidgetProvider() {
         /** [0.31.129] Ostatnie pozycje serw + kierunek ruchu (WidgetServoTile.encode). */
         const val K_SERVO_MOTION = "piec_widget_servo_motion"
         private const val K_WIDGET_CONFIG_PREFIX = "piec_widget_sensors_"
+        private const val STARTUP_SNAPSHOT_MAX_AGE_MS = 2 * 60_000L
+
+        /** Świeża migawka widżetu do natychmiastowego odtworzenia hero po zimnym starcie. */
+        fun startupSnapshot(ctx: Context, nowMs: Long = System.currentTimeMillis()): JSONObject? = try {
+            val app = ctx.applicationContext
+            val prefs = Prefs(app)
+            val savedAt = prefs.getLong(K_PUSH_TS, 0L)
+            if (savedAt <= 0L || nowMs < savedAt || nowMs - savedAt > STARTUP_SNAPSHOT_MAX_AGE_MS) null
+            else readSnapshot(app)
+        } catch (e: Exception) { null }
 
         /** Wepchnięcie migawki z usługi / aplikacji (z throttlingiem). */
         fun push(ctx: Context, d: JSONObject) {
@@ -57,7 +67,7 @@ class PiecWidget : AppWidgetProvider() {
             val sig = (listOf(
                 "t_ogrz", "t_bojler", "t_panel", "t_zewn", "t_zewn_2", "dym_alarm", "alarm_ogrzewanie", "alarm_panel", "online",
                 "sim", "is_sim", "simulated",
-                "wybor", "klapa", "syberka"   // [0.31.129] kafelek KLAPA · SYBEREK w trybie trociniaka
+                "wybor", "klapa", "syberka", "katMaxKlapy", "katMinSyberka"   // [0.31.129 / 0.31.138] kafelek serw; zakres roboczy
             ) + simulationFields).joinToString("|") { k ->
                 val value: Any? = d.opt(k)
                 if (value == null || d.isNull(k)) "" else value.toString()
@@ -313,8 +323,10 @@ class PiecWidget : AppWidgetProvider() {
                 if (sensor != null && servoTile && sensor.key == "t_panel") {
                     val kDeg = WidgetServoTile.klapaDeg(d!!.opt("klapa"))!!
                     val sDeg = WidgetServoTile.syberekDeg(d.opt("syberka"))!!
+                    val kMax = WidgetServoTile.klapaMaxDeg(d.opt("katMaxKlapy"))
+                    val sMin = WidgetServoTile.syberekMinDeg(d.opt("katMinSyberka"))
                     v.setTextViewText(spec.slots.labelViews[index], WidgetServoTile.label(spec.useShortLabels))
-                    v.setTextViewText(spec.slots.valueViews[index], WidgetServoTile.valueText(kDeg, sDeg, servoMotion, servoNow))
+                    v.setTextViewText(spec.slots.valueViews[index], WidgetServoTile.valueText(kDeg, sDeg, servoMotion, servoNow, kMax, sMin))
                     v.setTextViewTextSize(spec.slots.valueViews[index], TypedValue.COMPLEX_UNIT_SP, spec.servoSp)
                     v.setTextColor(spec.slots.labelViews[index], Color.parseColor("#8EA6BA"))
                     v.setTextColor(spec.slots.valueViews[index], Color.parseColor("#EAF6FF"))

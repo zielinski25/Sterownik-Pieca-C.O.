@@ -1,7 +1,5 @@
 package com.sterownikco.pro.ui.svg
 
-import android.graphics.Paint
-import android.graphics.Typeface
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -118,13 +116,13 @@ private fun DrawScope.svgNode(
         val clipNodes = clipRef?.removePrefix("#")?.let { parsed.clips[it] }
         if (clipNodes != null) {
             val cp = Path()
-            for (cn in clipNodes) shapePath(cn)?.let { cp.addPath(it, Offset.Zero) }
+            for (cn in clipNodes) cn.path?.let { cp.addPath(it, Offset.Zero) }
             tClip(cp) { body() }
         } else body()
     }
 
-    val ops = parseTransform(node.attr("transform")) + parseStyleTransform(node.attr("style"))
-    val origin = parseOrigin(node.attr("style")?.let { styleValue(it, "transform-origin") })
+    val ops = node.transformOps
+    val origin = node.animOrigin
     val px = if (origin != Offset.Zero) origin.x else a.pivotX
     val py = if (origin != Offset.Zero) origin.y else a.pivotY
 
@@ -179,7 +177,7 @@ private fun DrawScope.drawShape(
     a: Anim,
     alpha: Float
 ) {
-    val path = shapePath(node) ?: return
+    val path = node.path ?: return
     val dash = st.dash?.let { PathEffect.dashPathEffect(it, a.dashOffset) }
     if (st.fill != null && node.tag != "line" && node.tag != "polyline") {
         val brush = brushFor(parsed, st.fillGrad, st.fill!!, path)
@@ -199,20 +197,16 @@ private fun DrawScope.drawShape(
 private fun DrawScope.drawSvgText(node: SvgNode, st: St, alpha: Float) {
     val txt = node.text
     if (txt.isEmpty()) return
-    val fs = node.num("font-size", 8f).let { if (it.isNaN()) 8f else it }
-    val weight = node.attr("font-weight")?.toIntOrNull() ?: 400
     val col = st.fill ?: st.color
     val anchor = node.attr("text-anchor") ?: "start"
-    val ls = node.num("letter-spacing", 0f)
+    // Paint (rozmiar, krój, letter-spacing) jest współdzielony przez węzeł —
+    // wcześniej każda klatka tworzyła nowy obiekt dla każdego tekstu.
+    val p = node.textPaint
     drawIntoCanvas { c ->
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        p.textSize = if (fs.isNaN()) 8f else fs
         p.color = android.graphics.Color.argb(
             (col.alpha * alpha.coerceIn(0f, 1f) * 255).toInt(),
             (col.red * 255).toInt(), (col.green * 255).toInt(), (col.blue * 255).toInt()
         )
-        p.typeface = if (weight >= 600) Typeface.create(Typeface.DEFAULT, Typeface.BOLD) else Typeface.DEFAULT
-        if (!ls.isNaN() && ls > 0f) p.letterSpacing = ls / p.textSize
         var x = node.num("x", 0f)
         if (x.isNaN()) x = 0f
         val y = node.num("y", 0f).let { if (it.isNaN()) 0f else it }

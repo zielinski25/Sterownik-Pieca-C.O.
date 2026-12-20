@@ -58,11 +58,22 @@ data class TelemPoint(
     /** [0.31.120] true = regulator ruszył serwami od poprzedniej próbki; false = rekord 3.58.33 bez ruchu; null = brak informacji. */
     val regMoveOn: Boolean? = null,
     /** [0.31.128] Powietrze regulatora PI 0..100 % (centrala ≥ 3.58.37); null = tryb Podstawowy/Trend lub starsza centrala. */
-    val zd_u: Double? = null
+    val zd_u: Double? = null,
+    /** Forecast values attached to chart-only hourly rows from Open-Meteo. */
+    val meteoTemp: Double? = null,
+    val meteoHumidity: Double? = null,
+    val meteoWind: Double? = null,
+    val meteoGust: Double? = null,
+    val meteoCloud: Double? = null,
+    val meteoPrecip: Double? = null,
+    val meteoPrecipProb: Double? = null,
+    val meteoPressure: Double? = null,
+    val meteoUv: Double? = null
 ) {
     fun hasValues(): Boolean = pumpOn != null || mixerOn != null || regMoveOn != null || listOf(
         t_zewn, t_bojler, t_ogrz, t_ogrz_sr, t_powrot, t_panel, t_pokoj, t_trociny,
-        wilgotnosc, cisnienie, dym, klapa, syberka, t_zewn_2, zd_tkor, zd_tf, zd_pred, zd_u
+        wilgotnosc, cisnienie, dym, klapa, syberka, t_zewn_2, zd_tkor, zd_tf, zd_pred, zd_u,
+        meteoTemp, meteoHumidity, meteoWind, meteoGust, meteoCloud, meteoPrecip, meteoPrecipProb, meteoPressure, meteoUv
     ).any { it != null && it.isFinite() }
 
     fun isSimulated(key: String): Boolean {
@@ -335,7 +346,18 @@ object ChartSeries {
         // [0.31.112] mieszadło obok pompy; [0.31.114] rysowane jako pionowe kreski (ChartEngine), wysokość MIXER_ON_LEVEL
         SeriesDef("mieszadlo", "Mieszadło", "mieszadlo", -1, -1, "STAN", "pump", "#fbbf24", "251,191,36", true)
     )
-    val ALL: Map<String, SeriesDef> = (TEMP + SERVO + PUMP).associateBy { it.ch }
+    val WEATHER = listOf(
+        SeriesDef("meteo_temp", "Meteo temp.", "meteo_temp", -1, -1, "°C", "temp", "#c084fc", "192,132,252", true),
+        SeriesDef("meteo_wind", "Wiatr", "meteo_wind", -1, -1, "km/h", "wind", "#38bdf8", "56,189,248", true),
+        SeriesDef("meteo_gust", "Porywy", "meteo_gust", -1, -1, "km/h", "wind", "#60a5fa", "96,165,250", false),
+        SeriesDef("meteo_cloud", "Zachmurzenie", "meteo_cloud", -1, -1, "%", "rh", "#94a3b8", "148,163,184", false),
+        SeriesDef("meteo_humidity", "Wilgotność meteo", "meteo_humidity", -1, -1, "%", "rh", "#22d3ee", "34,211,238", false),
+        SeriesDef("meteo_rain_prob", "Szansa opadu", "meteo_rain_prob", -1, -1, "%", "rh", "#60a5fa", "96,165,250", false),
+        SeriesDef("meteo_rain", "Opad", "meteo_rain", -1, -1, "mm", "rain", "#3b82f6", "59,130,246", false),
+        SeriesDef("meteo_pressure", "Ciśnienie meteo", "meteo_pressure", -1, -1, "hPa", "pressure", "#4ade80", "74,222,128", false),
+        SeriesDef("meteo_uv", "Indeks UV", "meteo_uv", -1, -1, "UV", "uv", "#fbbf24", "251,191,36", false)
+    )
+    val ALL: Map<String, SeriesDef> = (TEMP + SERVO + PUMP + WEATHER).associateBy { it.ch }
 
     val BOUNDS = mapOf(
         "t_ogrz" to (0.0 to 99.0), "t_ogrz_sr" to (0.0 to 99.0), "t_bojler" to (0.0 to 95.0),
@@ -345,7 +367,11 @@ object ChartSeries {
         "syberka" to (0.0 to 100.0), "pompa" to (0.0 to 100.0), "mieszadlo" to (0.0 to 100.0),
         "zd_tkor" to (REG_TEMP_RANGE.start to REG_TEMP_RANGE.endInclusive), "zd_tf" to (REG_TEMP_RANGE.start to REG_TEMP_RANGE.endInclusive),
         "zd_pred" to (REG_TEMP_RANGE.start to REG_TEMP_RANGE.endInclusive), "reg_ruch" to (0.0 to 100.0),
-        "zd_u" to (0.0 to 100.0)
+        "zd_u" to (0.0 to 100.0), "meteo_temp" to (-60.0 to 60.0),
+        "meteo_humidity" to (0.0 to 100.0), "meteo_wind" to (0.0 to 250.0),
+        "meteo_gust" to (0.0 to 300.0), "meteo_cloud" to (0.0 to 100.0),
+        "meteo_rain" to (0.0 to 500.0), "meteo_rain_prob" to (0.0 to 100.0),
+        "meteo_pressure" to (800.0 to 1200.0), "meteo_uv" to (0.0 to 25.0)
     )
 
     fun value(p: TelemPoint, key: String): Double? = when (key) {
@@ -357,6 +383,15 @@ object ChartSeries {
         "mieszadlo" -> p.mixerOn?.let { if (it) MIXER_ON_LEVEL else 0.0 }
         "zd_tkor" -> p.zd_tkor; "zd_tf" -> p.zd_tf; "zd_pred" -> p.zd_pred
         "zd_u" -> p.zd_u   // [0.31.128]
+        "meteo_temp" -> p.meteoTemp
+        "meteo_humidity" -> p.meteoHumidity
+        "meteo_wind" -> p.meteoWind
+        "meteo_gust" -> p.meteoGust
+        "meteo_cloud" -> p.meteoCloud
+        "meteo_rain" -> p.meteoPrecip
+        "meteo_rain_prob" -> p.meteoPrecipProb
+        "meteo_pressure" -> p.meteoPressure
+        "meteo_uv" -> p.meteoUv
         "reg_ruch" -> p.regMoveOn?.let { if (it) REG_MOVE_LEVEL else 0.0 }
         else -> null
     }

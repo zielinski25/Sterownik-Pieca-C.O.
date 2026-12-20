@@ -320,11 +320,24 @@ fun buildTiles(m: AppModel, weatherCode: Int, isDay: Boolean): List<TileSpec> {
         panelAlarmKnown -> "BRAK ALARMU" to "live"
         else -> "ALARM? BRAK DANYCH" to "stale"
     }
+    val panelRadiation = m.weather?.current?.let { m.radEst(it) } ?: Double.NaN
+    val panelDesc = listOfNotNull(
+        when {
+            S.symAktywna("panel") -> symDesc("panel", "")
+            !tp.isFinite() -> "oczekiwanie na odczyt"
+            else -> null
+        },
+        if (!isDay) null else if (panelRadiation.isFinite()) {
+            "Meteo: ${rounded(panelRadiation)} W/m²"
+        } else {
+            "Meteo: brak danych"
+        }
+    ).joinToString(" · ")
     out.add(
         TileSpec(
             id = "panel", title = "Panel słon.", grid = 1, value = fmt1(tp), unit = "°C", cls = if (tp.isFinite()) "c-slonce" else "c-none",
             frac = norm(tp, 0.0, 140.0),
-            desc = symDesc("panel", if (!tp.isFinite()) "oczekiwanie na odczyt" else if (S.night) "noc" else "nasłonecznienie ok") +
+            desc = panelDesc +
                 if (!panelAlarmKnown) " · alarm: brak danych" else if (panelAlarm) " · alarm" else "",
             state = if (panelAlarm) "err" else "",
             badge = panelBadge.first, badgeCls = panelBadge.second,

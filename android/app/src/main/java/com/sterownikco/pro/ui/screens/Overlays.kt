@@ -39,6 +39,8 @@ import com.sterownikco.pro.ui.icons.AppIcon
 import com.sterownikco.pro.ui.screens.sheets.AlarmSheet
 import com.sterownikco.pro.ui.screens.sheets.CzasSheet
 import com.sterownikco.pro.ui.screens.sheets.OfflineBufferSheet
+import com.sterownikco.pro.ui.screens.sheets.FilesManageSheet
+import com.sterownikco.pro.ui.screens.sheets.PanelLogSheet
 import com.sterownikco.pro.ui.screens.sheets.DashboardWidgetsSheet
 import com.sterownikco.pro.ui.screens.sheets.DymSheet
 import com.sterownikco.pro.ui.screens.sheets.HistFsSheet
@@ -96,6 +98,8 @@ fun SheetHost(m: AppModel) {
             "bufor" -> { title = "Bufor offline"; icon = "logs" }
             "histfs" -> { title = "Zapis historii na flash"; icon = "logs" }
             "ustlog" -> { title = "Dziennik nastaw"; icon = "logs" }   // [0.31.126]
+            "panelLog" -> { title = "Logi panelu LCD"; icon = "logs" }   // [0.31.135]
+            "pliki" -> { title = "Zarządzanie plikami"; icon = "logs" }   // [0.31.136]
             "alarmy" -> { title = "Alarmy dymu i przegrzania"; icon = "warn" }
             "widgets" -> { title = "Kafelki aplikacji"; icon = "dashboard" }
             "chartSeries" -> { title = "Wybór serii wykresu"; icon = "chart" }
@@ -130,6 +134,8 @@ fun SheetHost(m: AppModel) {
             id == "bufor" -> OfflineBufferSheet(m)
             id == "histfs" -> HistFsSheet(m)
             id == "ustlog" -> UstLogSheet(m)   // [0.31.126]
+            id == "panelLog" -> PanelLogSheet(m)   // [0.31.135]
+            id == "pliki" -> FilesManageSheet(m)   // [0.31.136]
             id == "alarmy" -> AlarmSheet(m)
             id == "widgets" -> DashboardWidgetsSheet(m)
             id == "chartSeries" -> ChartSeriesSheet(m)

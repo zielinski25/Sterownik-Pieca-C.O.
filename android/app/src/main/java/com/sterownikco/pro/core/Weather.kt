@@ -18,7 +18,7 @@ import kotlin.math.min
 
 data class WHour(
     val time: Long, val temp: Double, val wind: Double, val cloud: Double,
-    val precip: Double, val precipProb: Double, val code: Int, val isDay: Boolean,
+    val precip: Double, val precipProb: Double?, val code: Int, val isDay: Boolean,
     val shortwaveRadiation: Double? = null,
     /**
      * [model-solarny] Nasłonecznienie w PŁASZCZYŹNIE KOLEKTORA (GTI), W/m².
@@ -27,7 +27,11 @@ data class WHour(
      * Kolektor stoi pod kątem, więc liczy się GTI.
      * Model: MODEL_SOLARNY_TRZEMCHA_2026-10-23.md §6.
      */
-    val tiltedIrradiance: Double? = null
+    val tiltedIrradiance: Double? = null,
+    val humidity: Double? = null,
+    val windGusts: Double? = null,
+    val pressure: Double? = null,
+    val uv: Double? = null
 )
 
 data class WDay(
@@ -111,6 +115,10 @@ object Weather {
         }
     }
 
+    /** Godzinowe dane historyczne ograniczone do zakresu wykresu i nie później niż „teraz”. */
+    internal fun chartHistoryWindow(hours: List<WHour>, startMillis: Long, nowMillis: Long): List<WHour> =
+        if (nowMillis < startMillis) emptyList() else hours.filter { it.time in startMillis..nowMillis }
+
     /** Lista kafelków prognozy zaczyna się od bieżącej godziny, nie od północy. */
     fun forecastFromHour(hourly: List<WHour>, startMillis: Long, limit: Int = 48): List<WHour> =
         hourly.filter { it.time >= startMillis }.take(max(0, limit))
@@ -137,6 +145,25 @@ object Weather {
             } catch (e: Exception) { null }
         }
 
+    /** Pobiera wybrane dni wstecz; wykres filtruje wynik do aktualnej chwili. */
+    internal suspend fun fetchChartHistory(
+        client: okhttp3.OkHttpClient, lat: String, lon: String, pastDays: Int
+    ): List<WHour>? = withContext(Dispatchers.IO) {
+        try {
+            val days = pastDays.coerceIn(1, 92)
+            val q = "latitude=" + enc(lat) + "&longitude=" + enc(lon) +
+                "&hourly=temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code,surface_pressure,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index,is_day" +
+                "&past_days=" + enc(days.toString()) + "&forecast_days=1&timezone=auto"
+            val req = Request.Builder().url("https://api.open-meteo.com/v1/forecast?" + q)
+                .header("Cache-Control", "no-store").build()
+            val call = client.newCall(req)
+            coroutineContext.job.invokeOnCompletion { try { call.cancel() } catch (e: Exception) { /* ignore */ } }
+            val body = call.execute().use { r -> if (r.isSuccessful) r.body?.string() else null }
+                ?: return@withContext null
+            parse(JSONObject(body), days)?.hourly
+        } catch (e: Exception) { null }
+    }
+
     internal fun parseCached(body: String, days: Int): WeatherData? =
         try { parse(JSONObject(body), days) } catch (e: Exception) { null }
 
@@ -154,11 +181,15 @@ object Weather {
                     wind = arr(hh, "wind_speed_10m", i, 10.0),
                     cloud = arr(hh, "cloud_cover", i, 20.0),
                     precip = arr(hh, "precipitation", i, 0.0),
-                    precipProb = arr(hh, "precipitation_probability", i, 0.0),
+                    precipProb = arrOrNull(hh, "precipitation_probability", i),
                     code = arr(hh, "weather_code", i, 0.0).toInt(),
                     isDay = if (hh.has("is_day")) arr(hh, "is_day", i, 1.0) == 1.0 else true,
                     shortwaveRadiation = arrOrNull(hh, "shortwave_radiation", i),
-                    tiltedIrradiance = arrOrNull(hh, "global_tilted_irradiance", i)
+                    tiltedIrradiance = arrOrNull(hh, "global_tilted_irradiance", i),
+                    humidity = arrOrNull(hh, "relative_humidity_2m", i),
+                    windGusts = arrOrNull(hh, "wind_gusts_10m", i),
+                    pressure = arrOrNull(hh, "surface_pressure", i),
+                    uv = arrOrNull(hh, "uv_index", i)
                 )
             )
         }

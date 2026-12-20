@@ -57,6 +57,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.sterownikco.pro.core.AppModel
+import com.sterownikco.pro.core.PiecState
 import com.sterownikco.pro.core.WifiNet
 import com.sterownikco.pro.core.DLOG_CATEGORIES
 import com.sterownikco.pro.core.Prefs
@@ -800,7 +801,8 @@ fun OtaSheet(m: AppModel) {
         listOf(
             ("CENTRALA ESP32" to curTag) to m.fwMeta(),
             ("PANEL STEROWNIKA" to "—") to "Firmware nie publikuje wersji panelu w /piec/status",
-            ("APLIKACJA WEB PRO" to m.verLabel(m.S.appVersion)) to "Interfejs HTML/CSS/JS PRO",
+            ("APLIKACJA" to m.verLabel(m.S.appVersion)) to "Aplikacja Android (wersja aplikacji)", // [0.31.134] było mylnie „WEB PRO"
+            ("ZGODNOŚĆ NASTAW" to zgodnoscNastaw(m.S)) to opisZgodnosci(m.S), // [0.31.134] które pola centrala faktycznie raportuje
             ("PAMIĘĆ FLASH" to "—") to "Brak danych z urządzenia"
         ).forEach { (pair, sub) ->
             Column(Modifier.fillMaxWidth().background(Pal.Surface2, RoundedCornerShape(10.dp))
@@ -949,4 +951,26 @@ fun SessionSheet(m: AppModel) {
             m.openSheet(null)
         })
     }
+}
+
+/**
+ * [0.31.134] Które nastawy ostrzeżenia „Możliwe wygasanie" centrala faktycznie raportuje.
+ * To najszybsza odpowiedź na pytanie „czy w piecu jest już 3.61.0?" bez zaglądania do logów:
+ * deficyt — od 3.60.0, przypomnienia — od 3.60.0, próg trendu — od 3.61.0.
+ * Gdy centrala nie podaje `fw`, mówimy wprost, że nie wiadomo, zamiast zgadywać.
+ */
+internal fun zgodnoscNastaw(S: PiecState): String {
+    if (!S.hasData("dolozU")) return "brak danych"
+    val czesci = ArrayList<String>(3)
+    czesci.add("deficyt " + if (S.maDeficyt()) "tak" else "nie")
+    czesci.add("przypomnienia " + if (S.maPrzypomnienia()) "tak" else "nie")
+    czesci.add("próg trendu " + if (S.maProgTrendu()) "tak" else "nie")
+    return czesci.joinToString(" · ")
+}
+
+internal fun opisZgodnosci(S: PiecState): String {
+    if (!S.hasData("dolozU")) return "Centrala nie raportuje nastaw ostrzeżenia — starsze firmware niż 3.58.43."
+    if (S.maProgTrendu()) return "Centrala 3.61.0 lub nowsza: wszystkie nastawy ostrzeżenia są dostępne."
+    if (S.maDeficyt()) return "Centrala 3.60.x: jest deficyt i przypomnienia, brak progu trendu (wszedł w 3.61.0)."
+    return "Centrala 3.58.43–3.59.x: są tylko próg powietrza i czas warunku. Wgraj 3.61.0, żeby ustawić deficyt 7 °C."
 }

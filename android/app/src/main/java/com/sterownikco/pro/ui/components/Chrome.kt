@@ -6,12 +6,12 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -39,18 +39,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sterownikco.pro.core.AppModel
-import com.sterownikco.pro.core.HistPoint
 import com.sterownikco.pro.ui.LocalModel
 import com.sterownikco.pro.ui.art.ArtState
 import com.sterownikco.pro.ui.art.Ilu
@@ -62,8 +57,8 @@ import com.sterownikco.pro.ui.theme.Txt
 
 /* ══════════════════════════════════════════════════════════════════════════
    CHROME — pasek górny, pasek systemowy, banery, hero, kafelki szybkie,
-   sekcje, trend, nawigacja, arkusz dolny i toast. Wszystkie klasy CSS
-   (.topbar, .sysstrip, .hero, .quick, .qcard, .sect, .trend, .nav, .sheet,
+   sekcje, nawigacja, arkusz dolny i toast. Wszystkie klasy CSS
+   (.topbar, .sysstrip, .hero, .quick, .qcard, .sect, .nav, .sheet,
    .toast) mają tu swój odpowiednik 1:1.
    ══════════════════════════════════════════════════════════════════════════ */
 
@@ -183,33 +178,74 @@ fun Hero(
     onSetpointClick: () -> Unit
 ) {
     val servoMode = m.servoModePresentation().mode
+    val showTrociniak = Ilu.shouldShowTrociniak(art.tTrociny, art.tZewn)
+    val waitingForInitialTrociniakStatus = Ilu.shouldWaitForInitialTrociniakStatus(
+        initialStatusReceived = m.lastFetchTs > 0L,
+        readingKnown = m.S.hasData("t_trociny")
+    )
     Column(
         modifier = Modifier.fillMaxWidth()
             .background(Brush.linearGradient(listOf(Pal.HeroA, Pal.HeroB)), RoundedCornerShape(20.dp))
             .border(1.dp, Pal.BorderStrong, RoundedCornerShape(20.dp))
-            .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 10.dp)
+            .padding(start = 12.dp, end = 12.dp, top = 9.dp, bottom = 8.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("GŁÓWNY OBIEG KOTŁA", style = Txt.heroK)
-                Spacer(Modifier.height(2.dp))
+        if (waitingForInitialTrociniakStatus) {
+            Column(Modifier.fillMaxWidth()) {
+                HeroReading(m, alarm, heroSub)
                 Text(
-                    (if (m.S.symAktywna("ogrz")) "~" else "") + m.S.fmt1(m.S.valOf("ogrz", "t_ogrz")) + " °C",
-                    style = Txt.heroTemp,
-                    color = if (alarm) Pal.Err else Pal.White
+                    "OCZEKIWANIE NA STATUS STEROWNIKA",
+                    style = Txt.cardDesc,
+                    color = Pal.TextDim,
+                    modifier = Modifier.padding(top = 6.dp, bottom = 4.dp)
                 )
-                Text(heroSub, style = Txt.heroD, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            Box(
-                Modifier.size(100.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .clickable(onClickLabel = "Ustaw temperaturę pieca") { onSetpointClick() }
-            ) {
-                SvgView(
-                    src = remember(art) { Ilu.heroBoiler(art) },
-                    modifier = Modifier.fillMaxSize(),
-                    animFor = { t -> Ilu.anim(t, art) }
-                )
+        } else if (showTrociniak) {
+            Column(Modifier.fillMaxWidth()) {
+                Text("GŁÓWNY OBIEG KOTŁA", style = Txt.heroK)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(.4f)) {
+                        Text(
+                            (if (m.S.symAktywna("ogrz")) "~" else "") + m.S.fmt1(m.S.valOf("ogrz", "t_ogrz")) + " °C",
+                            style = Txt.heroTemp.copy(fontSize = 32.sp, lineHeight = 34.sp),
+                            color = if (alarm) Pal.Err else Pal.White,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                        Text(heroSub, style = Txt.heroD, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                    BoxWithConstraints(Modifier.weight(.6f)) {
+                        val illustrationHeight = maxWidth * (250f / 355f)
+                        Box(Modifier.fillMaxWidth().height(illustrationHeight)) {
+                            SvgView(
+                                src = remember(art) { Ilu.heroKotlowia(art) },
+                                modifier = Modifier.fillMaxSize(),
+                                animFor = { t -> Ilu.anim(t, art) }
+                            )
+                            // Klikalny pozostaje wyłącznie obszar pieca C.O.
+                            Box(
+                                Modifier.align(Alignment.CenterEnd).fillMaxHeight().fillMaxWidth(.44f)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable(onClickLabel = "Ustaw temperaturę pieca") { onSetpointClick() }
+                            )
+                        }
+                    }
+                }
+            }
+        } else {
+            // Przy Trociniaku w spoczynku wracamy do pierwotnego układu hero:
+            // zostaje piec C.O. z bojlerem, bez dodatkowego kotła i tunelu.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                HeroReading(m, alarm, heroSub, Modifier.weight(1f))
+                Box(
+                    Modifier.size(100.dp).clip(RoundedCornerShape(14.dp))
+                        .clickable(onClickLabel = "Ustaw temperaturę pieca") { onSetpointClick() }
+                ) {
+                    SvgView(
+                        src = remember(art) { Ilu.heroBoiler(art) },
+                        modifier = Modifier.fillMaxSize(),
+                        animFor = { t -> Ilu.anim(t, art) }
+                    )
+                }
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -218,6 +254,22 @@ fun Hero(
             HStat("POMPA C.O.", if (m.S.hasData("pompa")) if (m.S.pompa) "ON" else "OFF" else "—", if (!m.S.hasData("pompa")) Pal.TextDim else if (m.S.pompa) Pal.Live else Pal.TextDim, Modifier.weight(1f))
             HStat("BEZPIECZEŃSTWO", alarmSummary(m), if (anyAlarm(m)) Pal.Err else if (m.S.hasAllData("dym_alarm", "alarm_ogrzewanie", "alarm_panel")) Pal.Live else Pal.TextDim, Modifier.weight(1f))
         }
+    }
+}
+
+@Composable
+private fun HeroReading(m: AppModel, alarm: Boolean, heroSub: String, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text("GŁÓWNY OBIEG KOTŁA", style = Txt.heroK)
+        Spacer(Modifier.height(2.dp))
+        Text(
+            (if (m.S.symAktywna("ogrz")) "~" else "") + m.S.fmt1(m.S.valOf("ogrz", "t_ogrz")) + " °C",
+            style = Txt.heroTemp,
+            color = if (alarm) Pal.Err else Pal.White,
+            maxLines = 1,
+            softWrap = false
+        )
+        Text(heroSub, style = Txt.heroD, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -282,54 +334,6 @@ fun Sect(title: String) {
         Text(title.uppercase(), style = Txt.sect)
         Box(Modifier.weight(1f).height(1.dp).background(Pal.rgba(62, 90, 112, .2f)))
     }
-}
-
-/** `.trend canvas` — mini-trend 60 rzeczywistych próbek (piec / bojler / zewn.). */
-@Composable
-fun Trend(hist: List<HistPoint>) {
-    val ready = hist.size >= 2
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
-            .background(Pal.rgba(21, 34, 52, .18f), RoundedCornerShape(Dimens.radiusCard))
-            .border(1.dp, Pal.Border, RoundedCornerShape(Dimens.radiusCard))
-            .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 10.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("TREND OSTATNICH POMIARÓW", style = Txt.tileTitle)
-                Text("rzeczywiste odczyty • źródło: telemetria", style = Txt.tiny)
-            }
-            Text(if (ready) "${hist.size} HIST." else "BRAK DANYCH", style = Txt.badge, color = if (ready) Pal.Live else Pal.TextDim)
-        }
-        if (ready) {
-            Canvas(Modifier.fillMaxWidth().height(Dimens.trendH).padding(top = 6.dp)) {
-                drawTrendSeries(hist.map { it.o }, Color(0xFFFF9F43), size.width, 80f)
-                drawTrendSeries(hist.map { it.b }, Color(0xFFFFD166), size.width, 80f)
-                drawTrendSeries(hist.map { it.z }, Pal.Cyan, size.width, 80f)
-            }
-        } else {
-            Box(Modifier.fillMaxWidth().height(Dimens.trendH), contentAlignment = Alignment.Center) {
-                Text("Oczekiwanie na co najmniej 2 rzeczywiste próbki", style = Txt.note, color = Pal.TextDim)
-            }
-        }
-    }
-}
-
-private fun DrawScope.drawTrendSeries(vals: List<Double>, color: Color, w: Float, h: Float) {
-    if (vals.size < 2) return
-    val mn = vals.min() - 1
-    val mx = vals.max() + 1
-    val range = (mx - mn).let { if (it == 0.0) 1.0 else it }
-    val path = Path()
-    vals.forEachIndexed { i, v ->
-        val x = i.toFloat() / (vals.size - 1) * w
-        val y = 72f - ((v - mn) / range).toFloat() * 60f
-        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-    }
-    drawPath(path, color, style = Stroke(width = 1.6f))
-    val last = vals.last()
-    val ly = 72f - ((last - mn) / range).toFloat() * 60f
-    drawCircle(color, radius = 2.4f, center = Offset(w - 2f, ly))
 }
 
 /** `.nav` — nawigacja dolna (5 zakładek jak PAGES w Piec.html). */

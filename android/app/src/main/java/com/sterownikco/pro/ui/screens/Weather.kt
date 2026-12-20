@@ -102,7 +102,7 @@ fun WeatherPage(m: AppModel) {
         heroTempTxt = fmt1(selH.temp) + " °C"
         heroDescTxt = "Prognoza (${hh00(selH.time)}): " + Weather.desc(selH.code)
         heroFeelsTxt = "Wiatr ${fmt0(selH.wind)} km/h · Chmury ${fmt0(selH.cloud)}% · " +
-            "Opad ${fmt1(selH.precip)} mm (${Math.round(selH.precipProb)}%)"
+            "Opad ${fmt1(selH.precip)} mm" + (selH.precipProb?.let { " (${Math.round(it)}%)" } ?: "")
         heroCode = selH.code; heroIsDay = selH.isDay
     } else {
         heroTempTxt = (cur?.temp?.let { fmt1(it) } ?: "—") + " °C"
@@ -280,7 +280,7 @@ fun WeatherPage(m: AppModel) {
                         Text(Weather.emoji(h.code, h.isDay), fontSize = 15.sp, lineHeight = 18.sp)
                         Text(fmt0(h.temp) + "°", fontSize = 11.sp, lineHeight = 13.sp,
                             fontWeight = FontWeight.ExtraBold, color = Pal.White)
-                        Text(if (h.precipProb > 10) "${Math.round(h.precipProb)}%" else "",
+                        Text(h.precipProb?.takeIf { it > 10.0 }?.let { "${Math.round(it)}%" } ?: "",
                             fontSize = 7.5.sp, lineHeight = 9.sp, color = Pal.Blue)
                     }
                 }
