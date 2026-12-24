@@ -1940,10 +1940,13 @@ class AppModel(val ctx: Context, val scope: CoroutineScope) {
         ChartSeries.klapaMaxDeg = S.klapaMaxDeg()
         ChartSeries.syberekMinDeg = S.syberekMinDeg()
         val allBase = mergeChartPoints(telemetry, chartLive)
-        if (!chartGroupSelected("weather")) return allBase
         val now = System.currentTimeMillis()
         val start = now - rangeSec * 1000L
-        val base = allBase.filter { it.ts in start..now }
+        // Clamp every chart mode to the selected interval, including telemetry-only views.
+        // Previously only the weather merge applied this filter, so out-of-range local
+        // archive points could stretch the X axis even when the user selected 6 H.
+        val base = filterChartWindow(allBase, start, now)
+        if (!chartGroupSelected("weather")) return base
         val weatherRows = Weather.chartHistoryWindow(chartWeatherHistory, start, now)
             .asSequence()
             .map { h ->

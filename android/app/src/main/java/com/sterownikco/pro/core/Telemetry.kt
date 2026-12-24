@@ -32,6 +32,7 @@ data class TelemRow(
 
 /** Rekord po mapowaniu kanałów; bitmapa zachowuje odczyty z aktywnych symulacji. */
 data class TelemPoint(
+    /** Unix timestamp in milliseconds, shared by cloud, local archive, and live points. */
     val ts: Long, val seq: Long,
     val t_zewn: Double?, val t_bojler: Double?, val t_ogrz: Double?, val t_ogrz_sr: Double?,
     val t_powrot: Double?, val t_panel: Double?, val t_pokoj: Double?, val t_trociny: Double?,
@@ -116,6 +117,12 @@ fun mergeChartPoints(history: List<TelemPoint>, live: List<TelemPoint>): List<Te
     )
 }
 
+/** Keep the plotted data inside the selected wall-clock interval, inclusive. */
+internal fun filterChartWindow(points: List<TelemPoint>, startMs: Long, endMs: Long): List<TelemPoint> {
+    if (endMs < startMs) return emptyList()
+    return points.filter { it.ts in startMs..endMs }
+}
+
 /**
  * [v0.31.33 ESP-HISTORY] Parser lokalnego archiwum centrali — `GET /api/history`.
  * Układ 14 kolumn (dokładnie jak `historiaLiniaCsv()` w `main_centrala.cpp`):
@@ -130,6 +137,7 @@ fun mergeChartPoints(history: List<TelemPoint>, live: List<TelemPoint>): List<Te
  *
  * Odporność: ostatnia kolumna bywa `,0` (stare pliki), dlatego czas bierzemy
  * z ostatniej kolumny, która wygląda na unix, a gdy takiej nie ma — z etykiety.
+ * Wynik jest zawsze w milisekundach, tak samo jak `TelemPoint.ts` z chmury i statusu.
  */
 fun parseEspHistoryCsv(csv: String): List<TelemPoint> {
     if (csv.isBlank()) return emptyList()
@@ -140,12 +148,12 @@ fun parseEspHistoryCsv(csv: String): List<TelemPoint> {
         if (line.isEmpty() || line.startsWith("etykieta")) return@forEach
         val c = line.split(',')
         if (c.size < 14) return@forEach
-        val ts = espHistoryTimestamp(c) ?: return@forEach
+        val tsMs = espHistoryTimestampMillis(c) ?: return@forEach
         fun num(i: Int): Double? = c.getOrNull(i)?.trim()?.toDoubleOrNull()?.takeIf { it.isFinite() }
         val pump = c.getOrNull(8)?.trim()?.toIntOrNull()?.let { it != 0 }
         out.add(
             TelemPoint(
-                ts = ts, seq = ++seq,
+                ts = tsMs, seq = ++seq,
                 t_zewn = num(1), t_bojler = num(2), t_ogrz = num(3), t_ogrz_sr = num(4),
                 t_powrot = num(5), t_panel = num(6), t_pokoj = num(7), t_trociny = null,
                 wilgotnosc = num(10), cisnienie = num(9), dym = null,
@@ -161,20 +169,22 @@ fun parseEspHistoryCsv(csv: String): List<TelemPoint> {
     return byTs.values.toList()
 }
 
-private const val ESP_HISTORY_MIN_TS = 1_600_000_000L
-private const val ESP_HISTORY_MAX_TS = 2_200_000_000L
+private const val ESP_HISTORY_MIN_TS_SECONDS = 1_600_000_000L
+private const val ESP_HISTORY_MAX_TS_SECONDS = 2_200_000_000L
 
-/** Czas próbki: unix z CSV, a gdy go brak — z etykiety `RRRR-MM-DD GG:MM` (czas lokalny). */
-private fun espHistoryTimestamp(cols: List<String>): Long? {
+/** Czas próbki w ms: unix sekundowy z CSV, a gdy go brak — etykieta lokalna `RRRR-MM-DD GG:MM`. */
+private fun espHistoryTimestampMillis(cols: List<String>): Long? {
     for (i in cols.indices.reversed()) {
-        val v = cols[i].trim().toLongOrNull() ?: continue
-        if (v in ESP_HISTORY_MIN_TS..ESP_HISTORY_MAX_TS) return v
+        val valueSeconds = cols[i].trim().toLongOrNull() ?: continue
+        if (valueSeconds in ESP_HISTORY_MIN_TS_SECONDS..ESP_HISTORY_MAX_TS_SECONDS) {
+            return valueSeconds * 1000L
+        }
     }
     val label = cols.firstOrNull()?.trim() ?: return null
     return try {
         val fmt = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US)
         fmt.isLenient = false
-        fmt.parse(label)?.time?.let { it / 1000L }
+        fmt.parse(label)?.time
     } catch (e: Exception) {
         null
     }

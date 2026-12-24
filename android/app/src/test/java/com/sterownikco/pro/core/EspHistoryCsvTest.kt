@@ -8,6 +8,7 @@ import org.junit.Test
 
 /**
  * [v0.31.33 ESP-HISTORY] Parser lokalnego archiwum centrali (`GET /api/history`).
+ * `TelemPoint.ts` jest w milisekundach, tak jak znaczniki czasu Firebase.
  *
  * Kolumny (1:1 z `historiaLiniaCsv()` w main_centrala.cpp):
  * 0 etykieta, 1 t_zewn, 2 t_bojler, 3 t_ogrz, 4 t_ogrz_sr, 5 t_powrot, 6 t_panel,
@@ -22,7 +23,7 @@ class EspHistoryCsvTest {
         val rows = parseEspHistoryCsv(csv)
         assertEquals(2L, rows.size.toLong())
         val r = rows[0]
-        assertEquals(1761303960L, r.ts)
+        assertEquals(1761303960000L, r.ts)
         assertEquals(5.3, r.t_zewn!!, 1e-9)
         assertEquals(58.2, r.t_bojler!!, 1e-9)
         assertEquals(61.0, r.t_ogrz!!, 1e-9)
@@ -46,7 +47,7 @@ class EspHistoryCsvTest {
         // Wiersze mają w środku liczby całkowite (pompa, wilgotność, serwa) —
         // czas musi pochodzić z kolumny 13, nie z pierwszej „podobnej do unix".
         val csv = "2026-10-24 11:06,5.3,58.2,61.0,60.5,45.1,32.4,21.7,1,1002.4,54,37,12,1761303960\n"
-        assertEquals(1761303960L, parseEspHistoryCsv(csv).single().ts)
+        assertEquals(1761303960000L, parseEspHistoryCsv(csv).single().ts)
     }
 
     @Test
@@ -54,7 +55,7 @@ class EspHistoryCsvTest {
         // Znany błąd starych plików: ostatnia kolumna bywa „,0" → czas z etykiety.
         val csv = "2026-10-24 11:06,5.3,58.2,61.0,60.5,45.1,32.4,21.7,1,1002.4,54,37,12,0\n"
         val row = parseEspHistoryCsv(csv).single()
-        val cal = java.util.Calendar.getInstance().apply { timeInMillis = row.ts * 1000L }
+        val cal = java.util.Calendar.getInstance().apply { timeInMillis = row.ts }
         assertEquals(2026L, cal.get(java.util.Calendar.YEAR).toLong())
         assertEquals(java.util.Calendar.OCTOBER.toLong(), cal.get(java.util.Calendar.MONTH).toLong())
         assertEquals(24L, cal.get(java.util.Calendar.DAY_OF_MONTH).toLong())
